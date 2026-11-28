@@ -157,3 +157,9 @@ body[data-page=home] .hdr{background:transparent!important}
 /* Logo vertically centred in the header (owner 28 Nov 2026: the wordmark sat high on phones) */
 .hdr .brand{display:inline-flex!important;align-items:center!important;align-self:center}
 .hdr .brand .wm{line-height:1!important;align-items:center;margin:0!important}
+
+/* Smooth light/dark switch where View Transitions are missing (owner 28 Nov 2026) */
+html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
+/* Theme switch in the PC menu (top right), owner 28 Nov 2026 */
+
+.dd-more .mm-foot{align-items:center}.dd-more .vt{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px}.dd-more .vt button{width:28px;height:28px;padding:0;border:0;border-radius:999px;background:none;color:var(--fg-2);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}.dd-more .vt button:hover{color:var(--fg)}.dd-more .vt button[aria-checked="true"]{background:var(--card-hi,#26262b);color:var(--fg);box-shadow:0 0 0 1px var(--line) inset}:root[data-theme=light] .dd-more .vt button[aria-checked="true"]{background:#ececee;color:#0a0a0b}
