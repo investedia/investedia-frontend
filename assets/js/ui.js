@@ -306,7 +306,7 @@
     const B = b.getBoundingClientRect(), I = wi.getBoundingClientRect(), fs = parseFloat(getComputedStyle(wi).fontSize), d = Math.max(4, fs * .2);
     const x0 = wi.offsetLeft + wi.offsetWidth / 2, y0 = wi.offsetTop + fs * .2;  // layout positions (not screen boxes): immune to animations, zoom and late fonts
     b.querySelectorAll('.wl').forEach(l => l.style.setProperty('--d', (-l.offsetLeft * .85) + 'px'));  // letters glide left, towards where the mark appears
-    const mw = 30, mh = mw * 460 / 860, mx = 3, my = (b.offsetHeight - mh) / 2, tx = mx + mw * 750 / 860, ty = my + mh * 40 / 460, ts = (mw * 166 / 860) / d;
+    const mw = 30, mh = mw * 460 / 860, mx = 3, my = b.offsetHeight / 2 - mh * .428 /* centre the whole mark (dot + line) */, tx = mx + mw * 750 / 860, ty = my + mh * 40 / 460, ts = (mw * 166 / 860) / d;
     Object.assign(bd.style, { left: (x0 - d / 2) + 'px', top: (y0 - d / 2) + 'px', width: d + 'px', height: d + 'px' });
     bd.style.setProperty('--tx', (tx - x0) + 'px'); bd.style.setProperty('--ty', (ty - y0) + 'px'); bd.style.setProperty('--ts', ts.toFixed(3));
     Object.assign(mk.style, { left: mx + 'px', top: my + 'px', width: mw + 'px', height: mh + 'px' }); b.style.setProperty('--bw', b.offsetWidth + 'px'); b.classList.add('morph-ready'); };
