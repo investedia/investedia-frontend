@@ -315,7 +315,7 @@
   { const wm = hdr.querySelector('.brand .wm'); if (wm && window.ResizeObserver) new ResizeObserver(() => { if (!hdr.classList.contains('scrolled')) morph(); }).observe(wm); }  // re-measure when the font arrives (fixes the dot sitting over the e on phones) addEventListener('resize', () => { if (!hdr.classList.contains('scrolled')) morph(); }, { passive: true });
   /* owner 28 Nov 2026 (option B): once the page scrolls, the logo, the nav pill and the account pill glide into the island in 0.7 s (FLIP:
      measure, switch, animate from the old place), the island grows out of the nav pill, and the logo morphs. Same glide back at the top. */
-  const GLIDE = { duration: 700, easing: 'cubic-bezier(.65,0,.25,1)' };
+  const GLIDE = { duration: 480, easing: 'cubic-bezier(.22,1,.36,1)' };  // owner 28 Nov 2026: faster, eases out (starts at once, settles softly)
   const setScrolled = on => {
     const wrap = hdr.querySelector('.wrap'), els = [hdr.querySelector('.brand'), hdr.querySelector('.wrap>.nav'), hdr.querySelector('.hdr-tools')].filter(Boolean);
     if (innerWidth < 761 || !wrap || matchMedia('(prefers-reduced-motion: reduce)').matches) { hdr.classList.toggle('scrolled', on); return; }
@@ -328,7 +328,7 @@
     if (on && nav) { const W = wrap.getBoundingClientRect(), n2 = els[1].getBoundingClientRect(), L = Math.max(0, n2.left - W.left), R = Math.max(0, W.right - n2.right);
       wrap.animate([{ clipPath: `inset(0 ${R}px 0 ${L}px round 999px)`, opacity: .5 }, { clipPath: 'inset(0 0 0 0 round 999px)', opacity: 1 }], { ...GLIDE, pseudoElement: '::before' }); }  // only the island background grows; the pieces stay visible
   };
-  const onScrollHdr = () => { const on = scrollY > 8; if (on === hdr.classList.contains('scrolled')) return; if (on) morph(); setScrolled(on); if (!on) setTimeout(morph, 750); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
+  const onScrollHdr = () => { const on = scrollY > 8; if (on === hdr.classList.contains('scrolled')) return; if (on) morph(); setScrolled(on); if (!on) setTimeout(morph, 530); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
   document.addEventListener('DOMContentLoaded', () => { const m = document.querySelector('main'); if (m) { m.id = m.id || 'main'; if (!('onpagereveal' in window)) m.classList.add('enter'); } });
   // Prefetch internal pages on hover or touch so clicks open instantly
   const fetched = new Set();
