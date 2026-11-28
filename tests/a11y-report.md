@@ -4,105 +4,101 @@ Target: WCAG 2.2 AA. Automated axe-core 4.10.3 checks at 1440×900 and 390×844,
 
 | Page | Width | Serious/critical | Other axe rules | Small visible targets | Overflow | Resize overflow | Runtime errors |
 |---|---:|---|---|---:|---|---|---|
-|404.html|1440|none|none|0|false|false||
-|about.html|1440|none|none|0|false|false||
-|accessibility.html|1440|none|none|0|false|false||
-|admin.html|1440|none|none|0|false|false||
-|affiliate-disclosure.html|1440|none|none|0|false|false||
-|ai-disclosure.html|1440|none|none|0|false|false||
-|analysis-article.html|1440|none|none|0|false|false||
-|analysis.html|1440|none|none|0|false|false||
-|article.html|1440|none|none|0|false|false||
-|articles.html|1440|none|none|0|false|false||
-|asset.html|1440|none|none|0|false|false||
-|briefing.html|1440|none|none|0|false|false||
-|briefings.html|1440|none|none|0|false|false||
-|calculator.html|1440|none|none|0|false|false||
-|calendar.html|1440|none|none|0|false|false||
-|call.html|1440|color-contrast|none|0|false|false||
-|companies.html|1440|none|none|0|false|false||
-|company.html|1440|none|none|0|false|false||
-|compare.html|1440|none|none|0|false|false||
-|contact.html|1440|none|none|0|false|false||
-|converter.html|1440|none|none|0|false|false||
-|cookies.html|1440|none|none|0|false|false||
-|copyright.html|1440|none|none|0|false|false||
-|corrections.html|1440|none|none|0|false|false||
-|dashboard.html|1440|none|none|0|false|false||
-|disclaimer.html|1440|none|none|0|false|false||
-|editorial-policy.html|1440|none|none|0|false|false||
-|education.html|1440|color-contrast|none|0|false|false||
-|globe.html|1440|none|none|0|false|false||
-|implications.html|1440|color-contrast|none|0|false|false||
-|index.html|1440|color-contrast|none|0|false|false||
-|legal-notice.html|1440|none|none|0|false|false||
-|legal.html|1440|none|none|0|false|false||
-|lesson.html|1440|none|none|0|false|false||
-|markets.html|1440|color-contrast|none|0|false|false||
-|movers.html|1440|target-size|none|0|false|false||
-|news.html|1440|target-size|none|0|false|false||
-|pricing.html|1440|color-contrast|none|0|false|false||
-|privacy.html|1440|none|none|0|false|false||
-|profile.html|1440|none|none|0|false|false||
-|projects.html|1440|color-contrast, link-in-text-block|none|0|false|false||
-|screener.html|1440|none|none|0|false|false||
-|sources.html|1440|none|none|0|false|false||
-|stocks.html|1440|none|none|0|false|false||
-|story.html|1440|none|none|0|false|false||
-|studio.html|1440|none|none|0|false|false||
-|terms.html|1440|none|none|0|false|false||
-|track-record.html|1440|color-contrast, link-in-text-block|none|0|false|false||
-|watchlist.html|1440|none|none|0|false|false||
-|assets/globe/news.html|1440|aria-required-children, color-contrast, target-size|none|0|false|false||
-|404.html|390|none|none|2|false|false||
-|about.html|390|none|none|2|false|false||
-|accessibility.html|390|none|none|2|false|false||
-|admin.html|390|none|none|2|false|false||
-|affiliate-disclosure.html|390|none|none|2|false|false||
-|ai-disclosure.html|390|none|none|2|false|false||
-|analysis-article.html|390|none|none|2|false|false||
-|analysis.html|390|none|none|3|false|false||
-|article.html|390|none|none|2|false|false||
-|articles.html|390|none|none|2|false|false||
-|asset.html|390|none|none|2|false|false||
-|briefing.html|390|none|none|9|false|false||
-|briefings.html|390|none|none|9|false|false||
-|calculator.html|390|none|none|3|false|false||
-|calendar.html|390|none|none|2|false|false||
-|call.html|390|color-contrast|none|3|false|false||
-|companies.html|390|none|none|15|false|false||
-|company.html|390|none|none|2|false|false||
-|compare.html|390|none|none|3|false|false||
-|contact.html|390|none|none|2|false|false||
-|converter.html|390|none|none|3|false|false||
-|cookies.html|390|none|none|2|false|false||
-|copyright.html|390|none|none|2|false|false||
-|corrections.html|390|none|none|2|false|false||
-|dashboard.html|390|none|none|2|false|false||
-|disclaimer.html|390|none|none|2|false|false||
-|editorial-policy.html|390|none|none|2|false|false||
-|education.html|390|color-contrast|none|2|false|false||
-|globe.html|390|none|none|2|false|false||
-|implications.html|390|color-contrast|none|2|false|false||
-|index.html|390|color-contrast|none|7|false|false||
-|legal-notice.html|390|none|none|2|false|false||
-|legal.html|390|none|none|2|false|false||
-|lesson.html|390|none|none|2|false|false||
-|markets.html|390|color-contrast|none|2|false|false||
-|movers.html|390|none|none|2|false|false||
-|news.html|390|none|none|2|false|false||
-|pricing.html|390|color-contrast|none|2|false|false||
-|privacy.html|390|none|none|2|false|false||
-|profile.html|390|none|none|2|false|false||
-|projects.html|390|color-contrast, link-in-text-block|none|2|false|false||
-|screener.html|390|none|none|3|false|false||
-|sources.html|390|none|none|2|false|false||
-|stocks.html|390|none|none|4|false|false||
-|story.html|390|none|none|2|false|false||
-|studio.html|390|none|none|3|false|false||
-|terms.html|390|none|none|2|false|false||
-|track-record.html|390|color-contrast, link-in-text-block|none|2|false|false||
-|watchlist.html|390|none|none|2|false|false||
-|assets/globe/news.html|390|none|none|0|false|false||
+|404.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|about.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|accessibility.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|admin.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|affiliate-disclosure.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|ai-disclosure.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|analysis-article.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|analysis.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|article.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|articles.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|asset.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|calculator.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|calendar.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|call.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|companies.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|company.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|compare.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|contact.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|converter.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|cookies.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|copyright.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|corrections.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|dashboard.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|disclaimer.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|editorial-policy.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|education.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|globe.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|implications.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|index.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|legal-notice.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|legal.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|lesson.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|markets.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|movers.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|news.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|pricing.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|privacy.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|profile.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|projects.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|screener.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|sources.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|stocks.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|story.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|studio.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|terms.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|track-record.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|watchlist.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|assets/globe/news.html|1440|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|404.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|about.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|accessibility.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|admin.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|affiliate-disclosure.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|ai-disclosure.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|analysis-article.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|analysis.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|article.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|articles.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|asset.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|calculator.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|calendar.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|call.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|companies.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|company.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|compare.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|contact.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|converter.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|cookies.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|copyright.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|corrections.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|dashboard.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|disclaimer.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|editorial-policy.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|education.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|globe.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|implications.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|index.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|legal-notice.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|legal.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|lesson.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|markets.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|movers.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|news.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|pricing.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|privacy.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|profile.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|projects.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|screener.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|sources.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|stocks.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|story.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|studio.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|terms.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|track-record.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|watchlist.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
+|assets/globe/news.html|390|none|none|0|false|undefined|ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'|
 
 Full targets, sizes, axe selectors and failure details: a11y-results.json. Contrast calculations: contrast-results.json. Canvas globe/chart details remain a known visual-accessibility limitation. Authentication/provider interfaces and genuine assistive technology are outside this unauthenticated local audit.
