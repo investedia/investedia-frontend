@@ -82,3 +82,31 @@ body[data-page=home] .hdr{background:transparent!important}
  .drawer{position:fixed!important;inset:0!important;z-index:1000!important;padding-top:calc(86px + env(safe-area-inset-top))!important}
  :root[data-theme="light"] body:has(.drawer.open) .hdr{background:#fff!important}
 }
+
+/* Scroll state A, the island (owner 28 Nov 2026): compact centred capsule (~520 px) that drops in on scroll; chart mark (owner's PNGs, white line in dark, black in light) replaces the wordmark and links home. Phone: mark replaces the wordmark when scrolled. Replaces the wide capsule D. */
+
+@keyframes islandIn{from{opacity:0;transform:translate(-50%,-16px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes islandInPh{from{opacity:.0;transform:translateY(-12px) scale(.96)}to{opacity:1;transform:none}}
+.hdr .brand .mark{display:none!important}
+@media(min-width:761px){
+.hdr.scrolled .wrap{width:auto!important;max-width:none!important;display:inline-flex!important;align-items:center;gap:4px;left:50%;position:relative;margin:12px 0 0!important;height:46px!important;padding:0 6px 0 10px!important;border-radius:14px!important;background:rgba(14,14,16,.72)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 8px 24px -12px rgba(0,0,0,.8)!important;transform:translateX(-50%);animation:islandIn .42s cubic-bezier(.2,.8,.2,1) both}
+.hdr.scrolled .wrap>.nav{position:static!important;transform:none!important;height:34px!important;padding:0 4px!important;margin:0 2px 0 6px!important}
+.hdr.scrolled .wrap>.nav .nav-link{font-size:13.5px!important;padding:6px 11px!important}
+.hdr.scrolled .brand b{display:none!important}
+.hdr.scrolled .brand .mark-d{display:block!important;width:30px;height:19px}
+:root[data-theme=light] .hdr.scrolled .brand .mark-d{display:none!important}:root[data-theme=light] .hdr.scrolled .brand .mark-l{display:block!important;width:30px;height:19px}
+.hdr.scrolled .brand{width:36px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px}
+.hdr.scrolled .brand:hover{background:rgba(255,255,255,.06)}
+.hdr.scrolled .hdr-tools{height:34px!important;padding:0!important;gap:4px!important}
+.hdr.scrolled .hdr-login,.hdr.scrolled .notif-wrap,.hdr.scrolled .search-btn{display:none!important}
+.hdr.scrolled .hdr-signup{height:30px!important;padding:0 12px!important;font-size:13px!important;border-radius:9px!important;background:#ededef!important;color:#0a0a0b!important;border:0!important}
+.hdr.scrolled .hn-more-nav .nav-link{width:30px!important;height:30px!important;min-height:30px!important;border-radius:9px!important;background:transparent!important}
+.hdr.scrolled .nav-pill{border-radius:9px!important}
+:root[data-theme=light] .hdr.scrolled .wrap{background:rgba(255,255,255,.78)!important;border-color:rgba(10,10,11,.08)!important;box-shadow:0 8px 24px -14px rgba(0,0,0,.25)!important}
+:root[data-theme=light] .hdr.scrolled .hdr-signup{background:#0a0a0b!important;color:#fff!important}}
+@media(max-width:760px){
+.hdr.scrolled:not(:has(.menu-toggle.is-open)) .wrap{animation:islandInPh .38s cubic-bezier(.2,.8,.2,1) both;height:46px!important;padding:0 5px 0 12px!important}
+.hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand b{display:none!important}
+.hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-d{display:block!important;width:30px;height:19px}
+:root[data-theme=light] .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-d{display:none!important}:root[data-theme=light] .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-l{display:block!important;width:30px;height:19px}}
+@media(prefers-reduced-motion:reduce){.hdr.scrolled .wrap{animation:none!important}}
