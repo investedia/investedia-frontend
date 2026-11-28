@@ -5,6 +5,7 @@ body[data-page=home] main.wrap{max-width:none;padding:0}
 .hn{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
 .hn-hero{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hn-hero input,.hn-hero textarea{-webkit-user-select:text;user-select:text}
 .hn-hero{position:relative;height:min(820px,calc(100vh - 64px));min-height:600px;overflow:hidden;border-bottom:1px solid var(--line)}
+#hnPoster{position:absolute;z-index:1;pointer-events:none;background:url(assets/img/globe-poster-dark.webp) no-repeat;opacity:1;transition:opacity .9s cubic-bezier(.22,.61,.36,1)}:root[data-theme="light"] #hnPoster{background-image:url(assets/img/globe-poster-light.webp)}#hnPoster.gone{opacity:0}
 .hn-hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .9s cubic-bezier(.22,.61,.36,1)}.hn-hero iframe.ready{opacity:1}
 /* The three numbers appear and count up together with the globe (owner, 15 Nov 2026). */
 .hn-facts b{opacity:0;transition:opacity .6s ease .1s}.hn-hero.hn-revealed .hn-facts b{opacity:1}
@@ -305,7 +306,7 @@ body[data-page=home] .hdr .hdr-login{border-radius:999px!important;border-color:
 }
 </style>
 <section class="hn-hero" aria-label="Live news globe">
-  <iframe id="hnGlobe" title="Live news globe"></iframe>
+  <iframe id="hnGlobe" title="Live news globe"></iframe><div id="hnPoster" aria-hidden="true"></div>
   <div class="hn-copy"><div class="hn">
     <span class="hn-live" id="hnLive"><i></i>Live</span>
     <p class="hn-kicker">Live globe · financial news</p>
@@ -396,7 +397,12 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==hnGlobe
 function sendGlobeMode(){const r=hnGlobe.getBoundingClientRect(),occlusions=[...document.querySelectorAll('.hn-title b,.hn-title span,.hn-lead,.hn-kicker,.hn-facts,.hn-search,.hn-pop,.hn-ctl')].map(el=>{const b=el.getBoundingClientRect();return{x:b.x-r.x,y:b.y-r.y,w:b.width,h:b.height};});hnGlobe.contentWindow?.postMessage({type:'investedia-mode',mode:homeGlobeMode,occlusions},location.origin);}
 // One reveal for the globe and the numbers under the name: the globe fades in on its first drawn frame (or its load event), and the counters start with it.
 let globeShown;const globeShownP=new Promise(r=>globeShown=r);
-function revealGlobe(){if(hnGlobe.classList.contains('ready'))return;try{sendGlobeMode();}catch(e){}hnGlobe.classList.add('ready');document.querySelector('.hn-hero').classList.add('hn-revealed');globeShown();}
+/* Instant globe picture (owner 28 Nov 2026, option C): a still of the bare globe shows straight away, the live globe fades in over it. */
+const hnPoster=document.getElementById('hnPoster');
+function placePoster(){if(!hnPoster.isConnected)return;const q=new URLSearchParams(globeParams()),w=hnGlobe.offsetWidth,h=hnGlobe.offsetHeight,rad=+q.get('r')*Math.min(w,h),sz=rad*2*540/506;Object.assign(hnPoster.style,{left:hnGlobe.offsetLeft+'px',top:hnGlobe.offsetTop+'px',width:w+'px',height:h+'px',backgroundSize:sz+'px '+sz+'px',backgroundPosition:(+q.get('cx')*w-sz/2)+'px '+(+q.get('cy')*h-sz/2)+'px'});}
+placePoster();addEventListener('resize',placePoster);
+function hidePoster(){if(hnPoster.classList.contains('gone'))return;hnPoster.classList.add('gone');setTimeout(()=>hnPoster.remove(),1200);}
+function revealGlobe(){hidePoster();if(hnGlobe.classList.contains('ready'))return;try{sendGlobeMode();}catch(e){}hnGlobe.classList.add('ready');document.querySelector('.hn-hero').classList.add('hn-revealed');globeShown();}
 setTimeout(()=>{document.querySelector('.hn-hero').classList.add('hn-revealed');globeShown();},6000); // numbers never wait more than 6 s
 hnGlobe.addEventListener('load',()=>{sendGlobeMode();requestAnimationFrame(revealGlobe);});
 // Show the globe as soon as it has drawn its first frame (the frame's load event also waits for photos and data).
