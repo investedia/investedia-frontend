@@ -110,3 +110,14 @@ body[data-page=home] .hdr{background:transparent!important}
 .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-d{display:block!important;width:30px;height:19px}
 :root[data-theme=light] .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-d{display:none!important}:root[data-theme=light] .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-l{display:block!important;width:30px;height:19px}}
 @media(prefers-reduced-motion:reduce){.hdr.scrolled .wrap{animation:none!important}}
+
+/* Island, solid (owner 28 Nov 2026): no frost behind or in the scrolled header; same fully round 48 px shape as the nav pill at the top */
+@media(min-width:761px){
+.hdr.scrolled{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.hdr.scrolled .wrap{height:48px!important;border-radius:999px!important;padding:0 6px 0 12px!important;background:#121215!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 10px 28px -14px rgba(0,0,0,.9)!important}
+.hdr.scrolled .wrap>.nav{height:38px!important}
+.hdr.scrolled .nav-pill{border-radius:999px!important}
+.hdr.scrolled .hdr-signup{border-radius:999px!important;height:34px!important;padding:0 14px!important}
+.hdr.scrolled .hn-more-nav .nav-link{border-radius:50%!important;width:34px!important;height:34px!important}
+.hdr.scrolled .brand{border-radius:999px!important}
+:root[data-theme=light] .hdr.scrolled .wrap{background:#fff!important;border-color:rgba(10,10,11,.1)!important;box-shadow:0 10px 28px -16px rgba(0,0,0,.25)!important}}
