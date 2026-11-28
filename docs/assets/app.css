@@ -1566,3 +1566,31 @@ body:has(.drawer.open) #hdr-login{visibility:hidden}
 
 /* Keyboard shortcut hints are useless on touch and small screens */
 @media (hover:none),(max-width:699px){kbd{display:none}}
+
+/* ---- Phase 1 header (owner 28 Nov 2026): Explore menu, same look as More, two groups, centred under the nav ---- */
+.hdr .dd-explore.dd-more.mm{position:absolute!important;top:calc(100% + 10px)!important;width:600px!important;left:calc(50% - 300px)!important;right:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.drawer .mm-explore .mm-dr-h{margin:12px 0 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);font-weight:600}
+/* ---- Footer option A (owner 28 Nov 2026): brand + daily brief, four groups, slim bar ---- */
+@media(min-width:761px){.ftr2-top{grid-template-columns:1.25fr 2.8fr}}
+.ftr2-col summary{list-style:none;cursor:default}.ftr2-col summary::-webkit-details-marker{display:none}
+.ftr2-col summary h6{margin:0 0 14px}
+.ftr2-linkbtn{display:block;padding:7px 0;background:none;border:0;color:var(--fg,#e8e8ec);font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
+.ftr2-linkbtn:hover,.ftr2-col a:hover{color:var(--fg)}
+.ftr2-bar .ftr2-na{color:var(--fg-3,#77777f)}
+.ftr2-ctl{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ftr2-theme .vt{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px}
+.ftr2-theme .vt button{width:30px;height:30px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--fg-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ftr2-theme .vt button[aria-checked="true"]{background:var(--card,rgba(255,255,255,.08));color:var(--fg)}
+.ftr2 :is(a,button,summary,input):focus-visible{outline:2px solid #FF7A1A;outline-offset:2px;border-radius:6px}
+@media(max-width:760px){
+ .ftr2-cols{display:block}
+ .ftr2-col{border-bottom:1px solid var(--line)}
+ .ftr2-col summary{display:flex;align-items:center;min-height:52px;cursor:pointer}
+ .ftr2-col summary h6{margin:0;font-size:14px;letter-spacing:0;text-transform:none;color:var(--fg);font-weight:600}
+ .ftr2-col summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.6px solid var(--fg-3);border-bottom:1.6px solid var(--fg-3);transform:rotate(-45deg);transition:transform .2s}
+ .ftr2-col[open] summary::after{transform:rotate(45deg)}
+ .ftr2-col ul{padding:0 0 10px}.ftr2-col a,.ftr2-linkbtn{min-height:44px;display:flex;align-items:center;padding:0}
+ .ftr2-ctl{margin-left:0;width:100%;flex-wrap:wrap}
+ .ftr2-theme .vt button{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){.ftr2-col summary::after{transition:none}}

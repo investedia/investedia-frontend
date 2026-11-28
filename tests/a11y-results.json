@@ -5,9 +5,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "about.html",
@@ -15,9 +14,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "accessibility.html",
@@ -25,9 +23,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "admin.html",
@@ -35,9 +32,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "affiliate-disclosure.html",
@@ -45,9 +41,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "ai-disclosure.html",
@@ -55,9 +50,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "analysis-article.html",
@@ -65,9 +59,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "analysis.html",
@@ -75,9 +68,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "article.html",
@@ -85,9 +77,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "articles.html",
@@ -95,9 +86,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "asset.html",
@@ -105,9 +95,26 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
+  },
+  {
+    "page": "briefing.html",
+    "width": 1440,
+    "violations": [],
+    "tapTargets": [],
+    "overflow": false,
+    "errors": [],
+    "textResizeOverflow": false
+  },
+  {
+    "page": "briefings.html",
+    "width": 1440,
+    "violations": [],
+    "tapTargets": [],
+    "overflow": false,
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "calculator.html",
@@ -115,9 +122,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "calendar.html",
@@ -125,19 +131,40 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "call.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "a[href$=\"track-record.html\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"track-record.html\" class=\"muted\">← Track Record</a>"
+          },
+          {
+            "target": [
+              "#cd > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"muted\">This call is not in the ledger.</p>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "companies.html",
@@ -145,9 +172,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "company.html",
@@ -155,9 +181,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "compare.html",
@@ -165,9 +190,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "contact.html",
@@ -175,9 +199,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "converter.html",
@@ -185,9 +208,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "cookies.html",
@@ -195,9 +217,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "copyright.html",
@@ -205,9 +226,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "corrections.html",
@@ -215,9 +235,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "dashboard.html",
@@ -225,9 +244,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "disclaimer.html",
@@ -235,9 +253,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "editorial-policy.html",
@@ -245,19 +262,75 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "education.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "button[data-cert=\"beg\"] > .beg.mini > .mt > .wmk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.26 (foreground color: #8b8b94, background color: #fbfbfa, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"wmk\">Invested<i>i</i>a</span>"
+          },
+          {
+            "target": [
+              "button[data-cert=\"beg\"] > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 3.4pt (4.6px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=basics\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=etfs\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=crypto101\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=property\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=money\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "globe.html",
@@ -265,29 +338,135 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "implications.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".cx-acc > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">Call result reads each call as a position: a long gains when the price rises, a short gains when it falls.</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(1) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(6) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(7) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(9) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(10) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(12) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-sec:nth-child(8) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· 136 waiting for their outcome</small>"
+          },
+          {
+            "target": [
+              "#im > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"muted\" style=\"margin-top:12px\">116 more pending calls are listed in the <a href=\"track-record.html\">Track Record</a>.</p>"
+          },
+          {
+            "target": [
+              "a[href$=\"track-record.html\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"track-record.html\">Track Record</a>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "index.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".res-label"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"res-label\">Learn alongside the best free resources</p>"
+          },
+          {
+            "target": [
+              ".hn-sec:nth-child(2) > .hn-sh > div > .hn-eyebrow"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"hn-eyebrow\">Top articles</span>"
+          },
+          {
+            "target": [
+              ".hn-sec:nth-child(3) > .hn-sh > div > .hn-eyebrow"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"hn-eyebrow\">Countries</span>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "legal-notice.html",
@@ -295,9 +474,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "legal.html",
@@ -305,9 +483,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "lesson.html",
@@ -315,49 +492,206 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "markets.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "button[data-n=\"Semiconductors\"] > span:nth-child(1) > small"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.58 (foreground color: #b1cdc2, background color: #1f6f52, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>SMH</small>"
+          },
+          {
+            "target": [
+              "button[data-n=\"Semiconductors\"] > .u.mono"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.16 (foreground color: #34d399, background color: #1f6f52, font size: 16.5pt (22px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"mono u\">↑ +4.17%</span>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "movers.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "description": "Ensure touch targets have sufficient size and space",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/target-size?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "button[data-s=\"NVDA\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 22px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<button type=\"button\" class=\"nf-tb\" data-s=\"NVDA\">"
+          },
+          {
+            "target": [
+              "a[href=\"story?id=n50c3515710\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 17.5px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<a class=\"nf-why\" href=\"story?id=n50c3515710\" title=\"US Reportedly Links Nvidia CEO Jensen Huang to Alleged Chinese Spy\">US Reportedly Links Nvidia CEO Jensen Huang to Alleged Chinese Spy</a>"
+          },
+          {
+            "target": [
+              "button[data-s=\"INTC\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 22px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<button type=\"button\" class=\"nf-tb\" data-s=\"INTC\">"
+          },
+          {
+            "target": [
+              "a[href=\"story?id=n9bd006e135\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 17.5px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<a class=\"nf-why\" href=\"story?id=n9bd006e135\" title=\"Huawei Launches First PC Built Entirely With Domestic Components\">Huawei Launches First PC Built Entirely With Domestic Components</a>"
+          },
+          {
+            "target": [
+              "button[data-s=\"SFTBY\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 22px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<button type=\"button\" class=\"nf-tb\" data-s=\"SFTBY\">"
+          },
+          {
+            "target": [
+              ".nf-why[href=\"story?id=n1ad1913fce\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 17.5px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<a class=\"nf-why\" href=\"story?id=n1ad1913fce\" title=\"Beijing Blocks SoftBank's $5.4 Billion Acquisition of ABB Robotics\">Beijing Blocks SoftBank's $5.4 Billion Acquisition of ABB Robotics</a>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "news.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "description": "Ensure touch targets have sufficient size and space",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/target-size?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "button[data-s=\"NVDA\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 22px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<button type=\"button\" class=\"nf-tb\" data-s=\"NVDA\">"
+          },
+          {
+            "target": [
+              "a[href=\"story?id=n50c3515710\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 17.5px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<a class=\"nf-why\" href=\"story?id=n50c3515710\" title=\"US Reportedly Links Nvidia CEO Jensen Huang to Alleged Chinese Spy\">US Reportedly Links Nvidia CEO Jensen Huang to Alleged Chinese Spy</a>"
+          },
+          {
+            "target": [
+              "button[data-s=\"INTC\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 22px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<button type=\"button\" class=\"nf-tb\" data-s=\"INTC\">"
+          },
+          {
+            "target": [
+              "a[href=\"story?id=n9bd006e135\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 17.5px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<a class=\"nf-why\" href=\"story?id=n9bd006e135\" title=\"Huawei Launches First PC Built Entirely With Domestic Components\">Huawei Launches First PC Built Entirely With Domestic Components</a>"
+          },
+          {
+            "target": [
+              "button[data-s=\"SFTBY\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 22px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<button type=\"button\" class=\"nf-tb\" data-s=\"SFTBY\">"
+          },
+          {
+            "target": [
+              ".nf-why[href=\"story?id=n1ad1913fce\"]"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (296px by 17.5px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23.6px instead of at least 24px.",
+            "html": "<a class=\"nf-why\" href=\"story?id=n1ad1913fce\" title=\"Beijing Blocks SoftBank's $5.4 Billion Acquisition of ABB Robotics\">Beijing Blocks SoftBank's $5.4 Billion Acquisition of ABB Robotics</a>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "pricing.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".pr-card:nth-child(1) > .pr-sub"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.77 (foreground color: #6c6c74, background color: #0b0b0d, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"pr-sub\">Everything on Investedia today.</div>"
+          },
+          {
+            "target": [
+              "#real-estate > .pr-fine"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.77 (foreground color: #6c6c74, background color: #0b0b0d, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"pr-fine\">Planned features. Not available yet; no payment is taken.</p>"
+          },
+          {
+            "target": [
+              ".pr-cmp > .pr-fine"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.77 (foreground color: #6c6c74, background color: #0b0b0d, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"pr-fine\">Pro features are planned, not available yet.</span>"
+          },
+          {
+            "target": [
+              ".pr > .pr-fine"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6c6c74, background color: #0a0a0b, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"pr-fine\" style=\"margin-top:16px\">Not investment advice.</p>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "privacy.html",
@@ -365,9 +699,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "profile.html",
@@ -375,19 +708,48 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "projects.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "p:nth-child(4) > .btn-primary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #ffffff, background color: #ff7a1a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn btn-primary\" href=\"assets/globe/news.html?mode=projects\">Explore the Projects globe ↗</a>"
+          }
+        ]
+      },
+      {
+        "id": "link-in-text-block",
+        "impact": "serious",
+        "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/link-in-text-block?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "span > a[href$=\"privacy.html\"]"
+            ],
+            "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.94:1 with the surrounding text. (Minimum contrast is 3:1, link text: #ffb27a, surrounding text: #8a8a92)\n  The link has no styling (such as underline) to distinguish it from the surrounding text",
+            "html": "<a href=\"privacy.html\">privacy policy</a>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "screener.html",
@@ -395,9 +757,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "sources.html",
@@ -405,9 +766,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "stocks.html",
@@ -415,9 +775,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "story.html",
@@ -425,9 +784,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "studio.html",
@@ -435,9 +793,8 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "terms.html",
@@ -445,19 +802,419 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "track-record.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".tr2-h > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· frozen live calls since 31 October 2026</small>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-bench > h3 > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· same 111 calls with a clear move</small>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(1) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">33 hits · 51 misses · 15 no clear · 90 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(1) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">20 hits · 7 misses · 2 no clear · 46 pending</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(1) > .tr2-gl:nth-child(3) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 27 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(2) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">0 hits · 2 misses · 0 no clear · 4 pending</span>"
+          },
+          {
+            "target": [
+              ".tr2-gl:nth-child(2) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 2 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(2) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">53 hits · 56 misses · 17 no clear · 132 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">21 hits · 16 misses · 11 no clear · 49 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">6 hits · 5 misses · 1 no clear · 23 pending</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(3) > .tr2-gl:nth-child(3) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 11 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(4) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">7 hits · 5 misses · 2 no clear · 11 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(4) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 12 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(5) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">1 hits · 8 misses · 0 no clear · 10 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(5) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 9 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(6) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">5 hits · 8 misses · 0 no clear · 5 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(6) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 13 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(7) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">2 hits · 2 misses · 2 no clear · 10 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(7) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 4 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(8) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">1 hits · 8 misses · 0 no clear · 6 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(8) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 9 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(9) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">1 hits · 1 misses · 0 no clear · 10 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(9) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 2 so far</b>"
+          },
+          {
+            "target": [
+              ".cx-sec:nth-child(7) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· 264</small>"
+          },
+          {
+            "target": [
+              "#early > .tr2-bench > h3 > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· same 323 calls with a clear move</small>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(1) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">105 hits · 97 misses · 82 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(1) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">61 hits · 60 misses · 50 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(2) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">142 hits · 139 misses · 90 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(2) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">6 hits · 1 misses · 18 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(3) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 7 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(4) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">4 hits · 3 misses · 16 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(4) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 7 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(5) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">8 hits · 5 misses · 4 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(5) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 13 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(6) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">6 hits · 7 misses · 2 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(6) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 13 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(7) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">0 hits · 2 misses · 0 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(7) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 2 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(8) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">0 hits · 0 misses · 2 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(8) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 0 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">75 hits · 61 misses · 35 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">50 hits · 54 misses · 47 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(4) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">11 hits · 7 misses · 11 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(4) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 18 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(5) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">5 hits · 8 misses · 11 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(5) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 13 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(6) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">6 hits · 4 misses · 3 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(6) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 10 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(7) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">4 hits · 6 misses · 2 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(7) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 10 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(8) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">2 hits · 8 misses · 1 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(8) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 10 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(9) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">1 hits · 1 misses · 9 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(9) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 2 so far</b>"
+          }
+        ]
+      },
+      {
+        "id": "link-in-text-block",
+        "impact": "serious",
+        "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/link-in-text-block?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "a[href$=\"#early\"]"
+            ],
+            "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.67:1 with the surrounding text. (Minimum contrast is 3:1, link text: #c9b38a, surrounding text: #8a8a93)\n  The link has no styling (such as underline) to distinguish it from the surrounding text",
+            "html": "<a href=\"#early\">See the early record ↓</a>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "watchlist.html",
@@ -465,489 +1222,2140 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "assets/globe/news.html",
     "width": 1440,
-    "violations": [],
+    "violations": [
+      {
+        "id": "aria-required-children",
+        "impact": "critical",
+        "description": "Ensure elements with an ARIA role that require child roles contain them",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/aria-required-children?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ":root"
+            ],
+            "summary": "Fix any of the following:\n  Element has children which are not allowed: a[tabindex]",
+            "html": "<div class=\"act-h\" role=\"tablist\">"
+          }
+        ]
+      },
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "button[data-sector=\"companies\"] > small"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.24 (foreground color: #77777f, background color: #111114, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>50 art.</small>"
+          },
+          {
+            "target": [
+              "button[data-sector=\"economy\"] > small"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.24 (foreground color: #77777f, background color: #111114, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>45 art.</small>"
+          },
+          {
+            "target": [
+              "button[data-sector=\"commodities\"] > small"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.24 (foreground color: #77777f, background color: #111114, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>24 art.</small>"
+          },
+          {
+            "target": [
+              "button[data-sector=\"technology\"] > small"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.24 (foreground color: #77777f, background color: #111114, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>17 art.</small>"
+          },
+          {
+            "target": [
+              "button[data-sector=\"geopolitics\"] > small"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.24 (foreground color: #77777f, background color: #111114, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>16 art.</small>"
+          },
+          {
+            "target": [
+              "button[data-sector=\"markets\"] > small"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.24 (foreground color: #77777f, background color: #111114, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>7 art.</small>"
+          },
+          {
+            "target": [
+              "button[data-act=\"0\"] > .act-f"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #77777f, background color: #0d0d10, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"act-f\">2 sources · <span class=\"d\">Brent crude oil −6.3%</span></div>"
+          },
+          {
+            "target": [
+              "button[data-act=\"1\"] > .act-f"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #77777f, background color: #0d0d10, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"act-f\">2 sources</div>"
+          },
+          {
+            "target": [
+              "button[data-act=\"2\"] > .act-f"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #77777f, background color: #0d0d10, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"act-f\">2 sources</div>"
+          },
+          {
+            "target": [
+              "button[data-act=\"3\"] > .act-f"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #77777f, background color: #0d0d10, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"act-f\">2 sources · <span class=\"d\">Bitcoin −1.0%</span></div>"
+          }
+        ]
+      },
+      {
+        "id": "target-size",
+        "impact": "serious",
+        "description": "Ensure touch targets have sufficient size and space",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/target-size?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "#fb-reset"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (45.6px by 23px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 23px instead of at least 24px.",
+            "html": "<button type=\"button\" id=\"fb-reset\">Reset</button>"
+          },
+          {
+            "target": [
+              ":root"
+            ],
+            "summary": "Fix any of the following:\n  Target has insufficient size (60px by 16px, should be at least 24px by 24px)\n  Target has insufficient space to its closest neighbors. Safe clickable space has a diameter of 16px instead of at least 24px.",
+            "html": "<button type=\"button\" class=\"gp-grab\" title=\"Drag to resize · double-click to restore\" aria-label=\"Resize this panel\"></button>"
+          }
+        ]
+      }
+    ],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "404.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "about.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "accessibility.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "admin.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "affiliate-disclosure.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "ai-disclosure.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "analysis-article.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "analysis.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Home",
+        "width": 44,
+        "height": 32
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "article.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "articles.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "asset.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
+  },
+  {
+    "page": "briefing.html",
+    "width": 390,
+    "violations": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "button.",
+        "text": "All",
+        "width": 46,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Americas",
+        "width": 91,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Europe",
+        "width": 76,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Asia-Pacific",
+        "width": 108,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Middle East",
+        "width": 105,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Africa",
+        "width": 69,
+        "height": 38
+      },
+      {
+        "target": "#br2-fol",
+        "text": "☆ Following",
+        "width": 109,
+        "height": 38
+      }
+    ],
+    "overflow": false,
+    "errors": [],
+    "textResizeOverflow": false
+  },
+  {
+    "page": "briefings.html",
+    "width": 390,
+    "violations": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "button.",
+        "text": "All",
+        "width": 46,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Americas",
+        "width": 91,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Europe",
+        "width": 76,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Asia-Pacific",
+        "width": 108,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Middle East",
+        "width": 105,
+        "height": 38
+      },
+      {
+        "target": "button.",
+        "text": "Africa",
+        "width": 69,
+        "height": 38
+      },
+      {
+        "target": "#br2-fol",
+        "text": "☆ Following",
+        "width": 109,
+        "height": 38
+      }
+    ],
+    "overflow": false,
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "calculator.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Home",
+        "width": 44,
+        "height": 32
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "calendar.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "call.html",
     "width": 390,
-    "violations": [],
-    "tapTargets": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "a[href$=\"track-record.html\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"track-record.html\" class=\"muted\">← Track Record</a>"
+          },
+          {
+            "target": [
+              "#cd > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"muted\">This call is not in the ledger.</p>"
+          }
+        ]
+      }
+    ],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.muted",
+        "text": "← Track Record",
+        "width": 105,
+        "height": 17
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "companies.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Home",
+        "width": 44,
+        "height": 32
+      },
+      {
+        "target": "a.",
+        "text": "Markets",
+        "width": 50,
+        "height": 32
+      },
+      {
+        "target": "button.",
+        "text": "All",
+        "width": 46,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Finance",
+        "width": 79,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Consumer",
+        "width": 94,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Industrials",
+        "width": 95,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Technology",
+        "width": 103,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Energy",
+        "width": 74,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Healthcare",
+        "width": 98,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Communication",
+        "width": 128,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Materials",
+        "width": 87,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Utilities",
+        "width": 76,
+        "height": 36
+      },
+      {
+        "target": "button.",
+        "text": "Real Estate",
+        "width": 99,
+        "height": 36
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "company.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "compare.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Home",
+        "width": 44,
+        "height": 32
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "contact.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "converter.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Home",
+        "width": 44,
+        "height": 32
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "cookies.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "copyright.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "corrections.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "dashboard.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "disclaimer.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "editorial-policy.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "education.html",
     "width": 390,
-    "violations": [],
-    "tapTargets": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "button[data-cert=\"beg\"] > .beg.mini > .mt > .wmk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.26 (foreground color: #8b8b94, background color: #fbfbfa, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"wmk\">Invested<i>i</i>a</span>"
+          },
+          {
+            "target": [
+              "button[data-cert=\"beg\"] > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 3.4pt (4.6px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=basics\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=etfs\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=crypto101\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=property\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          },
+          {
+            "target": [
+              ".ck[href=\"lesson.html?c=money\"] > .cv > .beg.mini > .mk"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.3 (foreground color: #8a8a93, background color: #fbfbfa, font size: 4.1pt (5.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"mk\">Beginner certificate</div>"
+          }
+        ]
+      }
+    ],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "globe.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "implications.html",
     "width": 390,
-    "violations": [],
-    "tapTargets": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".cx-acc > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.1pt (13.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">Call result reads each call as a position: a long gains when the price rises, a short gains when it falls.</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(1) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(6) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(7) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(9) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(10) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-card:nth-child(12) > .empty.cx-chart > span"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.87 (foreground color: #71717a, background color: #121214, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span>No verified price path stored for this call</span>"
+          },
+          {
+            "target": [
+              ".cx-sec:nth-child(8) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· 136 waiting for their outcome</small>"
+          },
+          {
+            "target": [
+              "#im > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"muted\" style=\"margin-top:12px\">116 more pending calls are listed in the <a href=\"track-record.html\">Track Record</a>.</p>"
+          },
+          {
+            "target": [
+              "a[href$=\"track-record.html\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"track-record.html\">Track Record</a>"
+          }
+        ]
+      }
+    ],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "index.html",
     "width": 390,
-    "violations": [],
-    "tapTargets": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".res-label"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"res-label\">Learn alongside the best free resources</p>"
+          },
+          {
+            "target": [
+              ".hn-sec:nth-child(2) > .hn-sh > div > .hn-eyebrow"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"hn-eyebrow\">Top articles</span>"
+          },
+          {
+            "target": [
+              ".hn-sec:nth-child(3) > .hn-sh > div > .hn-eyebrow"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"hn-eyebrow\">Countries</span>"
+          }
+        ]
+      }
+    ],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Nvidia",
+        "width": 83,
+        "height": 34
+      },
+      {
+        "target": "a.",
+        "text": "Apple",
+        "width": 80,
+        "height": 34
+      },
+      {
+        "target": "a.",
+        "text": "Microsoft",
+        "width": 103,
+        "height": 34
+      },
+      {
+        "target": "a.",
+        "text": "Tesla",
+        "width": 77,
+        "height": 34
+      },
+      {
+        "target": "a.",
+        "text": "Bitcoin",
+        "width": 87,
+        "height": 34
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "legal-notice.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "legal.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "lesson.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "markets.html",
     "width": 390,
-    "violations": [],
-    "tapTargets": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "button[data-n=\"Semiconductors\"] > span:nth-child(1) > small"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.58 (foreground color: #b1cdc2, background color: #1f6f52, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>SMH</small>"
+          },
+          {
+            "target": [
+              "button[data-n=\"Semiconductors\"] > .u.mono"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.16 (foreground color: #34d399, background color: #1f6f52, font size: 16.5pt (22px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"mono u\">↑ +4.17%</span>"
+          }
+        ]
+      }
+    ],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "movers.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "news.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "pricing.html",
     "width": 390,
-    "violations": [],
-    "tapTargets": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".pr-card:nth-child(1) > .pr-sub"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.77 (foreground color: #6c6c74, background color: #0b0b0d, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"pr-sub\">Everything on Investedia today.</div>"
+          },
+          {
+            "target": [
+              "#real-estate > .pr-fine"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.77 (foreground color: #6c6c74, background color: #0b0b0d, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"pr-fine\">Planned features. Not available yet; no payment is taken.</p>"
+          },
+          {
+            "target": [
+              ".pr-cmp > .pr-fine"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.77 (foreground color: #6c6c74, background color: #0b0b0d, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"pr-fine\">Pro features are planned, not available yet.</span>"
+          },
+          {
+            "target": [
+              ".pr > .pr-fine"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.8 (foreground color: #6c6c74, background color: #0a0a0b, font size: 8.6pt (11.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p class=\"pr-fine\" style=\"margin-top:16px\">Not investment advice.</p>"
+          }
+        ]
+      }
+    ],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "privacy.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "profile.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "projects.html",
     "width": 390,
-    "violations": [],
-    "tapTargets": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "p:nth-child(4) > .btn-primary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #ffffff, background color: #ff7a1a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn btn-primary\" href=\"assets/globe/news.html?mode=projects\">Explore the Projects globe ↗</a>"
+          }
+        ]
+      },
+      {
+        "id": "link-in-text-block",
+        "impact": "serious",
+        "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/link-in-text-block?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "span > a[href$=\"privacy.html\"]"
+            ],
+            "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.94:1 with the surrounding text. (Minimum contrast is 3:1, link text: #ffb27a, surrounding text: #8a8a92)\n  The link has no styling (such as underline) to distinguish it from the surrounding text",
+            "html": "<a href=\"privacy.html\">privacy policy</a>"
+          }
+        ]
+      }
+    ],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "screener.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Home",
+        "width": 44,
+        "height": 32
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "sources.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "stocks.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Home",
+        "width": 44,
+        "height": 32
+      },
+      {
+        "target": "a.",
+        "text": "Markets",
+        "width": 50,
+        "height": 32
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "story.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "studio.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      },
+      {
+        "target": "a.",
+        "text": "Home",
+        "width": 44,
+        "height": 32
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "terms.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "track-record.html",
     "width": 390,
-    "violations": [],
-    "tapTargets": [],
+    "violations": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              ".tr2-h > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· frozen live calls since 31 October 2026</small>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-bench > h3 > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· same 111 calls with a clear move</small>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(1) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">33 hits · 51 misses · 15 no clear · 90 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(1) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">20 hits · 7 misses · 2 no clear · 46 pending</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(1) > .tr2-gl:nth-child(3) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 27 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(2) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">0 hits · 2 misses · 0 no clear · 4 pending</span>"
+          },
+          {
+            "target": [
+              ".tr2-gl:nth-child(2) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 2 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(2) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">53 hits · 56 misses · 17 no clear · 132 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">21 hits · 16 misses · 11 no clear · 49 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">6 hits · 5 misses · 1 no clear · 23 pending</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(3) > .tr2-gl:nth-child(3) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 11 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(4) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">7 hits · 5 misses · 2 no clear · 11 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(4) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 12 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(5) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">1 hits · 8 misses · 0 no clear · 10 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(5) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 9 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(6) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">5 hits · 8 misses · 0 no clear · 5 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(6) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 13 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(7) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">2 hits · 2 misses · 2 no clear · 10 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(7) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 4 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(8) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">1 hits · 8 misses · 0 no clear · 6 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(8) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 9 so far</b>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(9) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">1 hits · 1 misses · 0 no clear · 10 pending</span>"
+          },
+          {
+            "target": [
+              "#tr > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(9) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 2 so far</b>"
+          },
+          {
+            "target": [
+              ".cx-sec:nth-child(7) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.09 (foreground color: #71717a, background color: #0a0a0b, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· 264</small>"
+          },
+          {
+            "target": [
+              "#early > .tr2-bench > h3 > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.4pt (12.5px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small class=\"muted\">· same 323 calls with a clear move</small>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(1) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">105 hits · 97 misses · 82 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(1) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">61 hits · 60 misses · 50 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(2) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">142 hits · 139 misses · 90 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(2) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">6 hits · 1 misses · 18 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(3) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 7 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(4) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">4 hits · 3 misses · 16 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(4) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 7 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(5) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">8 hits · 5 misses · 4 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(5) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 13 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(6) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">6 hits · 7 misses · 2 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(6) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 13 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(7) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">0 hits · 2 misses · 0 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(7) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 2 so far</b>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(8) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">0 hits · 0 misses · 2 no clear</span>"
+          },
+          {
+            "target": [
+              ".tr2-grp:nth-child(2) > .tr2-gl:nth-child(8) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 0 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(2) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">75 hits · 61 misses · 35 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(3) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">50 hits · 54 misses · 47 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(4) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">11 hits · 7 misses · 11 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(4) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 18 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(5) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">5 hits · 8 misses · 11 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(5) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 13 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(6) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">6 hits · 4 misses · 3 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(6) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 10 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(7) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">4 hits · 6 misses · 2 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(7) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 10 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(8) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">2 hits · 8 misses · 1 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(8) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 10 so far</b>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(9) > .muted"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.7 (foreground color: #71717a, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"muted\">1 hits · 1 misses · 9 no clear</span>"
+          },
+          {
+            "target": [
+              "#early > .tr2-groups > .tr2-grp:nth-child(3) > .tr2-gl:nth-child(9) > .locked"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.31 (foreground color: #52525b, background color: #171719, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<b class=\"locked\">needs 30 · 2 so far</b>"
+          }
+        ]
+      },
+      {
+        "id": "link-in-text-block",
+        "impact": "serious",
+        "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.10/link-in-text-block?application=axeAPI",
+        "nodes": [
+          {
+            "target": [
+              "a[href$=\"#early\"]"
+            ],
+            "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.67:1 with the surrounding text. (Minimum contrast is 3:1, link text: #c9b38a, surrounding text: #8a8a93)\n  The link has no styling (such as underline) to distinguish it from the surrounding text",
+            "html": "<a href=\"#early\">See the early record ↓</a>"
+          }
+        ]
+      }
+    ],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "watchlist.html",
     "width": 390,
     "violations": [],
-    "tapTargets": [],
+    "tapTargets": [
+      {
+        "target": "#hdr-login",
+        "text": "Log in",
+        "width": 68,
+        "height": 34
+      },
+      {
+        "target": "button.icon-btn.menu-toggle",
+        "text": "Open menu",
+        "width": 36,
+        "height": 44
+      }
+    ],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   },
   {
     "page": "assets/globe/news.html",
@@ -955,8 +3363,7 @@
     "violations": [],
     "tapTargets": [],
     "overflow": false,
-    "errors": [
-      "ENOENT: no such file or directory, open 'tests/vendor/axe-4.10.3.min.js'"
-    ]
+    "errors": [],
+    "textResizeOverflow": false
   }
 ]
