@@ -87,15 +87,11 @@ body[data-page=home] .hdr{background:transparent!important}
 
 @keyframes islandIn{from{opacity:0;transform:translate(-50%,-16px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
 @keyframes islandInPh{from{opacity:.0;transform:translateY(-12px) scale(.96)}to{opacity:1;transform:none}}
-.hdr .brand .mark{display:none!important}
 @media(min-width:761px){
 .hdr.scrolled .wrap{width:auto!important;max-width:none!important;display:inline-flex!important;align-items:center;gap:4px;left:50%;position:relative;margin:12px 0 0!important;height:46px!important;padding:0 6px 0 10px!important;border-radius:14px!important;background:rgba(14,14,16,.72)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 8px 24px -12px rgba(0,0,0,.8)!important;transform:translateX(-50%);animation:islandIn .42s cubic-bezier(.2,.8,.2,1) both}
 .hdr.scrolled .wrap>.nav{position:static!important;transform:none!important;height:34px!important;padding:0 4px!important;margin:0 2px 0 6px!important}
 .hdr.scrolled .wrap>.nav .nav-link{font-size:13.5px!important;padding:6px 11px!important}
-.hdr.scrolled .brand b{display:none!important}
-.hdr.scrolled .brand .mark-d{display:block!important;width:30px;height:19px}
-:root[data-theme=light] .hdr.scrolled .brand .mark-d{display:none!important}:root[data-theme=light] .hdr.scrolled .brand .mark-l{display:block!important;width:30px;height:19px}
-.hdr.scrolled .brand{width:36px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:9px}
+
 .hdr.scrolled .brand:hover{background:rgba(255,255,255,.06)}
 .hdr.scrolled .hdr-tools{height:34px!important;padding:0!important;gap:4px!important}
 .hdr.scrolled .hdr-login,.hdr.scrolled .notif-wrap,.hdr.scrolled .search-btn{display:none!important}
@@ -106,9 +102,7 @@ body[data-page=home] .hdr{background:transparent!important}
 :root[data-theme=light] .hdr.scrolled .hdr-signup{background:#0a0a0b!important;color:#fff!important}}
 @media(max-width:760px){
 .hdr.scrolled:not(:has(.menu-toggle.is-open)) .wrap{animation:islandInPh .38s cubic-bezier(.2,.8,.2,1) both;height:46px!important;padding:0 5px 0 12px!important}
-.hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand b{display:none!important}
-.hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-d{display:block!important;width:30px;height:19px}
-:root[data-theme=light] .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-d{display:none!important}:root[data-theme=light] .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .mark-l{display:block!important;width:30px;height:19px}}
+}
 @media(prefers-reduced-motion:reduce){.hdr.scrolled .wrap{animation:none!important}}
 
 /* Island, solid (owner 28 Nov 2026): no frost behind or in the scrolled header; same fully round 48 px shape as the nav pill at the top */
@@ -121,3 +115,41 @@ body[data-page=home] .hdr{background:transparent!important}
 .hdr.scrolled .hn-more-nav .nav-link{border-radius:50%!important;width:34px!important;height:34px!important}
 .hdr.scrolled .brand{border-radius:999px!important}
 :root[data-theme=light] .hdr.scrolled .wrap{background:#fff!important;border-color:rgba(10,10,11,.1)!important;box-shadow:0 10px 28px -16px rgba(0,0,0,.25)!important}}
+
+/* Logo animation 1, "the dot leads" (owner 28 Nov 2026). Transforms and opacity only (GPU), vector mark, reversed when scrolling back up. */
+.hdr .brand{position:relative;display:inline-flex;align-items:center;height:36px}
+.hdr .brand .wm{display:inline-flex;white-space:nowrap}
+.hdr .brand .wl{display:inline-block;will-change:transform,opacity;transition:transform .62s cubic-bezier(.65,0,.25,1) calc((9 - var(--k)) * 10ms),opacity .4s ease calc(60ms + (9 - var(--k)) * 14ms)}
+.hdr .brand .wi{color:var(--fg)}
+.hdr .brand .bdot{position:absolute;display:block;pointer-events:none;will-change:transform;transition:transform .66s cubic-bezier(.45,0,.2,1) .06s}
+.hdr .brand .bdot i{display:block;width:100%;height:100%;border-radius:50%;background:#FF7A1A;will-change:transform;transition:transform .66s cubic-bezier(.3,1.35,.5,1) .06s}
+.hdr .brand .bmk{position:absolute;overflow:visible;pointer-events:none;opacity:0;transition:opacity .2s ease .25s}
+.hdr .brand .bmk polyline{fill:none;stroke:var(--fg);stroke-width:58;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .55s cubic-bezier(.55,0,.2,1) .26s}
+.hdr .brand:not(.morph-ready) .bdot,.hdr .brand:not(.morph-ready) .bmk{display:none}
+.hdr .brand.morph-ready{width:var(--bw);transition:width .6s cubic-bezier(.65,0,.25,1)}
+.hdr .brand.morph-ready .wi{color:transparent;background:linear-gradient(var(--fg),var(--fg));-webkit-background-clip:text;background-clip:text}
+@media(min-width:761px){
+ .hdr.scrolled .brand{width:36px;justify-content:flex-start}
+ .hdr.scrolled .brand .wl{transform:translateX(var(--d));opacity:0;transition:transform .62s cubic-bezier(.65,0,.25,1) calc(var(--k) * 10ms),opacity .4s ease calc(60ms + var(--k) * 14ms)}
+ .hdr.scrolled .brand .bdot{transform:translateX(var(--tx))}
+ .hdr.scrolled .brand .bdot i{transform:translateY(var(--ty)) scale(var(--ts))}
+ .hdr.scrolled .brand .bmk{opacity:1;transition:opacity .15s ease .2s}
+ .hdr.scrolled .brand .bmk polyline{stroke-dashoffset:0;transition:stroke-dashoffset .6s cubic-bezier(.55,0,.2,1) .3s}
+}
+@media(max-width:760px){
+ .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand{width:36px}
+ .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .wl{transform:translateX(var(--d));opacity:0;transition:transform .62s cubic-bezier(.65,0,.25,1) calc(var(--k) * 10ms),opacity .4s ease calc(60ms + var(--k) * 14ms)}
+ .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .bdot{transform:translateX(var(--tx))}
+ .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .bdot i{transform:translateY(var(--ty)) scale(var(--ts))}
+ .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .bmk{opacity:1}
+ .hdr.scrolled:not(:has(.menu-toggle.is-open)) .brand .bmk polyline{stroke-dashoffset:0;transition:stroke-dashoffset .6s cubic-bezier(.55,0,.2,1) .3s}
+}
+@media(prefers-reduced-motion:reduce){.hdr .brand .wl,.hdr .brand .bdot,.hdr .brand .bdot i,.hdr .brand .bmk,.hdr .brand .bmk polyline{transition:none!important}}
+
+/* Option B glide (owner 28 Nov 2026): the island no longer drops in; ui.js glides the pieces into it (FLIP) */
+@media(min-width:761px){.hdr.scrolled .wrap{animation:none!important}}
+@media(min-width:761px){
+ .hdr.scrolled .wrap{isolation:isolate;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+ .hdr.scrolled .wrap::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:999px;background:#121215;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 28px -14px rgba(0,0,0,.9)}
+ :root[data-theme=light] .hdr.scrolled .wrap::before{background:#fff;border-color:rgba(10,10,11,.1);box-shadow:0 10px 28px -16px rgba(0,0,0,.25)}
+}
