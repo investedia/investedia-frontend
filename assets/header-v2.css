@@ -157,3 +157,11 @@ body[data-page=home] .hdr{background:transparent!important}
 /* Logo vertically centred in the header (owner 28 Nov 2026: the wordmark sat high on phones) */
 .hdr .brand{display:inline-flex!important;align-items:center!important;align-self:center}
 .hdr .brand .wm{line-height:1!important;align-items:center;margin:0!important}
+
+/* Smooth light/dark switch where View Transitions are missing (owner 28 Nov 2026) */
+html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease,fill .4s ease,stroke .4s ease!important}
+/* Theme switch in the PC menu (top right), owner 28 Nov 2026 */
+.dd-more .account-theme{grid-column:1/-1;justify-self:start;display:flex;flex-wrap:nowrap;align-items:center;gap:4px;margin:10px 14px 4px;padding:4px;border:1px solid var(--line);border-radius:999px;width:max-content}
+.dd-more .account-theme>span{flex:1;padding:0 10px;color:var(--fg-2);font-size:13px}
+.dd-more .account-theme button{white-space:nowrap;border:0;background:none;color:var(--fg-2);font:500 13px/1 Inter,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer}
+.dd-more .account-theme button[aria-checked="true"]{background:var(--card-hi,rgba(255,255,255,.08));color:var(--fg)}

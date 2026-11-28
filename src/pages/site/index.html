@@ -451,11 +451,13 @@ document.querySelectorAll('#hnFacts [data-stat]').forEach(el => { const box = el
 function countTo(el, v) { if (!el || !Number.isFinite(v)) return; const key = el.dataset.stat, fmt = n => statFmt(n, key);
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = fmt(v); return; }
   // Starts from the number on screen, and a newer count replaces a running one (no flicker between the two).
-  const from = +(el.dataset.shown || 0), t0 = performance.now(), id = (el._count = (el._count || 0) + 1), f = t => { if (el._count !== id) return; const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3), n = from + (v - from) * e; el.dataset.shown = n; el.textContent = fmt(n); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+  const from = +(el.dataset.shown || 0), t0 = performance.now(), id = (el._count = (el._count || 0) + 1), f = t => { if (el._count !== id) return; const k = Math.max(0, Math.min(1, (t - t0) / 1400)), e = 1 - Math.pow(1 - k, 3), n = from + (v - from) * e; el.dataset.shown = n; el.textContent = fmt(n); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 // Totals: the news service sends the robot's live counts with every hourly update; the file built with the site is the fallback.
 // Each number shows the larger of the two, so it never jumps backwards.
 addEventListener('resize', () => { for (const [k, v] of Object.entries(homeStats)) { const el = document.querySelector('[data-stat=' + k + ']'); if (el && !el._counting) el.textContent = statFmt(v, k); } });
-const homeStats = {}; function showStats(c) { if (!c) return; for (const k of ['articles', 'companies', 'projects']) if (Number.isFinite(c[k]) && c[k] > (homeStats[k] || 0)) { homeStats[k] = c[k]; const el = document.querySelector('[data-stat=' + k + ']'), v = c[k]; globeShownP.then(() => countTo(el, v)); } }
+/* owner 28 Nov 2026: the numbers count up from zero when they come into view (phone and PC), not while off screen */
+const factsSeenP = new Promise(go => { const f = document.getElementById('hnFacts'); if (!f || !window.IntersectionObserver) return go(); const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); setTimeout(go, 120); } }, { threshold: .5 }); io.observe(f); });
+const homeStats = {}; function showStats(c) { if (!c) return; for (const k of ['articles', 'companies', 'projects']) if (Number.isFinite(c[k]) && c[k] > (homeStats[k] || 0)) { homeStats[k] = c[k]; const el = document.querySelector('[data-stat=' + k + ']'), v = c[k]; factsSeenP.then(() => countTo(el, v)); } }
 const pullStats = () => fetch('assets/globe/site-stats.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(showStats).catch(() => {});
 pullStats(); setInterval(() => { if (!document.hidden) pullStats(); }, 300000);  // owner 25 Nov 2026: numbers keep updating live
 /* owner 25 Nov 2026: click a number to replay a smooth count from the round thousand below it */

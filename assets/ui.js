@@ -192,7 +192,7 @@
   const moreLink = ([ic, t, d, u]) => u === '#alerts'
     ? `<button type="button" role="menuitem" class="mm-it" data-open-alerts><span class="mm-ic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></button>`
     : `<a role="menuitem" class="mm-it" href="${u}"><span class="mm-ic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></a>`;
-  const ddMore = `<div class="dd dd-more mm" id="dd-more" role="menu" aria-label="More pages">${MORE_GROUPS.map(([h, items]) => `<section><h6>${h}</h6>${items.map(moreLink).join('')}</section>`).join('')}<div class="mm-foot"><a role="menuitem" href="about.html">About</a><a role="menuitem" href="contact.html">Contact</a><a role="menuitem" href="pricing.html">Pricing</a><button type="button" role="menuitem" class="guest-only" data-open-settings>Settings</button></div></div>`;
+  const ddMore = `<div class="dd dd-more mm" id="dd-more" role="menu" aria-label="More pages">${MORE_GROUPS.map(([h, items]) => `<section><h6>${h}</h6>${items.map(moreLink).join('')}</section>`).join('')}${themeChoices()}<div class="mm-foot"><a role="menuitem" href="about.html">About</a><a role="menuitem" href="contact.html">Contact</a><a role="menuitem" href="pricing.html">Pricing</a><button type="button" role="menuitem" class="guest-only" data-open-settings>Settings</button></div></div>`;
   const nav = [
     ['globe', 'Globe', '/globe'],  // owner 28 Nov 2026: Globe opens the globe app
     ['news', 'News', 'news.html', `<div class="dd dd-news" id="dd-news">${InvNewsMenu.html('nn-desktop')}</div>`],
@@ -287,7 +287,8 @@
   // animated switch: the new theme spreads in a circle from the button that was pressed (View Transitions; GPU-composited, smooth on
   // phones). Browsers without it, and reduced motion, switch instantly.
   const switchTheme = (t, from) => {
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return setTheme(t);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setTheme(t);
+    if (!document.startViewTransition) { const h = document.documentElement; h.classList.add('theme-fade'); setTheme(t); setTimeout(() => h.classList.remove('theme-fade'), 450); return; }  // older iPhones: soft colour fade instead of an instant switch
     const r = from?.getBoundingClientRect(), x = r ? r.left + r.width / 2 : innerWidth - 40, y = r ? r.top + r.height / 2 : 30;
     const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     const vt = document.startViewTransition(() => setTheme(t));
