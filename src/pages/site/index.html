@@ -321,7 +321,7 @@ body[data-page=home] .hdr .hdr-login{border-radius:999px!important;border-color:
     <div class="hn-modes" role="group" aria-label="Globe mode"><button type="button" data-globe-mode="news" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg><span>News</span></button><button type="button" data-globe-mode="markets" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 7v12M18 3v14"/><rect x="4.5" y="8" width="3" height="7" rx=".6"/><rect x="10.5" y="10" width="3" height="5" rx=".6"/><rect x="16.5" y="6" width="3" height="7" rx=".6"/></svg><span>Markets</span></button><button type="button" class="hn-proj" data-globe-mode="projects" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3M3 21h8M7 5h13M7 3l3 2M17 5v5"/><path d="M15.5 10h3v2.5h-3z"/></svg><span>Projects</span></button></div>
     <a class="hn-explore" href="/globe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span>Tap to explore</span></a>
     <div class="hn-tsl"><span>Top stories now</span><a href="news.html">All news →</a></div>
-    <div class="hn-tick"><div class="hn" id="hnTick"></div></div>
+    <div class="hn-tick"><div class="hn" id="hnTick"></div><a class="hn-go" href="/globe" aria-label="Open the globe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span>Open globe</span></a></div>
     <a class="hn-open" href="/globe" aria-label="Open the globe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><span class="t">Open globe</span></a>
   </div>
 </section>
@@ -540,4 +540,17 @@ body .hn-hero .hn-ctl .hn-pill.hn-lb{display:flex;align-items:center;gap:14px;mi
 @media(max-width:900px){body .hn-hero .hn-ctl .hn-explore{height:48px!important;border-radius:12px!important;border:1px solid rgba(255,255,255,.09)!important;background:rgba(14,14,16,.82)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;font:600 14px Inter,sans-serif!important;color:#ededef!important;gap:10px!important}
  body .hn-hero .hn-ctl .hn-explore svg{width:18px!important;height:18px!important;stroke:#ededef!important}
  :root[data-theme="light"] body .hn-hero .hn-ctl .hn-explore{background:#fff!important;border-color:rgba(10,10,11,.1)!important;color:#0a0a0b!important}:root[data-theme="light"] body .hn-hero .hn-ctl .hn-explore svg{stroke:#0a0a0b!important}}
+</style>
+<style id="hn-bar-b">/* Top stories + globe button merged into one bar, option B (owner 28 Nov 2026, PC and phone) */
+html body[data-page=home] .hn-hero .hn-ctl .hn-open,html body[data-page=home] .hn-hero .hn-ctl .hn-explore{display:none!important}
+html body[data-page=home] .hn-hero .hn-ctl div.hn-tick{display:flex!important;align-items:stretch;height:48px!important;box-sizing:border-box;border:1px solid rgba(255,255,255,.09)!important;border-radius:12px!important;background:rgba(14,14,16,.82)!important;overflow:hidden!important;padding:0!important}
+html body[data-page=home] .hn-hero .hn-ctl #hnTick{flex:1;min-width:0;height:100%}
+html body[data-page=home] .hn-hero .hn-ctl .hn-pill.hn-lb{height:100%!important;min-height:0!important;border:0!important;border-radius:0!important;background:transparent!important;padding:0 14px 0 8px!important}
+.hn-lb .hn-lk{display:none!important}
+.hn-go{flex:none;display:inline-flex;align-items:center;gap:9px;padding:0 18px;border-left:1px solid rgba(255,255,255,.09);color:#ededef;font:600 14px Inter,sans-serif;text-decoration:none;transition:background .2s}
+.hn-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hn-go:hover,html body[data-page=home] .hn-hero .hn-ctl .hn-pill.hn-lb:hover{background:rgba(255,255,255,.03)!important}
+@media(max-width:600px){.hn-go span{display:none}.hn-go{padding:0 15px}}
+:root[data-theme="light"] html body[data-page=home] .hn-hero .hn-ctl .hn-tick,:root[data-theme="light"] body .hn-hero .hn-ctl div.hn-tick{background:#fff;border-color:rgba(10,10,11,.1)}
+:root[data-theme="light"] .hn-go{color:#0a0a0b;border-left-color:rgba(10,10,11,.1)}
 </style>
