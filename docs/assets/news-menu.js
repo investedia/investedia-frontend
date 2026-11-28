@@ -116,7 +116,7 @@ window.InvNewsMenu = (() => {
     const params=new URL(href,location.href).searchParams,picked=stories.filter(st=>{try{return matches(st,params,[]);}catch(e){return false;}}).slice(0,3);
     box.querySelector('h6').textContent='Latest in '+label;
     const list=box.querySelector('.nn-lt-list');
-    list.innerHTML=(picked.length?picked.map(st=>`<a class="nn-lt" href="story?id=${encodeURIComponent(st.id)}"><b>${esc(st.headline)}</b><small>${esc(st.source?.name||'')}${st.source?.name?' · ':''}${ago(st.published_at)}</small></a>`).join(''):'<p class="nn-lt-none">No fresh stories here right now.</p>')+`<a class="nn-lt-all" href="${esc(href)}">All ${esc(label)} news <span aria-hidden="true">→</span></a>`;
+    list.innerHTML=(picked.length?picked.map(st=>`<a class="nn-lt" href="story?id=${encodeURIComponent(st.id)}"><b>${esc(st.headline)}</b><small>${esc(st.source?.name||'')}${st.source?.name?' · ':''}${ago(st.published_at)}</small></a>`).join(''):'<p class="nn-lt-none">No new articles here right now.</p>')+`<a class="nn-lt-all" href="${esc(href)}">All ${esc(label)} news <span aria-hidden="true">→</span></a>`;
     list.classList.remove('nn-in');void list.offsetWidth;list.classList.add('nn-in');
   }
   let ltT;
