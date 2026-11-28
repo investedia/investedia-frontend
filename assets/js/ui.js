@@ -112,7 +112,9 @@
 
   // ---------- brand ----------
   const mark = `<svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#000"/><path d="M0 31 11 24.5l7 4.5 10-10 12 6.5V40H0z" fill="#1e1e21"/><path d="M0 28 11 21.5l7 4.5 10-10 12 6.5" fill="none" stroke="#FF7A1A" stroke-width="4"/></svg>`;
-  const brand = `<a class="brand notranslate" translate="no" href="index.html" aria-label="Investedia home"><b>Invested<span class="i">i</span>a</b><img class="mark mark-d" src="/assets/img/investedia-mark-dark.png" alt="" width="30" height="19" decoding="async"><img class="mark mark-l" src="/assets/img/investedia-mark-light.png" alt="" width="30" height="19" decoding="async"></a>`;  // owner 28 Nov 2026: chart mark replaces the wordmark in the scrolled island
+  const wl = [...'Invested'].map((c, k) => `<span class="wl" style="--k:${k}">${c}</span>`).join('') + '<span class="wl wi" style="--k:8">ı</span><span class="wl" style="--k:9">a</span>';
+  /* owner 28 Nov 2026 (logo animation 1, "the dot leads"): on scroll the letters glide into the i, its orange dot arcs to the chart mark and the line draws itself; reversed on the way back. Vector (SVG) so it stays sharp; transforms/opacity only so it stays smooth. */
+  const brand = `<a class="brand notranslate" translate="no" href="index.html" aria-label="Investedia home"><b class="wm" aria-hidden="true">${wl}</b><span class="bdot" aria-hidden="true"><i></i></span><svg class="bmk" viewBox="100 280 860 460" aria-hidden="true"><polyline points="138,688 343,540 505,644 735,414" pathLength="1"/></svg></a>`;
 
   // ---------- header ----------
   // Mega-menu content per market category: link columns + popular assets
@@ -299,7 +301,32 @@
   setTheme(th); window.setInvTheme = setTheme; window.switchInvTheme = switchTheme;
   document.addEventListener('click',e=>{const al=e.target.closest('[data-open-alerts]');if(al){e.preventDefault();document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));document.querySelector('.drawer.open')&&document.querySelector('.menu-toggle')?.click();setTimeout(()=>document.getElementById('notif-btn')?.click(),60);return;}const choice=e.target.closest('[data-theme-choice]');if(choice)switchTheme(choice.dataset.themeChoice,choice);const settings=e.target.closest('[data-open-settings]');if(settings){closeAll();hdr.querySelector('#acct-dd').classList.remove('open');hdr.querySelector('#hdr-avatar').setAttribute('aria-expanded','false');if(drawer.classList.contains('open'))closeDrawer();window.InvPrefs?.openSettings(settings.closest('.drawer')?mt:settings.closest('#acct-dd')?hdr.querySelector('#hdr-avatar'):settings.classList.contains('hdr-settings')?settings:hdr.querySelector('[data-dd=dd-more]'));}});
 
-  const onScrollHdr = () => hdr.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
+  // logo morph: measure where the i-dot sits and where the mark's dot will be, once per layout
+  const morph = () => { const b = hdr.querySelector('.brand'), wi = b && b.querySelector('.wi'), bd = b && b.querySelector('.bdot'), mk = b && b.querySelector('.bmk'); if (!wi || hdr.classList.contains('scrolled')) return;
+    const B = b.getBoundingClientRect(), I = wi.getBoundingClientRect(), fs = parseFloat(getComputedStyle(wi).fontSize), d = Math.max(4, fs * .2);
+    const x0 = I.left - B.left + I.width / 2, y0 = I.top - B.top + fs * .2;
+    b.querySelectorAll('.wl').forEach(l => l.style.setProperty('--d', (-l.offsetLeft * .85) + 'px'));  // letters glide left, towards where the mark appears
+    const mw = 30, mh = mw * 460 / 860, mx = 3, my = (B.height - mh) / 2, tx = mx + mw * 750 / 860, ty = my + mh * 40 / 460, ts = (mw * 166 / 860) / d;
+    Object.assign(bd.style, { left: (x0 - d / 2) + 'px', top: (y0 - d / 2) + 'px', width: d + 'px', height: d + 'px' });
+    bd.style.setProperty('--tx', (tx - x0) + 'px'); bd.style.setProperty('--ty', (ty - y0) + 'px'); bd.style.setProperty('--ts', ts.toFixed(3));
+    Object.assign(mk.style, { left: mx + 'px', top: my + 'px', width: mw + 'px', height: mh + 'px' }); b.style.setProperty('--bw', b.offsetWidth + 'px'); b.classList.add('morph-ready'); };
+  requestAnimationFrame(morph); document.fonts && document.fonts.ready.then(morph); addEventListener('resize', () => { if (!hdr.classList.contains('scrolled')) morph(); }, { passive: true });
+  /* owner 28 Nov 2026 (option B): once the page scrolls, the logo, the nav pill and the account pill glide into the island in 0.7 s (FLIP:
+     measure, switch, animate from the old place), the island grows out of the nav pill, and the logo morphs. Same glide back at the top. */
+  const GLIDE = { duration: 700, easing: 'cubic-bezier(.65,0,.25,1)' };
+  const setScrolled = on => {
+    const wrap = hdr.querySelector('.wrap'), els = [hdr.querySelector('.brand'), hdr.querySelector('.wrap>.nav'), hdr.querySelector('.hdr-tools')].filter(Boolean);
+    if (innerWidth < 761 || !wrap || matchMedia('(prefers-reduced-motion: reduce)').matches) { hdr.classList.toggle('scrolled', on); return; }
+    const before = els.map(e => e.getBoundingClientRect()), nav = els[1] && els[1].getBoundingClientRect();
+    els.forEach(e => e.getAnimations().forEach(a => a.cancel())); wrap.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    hdr.classList.toggle('scrolled', on);
+    els.forEach((e, i) => { const b = e.getBoundingClientRect(), end = getComputedStyle(e).transform, base = end === 'none' ? '' : ' ' + end;
+      const dx = before[i].left - b.left, dy = before[i].top - b.top; if (Math.abs(dx) + Math.abs(dy) < .5) return;
+      e.animate([{ transform: `translate(${dx}px,${dy}px)${base}` }, { transform: end === 'none' ? 'none' : end }], GLIDE); });
+    if (on && nav) { const W = wrap.getBoundingClientRect(), n2 = els[1].getBoundingClientRect(), L = Math.max(0, n2.left - W.left), R = Math.max(0, W.right - n2.right);
+      wrap.animate([{ clipPath: `inset(0 ${R}px 0 ${L}px round 999px)`, opacity: .5 }, { clipPath: 'inset(0 0 0 0 round 999px)', opacity: 1 }], { ...GLIDE, pseudoElement: '::before' }); }  // only the island background grows; the pieces stay visible
+  };
+  const onScrollHdr = () => { const on = scrollY > 8; if (on === hdr.classList.contains('scrolled')) return; if (on) morph(); setScrolled(on); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
   document.addEventListener('DOMContentLoaded', () => { const m = document.querySelector('main'); if (m) { m.id = m.id || 'main'; if (!('onpagereveal' in window)) m.classList.add('enter'); } });
   // Prefetch internal pages on hover or touch so clicks open instantly
   const fetched = new Set();
