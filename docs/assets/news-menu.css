@@ -44,3 +44,59 @@
 @media(prefers-reduced-motion:reduce){.nn-pill,.nn-content{transition:none}}
 @media(max-width:1140px){.nn-pill{right:8px}.drawer .nn-content{min-height:0}.drawer .nn-q{font-size:16px}}
 .nn-q:focus-visible{outline:2px solid rgba(255,122,26,.45);outline-offset:1px}
+
+/* ===== News menu option B (owner 28 Nov 2026): Vercel/Linear/Apple feel ===== */
+.dd-news:has(.nn-b){left:-300px;transform-origin:top center;width:880px;padding:8px;border-radius:18px}
+.nn-b{grid-template-columns:132px minmax(0,1fr) 300px;gap:0}
+.nn-b .nn-categories{gap:2px;padding:8px;border-right:1px solid var(--line)}
+.nn-b .nn-pill{display:none}
+.nn-b .nn-categories button{min-height:36px;padding:8px 12px;border-radius:9px;font-size:13px;font-weight:500;color:var(--fg-2);transition:background .15s,color .15s}
+.nn-b .nn-categories button:hover{color:var(--fg)}
+.nn-b .nn-categories button[aria-pressed=true],:root[data-theme=light] .nn-b .nn-categories button[aria-pressed=true]{background:var(--bg-3,rgba(255,255,255,.06));color:var(--fg)}
+.nn-b .nn-content{padding:8px 10px;min-width:0}
+.nn-b .nn-search{margin-bottom:6px}
+.nn-b .nn-items{grid-template-columns:1fr;gap:1px}
+.nn-b .nn-item{min-height:44px;padding:6px 10px;border-radius:10px;font-size:13.5px;font-weight:500;position:relative;transition:background .15s}
+.nn-b .nn-item .nn-icon:not(.nn-cluster){width:30px;height:30px}
+.nn-b .nn-item:hover,.nn-b .nn-item.nn-cur{background:var(--bg-3,rgba(255,255,255,.05))}
+.nn-b .nn-default .nn-item::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border-right:1.6px solid var(--fg-3);border-top:1.6px solid var(--fg-3);transform:translateY(-50%) rotate(45deg);opacity:0;transition:opacity .15s,right .15s}
+.nn-b .nn-default .nn-item.nn-cur::after{opacity:1;right:10px}
+.nn-b .nn-foot{display:none}
+.nn-latest{border-left:1px solid var(--line);padding:14px 16px 12px;background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 70%);border-radius:0 12px 12px 0;display:flex;flex-direction:column;min-width:0}
+.nn-latest h6{margin:0 0 6px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nn-lt-list{display:flex;flex-direction:column;flex:1}
+.nn-lt-list.nn-in>*{animation:nnUp .32s cubic-bezier(.22,.61,.36,1) both}.nn-lt-list.nn-in>:nth-child(2){animation-delay:.04s}.nn-lt-list.nn-in>:nth-child(3){animation-delay:.08s}.nn-lt-list.nn-in>:nth-child(4){animation-delay:.12s}
+@keyframes nnUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.nn-lt{display:block;padding:10px 0;border-bottom:1px solid var(--line-soft,var(--line));color:var(--fg)}
+.nn-lt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;font-weight:500;line-height:1.4;letter-spacing:-.005em}
+.nn-lt:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--fg-3)}
+.nn-lt small{display:block;margin-top:4px;font-size:11.5px;color:var(--fg-3)}
+.nn-lt-none{font-size:13px;color:var(--fg-3);padding:10px 0}
+.nn-lt-all{margin-top:auto;padding-top:12px;font-size:13px;font-weight:500;color:#ff9a4d}.nn-lt-all span{display:inline-block;transition:transform .15s}.nn-lt-all:hover span{transform:translateX(3px)}
+:root[data-theme=light] .nn-lt-all{color:#b04a00}
+.nn-sk{height:44px;margin:8px 0;border-radius:8px;background:linear-gradient(90deg,var(--bg-2) 0%,var(--bg-3,#222) 50%,var(--bg-2) 100%);background-size:200% 100%;animation:nnSk 1.2s linear infinite}
+@keyframes nnSk{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.nn-lt-list.nn-in>*,.nn-sk{animation:none}}
+
+/* Phone option B: News is its own screen that slides in */
+.ns-open{display:flex;align-items:center;justify-content:space-between}
+.ns-open svg{width:16px;height:16px;transform:rotate(-90deg);color:var(--fg-3)}
+.ns{position:fixed;inset:0;z-index:5;background:var(--bg);transform:translateX(100%);transition:transform .42s cubic-bezier(.32,.72,0,1);display:flex;flex-direction:column;visibility:hidden}
+.ns.on{transform:none;visibility:visible}
+.ns:not(.on){transition:transform .38s cubic-bezier(.32,.72,0,1),visibility 0s linear .38s}
+.ns-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(86px + env(safe-area-inset-top)) 12px 6px}
+.ns-top b{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.ns-back{justify-self:start;display:flex;align-items:center;gap:2px;border:0;background:none;color:#ff9a4d;font:500 16px Inter,sans-serif;min-height:44px;padding:0 6px 0 0;cursor:pointer}
+.ns-back svg{width:22px;height:22px}
+:root[data-theme=light] .ns-back{color:#b04a00}
+.ns-body{overflow-y:auto;padding:6px 16px 40px;-webkit-overflow-scrolling:touch}
+.ns-body h6{margin:22px 4px 8px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--fg-3)}
+.ns-group{background:var(--bg-2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ns-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;font-size:16px;font-weight:500;color:var(--fg);position:relative}
+.ns-row+.ns-row::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:1px solid var(--line)}
+.ns-row:active{background:var(--bg-3,rgba(255,255,255,.06))}
+.ns-row>span:not(.nn-icon){flex:1}
+.ns-row .nn-icon:not(.nn-cluster){width:32px;height:32px}
+.ns-chev{width:18px;height:18px;color:var(--fg-3)}
+.ns-note{margin:22px 4px 0;font-size:12px;color:var(--fg-3)}
+@media (prefers-reduced-motion:reduce){.ns,.ns:not(.on){transition:none}}
