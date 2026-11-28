@@ -153,3 +153,7 @@ body[data-page=home] .hdr{background:transparent!important}
  .hdr.scrolled .wrap::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:999px;background:#121215;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 28px -14px rgba(0,0,0,.9)}
  :root[data-theme=light] .hdr.scrolled .wrap::before{background:#fff;border-color:rgba(10,10,11,.1);box-shadow:0 10px 28px -16px rgba(0,0,0,.25)}
 }
+
+/* Logo vertically centred in the header (owner 28 Nov 2026: the wordmark sat high on phones) */
+.hdr .brand{display:inline-flex!important;align-items:center!important;align-self:center}
+.hdr .brand .wm{line-height:1!important;align-items:center;margin:0!important}
