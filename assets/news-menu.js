@@ -35,14 +35,14 @@ window.InvNewsMenu = (() => {
     ? InvSectors.list.slice(0, 6).map(x => `<a class="nn-item" href="news.html?sector=${encodeURIComponent(x.slug)}"><span class="nn-icon nn-sec">${InvSectors.icon(x.name)}</span><span>${x.name}</span></a>`).join('')
     : items[group].map(([label,key,param,value])=>`<a class="nn-item" href="news.html?${param}=${encodeURIComponent(value)}">${mark(key)}<span>${label}</span></a>`).join('');
   const content = (group, id = 'nn') => `<div class="nn-search"><span class="nn-si">${searchIcon}</span><input class="nn-q" type="search" placeholder="${PH[group]}" aria-label="${PH[group]}" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="${id}-res" data-group="${group}"></div><div class="nn-default"><div class="nn-items">${defaultItems(group)}</div></div><div class="nn-results" id="${id}-res" role="listbox" aria-label="Results" hidden></div>`;
-  function html(id,initial='Assets'){return `<div class="nn-menu" data-news-menu><div class="nn-categories" role="group" aria-label="News filters" style="--i:${Math.max(0,Object.keys(items).indexOf(initial))}"><span class="nn-pill" aria-hidden="true"></span>${Object.keys(items).map(g=>`<button type="button" data-news-group="${g}" aria-pressed="${g===initial}" aria-controls="${id}">${g}</button>`).join('')}</div><div class="nn-content" id="${id}" data-group="${initial}">${content(initial, id)}</div><div class="nn-foot"><span>Browse financial news</span><a href="news.html">All news →</a></div></div>`;}
+  function html(id,initial='Assets'){const desk=id==='nn-desktop';return `<div class="nn-menu${desk?' nn-b':''}" data-news-menu><div class="nn-categories" role="group" aria-label="News filters" style="--i:${Math.max(0,Object.keys(items).indexOf(initial))}"><span class="nn-pill" aria-hidden="true"></span>${Object.keys(items).map(g=>`<button type="button" data-news-group="${g}" aria-pressed="${g===initial}" aria-controls="${id}">${g}</button>`).join('')}</div><div class="nn-content" id="${id}" data-group="${initial}">${content(initial, id)}</div>${desk?'<aside class="nn-latest" aria-live="polite"><h6>Latest</h6><div class="nn-lt-list"><div class="nn-sk"></div><div class="nn-sk"></div><div class="nn-sk"></div></div></aside>':''}<div class="nn-foot"><span>Browse financial news</span><a href="news.html">All news →</a></div></div>`;}
   const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   function show(root, group) {
     const cats = root.querySelector('.nn-categories'), box = root.querySelector('.nn-content'), btns = [...root.querySelectorAll('[data-news-group]')];
     btns.forEach(t => t.setAttribute('aria-pressed', String(t.dataset.newsGroup === group)));
     cats.style.setProperty('--i', btns.findIndex(t => t.dataset.newsGroup === group));
     if (box.dataset.group === group) return;
-    const swap = () => { box.innerHTML = content(group, box.id); box.dataset.group = group; box.classList.remove('nn-out'); };
+    const swap = () => { box.innerHTML = content(group, box.id); box.dataset.group = group; box.classList.remove('nn-out'); if (root.classList.contains('nn-b')) firstLatest(root); };
     if (reduce()) return swap();
     box.classList.add('nn-out'); clearTimeout(box._t); box._t = setTimeout(swap, 110);
   }
@@ -103,5 +103,31 @@ window.InvNewsMenu = (() => {
     if(sector){const SX=window.InvSectors&&InvSectors.list.find(x=>x.slug===sector);if(SX){if(!SX.re.test(text))return false;}else{const names={technology:['Technology','Communication'],energy:['Energy','Utilities'],financials:['Finance'],healthcare:['Healthcare'],consumer:['Consumer'],industrials:['Industrials']};const words={technology:/\b(technology|software|semiconductor|chips?|artificial intelligence)\b/,energy:/\b(oil|gas|energy|petroleum|power)\b/,financials:/\b(banks?|banking|insurers?|financial services)\b/,healthcare:/\b(healthcare|pharma|medical|drug|biotech)\b/,consumer:/\b(retail|consumer|brands|supermarket)\b/,industrials:/\b(manufactur|industrial|aerospace|transport|aviation)/};if(!known.some(a=>(names[sector]||[]).includes(a.g))&&!words[sector]?.test(text))return false;}}
     return true;
   }
-  return {html,matches};
+
+  // Option B (owner 28 Nov 2026): live headlines for the hovered filter, beside the list (PC only).
+  let LIVE=null;
+  const live=()=>LIVE||(LIVE=fetch('assets/globe/news-live.json').then(r=>r.json()).then(d=>{const a=Array.isArray(d)?d:(d.stories||d.items||Object.values(d).find(Array.isArray)||[]);return a.filter(x=>x&&x.id&&x.headline).sort((x,y)=>String(y.published_at).localeCompare(String(x.published_at)));}).catch(()=>[]));
+  const ago=t=>{const m=Math.max(1,Math.round((Date.now()-Date.parse(t))/6e4));return m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago';};
+  async function paintLatest(root,item){
+    const box=root&&root.querySelector('.nn-latest');if(!box||!item)return;
+    const href=item.getAttribute('href')||'news.html',label=(item.querySelector('span:not(.nn-icon):not(.nn-mini)')||item).textContent.trim();
+    if(box.dataset.for===href)return;box.dataset.for=href;
+    const stories=await live();if(box.dataset.for!==href)return;
+    const params=new URL(href,location.href).searchParams,picked=stories.filter(st=>{try{return matches(st,params,[]);}catch(e){return false;}}).slice(0,3);
+    box.querySelector('h6').textContent='Latest in '+label;
+    const list=box.querySelector('.nn-lt-list');
+    list.innerHTML=(picked.length?picked.map(st=>`<a class="nn-lt" href="story?id=${encodeURIComponent(st.id)}"><b>${esc(st.headline)}</b><small>${esc(st.source?.name||'')}${st.source?.name?' · ':''}${ago(st.published_at)}</small></a>`).join(''):'<p class="nn-lt-none">No fresh stories here right now.</p>')+`<a class="nn-lt-all" href="${esc(href)}">All ${esc(label)} news <span aria-hidden="true">→</span></a>`;
+    list.classList.remove('nn-in');void list.offsetWidth;list.classList.add('nn-in');
+  }
+  let ltT;
+  document.addEventListener('mouseover',e=>{const it=e.target.closest('.nn-b .nn-default .nn-item');if(!it)return;clearTimeout(ltT);ltT=setTimeout(()=>{it.closest('.nn-items').querySelectorAll('.nn-item').forEach(x=>x.classList.toggle('nn-cur',x===it));paintLatest(it.closest('[data-news-menu]'),it);},70);});
+  document.addEventListener('focusin',e=>{const it=e.target.closest('.nn-b .nn-default .nn-item');if(it)paintLatest(it.closest('[data-news-menu]'),it);});
+  const firstLatest=root=>{const f=root&&root.querySelector('.nn-default .nn-item');if(f){root.querySelectorAll('.nn-item').forEach(x=>x.classList.toggle('nn-cur',x===f));paintLatest(root,f);}};
+  document.addEventListener('mouseover',e=>{const n=e.target.closest('[data-dd="dd-news"],.dd-news');if(n){const r=document.querySelector('.nn-b');if(r&&!r.querySelector('.nn-latest').dataset.for)firstLatest(r);}});
+
+  // Phone option B: News opens its own screen that slides in (iOS style).
+  function screen(){const row=(href,m,label)=>`<a class="ns-row" href="${href}">${m}<span>${label}</span><svg class="ns-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>`;
+    return `<div class="ns" id="nn-screen" role="dialog" aria-label="News" aria-hidden="true"><div class="ns-top"><button type="button" class="ns-back" data-ns-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Menu</button><b>News</b><span></span></div><div class="ns-body"><div class="ns-group">${row('news.html',`<span class="nn-icon" aria-hidden="true">${svg('bond')}</span>`,'All news')}</div>${Object.keys(items).map(g=>`<h6>${g}</h6><div class="ns-group">${(g==='Sectors'&&window.InvSectors?InvSectors.list.slice(0,6).map(x=>row('news.html?sector='+encodeURIComponent(x.slug),`<span class="nn-icon nn-sec">${InvSectors.icon(x.name)}</span>`,x.name)):items[g].map(([l,k,p,v])=>row(`news.html?${p}=${encodeURIComponent(v)}`,mark(k),l))).join('')}</div>`).join('')}<p class="ns-note">Not investment advice.</p></div></div>`;}
+  document.addEventListener('click',e=>{const o=e.target.closest('[data-ns-open]'),b=e.target.closest('[data-ns-back]'),sc=document.getElementById('nn-screen');if(!sc)return;if(o){e.preventDefault();sc.classList.add('on');sc.setAttribute('aria-hidden','false');setTimeout(()=>sc.querySelector('.ns-back').focus(),300);}if(b){sc.classList.remove('on');sc.setAttribute('aria-hidden','true');document.querySelector('[data-ns-open]')?.focus();}});
+  return {html,matches,screen};
 })();
