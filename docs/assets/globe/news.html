@@ -1954,7 +1954,7 @@ function setZ(z, x, y, anchor) {
   fly = null;
   const g = Number.isFinite(x) && Number.isFinite(y) ? (anchor || inv(x, y)) : null;
   zoomAnchor = g ? { phi: g[1] * rad, lam: g[0] * rad, x, y } : null;
-  Zt = Math.max(1, Math.min(ZMAX, z));
+  Zt = Math.max(HOME_ROUND ? .6 : 1, Math.min(ZMAX, z));  /* owner 28 Nov 2026: homepage globe can zoom out further (0.6x), PC and phone */
   if (reduce) { Z = Zt; R = R0 * Z; keepZoomAnchor(); zoomAnchor = null; }
 }
 

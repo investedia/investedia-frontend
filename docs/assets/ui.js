@@ -306,7 +306,7 @@
   // logo morph: measure where the i-dot sits and where the mark's dot will be, once per layout
   const morph = () => { const b = hdr.querySelector('.brand'), wi = b && b.querySelector('.wi'), bd = b && b.querySelector('.bdot'), mk = b && b.querySelector('.bmk'); if (!wi || hdr.classList.contains('scrolled')) return;
     const B = b.getBoundingClientRect(), I = wi.getBoundingClientRect(), fs = parseFloat(getComputedStyle(wi).fontSize), d = Math.max(4, fs * .2);
-    const x0 = wi.offsetLeft + wi.offsetWidth / 2, y0 = (() => { const pr = document.createElement('span'); pr.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; wi.appendChild(pr); const base = wi.offsetTop + pr.offsetTop; pr.remove();
+    const x0 = (() => { const cx = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(wi); cx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const m = cx.measureText('\u0131'), L = m.actualBoundingBoxLeft, Rr = m.actualBoundingBoxRight; return wi.offsetLeft + (Number.isFinite(L) && Rr > 0 ? (Rr - L) / 2 : wi.offsetWidth / 2); })(),  /* owner 28 Nov 2026: centre the dot on the i's stem (ink), not on the letter box */ y0 = (() => { const pr = document.createElement('span'); pr.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; wi.appendChild(pr); const base = wi.offsetTop + pr.offsetTop; pr.remove();
       const cx = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(wi); cx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const xh = cx.measureText('\u0131').actualBoundingBoxAscent || fs * .55;
       return base - xh - fs * .13 - d / 2; })();  /* owner 28 Nov 2026: dot sat on the i; now placed where Inter's own i-dot is (baseline minus the real i height) */  // layout positions (not screen boxes): immune to animations, zoom and late fonts
     b.querySelectorAll('.wl').forEach(l => l.style.setProperty('--d', (-l.offsetLeft * .85) + 'px'));  // letters glide left, towards where the mark appears
@@ -331,7 +331,7 @@
     if (on && nav) { const W = wrap.getBoundingClientRect(), n2 = els[1].getBoundingClientRect(), L = Math.max(0, n2.left - W.left), R = Math.max(0, W.right - n2.right);
       wrap.animate([{ clipPath: `inset(0 ${R}px 0 ${L}px round 999px)`, opacity: .5 }, { clipPath: 'inset(0 0 0 0 round 999px)', opacity: 1 }], { ...GLIDE, pseudoElement: '::before' }); }  // only the island background grows; the pieces stay visible
   };
-  const onScrollHdr = () => { const on = scrollY > 8; if (on === hdr.classList.contains('scrolled')) return; if (on) morph(); setScrolled(on); if (!on) setTimeout(morph, 530); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
+  const onScrollHdr = () => { const on = scrollY > 0; if (on === hdr.classList.contains('scrolled')) return; setScrolled(on);  /* owner 28 Nov 2026: animate on the very first scroll movement; the morph is measured in advance, nothing is measured mid-scroll */ if (!on) setTimeout(morph, 530); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
   document.addEventListener('DOMContentLoaded', () => { const m = document.querySelector('main'); if (m) { m.id = m.id || 'main'; if (!('onpagereveal' in window)) m.classList.add('enter'); } });
   // Prefetch internal pages on hover or touch so clicks open instantly
   const fetched = new Set();
