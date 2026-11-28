@@ -304,13 +304,14 @@
   // logo morph: measure where the i-dot sits and where the mark's dot will be, once per layout
   const morph = () => { const b = hdr.querySelector('.brand'), wi = b && b.querySelector('.wi'), bd = b && b.querySelector('.bdot'), mk = b && b.querySelector('.bmk'); if (!wi || hdr.classList.contains('scrolled')) return;
     const B = b.getBoundingClientRect(), I = wi.getBoundingClientRect(), fs = parseFloat(getComputedStyle(wi).fontSize), d = Math.max(4, fs * .2);
-    const x0 = I.left - B.left + I.width / 2, y0 = I.top - B.top + fs * .2;
+    const x0 = wi.offsetLeft + wi.offsetWidth / 2, y0 = wi.offsetTop + fs * .2;  // layout positions (not screen boxes): immune to animations, zoom and late fonts
     b.querySelectorAll('.wl').forEach(l => l.style.setProperty('--d', (-l.offsetLeft * .85) + 'px'));  // letters glide left, towards where the mark appears
-    const mw = 30, mh = mw * 460 / 860, mx = 3, my = (B.height - mh) / 2, tx = mx + mw * 750 / 860, ty = my + mh * 40 / 460, ts = (mw * 166 / 860) / d;
+    const mw = 30, mh = mw * 460 / 860, mx = 3, my = (b.offsetHeight - mh) / 2, tx = mx + mw * 750 / 860, ty = my + mh * 40 / 460, ts = (mw * 166 / 860) / d;
     Object.assign(bd.style, { left: (x0 - d / 2) + 'px', top: (y0 - d / 2) + 'px', width: d + 'px', height: d + 'px' });
     bd.style.setProperty('--tx', (tx - x0) + 'px'); bd.style.setProperty('--ty', (ty - y0) + 'px'); bd.style.setProperty('--ts', ts.toFixed(3));
     Object.assign(mk.style, { left: mx + 'px', top: my + 'px', width: mw + 'px', height: mh + 'px' }); b.style.setProperty('--bw', b.offsetWidth + 'px'); b.classList.add('morph-ready'); };
-  requestAnimationFrame(morph); document.fonts && document.fonts.ready.then(morph); addEventListener('resize', () => { if (!hdr.classList.contains('scrolled')) morph(); }, { passive: true });
+  requestAnimationFrame(morph); document.fonts && document.fonts.ready.then(morph); document.fonts && document.fonts.load && document.fonts.load('650 22px Inter').then(() => requestAnimationFrame(morph)).catch(() => {});
+  { const wm = hdr.querySelector('.brand .wm'); if (wm && window.ResizeObserver) new ResizeObserver(() => { if (!hdr.classList.contains('scrolled')) morph(); }).observe(wm); }  // re-measure when the font arrives (fixes the dot sitting over the e on phones) addEventListener('resize', () => { if (!hdr.classList.contains('scrolled')) morph(); }, { passive: true });
   /* owner 28 Nov 2026 (option B): once the page scrolls, the logo, the nav pill and the account pill glide into the island in 0.7 s (FLIP:
      measure, switch, animate from the old place), the island grows out of the nav pill, and the logo morphs. Same glide back at the top. */
   const GLIDE = { duration: 700, easing: 'cubic-bezier(.65,0,.25,1)' };
@@ -326,7 +327,7 @@
     if (on && nav) { const W = wrap.getBoundingClientRect(), n2 = els[1].getBoundingClientRect(), L = Math.max(0, n2.left - W.left), R = Math.max(0, W.right - n2.right);
       wrap.animate([{ clipPath: `inset(0 ${R}px 0 ${L}px round 999px)`, opacity: .5 }, { clipPath: 'inset(0 0 0 0 round 999px)', opacity: 1 }], { ...GLIDE, pseudoElement: '::before' }); }  // only the island background grows; the pieces stay visible
   };
-  const onScrollHdr = () => { const on = scrollY > 8; if (on === hdr.classList.contains('scrolled')) return; if (on) morph(); setScrolled(on); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
+  const onScrollHdr = () => { const on = scrollY > 8; if (on === hdr.classList.contains('scrolled')) return; if (on) morph(); setScrolled(on); if (!on) setTimeout(morph, 750); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
   document.addEventListener('DOMContentLoaded', () => { const m = document.querySelector('main'); if (m) { m.id = m.id || 'main'; if (!('onpagereveal' in window)) m.classList.add('enter'); } });
   // Prefetch internal pages on hover or touch so clicks open instantly
   const fetched = new Set();
