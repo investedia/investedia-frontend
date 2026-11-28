@@ -182,7 +182,7 @@
   const tools = TOOL_GROUPS.flatMap(g => g[1]);
   const PRO_CTA = false;
   const morePages = ['screener','calendar','calc','calculator','compare','converter','realestate','real-estate','about','contact','briefings','briefing','movers','projects','track-record','sources','watchlist'];
-  const themeChoices = () => `<div class="account-theme" role="group" aria-label="Theme"><span>Theme</span>${['light','dark','system'].map(t=>`<button type="button" role="menuitemradio" data-theme-choice="${t}" aria-checked="false">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`;
+  const themeChoices = () => `<div class="vt" role="radiogroup" aria-label="Theme">${[['system','<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'],['light','<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],['dark','<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>']].map(([t,d])=>`<button type="button" role="menuitemradio" data-theme-choice="${t}" aria-checked="false" aria-label="${t[0].toUpperCase()+t.slice(1)} theme" title="${t[0].toUpperCase()+t.slice(1)}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></button>`).join('')}</div>`;
   // More menu (owner 15 Nov 2026, option A): grouped by task, icon + one-line description per link.
   // owner 25 Nov 2026 (option C): two groups, no live-price tools; Learn moved to the header, Markets removed for now
   const MORE_GROUPS = [
@@ -192,7 +192,7 @@
   const moreLink = ([ic, t, d, u]) => u === '#alerts'
     ? `<button type="button" role="menuitem" class="mm-it" data-open-alerts><span class="mm-ic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></button>`
     : `<a role="menuitem" class="mm-it" href="${u}"><span class="mm-ic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></a>`;
-  const ddMore = `<div class="dd dd-more mm" id="dd-more" role="menu" aria-label="More pages">${MORE_GROUPS.map(([h, items]) => `<section><h6>${h}</h6>${items.map(moreLink).join('')}</section>`).join('')}${themeChoices()}<div class="mm-foot"><a role="menuitem" href="about.html">About</a><a role="menuitem" href="contact.html">Contact</a><a role="menuitem" href="pricing.html">Pricing</a><button type="button" role="menuitem" class="guest-only" data-open-settings>Settings</button></div></div>`;
+  const ddMore = `<div class="dd dd-more mm" id="dd-more" role="menu" aria-label="More pages">${MORE_GROUPS.map(([h, items]) => `<section><h6>${h}</h6>${items.map(moreLink).join('')}</section>`).join('')}<div class="mm-foot"><a role="menuitem" href="about.html">About</a><a role="menuitem" href="contact.html">Contact</a><a role="menuitem" href="pricing.html">Pricing</a><button type="button" role="menuitem" class="guest-only" data-open-settings>Settings</button>${themeChoices()}</div></div>`;
   const nav = [
     ['globe', 'Globe', '/globe'],  // owner 28 Nov 2026: Globe opens the globe app
     ['news', 'News', 'news.html', `<div class="dd dd-news" id="dd-news">${InvNewsMenu.html('nn-desktop')}</div>`],
