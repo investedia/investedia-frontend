@@ -115,7 +115,7 @@
   const wl = [...'Invested'].map((c, k) => `<span class="wl" style="--k:${k}">${c}</span>`).join('') + '<span class="wl wi" style="--k:8">ı</span><span class="wl" style="--k:9">a</span>';
   /* owner 28 Nov 2026 (logo animation 1, "the dot leads"): on scroll the letters glide into the i, its orange dot arcs to the chart mark and the line draws itself; reversed on the way back. Vector (SVG) so it stays sharp; transforms/opacity only so it stays smooth. */
   const brand = `<a class="brand notranslate" translate="no" href="index.html" aria-label="Investedia home"><b class="wm" aria-hidden="true">${wl}</b><span class="bdot" aria-hidden="true"><i></i></span><svg class="bmk" viewBox="100 280 860 460" aria-hidden="true"><polyline points="138,688 343,540 505,644 735,414" pathLength="1"/></svg></a>`;
-  const brandStatic = `<a class="brand brand-static notranslate" translate="no" href="index.html" aria-label="Investedia home"><b class="wm" aria-hidden="true">${wl}</b></a>`;  // footer + sign-in: plain wordmark with its orange dot, no scroll animation
+  const brandStatic = `<a class="brand brand-static notranslate" translate="no" href="index.html" aria-label="Investedia home"><b class="wm" aria-hidden="true">${wl}</b><span class="bdot" aria-hidden="true"><i></i></span></a>`;  // footer + sign-in: plain wordmark with its orange dot, no scroll animation
 
   // ---------- header ----------
   // Mega-menu content per market category: link columns + popular assets
@@ -195,10 +195,12 @@
   const MORE_GROUPS = [
     ['Trust', [['news', 'Sources', 'Where every article comes from', 'sources.html'], ['shield', 'Editorial policy', 'How articles are checked', 'editorial-policy.html'], ['sparkle', 'Get the app', 'Install on your phone', 'about.html#app']]],
   ];
+  const LANG_NAMES = [['en','English'],['fr','Français'],['nl','Nederlands'],['de','Deutsch'],['es','Español'],['it','Italiano'],['pt','Português']];
+  const langPicker = id => `<label class="lang-pick" data-i18n-skip data-native><span class="sr-only">Language</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><select id="${id}" data-lang-select aria-label="Language">${LANG_NAMES.map(([c, n]) => `<option value="${c}" lang="${c}">${n}</option>`).join('')}</select></label>`;
   const moreLink = ([ic, t, d, u]) => u === '#alerts'
     ? `<button type="button" role="menuitem" class="mm-it" data-open-alerts><span class="mm-ic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></button>`
     : `<a role="menuitem" class="mm-it" href="${u}"><span class="mm-ic">${icon(ic)}</span><span><b>${t}</b><small>${d}</small></span></a>`;
-  const ddMore = `<div class="dd dd-more mm" id="dd-more" role="menu" aria-label="More pages">${MORE_GROUPS.map(([h, items]) => `<section><h6>${h}</h6>${items.map(moreLink).join('')}</section>`).join('')}<div class="mm-foot"><a role="menuitem" href="about.html">About</a><a role="menuitem" href="contact.html">Contact</a><a role="menuitem" href="pricing.html">Pricing</a><button type="button" role="menuitem" class="guest-only" data-open-settings>Settings</button>${themeChoices()}</div></div>`;
+  const ddMore = `<div class="dd dd-more mm" id="dd-more" role="menu" aria-label="More pages">${MORE_GROUPS.map(([h, items]) => `<section><h6>${h}</h6>${items.map(moreLink).join('')}</section>`).join('')}<div class="mm-foot"><a role="menuitem" href="about.html">About</a><a role="menuitem" href="contact.html">Contact</a><a role="menuitem" href="pricing.html">Pricing</a><button type="button" role="menuitem" class="guest-only" data-open-settings>Settings</button>${langPicker('mm-lang')}${themeChoices()}</div></div>`;
   const ddExplore = `<div class="dd dd-more mm dd-explore" id="dd-explore" role="menu" aria-label="Explore">${EXPLORE_GROUPS.map(([h, items]) => `<section><h6>${h}</h6>${items.map(moreLink).join('')}</section>`).join('')}</div>`;
   const nav = [
     ['globe', 'Globe', '/globe'],  // owner 28 Nov 2026: Globe opens the globe app
@@ -311,11 +313,14 @@
   document.addEventListener('click',e=>{const al=e.target.closest('[data-open-alerts]');if(al){e.preventDefault();document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'));document.querySelector('.drawer.open')&&document.querySelector('.menu-toggle')?.click();setTimeout(()=>document.getElementById('notif-btn')?.click(),60);return;}const choice=e.target.closest('[data-theme-choice]');if(choice)switchTheme(choice.dataset.themeChoice,choice);const settings=e.target.closest('[data-open-settings]');if(settings){closeAll();hdr.querySelector('#acct-dd').classList.remove('open');hdr.querySelector('#hdr-avatar').setAttribute('aria-expanded','false');if(drawer.classList.contains('open'))closeDrawer();window.InvPrefs?.openSettings(settings.closest('.drawer')?mt:settings.closest('#acct-dd')?hdr.querySelector('#hdr-avatar'):settings.classList.contains('hdr-settings')?settings:hdr.querySelector('[data-dd=dd-more]'));}});
 
   // logo morph: measure where the i-dot sits and where the mark's dot will be, once per layout
+  /* owner 28 Nov 2026: one i-dot for every Investedia wordmark (header and footer): centred on the stem's ink, Inter's own 0.074em gap above it */
+  function idotPos(wi) { const fs = parseFloat(getComputedStyle(wi).fontSize), d = Math.max(4, fs * .2), cs = getComputedStyle(wi), cx = document.createElement('canvas').getContext('2d');
+    cx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const m = cx.measureText('\u0131'), xh = m.actualBoundingBoxAscent || fs * .55;
+    const host = wi.closest('.brand'), H = host.getBoundingClientRect(), W = wi.getBoundingClientRect();  // exact (sub-pixel) positions; offsetLeft/Top round to whole pixels
+    const pr = document.createElement('span'); pr.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; wi.appendChild(pr); const base = pr.getBoundingClientRect().top - H.top - host.clientTop; pr.remove();
+    return { d, x0: W.left - H.left - host.clientLeft + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, y0: base - xh - fs * .074 - d / 2 }; }
   const morph = () => { const b = hdr.querySelector('.brand'), wi = b && b.querySelector('.wi'), bd = b && b.querySelector('.bdot'), mk = b && b.querySelector('.bmk'); if (!wi || hdr.classList.contains('scrolled')) return;
-    const B = b.getBoundingClientRect(), I = wi.getBoundingClientRect(), fs = parseFloat(getComputedStyle(wi).fontSize), d = Math.max(4, fs * .2);
-    const x0 = wi.offsetLeft + wi.offsetWidth / 2, y0 = (() => { const pr = document.createElement('span'); pr.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline'; wi.appendChild(pr); const base = wi.offsetTop + pr.offsetTop; pr.remove();
-      const cx = document.createElement('canvas').getContext('2d'), cs = getComputedStyle(wi); cx.font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`; const xh = cx.measureText('\u0131').actualBoundingBoxAscent || fs * .55;
-      return base - xh - fs * .13 - d / 2; })();  /* owner 28 Nov 2026: dot sat on the i; now placed where Inter's own i-dot is (baseline minus the real i height) */  // layout positions (not screen boxes): immune to animations, zoom and late fonts
+    const { d, x0, y0 } = idotPos(wi);
     b.querySelectorAll('.wl').forEach(l => l.style.setProperty('--d', (-l.offsetLeft * .85) + 'px'));  // letters glide left, towards where the mark appears
     const mw = 30, mh = mw * 460 / 860, mx = 3, my = b.offsetHeight / 2 - mh * .428 /* centre the whole mark (dot + line) */, tx = mx + mw * 750 / 860, ty = my + mh * 40 / 460, ts = (mw * 166 / 860) / d;
     Object.assign(bd.style, { left: (x0 - d / 2) + 'px', top: (y0 - d / 2) + 'px', width: d + 'px', height: d + 'px' });
@@ -535,11 +540,18 @@
   // phones: footer sections fold into tap-to-open rows; wider screens: always open
   const ftrQ = matchMedia('(max-width: 760px)'), ftrFold = () => ftr.querySelectorAll('.ftr2-col').forEach(d => { d.open = !ftrQ.matches; });
   ftrFold(); ftrQ.addEventListener?.('change', ftrFold);
+  { const fb = ftr.querySelector('.brand-static'), place = () => { const wi = fb?.querySelector('.wi'), bd = fb?.querySelector('.bdot'); if (!wi || !bd || !wi.offsetParent) return; const { d, x0, y0 } = idotPos(wi);
+      Object.assign(bd.style, { left: (x0 - d / 2) + 'px', top: (y0 - d / 2) + 'px', width: d + 'px', height: d + 'px' }); fb.classList.add('dot-ready'); };
+    requestAnimationFrame(place); document.fonts?.ready.then(place); if (window.ResizeObserver && fb) new ResizeObserver(place).observe(fb.querySelector('.wm')); }
   ftr.querySelectorAll('.ftr2-col summary').forEach(sm => sm.addEventListener('click', e => { if (!ftrQ.matches) e.preventDefault(); }));  // wider screens: groups stay open
   // Native first-party translation (assets/locale.js + assets/locales/<lang>.json); no third-party script, no proxy.
   const ftrLang=ftr.querySelector('.ftr-lang');
-  ftrLang.innerHTML='<button type="button" class="btn btn-ghost">Language</button>';
-  ftrLang.querySelector('button').onclick=e=>{e.stopPropagation();window.scrollTo({top:0,behavior:'instant'});window.InvPrefs?.openSettings();};
+  ftrLang.innerHTML=langPicker('ftr-lang-sel');
+  // every language picker: switch in place, keep them all in sync, undo the choice if the pack fails to load
+  const syncLang = () => document.querySelectorAll('[data-lang-select]').forEach(x => { x.value = window.InvLocale?.language || 'en'; });
+  document.addEventListener('change', async e => { const sel = e.target.closest?.('[data-lang-select]'); if (!sel) return; const want = sel.value;
+    try { await window.InvLocale.setLanguage(want); try { const k = 'inv-prefs', p = JSON.parse(localStorage.getItem(k) || '{}'); p.lang = want; localStorage.setItem(k, JSON.stringify(p)); } catch {} } catch { syncLang(); } });
+  addEventListener('inv-language-change', syncLang); syncLang();
   ftr.querySelector('.ftr2-theme').innerHTML = themeChoices().replace(/role="menuitemradio"/g, 'role="radio"');
   paintThemeChoices?.();
   ftr.querySelector('.ftr-top-btn')?.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
