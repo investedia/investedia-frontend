@@ -259,6 +259,12 @@ body:not(.ws-phone) #wsDock~* #feed{}
 
 /* +N on a project pin = more projects hidden under it; click to zoom in */
 #proj i{overflow:visible}#proj .pmore{position:absolute;left:calc(100% - 6px);top:-9px;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:#ff7a1a;color:#111;font:700 10.5px/18px Inter,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:zoom-in;white-space:nowrap}
+
+/* project status (owner 29 Nov 2026) */
+.pst{display:inline-flex;align-items:center;gap:5px;margin-left:6px;padding:1px 7px 1px 6px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);font:600 10px/16px Inter,sans-serif;letter-spacing:.02em;white-space:nowrap;vertical-align:1px}
+.pst::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c)}
+#proj .pdot{position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;border-radius:50%;border:1.5px solid #0b0b0d;text-decoration:none}
+.cp .stl{margin-top:8px;font-size:12px;line-height:2}.cp .stl .pst{margin-left:0}
 </style>
 </head>
 <body>
@@ -476,15 +482,22 @@ function qParse(t) { const type = (QT.find(([k]) => t.includes(k)) || [])[1] || 
   for (const w of t.split(/[^a-z]+/)) if (QA[w]) country = QA[w];
   if (!country) country = qCountries().find(c => t.includes(c.toLowerCase())) || null;
   if (!country) { const w = t.split(/[^a-z]+/).filter(x => x.length >= 4); country = qCountries().find(c => w.some(x => c.toLowerCase().startsWith(x))) || null; }
-  return { type, country, proj: /project|build|plant|park|farm/.test(t) }; }
-const pCount = f => P.all.filter(p => (!f.c || p.c === f.c) && (!f.t || p.t === f.t)).length;
-const fLabel = f => (f.t ? tName(f.t).toLowerCase() + ' projects' : 'projects') + (f.c ? ' in ' + f.c : ' worldwide');
+  const st = (QS2.find(([k]) => t.includes(k)) || [])[1] || null;
+  return { type, country, st, proj: /project|build|plant|park|farm/.test(t) && !st }; }
+// owner 29 Nov 2026: project status, only where the source (Wikidata) gives one; nothing is guessed
+const PST = { 'Operational': ['Operating', '#34d399'], 'Under construction': ['Under construction', '#ff9a55'], 'Proposed': ['Proposed', '#fcd34d'], 'Approved': ['Approved', '#fcd34d'], 'On hold': ['On hold', '#a1a1aa'] };
+const stBadge = p => { const x = p && PST[p.s]; return x ? `<span class="pst" style="--c:${x[1]}">${x[0]}</span>` : ''; };
+const QS2 = [['under construction', 'Under construction'], ['being built', 'Under construction'], ['proposed', 'Proposed'], ['planned', 'Proposed'], ['operating', 'Operational'], ['operational', 'Operational'], ['on hold', 'On hold']];
+const fOk = (p, f) => (!f.c || p.c === f.c) && (!f.t || p.t === f.t) && (!f.s || p.s === f.s);
+const pCount = f => P.all.filter(p => fOk(p, f)).length;
+const fLabel = f => (f.s ? (PST[f.s] || [f.s])[0].toLowerCase() + ' ' : '') + (f.t ? tName(f.t).toLowerCase() + ' projects' : 'projects') + (f.c ? ' in ' + f.c : ' worldwide');
 const qRow = (attr, ic, html, r) => `<button ${attr}><span class="qic">${ic}</span><span class="qtx">${html}</span><span class="qr">${r}</span></button>`;
 const QTRY = [{ t: 'Solar energy', c: 'India' }, { t: 'Wind energy', c: 'Germany' }, { t: 'Nuclear energy' }, { t: 'Data centres', c: 'United States' }, { t: 'Hydro energy', c: 'Brazil' }];
 function qTry() { return '<div class="qh">Try on the globe</div><div class="qpills">' + QTRY.filter(f => pCount(f)).map(f => `<button data-pf='${esc(JSON.stringify(f))}'>${esc(tName(f.t))}${f.c ? ' in ' + esc(f.c) : ' projects'}</button>`).join('') + '</div>'; }
 function qRender() { const t = $('qi').value.trim().toLowerCase(), r = $('qr');
   if (t.length < 2) { r.innerHTML = P.all.length ? qTry() : ''; r.classList.toggle('on', !!P.all.length && document.activeElement === $('qi')); return; }
   const q = qParse(t), F = [], seen = new Set(), add = f => { const k = JSON.stringify(f), n = pCount(f); if (n && !seen.has(k)) { seen.add(k); F.push([f, n]); } };
+  if (q.st) { const b = {}; if (q.type) b.t = q.type; if (q.country) b.c = q.country; add({ ...b, s: q.st }); }
   if (q.type && q.country) add({ t: q.type, c: q.country }); if (q.country && (q.proj || q.type)) add({ c: q.country }); if (q.type) add({ t: q.type }); if (q.country && !q.type && !q.proj) add({ c: q.country }); if (q.proj && !q.type && !q.country) add({});
   let h = F.length ? '<div class="qh">Show on the globe</div>' + F.slice(0, 3).map(([f, n]) => qRow(`data-pf='${esc(JSON.stringify(f))}'`, '<i class="qring"></i>', `<b>${esc(fLabel(f)[0].toUpperCase() + fLabel(f).slice(1))}</b>`, n.toLocaleString('en-US'))).join('') : '';
   const pn = t.length >= 3 ? P.all.filter(p => p.n.toLowerCase().includes(t)).sort((a, b) => (mw(b) || 0) - (mw(a) || 0)).slice(0, 3) : [];
@@ -677,7 +690,7 @@ const mw = p => { const c = p.cap; if (!c || !Number.isFinite(c.value)) return n
 fetch('projects.json').then(r => r.json()).then(d => { P.all = (d.projects || []).filter(p => Number.isFinite(p.la)); if (S.mode === 'projects') showProjects(); }).catch(() => {});
 $('chips').insertAdjacentHTML('beforeend', '<span id="pchips">' + [['all', 'All'], ...Object.entries(PT).map(([k, v]) => [k, v[1] ? v[0] : k])].map(([k, t]) => `<button class="chip glass" data-pt="${esc(k)}" aria-pressed="${k === 'all'}">${esc(t)}</button>`).join('') + '</span>');
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; P.type = b.dataset.pt; $('chips').querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); showProjects(); });
-function projList() { const f = P.f; return P.all.filter(p => (f ? (!f.c || p.c === f.c) && (!f.t || p.t === f.t) : P.type === 'all' || p.t === P.type)); }
+function projList() { const f = P.f; return P.all.filter(p => (f ? fOk(p, f) : P.type === 'all' || p.t === P.type)); }
 function showProjects() {
   const L = projList(), R = L.filter(p => mw(p) && p.validation_status === 'verified').sort((a, b) => mw(b) - mw(a));
   $('sub').textContent = L.length.toLocaleString('en-US') + ' projects · largest verified first';
@@ -687,7 +700,7 @@ $('list').addEventListener('click', e => { const b = e.target.closest('[data-pk]
 function openProject(p) { if (!p) return; const w = activeWin(); camIn(w); try { w.flyTo(p.lo, p.la, 3, 1000); } catch (x) {}
   const R = P.all.filter(x => mw(x) && x.validation_status === 'verified').sort((a, b) => mw(b) - mw(a)), rank = R.indexOf(p) + 1, v = mw(p), ty = PT[p.t] || [p.t, '#fff'];
   S.sel = null; $('cb').innerHTML = `<div class="k">${esc(ty[0])} · ${esc(p.c)}</div><h3>${esc(p.n)}</h3>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${[['Capacity', v ? Math.round(v).toLocaleString('en-US') + ' MW' : 'Not listed'], ['Rank', rank ? '#' + rank + ' of ' + R.length.toLocaleString('en-US') : '—']].map(([a, b]) => `<div style="padding:10px;border:1px solid var(--ln);border-radius:10px"><div class="m3" style="font-size:11px">${a}</div><b>${b}</b></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${[['Capacity', v ? Math.round(v).toLocaleString('en-US') + ' MW' : 'Not listed'], ['Rank', rank ? '#' + rank + ' of ' + R.length.toLocaleString('en-US') : '—']].map(([a, b]) => `<div style="padding:10px;border:1px solid var(--ln);border-radius:10px"><div class="m3" style="font-size:11px">${a}</div><b>${b}</b></div>`).join('')}<div style="grid-column:1/-1;padding:10px;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;gap:8px"><div class="m3" style="font-size:11px">Status</div>${stBadge(p) || '<span class="m3" style="font-size:12px">Not given in the source</span>'}</div></div>
     ${p.validation_status !== 'verified' ? '<p style="margin-top:8px;font-size:11.5px">Not yet verified in our source data.</p>' : ''}
     <div class="act"><a href="/news?q=${encodeURIComponent(p.n)}">Related news</a><button class="btn glass" id="plines" style="height:40px">Company lines <span class="pro">PRO</span></button></div>
     <div class="src">Source: <a href="${esc((p.src && p.src[0] && p.src[0].url) || 'https://www.wikidata.org')}" target="_blank" rel="noopener" style="color:inherit">Wikidata</a> · Not investment advice</div>`;
@@ -710,7 +723,7 @@ function projLoop() {
     if (PMODE !== mode) box.innerHTML = L.map(o => `<i data-pc="${esc(o.c)}" title="${esc(o.c)} · ${o.n} projects" style="width:${o.n > 99 ? 34 : 28}px;height:28px;border-radius:999px;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#fff;background:#18181b;border:1.5px solid rgba(255,255,255,.55)">${o.n}</i>`).join('');
   } else {  // A: icon pins, largest first
     L = projList().filter(p => mw(p) || p.t !== 'Hydro energy').sort((a, b) => (mw(b) || 0) - (mw(a) || 0)).slice(0, 500);
-    if (PMODE !== mode) box.innerHTML = L.map(p => `<i data-pk="${esc(p.k)}" title="${esc(p.n)}${mw(p) ? ' · ' + Math.round(mw(p)).toLocaleString('en-US') + ' MW' : ''}" style="width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:rgba(18,18,21,.92);border:1px solid rgba(255,255,255,.32)"><svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">${PG[p.t] || PG['Megaproject']}</svg></i>`).join('');
+    if (PMODE !== mode) box.innerHTML = L.map(p => `<i data-pk="${esc(p.k)}" title="${esc(p.n)}${mw(p) ? ' · ' + Math.round(mw(p)).toLocaleString('en-US') + ' MW' : ''}" style="width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:rgba(18,18,21,.92);border:1px ${p.s === 'Proposed' || p.s === 'Approved' || p.s === 'On hold' ? 'dashed' : 'solid'} rgba(255,255,255,.32)"${PST[p.s] ? ` data-st="${esc(PST[p.s][0])}"` : ''}><svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round">${PG[p.t] || PG['Megaproject']}</svg>${PST[p.s] ? `<s class="pdot" style="background:${PST[p.s][1]}"></s>` : ''}</i>`).join('');
   }
   PMODE = mode;
   // biggest first; anything that would overlap an already shown marker is hidden (clean, no pile-ups)
@@ -801,9 +814,9 @@ async function renderCountry(b, api) { const name = CN.name; if (!name) return; 
   const etbl = eco && g.length ? `<table class="tbl"><tr><th>Indicator</th>${g.slice(-5).map(x => `<th>${x[0]}</th>`).join('')}</tr><tr><td>GDP growth %</td>${g.slice(-5).map(x => `<td class="${x[1] >= 0 ? 'up' : 'dn'}">${x[1].toFixed(1)}</td>`).join('')}</tr>${eco.pop ? `<tr><td>Population (${eco.pop[0]})</td><td colspan="5">${(eco.pop[1] / 1e6).toFixed(1)} M</td></tr>` : ''}${eco.gdppc ? `<tr><td>GDP per person (${eco.gdppc[0]})</td><td colspan="5">$${Math.round(eco.gdppc[1]).toLocaleString('en-US')}</td></tr>` : ''}</table>` : '';
   const art = n => arts.slice(0, n).map(a => `<button class="art" data-id="${esc(a.id)}"><small><b>${esc(a.category.toUpperCase())}</b> · ${ago(a.published_at)} · ${esc(a.source?.name || '')}</small>${esc(a.headline)}</button>`).join('') || '<div class="empty">No articles in the feed right now.</div>';
   const pr = f => String(!!P.f && JSON.stringify(P.f) === JSON.stringify(f));
-  const proj = PL.length ? `<div class="r"><span>${PL.length} project${PL.length === 1 ? '' : 's'}</span><button class="btn" data-cf='${esc(JSON.stringify({ c: nn }))}' aria-pressed="${pr({ c: nn })}" style="margin-left:auto">Show on globe</button></div>` + Object.entries(t).sort((a, c) => c[1] - a[1]).map(([k, n]) => `<div class="r"><span class="ic"><svg viewBox="0 0 24 24">${PG[k] || PG['Megaproject']}</svg></span>${esc(tName(k))}<span class="m">${n}</span></div>`).join('') : '<div class="empty">No verified projects here yet.</div>';
+  const proj = PL.length ? `<div class="r"><span>${PL.length} project${PL.length === 1 ? '' : 's'}</span><button class="btn" data-cf='${esc(JSON.stringify({ c: nn }))}' aria-pressed="${pr({ c: nn })}" style="margin-left:auto">Show on globe</button></div>` + Object.entries(t).sort((a, c) => c[1] - a[1]).map(([k, n]) => `<div class="r"><span class="ic"><svg viewBox="0 0 24 24">${PG[k] || PG['Megaproject']}</svg></span>${esc(tName(k))}<span class="m">${n}</span></div>`).join('') + (() => { const sc = {}; PL.forEach(p => { if (PST[p.s]) sc[p.s] = (sc[p.s] || 0) + 1; }); const e = Object.entries(sc); return e.length ? `<div class="stl">${e.map(([k, n]) => `${stBadge({ s: k })} ${n}`).join(' ')}<span class="s"> · status from Wikidata where given</span></div>` : ''; })() : '<div class="empty">No verified projects here yet.</div>';
   const big = PL.filter(p => mw(p)).sort((a, c) => mw(c) - mw(a)).slice(0, 6);
-  const ptbl = big.length ? `<table class="tbl"><tr><th>Project</th><th>Type</th><th>MW</th></tr>${big.map(p => `<tr><td><button class="art" data-pk="${esc(p.k)}" style="padding:0;border:0">${esc(p.n)}</button></td><td>${esc(tName(p.t))}</td><td>${Math.round(mw(p)).toLocaleString('en-US')}</td></tr>`).join('')}</table>` : '';
+  const ptbl = big.length ? `<table class="tbl"><tr><th>Project</th><th>Type</th><th>MW</th></tr>${big.map(p => `<tr><td><button class="art" data-pk="${esc(p.k)}" style="padding:0;border:0">${esc(p.n)}</button>${stBadge(p)}</td><td>${esc(tName(p.t))}</td><td>${Math.round(mw(p)).toLocaleString('en-US')}</td></tr>`).join('')}</table>` : '';
   const comp = n => comps.slice(0, n).map(x => `<div class="r"><span class="co">${esc(x.n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span><span class="tx">${esc(x.n)}<small>${esc(x.s)}${x.city ? ' · ' + esc(x.city) : ''}</small></span></div>`).join('') || '<div class="empty">No companies listed for this country.</div>';
   const brf = brief ? `<div class="listen"><button type="button" data-listen>${PLAY}Listen</button><span class="s">Weekly briefing ${esc(new Date(brief.from).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}–${esc(new Date(brief.to).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}</span></div>` : '';
   b.innerHTML = `<div class="cp" data-tab="${CN.tab}"><h2>${esc(name)}</h2><div class="s">${arts.length} article${arts.length === 1 ? '' : 's'} · ${PL.length} project${PL.length === 1 ? '' : 's'} · ${comps.length} compan${comps.length === 1 ? 'y' : 'ies'}</div>
