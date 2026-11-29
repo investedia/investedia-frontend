@@ -1400,7 +1400,7 @@ let network = [], arcHits = [], arcHover = null, pillRects = [];
 // Default: main lines + only the strongest ripple. Clicking an event or an asset reveals the rest; unrelated lines fade to ~15 %.
 // All lines are orange/amber; green and red appear only in price labels and cards.
 const QS = new URLSearchParams(location.search);
-const HOME_ROUND = EMBED && !QS.has('at'); window.__homeGlobe = HOME_ROUND; if (HOME_ROUND) document.documentElement.classList.add('home-round');  /* owner 29 Nov 2026: homepage globe shows +/− (zoom-in stays capped at 2.2x) */
+const HOME_ROUND = EMBED && !QS.has('at') && !QS.has('app');  /* owner 29 Nov 2026: the globe page (app) zooms like before; only the homepage globe is limited */ window.__homeGlobe = HOME_ROUND; if (HOME_ROUND) document.documentElement.classList.add('home-round');  /* owner 29 Nov 2026: homepage globe shows +/− (zoom-in stays capped at 2.2x) */
 let SECTORON = QS.get('sector') === '1', STORYON = QS.get('story') === '1';
 const MAIN = '255,122,26', RIPPLE = '255,150,64', SECTOR = '255,190,110';
 // Evidence-based connections (tools/globe-news/connections.py -> connections.json): every line has an event id, origin, destination,
