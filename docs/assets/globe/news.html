@@ -4266,9 +4266,10 @@ void main(){
   vec4 nd4=texture2D(dNight,duv); if(inD>0.&&nd4.a>0.){ float x=max(0.,(nd4.r-.4)/.6), x3=pow(x,1.6); float Ld=.4*x3/(x3+.3);  /* owner 21 Nov 2026: calmer zoomed-in lights, only real built-up cores */   // compressed highs: no white hotspots, detail kept
     L=mix(L,Ld,inD*nd4.a); core=mix(core,smoothstep(.5,1.,x),inD*nd4.a); }                                        // only the densest cores turn warm white  // NASA VIIRS 500 m metro lights (calmer curve: this layer is brighter)         // city lights only (drops Black Marble's faint ground)
   col+=mix(vec3(1.,.6,.26),vec3(1.,.9,.76),core)*L*1.55*(1.-dayk);  // real night lights: amber/soft orange in the fainter areas, warm white in the brightest cores                                 // tiny ivory points, very little amber; orange stays for data
+  // No active regional detail: the footprint has zero weight, so skip its 25 texture samples.
   /* owner 22 Nov 2026 (B, city footprint): thin orange outline where the built-up area ends (main urban areas only); faint at night */
   #ifdef DER
-  { vec2 o=vec2(.006,.006*(dbb.z-dbb.x)/max(1e-4,dbb.w-dbb.y)); float sd=0.; for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++){ vec4 q=texture2D(dImp,duv+vec2(float(i),float(j))*o); sd+=q.a*clamp(1.15-q.r*1.35,.22,1.); } sd/=25.;  /* smoothed: only large built-up areas get an edge, not every village */
+  if(dk>0.){ vec2 o=vec2(.006,.006*(dbb.z-dbb.x)/max(1e-4,dbb.w-dbb.y)); float sd=0.; for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++){ vec4 q=texture2D(dImp,duv+vec2(float(i),float(j))*o); sd+=q.a*clamp(1.15-q.r*1.35,.22,1.); } sd/=25.;  /* smoothed: only large built-up areas get an edge, not every village */
     float dc=smoothstep(.36,.46,sd); float w=fwidth(dc); float edge=1.-smoothstep(0.,max(w*1.6,1e-4),abs(dc-.5)); col=mix(col,vec3(1.,.48,.1),edge*inD*(1.-sea)*mix(.22,.55,dayk)); }
   #endif
   /* owner 22 Nov 2026: news places light up as the city itself when zoomed in (instead of a big orange dot) */
