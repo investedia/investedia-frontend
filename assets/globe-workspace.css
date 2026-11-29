@@ -60,3 +60,4 @@ html[data-theme=light] .wsp,html[data-theme=light] #wsDock,html[data-theme=light
 @container wsp (min-width:880px){.cp .g{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}.cp .c1,.cp .c2,.cp .c3{grid-row:1}.cp .c3{grid-column:3}.cp .xl{display:block!important}.cp h2{font-size:26px}}
 /* phone sheet: opaque, the chip row already names the panel */
 .wsp.sheet{background:#0d0d10;border-top:0}.wsp.sheet .wst{visibility:hidden}.wsp.sheet .wsh{height:34px;border-bottom:0;margin-bottom:-8px}
+.wsp.expanded{background:#0d0d10}
