@@ -343,7 +343,7 @@
     if (on && nav) { const W = wrap.getBoundingClientRect(), n2 = els[1].getBoundingClientRect(), L = Math.max(0, n2.left - W.left), R = Math.max(0, W.right - n2.right);
       wrap.animate([{ clipPath: `inset(0 ${R}px 0 ${L}px round 999px)`, opacity: .5 }, { clipPath: 'inset(0 0 0 0 round 999px)', opacity: 1 }], { ...GLIDE, pseudoElement: '::before' }); }  // only the island background grows; the pieces stay visible
   };
-  const onScrollHdr = () => { const on = scrollY > 8; if (on === hdr.classList.contains('scrolled')) return; if (on) morph(); setScrolled(on); if (!on) setTimeout(morph, 530); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
+  const onScrollHdr = () => { const on = scrollY > 0; if (on === hdr.classList.contains('scrolled')) return; setScrolled(on);  /* owner 28 Nov 2026: animate on the very first scroll movement; the morph is measured in advance, nothing is measured mid-scroll */ if (!on) setTimeout(morph, 530); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
   document.addEventListener('DOMContentLoaded', () => { const m = document.querySelector('main'); if (m) { m.id = m.id || 'main'; if (!('onpagereveal' in window)) m.classList.add('enter'); } });
   // Prefetch internal pages on hover or touch so clicks open instantly
   const fetched = new Set();
