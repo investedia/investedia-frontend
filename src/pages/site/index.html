@@ -293,7 +293,7 @@ body[data-page=home] main.wrap{max-width:none;padding:0}
  .cu-tr{grid-template-columns:58px 1fr 52px;gap:8px;padding:10px 14px}.cu-tr>.cu-fl,.cu-tr>span:nth-child(4),.cu-src{display:none}.cu-d{grid-column:1/-1}.cu-d b,.cu-d small{display:inline;margin-right:6px}.cu-hd{display:none}.cu-tz{display:none}}
 </style>
 <style id="hn-globe-fade">/* phones (owner 21 Nov 2026): the globe area fades into the page at its edges, so a zoomed-in map never shows as a hard square */
-@media (max-width:900px){#hnGlobe{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 96%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 96%,transparent 100%);mask-composite:intersect}.hn-search,#hnPop{position:relative;z-index:2}}
+@media (max-width:900px){#hnGlobe{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect}.hn-search,#hnPop,.hn-hero .hn-ctl{position:relative;z-index:2}}
 </style>
 <style id="hn-globe-fade-pc">/* owner 28 Nov 2026 (option F): the bigger PC globe fades out softly at the bottom instead of a hard cut */
 @media (min-width:901px){:root:not([data-theme="light"]) #hnGlobe{-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}}
@@ -370,7 +370,7 @@ body[data-page=home] .hdr .hdr-login{border-radius:999px!important;border-color:
  body[data-page=home] .hdr .hdr-login{height:34px;min-height:34px;padding:0 14px!important;font-size:13px!important;background:rgba(44,44,50,.55)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;margin-right:2px}
 }
 @media(max-width:900px){
- .hn-hero #hnGlobe{height:min(130vw,560px)!important;margin:-90px 0 0!important}
+ .hn-hero #hnGlobe{height:min(130vw,560px)!important;margin:-90px 0 -110px!important}
  .hn-hero .hn-ctl{margin-top:18px!important}
  .hn-hero>.hn-facts{order:4;position:relative;z-index:3;display:grid!important;grid-template-columns:repeat(3,1fr);width:auto;margin:34px 16px 6px!important;text-align:center}
  .hn-hero .hn-ctl{grid-template-columns:1fr!important}
