@@ -132,6 +132,8 @@ def build(release=False, publish=False):
             body = re.sub(r'<time datetime="2026-10-22">22 October 2026</time>', '<time datetime="'+date+'">'+date+'</time>', body)
         extra = "".join(f'<script src="{s}?v={ver}"></script>\n' for s in meta.get("scripts", []))
         html = HEAD.format(title=meta["title"], desc=meta["desc"], key=meta["key"], extra=extra, ver=ver, page=("" if p.name == "index.html" else p.name[:-5])) + body.rstrip() + "\n" + TAIL
+        if meta.get("noindex"):  # owner 29 Nov 2026: demo / frozen pages stay reachable but are not indexed
+            html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
         if meta.get("redirect"):
             target = meta["redirect"]
             if not re.fullmatch(r"[a-z0-9-]+\.html", target) or target == p.name:

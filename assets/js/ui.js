@@ -518,8 +518,8 @@
   // ---------- data freshness badges ----------
   document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-asof]').forEach(el => {
     const u = M.updated;
-    el.textContent = u ? 'Delayed · updated ' + u.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Sample data';
-    el.title = u ? 'Prices refresh about every 30 minutes (crypto live). Data: Yahoo Finance, FRED, Coinbase. Last update ' + u.toLocaleString() : '';
+    el.textContent = u ? 'Delayed · updated ' + (u.toDateString() === new Date().toDateString() ? '' : u.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ') + u.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Sample data';  // show the date when it is not today
+    el.title = u ? 'Data: Yahoo Finance, FRED, Coinbase. Last update ' + u.toLocaleString() : '';  // owner 29 Nov 2026: no refresh promise; show the real last update
   }));
 
   // ---------- footer ----------

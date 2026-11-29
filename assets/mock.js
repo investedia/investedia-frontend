@@ -319,6 +319,8 @@ window.MOCK = (function () {
     Object.assign(a, { p: q.p, d: q.d, w: q.w, m1: q.m1, spark: q.sp.length > 2 ? q.sp : series(a.s, 48, q.p, q.m1), real: true, at: q.t, cur: q.cur, hi: q.hi, lo: q.lo, freq: q.freq, asof: q.asof });
     if (q.v) a.vol = vfmt(q.v, a.c === 'crypto');
   });
+  // owner 29 Nov 2026: never show a sample price. Assets with no real quote are left out (only when real quotes loaded).
+  if (Object.keys(Q).length) for (let i = assets.length - 1; i >= 0; i--) if (!assets[i].real) assets.splice(i, 1);
   const reitQ = r => { const q = Q[r.s]; if (q) Object.assign(r, { p: q.p, d: q.d, real: true }); };
   const updated = QD.updated ? new Date(QD.updated) : null;
 

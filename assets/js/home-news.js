@@ -93,7 +93,7 @@ function confirmedSection(d) {
   const calls = d.calls || [], C = window.Implications ? Implications.counts(calls) : { hit: 0, miss: 0, flat: 0 }, judged = C.hit + C.miss + C.flat;
   const hits = calls.filter(c => c.res === 'hit' && c.judged === 'live').sort((a, b) => (b.story.importance - a.story.importance) || (b.pub - a.pub));
   const seen = new Set(), list = hits.filter(c => !seen.has(c.story.id) && seen.add(c.story.id));
-  const more = `<div class="hn-wmore"><a class="hn-btn" href="implications.html">Recent market implications →</a><span class="hn-meta">${judged ? `${C.hit} of ${judged} confirmed · ` : ''}misses included · <a href="track-record.html">Track record</a></span></div>`;
+  const more = `<div class="hn-wmore"><span class="hn-meta">${judged ? `${C.hit} of ${judged} confirmed · ` : ''}misses included</span></div>`;  // owner 29 Nov 2026: implications and track record stay hidden until ready
   const body = list.length ? confirmedFeatured(list[0]) + `<div class="hn-wside">${list.slice(1, 3).map(confirmedSmall).join('')}</div>` : `<p class="hn-meta" style="grid-column:1/-1">No recent article has been borne out by its price yet. Calls are listed as they resolve.</p>`;
   return { body, more };
 }
