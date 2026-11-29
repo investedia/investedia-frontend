@@ -987,7 +987,7 @@ html.proj-on .pjq-btn{display:flex}}
 .pjx-it{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #1d1d21;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:#f4f4f5;text-align:left;font-family:inherit}
 .pjx-it img,.pjx-it .pji{width:84px;height:64px;object-fit:cover;border-radius:10px}.pjx-it b{font-size:14px}.pjx-it small{display:block;color:#8a8a92;font-size:12px;margin-top:2px}
 </style>
-<style id="embed-proj-chrome">:root[data-theme=light].embed,:root[data-theme=light].embed body{background:transparent!important;background-image:none!important}@media(max-width:760px){#mdesc{display:none!important}}html.embed #mdesc{display:none!important}:root[data-theme=light] #peek{background:rgba(255,255,255,.95)!important;color:#111!important;border-color:rgba(10,10,11,.1)!important}:root[data-theme=light] #peek *{color:inherit}html.embed #sideSec{display:none!important}html.embed #zin,html.embed #zout,html.embed .zoom{display:none!important}html.embed.home-round .zoom{display:grid!important;position:fixed;left:auto;right:18px;top:50%;bottom:auto!important;transform:translateY(-50%);border-radius:999px}html.embed.home-round #zin,html.embed.home-round #zout{display:block!important;width:34px;height:34px}@media(max-width:760px){html.embed.home-round .zoom{top:auto;bottom:14px!important;right:12px;transform:none}html.embed.home-round #zin,html.embed.home-round #zout{width:40px;height:40px}}/* homepage embed in Projects mode: no globe-page header or search button over the homepage */html.embed.proj-mode .wm,html.embed .pjq-btn{display:none!important}</style>
+<style id="embed-proj-chrome">:root[data-theme=light].embed,:root[data-theme=light].embed body{background:transparent!important;background-image:none!important}@media(max-width:760px){#mdesc{display:none!important}}html.embed #mdesc{display:none!important}:root[data-theme=light] #peek{background:rgba(255,255,255,.95)!important;color:#111!important;border-color:rgba(10,10,11,.1)!important}:root[data-theme=light] #peek *{color:inherit}html.embed #sideSec{display:none!important}html.embed #zin,html.embed #zout,html.embed .zoom{display:none!important}/* homepage embed in Projects mode: no globe-page header or search button over the homepage */html.embed.proj-mode .wm,html.embed .pjq-btn{display:none!important}</style>
 </head>
 <body>
 <a class="globe-skip" href="#pbody">Skip to article panel</a><canvas id="cv" aria-label="3D globe of financial and business news. Use the article list in the panel to browse by keyboard."></canvas>
@@ -1876,7 +1876,7 @@ function paintSheet(h, rest) {  // rest = a resting position (also re-pads the a
   panel.style.setProperty('--sheet-max', SHEET_MAX() + 'px'); panel.style.setProperty('--sheet-drop', drop);
   if (rest) { panel.style.setProperty('--sheet-pad', drop); panel.style.setProperty('--sheet-visible', h + 'px'); panel.style.setProperty('--sheet-offset', (H * .92 - h) + 'px'); }
 }
-let cyT = 0, W = 0, H = 0, R0 = 0, R = 0, cx = 0, cy = 0, Z = 1, Zt = 1, lon0 = -15, lat0 = 24, ZMAX = 6, globeBox = { left: 0, top: 0, right: 0, bottom: 0 };
+let cyT = 0, W = 0, H = 0, R0 = 0, R = 0, cx = 0, cy = 0, Z = HOME_ROUND ? 1.85 : 1, Zt = HOME_ROUND ? 1.85 : 1, lon0 = HOME_ROUND ? 28 : -15, lat0 = HOME_ROUND ? 40 : 24,  /* owner 29 Nov 2026: homepage starts zoomed in on Europe and the Middle East */ ZMAX = 6, globeBox = { left: 0, top: 0, right: 0, bottom: 0 };
 /* owner 24 Nov 2026: the homepage re-measures where the globe sits once the page settles (in-app browsers first report a desktop width,
    which put the globe on the left, half off screen) and sends the new place here instead of reloading the globe */
 addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'inv-place') return; const p = e.data;
@@ -1954,7 +1954,7 @@ function setZ(z, x, y, anchor) {
   fly = null;
   const g = Number.isFinite(x) && Number.isFinite(y) ? (anchor || inv(x, y)) : null;
   zoomAnchor = g ? { phi: g[1] * rad, lam: g[0] * rad, x, y } : null;
-  Zt = Math.max(HOME_ROUND ? .6 : 1, Math.min(ZMAX, z));  /* owner 28 Nov 2026: homepage globe can zoom out further (0.6x), PC and phone */
+  Zt = Math.max(1, Math.min(ZMAX, z));  /* owner 29 Nov 2026: homepage globe zooms out no further than the whole globe (1x; was 0.6x) */
   if (reduce) { Z = Zt; R = R0 * Z; keepZoomAnchor(); zoomAnchor = null; }
 }
 
