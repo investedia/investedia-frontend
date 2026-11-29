@@ -164,4 +164,10 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
 
 .dd-more .mm-foot{align-items:center}.dd-more .vt{margin-left:auto;display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px}.dd-more .vt button{width:28px;height:28px;padding:0;border:0;border-radius:999px;background:none;color:var(--fg-2);display:grid;place-items:center;cursor:pointer;transition:background .2s,color .2s}.dd-more .vt button:hover{color:var(--fg)}.dd-more .vt button[aria-checked="true"]{background:var(--card-hi,#26262b);color:var(--fg);box-shadow:0 0 0 1px var(--line) inset}:root[data-theme=light] .dd-more .vt button[aria-checked="true"]{background:#ececee;color:#0a0a0b}
 /* Footer + sign-in logo (owner 28 Nov 2026): static wordmark, orange dot above the dotless i; no stray chart line */
-.brand-static .wi{position:relative}.brand-static .wi::after{content:"";position:absolute;left:50%;top:-.02em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:#FF7A1A;aspect-ratio:1}
+.brand-static .wi{position:relative}.brand-static .wi::after{content:"";position:absolute;left:.136em;top:.09em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:#FF7A1A;aspect-ratio:1}
+/* owner 28 Nov 2026: footer (and sign-in) wordmark uses the header's i-dot, placed by the same code; CSS dot stays as the fallback */
+.brand-static{position:relative}
+.brand-static .bdot{position:absolute;display:none;pointer-events:none}
+.brand-static .bdot i{display:block;width:100%;height:100%;border-radius:50%;background:#FF7A1A}
+.brand-static.dot-ready .bdot{display:block}
+.brand-static.dot-ready .wi::after{display:none}
