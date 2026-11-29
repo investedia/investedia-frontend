@@ -2918,13 +2918,23 @@ function arcPts(a, b, n = 56, lift = 0) {  // lift > 0: a taller arc (homepage h
   a = snapEnd(a); b = snapEnd(b);
   return arcGeom(a, b, n, lift).map(([phi, lam, h]) => { const p = proj(phi, lam, h); return [p[0], p[1], p[2] > 0 || Math.hypot(p[0] - cx, p[1] - cy) > R, p[2]]; });
 }
+// Country geometry is immutable; only its camera projection changes between frames.
+const ringGeometry = new WeakMap(); let ringProjections = new WeakMap();
+function projectedRing(rr) {
+  let points = ringProjections.get(rr); if (points) return points;
+  let geometry = ringGeometry.get(rr);
+  if (!geometry) { geometry = rr.map(([phi, lam]) => { const cp = Math.cos(phi); return [cp * Math.cos(lam), cp * Math.sin(lam), Math.sin(phi)]; }); ringGeometry.set(rr, geometry); }
+  const cl = Math.cos(lon0 * rad), sl = Math.sin(lon0 * rad), c0 = Math.cos(lat0 * rad), s0 = Math.sin(lat0 * rad);
+  points = geometry.map(([a, b, c]) => { const d = a * cl + b * sl; return [cx + R * (b * cl - a * sl), cy - R * (c0 * c - s0 * d), s0 * c + c0 * d]; });
+  ringProjections.set(rr, points); return points;
+}
 function ringPath(rr, fill) {
   // fill: points behind the globe are pulled onto its edge, and the outline follows the edge (an arc) between them, so shapes never cut across the globe
   // A shape entirely behind the globe has nothing to show; pulling all of it onto the edge draws a ring that, filled, covers the whole disc (the globe flashed orange).
-  if (fill) { let seen = false; for (const [phi, lam] of rr) if (proj(phi, lam)[2] >= 0) { seen = true; break; } if (!seen) return; }
+  const points = projectedRing(rr);
+  if (fill && !points.some(p => p[2] >= 0)) return;
   let pen = false, pa = null;
-  for (const [phi, lam] of rr) {
-    const [x, y, z] = proj(phi, lam);
+  for (const [x, y, z] of points) {
     if (z < 0) {
       if (!fill) { pen = false; continue; }
       const a = Math.atan2(y - cy, x - cx);
@@ -3024,8 +3034,13 @@ for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'
 document.addEventListener('visibilitychange', globeWake);
 try { new IntersectionObserver(es => { onScreen = es.some(e => e.isIntersecting); if (onScreen) globeWake(); }).observe(cv); } catch (e) {}
 const globeBusy = () => !!(fly || spin || modeSpin || drag || pinch || Math.abs(Zt - Z) > .0001);
+let motionUntil = 0;
 function frame(t) {
   if (!globeBusy() && (document.hidden || !onScreen || t - lastInput > IDLE_MS)) { asleep = true; requestAnimationFrame(frame); return; }
+  // Hold one movement quality level through easing/inertia, then restore full detail once.
+  if (fly || spin || modeSpin || (drag && drag.moved) || pinch || Math.abs(Zt - Z) > .0001) motionUntil = t + 180;
+  const moving = t < motionUntil;
+  ringProjections = new WeakMap();
   const dt = Math.min(50, t - last); last = t;
   if (modeSpin) { const k = Math.min(1, (t - modeSpin.t0) / modeSpin.dur), inc = -(modeSpin.deg || 360) * spinEase(k) - modeSpin.done; modeSpin.done += inc; lon0 += inc; if (k >= 1) modeSpin = null; }
   if (fly) { spin = null; const k = Math.min(1, (t - fly.t0) / fly.dur), e = ease(k); lon0 = fly.from[0] + fly.dl * e; lat0 = fly.from[1] + (fly.la - fly.from[1]) * e; Zt = fly.from[2] + (fly.z - fly.from[2]) * e; if (k >= 1) fly = null; }
@@ -3047,7 +3062,7 @@ function frame(t) {
   ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 7); ctx.fill();
   const sg = ctx.createRadialGradient(cx - R * .4, cy - R * .45, R * .05, cx, cy, R); sg.addColorStop(0, GB.s0); sg.addColorStop(1, GB.s1);
   ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(${GB.rimRGB},${GB.rim})`; ctx.lineWidth = GB.rimW; ctx.shadowColor = `rgba(${GB.glow})`; ctx.shadowBlur = GB.blur; ctx.stroke(); ctx.shadowBlur = 0;
-  ctx.shadowBlur = 0; const EGL = window.EarthGL && EarthGL.draw(ctx, W, H, cx, cy, R, lon0, lat0, sunPoint(Date.now()));  // NASA satellite Earth (owner 20 Nov 2026); false = previous 2D globe
+  ctx.shadowBlur = 0; const EGL = window.EarthGL && EarthGL.draw(ctx, W, H, cx, cy, R, lon0, lat0, sunPoint(Date.now()), moving);  // NASA satellite Earth (owner 20 Nov 2026); false = previous 2D globe
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
   // faint latitude / longitude lines
   if (GB.grid > 0 && Z < 2.6) { ctx.beginPath(); for (let lo = -180; lo < 180; lo += 30) { let pen = false; for (let la = -80; la <= 80; la += 4) { const [x, y, z] = proj(la * rad, lo * rad); if (z <= 0) { pen = false; continue; } pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; } }
