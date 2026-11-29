@@ -12,6 +12,7 @@
   if (!gl) return;
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); E.ready = false; E.lost = true; });  // iPhone can drop the GPU context under memory pressure: fall back to the 2D globe instead of a blank one
   const big = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 16384);
+  const fullApp = new URLSearchParams(location.search).get('app') === '1';
   const phone = matchMedia('(max-width: 760px)').matches || /iPhone|Android.+Mobile/.test(navigator.userAgent);
   const wantTier = big >= 8192 && !phone ? 8 : 4;  // phones: 4K (about 1.3 MB); desktops: 4K first, then 8K (about 4.4 MB)
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -168,7 +169,7 @@ void main(){
         im.onload = () => { if (D.set !== set) return; const lon = c * d - 180, lat = 90 - r * d;
           const x = (lon - bb[0]) * px, y = (bb[3] - lat) * py; g.drawImage(im, x, y, d * px, d * py);
           lay.rects.push([Math.max(0, Math.floor(x)), Math.max(0, Math.floor(y)), Math.min(cv2.width, Math.ceil(x + d * px)), Math.min(cv2.height, Math.ceil(y + d * py))]); lay.dirty = true; set.loaded++; };
-        im.onerror = () => { if (im.src.indexOf(NASA) < 0 && WMTS !== NASA) { im.src = NASA + im.src.split('/gibs/')[1]; return; } if (D.set === set) set.loaded++; };
+        im.onerror = () => { if (im.src.indexOf(NASA) < 0 && WMTS !== NASA) im.src = NASA + im.src.split('/gibs/')[1]; };  // Only successful images may trigger a regional texture swap.
         im.src = turl(L, z, r, c);
       }
     });
@@ -194,10 +195,12 @@ void main(){
       for (let r = Math.max(0, r0); r <= r1; r++) for (let c = Math.max(0, c0); c <= c1; c++) { if (n++ >= 24) return; const im = new Image(); im.crossOrigin = 'anonymous'; im.src = turl(L, z, r, c); }
     });
   };
-  const plan = (W, H, R, lon0, lat0) => {
+  const plan = (W, H, R, lon0, lat0, moving) => {
     const cam = R.toFixed(1) + ',' + lon0.toFixed(3) + ',' + lat0.toFixed(3); if (cam !== D.cam) { D.cam = cam; D.moved = performance.now(); }
     const rad = Math.asin(Math.min(1, Math.max(W, H) * .5 / R)) * 180 / Math.PI;  // angular radius of what is on screen
     D.want = Math.max(0, Math.min(1, (58 - rad) / 20));                               // fades in from ~58° to ~38° on screen (country-level zoom); full Earth unchanged
+    // Full app zooms reach much larger atlases; schedule them only after the gesture settles.
+    if (fullApp && moving) { clearTimeout(D.timer); clearTimeout(D.pre); return; }
     if (D.want <= 0) return;
     const half = Math.min(60, rad * 1.15), la0 = Math.max(-84, lat0 - half), la1 = Math.min(84, lat0 + half), cl = Math.max(.2, Math.cos(lat0 * Math.PI / 180));
     const hw = Math.min(170, half / cl), bb = [lon0 - hw, la0, lon0 + hw, la1];
@@ -264,12 +267,12 @@ void main(){
   E.draw = (ctx, W, H, cx, cy, R, lon0, lat0, sp, moving = false) => {
     if (!E.ready || !(W > 0) || !(H > 0) || !(R > 0)) return false;  // page not measured yet: use the 2D globe this frame
     // Keep overlay text/markers sharp; only the satellite buffer is lighter during interaction.
-    const t0 = performance.now(), dpr = E.dpr = moving ? Math.min(1.5, (devicePixelRatio || 1) * .75) : Math.min(3, devicePixelRatio || 1);
+    const t0 = performance.now(), dpr = E.dpr = moving ? Math.min(fullApp ? 1 : 1.5, (devicePixelRatio || 1) * .75) : Math.min(3, devicePixelRatio || 1);
     const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.res, w, h); gl.uniform3f(u.g, cx, cy, R); gl.uniform2f(u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.nf, window.__homeGlobe ? .5 : .22);
     gl.uniform3f(u.sun, sp.lo, Math.cos(sp.la), Math.sin(sp.la));
-    plan(W, H, R, lon0, lat0); tick(); const D2 = E.detail; const now = performance.now(); if (D2.bb) D2.fade = Math.min(1, D2.fade + Math.min(.5, (now - (D2.tf || now)) / 300)); D2.tf = now;  /* glow hand-over: one smooth fade, never reset by new tiles during a zoom (owner 21 Nov 2026: zoom flickered) */ D2.gk = (D2.gk || 0) + (((D2.bb && D2.fade >= 1) ? 1 : 0) - (D2.gk || 0)) * Math.min(1, (now - (D2.tg || now)) / 600); D2.tg = now;  // ~0.3 s fade-in, whatever the frame rate
+    plan(W, H, R, lon0, lat0, moving); if (!fullApp || !moving) tick(); const D2 = E.detail; const now = performance.now(); if (D2.bb) D2.fade = Math.min(1, D2.fade + Math.min(.5, (now - (D2.tf || now)) / 300)); D2.tf = now;  /* glow hand-over: one smooth fade, never reset by new tiles during a zoom (owner 21 Nov 2026: zoom flickered) */ D2.gk = (D2.gk || 0) + (((D2.bb && D2.fade >= 1) ? 1 : 0) - (D2.gk || 0)) * Math.min(1, (now - (D2.tg || now)) / 600); D2.tg = now;  // ~0.3 s fade-in, whatever the frame rate
     const k = D2.bb ? D2.want * D2.fade : 0, r = Math.PI / 180, b = D2.bb || [0, 0, 1, 1];
     gl.uniform1f(u.fx, moving ? 0 : 1); gl.uniform1f(u.dk, k); gl.uniform1f(u.zw, D2.want || 0); { const H = new Float32Array(72), src = window.__hotPts || []; for (let i = 0; i < Math.min(24, src.length); i++) { H[i * 3] = src[i][0] * Math.PI / 180; H[i * 3 + 1] = src[i][1] * Math.PI / 180; H[i * 3 + 2] = src[i][2]; } gl.uniform3fv(u.hot, H); } gl.uniform1f(u.lt, document.documentElement.dataset.theme === 'light' ? 1 : 0); gl.uniform4f(u.dbb, b[0] * r, b[1] * r, b[2] * r, b[3] * r);
     for (let i = 0; i < 4; i++) { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); }
