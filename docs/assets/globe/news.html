@@ -3139,13 +3139,23 @@ function arcPts(a, b, n = 56, lift = 0) {  // lift > 0: a taller arc (homepage h
   a = snapEnd(a); b = snapEnd(b);
   return arcGeom(a, b, n, lift).map(([phi, lam, h]) => { const p = proj(phi, lam, h); return [p[0], p[1], p[2] > 0 || Math.hypot(p[0] - cx, p[1] - cy) > R, p[2]]; });
 }
+// Country geometry is immutable; only its camera projection changes between frames.
+const ringGeometry = new WeakMap(); let ringProjections = new WeakMap();
+function projectedRing(rr) {
+  let points = ringProjections.get(rr); if (points) return points;
+  let geometry = ringGeometry.get(rr);
+  if (!geometry) { geometry = rr.map(([phi, lam]) => { const cp = Math.cos(phi); return [cp * Math.cos(lam), cp * Math.sin(lam), Math.sin(phi)]; }); ringGeometry.set(rr, geometry); }
+  const cl = Math.cos(lon0 * rad), sl = Math.sin(lon0 * rad), c0 = Math.cos(lat0 * rad), s0 = Math.sin(lat0 * rad);
+  points = geometry.map(([a, b, c]) => { const d = a * cl + b * sl; return [cx + R * (b * cl - a * sl), cy - R * (c0 * c - s0 * d), s0 * c + c0 * d]; });
+  ringProjections.set(rr, points); return points;
+}
 function ringPath(rr, fill) {
   // fill: points behind the globe are pulled onto its edge, and the outline follows the edge (an arc) between them, so shapes never cut across the globe
   // A shape entirely behind the globe has nothing to show; pulling all of it onto the edge draws a ring that, filled, covers the whole disc (the globe flashed orange).
-  if (fill) { let seen = false; for (const [phi, lam] of rr) if (proj(phi, lam)[2] >= 0) { seen = true; break; } if (!seen) return; }
+  const points = projectedRing(rr);
+  if (fill && !points.some(p => p[2] >= 0)) return;
   let pen = false, pa = null;
-  for (const [phi, lam] of rr) {
-    const [x, y, z] = proj(phi, lam);
+  for (const [x, y, z] of points) {
     if (z < 0) {
       if (!fill) { pen = false; continue; }
       const a = Math.atan2(y - cy, x - cx);
@@ -3245,8 +3255,13 @@ for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart'
 document.addEventListener('visibilitychange', globeWake);
 try { new IntersectionObserver(es => { onScreen = es.some(e => e.isIntersecting); if (onScreen) globeWake(); }).observe(cv); } catch (e) {}
 const globeBusy = () => !!(fly || spin || modeSpin || drag || pinch || Math.abs(Zt - Z) > .0001);
+let motionUntil = 0;
 function frame(t) {
   if (!globeBusy() && (document.hidden || !onScreen || t - lastInput > IDLE_MS)) { asleep = true; requestAnimationFrame(frame); return; }
+  // Hold one movement quality level through easing/inertia, then restore full detail once.
+  if (fly || spin || modeSpin || (drag && drag.moved) || pinch || Math.abs(Zt - Z) > .0001) motionUntil = t + 180;
+  const moving = t < motionUntil;
+  ringProjections = new WeakMap();
   const dt = Math.min(50, t - last); last = t;
   if (modeSpin) { const k = Math.min(1, (t - modeSpin.t0) / modeSpin.dur), inc = -(modeSpin.deg || 360) * spinEase(k) - modeSpin.done; modeSpin.done += inc; lon0 += inc; if (k >= 1) modeSpin = null; }
   if (fly) { spin = null; const k = Math.min(1, (t - fly.t0) / fly.dur), e = ease(k); lon0 = fly.from[0] + fly.dl * e; lat0 = fly.from[1] + (fly.la - fly.from[1]) * e; Zt = fly.from[2] + (fly.z - fly.from[2]) * e; if (k >= 1) fly = null; }
@@ -3268,7 +3283,7 @@ function frame(t) {
   ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 7); ctx.fill();
   const sg = ctx.createRadialGradient(cx - R * .4, cy - R * .45, R * .05, cx, cy, R); sg.addColorStop(0, GB.s0); sg.addColorStop(1, GB.s1);
   ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(${GB.rimRGB},${GB.rim})`; ctx.lineWidth = GB.rimW; ctx.shadowColor = `rgba(${GB.glow})`; ctx.shadowBlur = GB.blur; ctx.stroke(); ctx.shadowBlur = 0;
-  ctx.shadowBlur = 0; const EGL = window.EarthGL && EarthGL.draw(ctx, W, H, cx, cy, R, lon0, lat0, sunPoint(Date.now()));  // NASA satellite Earth (owner 20 Nov 2026); false = previous 2D globe
+  ctx.shadowBlur = 0; const EGL = window.EarthGL && EarthGL.draw(ctx, W, H, cx, cy, R, lon0, lat0, sunPoint(Date.now()), moving);  // NASA satellite Earth (owner 20 Nov 2026); false = previous 2D globe
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
   // faint latitude / longitude lines
   if (GB.grid > 0 && Z < 2.6) { ctx.beginPath(); for (let lo = -180; lo < 180; lo += 30) { let pen = false; for (let la = -80; la <= 80; la += 4) { const [x, y, z] = proj(la * rad, lo * rad); if (z <= 0) { pen = false; continue; } pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; } }
@@ -4214,7 +4229,7 @@ function mkUnusual(){
   const DER = !!gl.getExtension('OES_standard_derivatives');
   const FS = (DER ? '#extension GL_OES_standard_derivatives : enable\n#define DER 1\n' : '') + `precision highp float;
 uniform sampler2D dayT,nightT,dDay,dRel,dNight,dImp;uniform vec2 res;uniform vec3 g;uniform vec2 rot;uniform vec3 sun;uniform float dpr;uniform float nf;
-uniform vec4 dbb;uniform float dk;uniform float lt;uniform float zw;uniform vec3 hot[24];   // Phase 1 regional detail: bounding box (lon0,lat0,lon1,lat1 in radians) and fade-in
+uniform vec4 dbb;uniform float dk;uniform float fx;uniform float lt;uniform float zw;uniform vec3 hot[24];   // Phase 1 regional detail: bounding box (lon0,lat0,lon1,lat1 in radians) and fade-in
 const float PI=3.14159265;
 #ifndef LT0
 #define LT0 .44
@@ -4269,7 +4284,7 @@ void main(){
   // No active regional detail: the footprint has zero weight, so skip its 25 texture samples.
   /* owner 22 Nov 2026 (B, city footprint): thin orange outline where the built-up area ends (main urban areas only); faint at night */
   #ifdef DER
-  if(dk>0.){ vec2 o=vec2(.006,.006*(dbb.z-dbb.x)/max(1e-4,dbb.w-dbb.y)); float sd=0.; for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++){ vec4 q=texture2D(dImp,duv+vec2(float(i),float(j))*o); sd+=q.a*clamp(1.15-q.r*1.35,.22,1.); } sd/=25.;  /* smoothed: only large built-up areas get an edge, not every village */
+  if(dk>0.&&fx>0.){ vec2 o=vec2(.006,.006*(dbb.z-dbb.x)/max(1e-4,dbb.w-dbb.y)); float sd=0.; for(int i=-2;i<=2;i++) for(int j=-2;j<=2;j++){ vec4 q=texture2D(dImp,duv+vec2(float(i),float(j))*o); sd+=q.a*clamp(1.15-q.r*1.35,.22,1.); } sd/=25.;  /* smoothed: only large built-up areas get an edge, not every village */
     float dc=smoothstep(.36,.46,sd); float w=fwidth(dc); float edge=1.-smoothstep(0.,max(w*1.6,1e-4),abs(dc-.5)); col=mix(col,vec3(1.,.48,.1),edge*inD*(1.-sea)*mix(.22,.55,dayk)); }
   #endif
   /* owner 22 Nov 2026: news places light up as the city itself when zoomed in (instead of a big orange dot) */
@@ -4288,7 +4303,7 @@ void main(){
   gl.useProgram(pr);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
-  const U = n => gl.getUniformLocation(pr, n), u = { res: U('res'), g: U('g'), rot: U('rot'), sun: U('sun'), dpr: U('dpr'), nf: U('nf'), dbb: U('dbb'), dk: U('dk'), lt: U('lt'), zw: U('zw'), hot: U('hot') };
+  const U = n => gl.getUniformLocation(pr, n), u = { res: U('res'), g: U('g'), rot: U('rot'), sun: U('sun'), dpr: U('dpr'), nf: U('nf'), dbb: U('dbb'), dk: U('dk'), fx: U('fx'), lt: U('lt'), zw: U('zw'), hot: U('hot') };
   gl.uniform1i(U('dayT'), 0); gl.uniform1i(U('nightT'), 1); gl.uniform1i(U('dDay'), 2); gl.uniform1i(U('dRel'), 3); gl.uniform1i(U('dNight'), 4); gl.uniform1i(U('dImp'), 5);
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
   const tex = [gl.createTexture(), gl.createTexture()], have = [0, 0];
@@ -4457,20 +4472,21 @@ void main(){
     }
     ctx.restore();
   };
-  E.draw = (ctx, W, H, cx, cy, R, lon0, lat0, sp) => {
+  E.draw = (ctx, W, H, cx, cy, R, lon0, lat0, sp, moving = false) => {
     if (!E.ready || !(W > 0) || !(H > 0) || !(R > 0)) return false;  // page not measured yet: use the 2D globe this frame
-    const t0 = performance.now(), dpr = E.dpr = Math.min(3, devicePixelRatio || 1);
+    // Keep overlay text/markers sharp; only the satellite buffer is lighter during interaction.
+    const t0 = performance.now(), dpr = E.dpr = moving ? Math.min(1.5, (devicePixelRatio || 1) * .75) : Math.min(3, devicePixelRatio || 1);
     const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.res, w, h); gl.uniform3f(u.g, cx, cy, R); gl.uniform2f(u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.nf, window.__homeGlobe ? .5 : .22);
     gl.uniform3f(u.sun, sp.lo, Math.cos(sp.la), Math.sin(sp.la));
     plan(W, H, R, lon0, lat0); tick(); const D2 = E.detail; const now = performance.now(); if (D2.bb) D2.fade = Math.min(1, D2.fade + Math.min(.5, (now - (D2.tf || now)) / 300)); D2.tf = now;  /* glow hand-over: one smooth fade, never reset by new tiles during a zoom (owner 21 Nov 2026: zoom flickered) */ D2.gk = (D2.gk || 0) + (((D2.bb && D2.fade >= 1) ? 1 : 0) - (D2.gk || 0)) * Math.min(1, (now - (D2.tg || now)) / 600); D2.tg = now;  // ~0.3 s fade-in, whatever the frame rate
     const k = D2.bb ? D2.want * D2.fade : 0, r = Math.PI / 180, b = D2.bb || [0, 0, 1, 1];
-    gl.uniform1f(u.dk, k); gl.uniform1f(u.zw, D2.want || 0); { const H = new Float32Array(72), src = window.__hotPts || []; for (let i = 0; i < Math.min(24, src.length); i++) { H[i * 3] = src[i][0] * Math.PI / 180; H[i * 3 + 1] = src[i][1] * Math.PI / 180; H[i * 3 + 2] = src[i][2]; } gl.uniform3fv(u.hot, H); } gl.uniform1f(u.lt, document.documentElement.dataset.theme === 'light' ? 1 : 0); gl.uniform4f(u.dbb, b[0] * r, b[1] * r, b[2] * r, b[3] * r);
+    gl.uniform1f(u.fx, moving ? 0 : 1); gl.uniform1f(u.dk, k); gl.uniform1f(u.zw, D2.want || 0); { const H = new Float32Array(72), src = window.__hotPts || []; for (let i = 0; i < Math.min(24, src.length); i++) { H[i * 3] = src[i][0] * Math.PI / 180; H[i * 3 + 1] = src[i][1] * Math.PI / 180; H[i * 3 + 2] = src[i][2]; } gl.uniform3fv(u.hot, H); } gl.uniform1f(u.lt, document.documentElement.dataset.theme === 'light' ? 1 : 0); gl.uniform4f(u.dbb, b[0] * r, b[1] * r, b[2] * r, b[3] * r);
     for (let i = 0; i < 4; i++) { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[1]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    try { ctx.drawImage(cv, 0, 0, W, H); } catch (e) { return false; } cityGlow(ctx, cx, cy, R, lon0, lat0, sp); labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
+    try { ctx.drawImage(cv, 0, 0, W, H); } catch (e) { return false; } if (!moving) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
   };
 })();
 

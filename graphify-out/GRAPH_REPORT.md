@@ -1,25 +1,25 @@
-# Graph Report - investedia-globe-performance-20261129  (2026-11-29)
+# Graph Report - investedia-globe-motion-20261129  (2026-11-29)
 
 ## Corpus Check
-- 14829 files · ~13,180,465 words
+- 14850 files · ~13,180,092 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 70 file(s) not represented in the graph (top: .css 59, (none) 6, .woff2 2)
 
 ## Summary
-- 2124 nodes · 3843 edges · 200 communities (118 shown, 82 thin omitted)
+- 2123 nodes · 3842 edges · 201 communities (117 shown, 84 thin omitted)
 - Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 290 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `59374263`
+- Built from commit: `eea24fee`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - script.js
 - js/home-news.js
-- connections-live.mjs
-- p0b-history-connections.spec.mjs
+- make_briefing.py
+- test_market_overview.py
 - economy-history
 - build_market_focus.py
 - js/ui.js
@@ -47,7 +47,7 @@
 - markets-m1.spec.mjs
 - build.py
 - js/economy-charts.js
-- LegalPages
+- test_legal_pages.py
 - globe-ideas.spec.mjs
 - market-focus-mode.js
 - js/calls-ui.js
@@ -81,7 +81,7 @@
 - js/price-rail.js
 - js/projects-data.js
 - js/share-link.js
-- change_pass
+- gem_satellite.py
 - js/implications.js
 - globe-news/news-filters.js
 - steps
@@ -96,7 +96,7 @@
 - _this
 - assets/markets-heat.js
 - boot
-- news_library_index.py
+- hashlib
 - fetch_logos.py
 - CompanyHQTests
 - assets/globe-companies.js
@@ -137,7 +137,9 @@
 - js/briefings.js
 - globe-orange.spec.mjs
 - NewsLibraryIndex
-- watchlist-feed.browser.mjs
+- SecondPass
+- Gleif
+- RegistryBuilder
 - README.md
 - assets/connections-source.js
 - assets/mock.js
@@ -145,7 +147,6 @@
 - assets/news-source.js
 - Frontend news cleanup
 - sw.js
-- encode
 - Investedia frontend
 - js/live-news.js
 - assets/live-news.js
@@ -201,7 +202,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (200 total, 82 thin omitted)
+## Communities (201 total, 84 thin omitted)
 
 ### Community 0 - "script.js"
 Cohesion: 0.05
@@ -211,20 +212,20 @@ Nodes (60): draw(), draw(), buildPickers(), CCYISO, chg(), closeDD(), closeWin()
 Cohesion: 0.08
 Nodes (53): ago(), card(), CAT, company(), confirmedChip(), confirmedFeatured(), confirmedSection(), confirmedSmall() (+45 more)
 
-### Community 2 - "connections-live.mjs"
-Cohesion: 0.33
-Nodes (4): out, reports, ROOT, saved
-
-### Community 3 - "p0b-history-connections.spec.mjs"
+### Community 2 - "make_briefing.py"
 Cohesion: 0.15
-Nodes (4): markets, mk(), results, results
+Nodes (6): run(), chapters(), duration(), main(), speak(), ssml()
+
+### Community 3 - "test_market_overview.py"
+Cohesion: 0.18
+Nodes (5): CountryRankTests, RelevanceTests, company_relevance(), country_rank(), named()
 
 ### Community 4 - "economy-history"
 Cohesion: 0.06
 Nodes (36): concurrency, cancel-in-progress, group, if, runs-on, steps, timeout-minutes, default (+28 more)
 
 ### Community 5 - "build_market_focus.py"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (13): art(), Physical, Relevance, category(), project(), rank(), reserve_corporate_slot(), load() (+5 more)
 
 ### Community 6 - "js/ui.js"
@@ -236,16 +237,16 @@ Cohesion: 0.13
 Nodes (33): drawMarketMode(), MARKET, marketClose(), marketControl, marketCountry(), marketInit(), marketNotifyPanel(), marketNum() (+25 more)
 
 ### Community 8 - "browser-support.mjs"
-Cohesion: 0.07
-Nodes (25): rows, base, chromium, fixtureExternal(), launch(), viewport(), widths, ctx() (+17 more)
+Cohesion: 0.06
+Nodes (29): rows, base, chromium, fixtureExternal(), launch(), viewport(), widths, ctx() (+21 more)
 
 ### Community 9 - "ref_node_fs"
 Cohesion: 0.08
 Nodes (18): pages, requested, serious, results, routes, details, optional, pages (+10 more)
 
 ### Community 10 - "gleif_pass.py"
-Cohesion: 0.12
-Nodes (13): Gleif, rec(), by_isin(), candidates(), decide(), fold(), geonames(), get_json() (+5 more)
+Cohesion: 0.19
+Nodes (11): by_isin(), candidates(), decide(), fold(), geonames(), get_json(), located(), main() (+3 more)
 
 ### Community 11 - "home.js"
 Cohesion: 0.21
@@ -264,7 +265,7 @@ Cohesion: 0.09
 Nodes (21): concurrency, cancel-in-progress, group, jobs, refresh, name, on, workflow_dispatch (+13 more)
 
 ### Community 15 - "os"
-Cohesion: 0.21
+Cohesion: 0.25
 Nodes (5): build(), generate(), logo(), main(), shadow()
 
 ### Community 16 - "ref_node_assert"
@@ -278,10 +279,6 @@ Nodes (6): brand_colour(), build(), clean(), opaque(), pixels(), white_version()
 ### Community 18 - "assets/globe-workspace.js"
 Cohesion: 0.23
 Nodes (21): close(), dropZone(), frame(), layout(), minimise(), open(), others(), paintDock() (+13 more)
-
-### Community 19 - "pathlib"
-Cohesion: 0.10
-Nodes (7): HistoryConnections, RegistryBuilder, chapters(), duration(), main(), speak(), ssml()
 
 ### Community 20 - "p0-timeline.spec.mjs"
 Cohesion: 0.11
@@ -308,11 +305,11 @@ Cohesion: 0.13
 Nodes (11): articles(), cases, check(), exchanges, moveCheck(), now, read(), registry (+3 more)
 
 ### Community 26 - "re"
-Cohesion: 0.18
-Nodes (15): build(), build(), add(), cells(), fetch(), get(), parse_brvm(), parse_gh() (+7 more)
+Cohesion: 0.22
+Nodes (12): add(), cells(), fetch(), get(), parse_brvm(), parse_gh(), parse_ke(), add() (+4 more)
 
 ### Community 27 - "json"
-Cohesion: 0.11
+Cohesion: 0.12
 Nodes (10): main(), fetch_yahoo(), listing(), main(), source_symbol(), fetch(), main(), img() (+2 more)
 
 ### Community 28 - "markets-m1.spec.mjs"
@@ -439,9 +436,9 @@ Nodes (3): body(), mount(), steps()
 Cohesion: 0.28
 Nodes (4): datacenters(), invest(), load(), loadDatacenters()
 
-### Community 65 - "change_pass"
-Cohesion: 0.29
-Nodes (8): before_pass(), grab(), work(), change_pass(), crop(), edges(), ok(), work()
+### Community 65 - "gem_satellite.py"
+Cohesion: 0.15
+Nodes (13): before_pass(), grab(), work(), change_pass(), crop(), edges(), ok(), work() (+5 more)
 
 ### Community 80 - "steps"
 Cohesion: 0.07
@@ -452,20 +449,20 @@ Cohesion: 0.07
 Nodes (28): concurrency, cancel-in-progress, group, runs-on, steps, timeout-minutes, CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN (+20 more)
 
 ### Community 82 - "second_pass.py"
-Cohesion: 0.08
-Nodes (19): row(), SecondPass, chunks(), current(), decide(), same_name(), entities(), get() (+11 more)
+Cohesion: 0.13
+Nodes (17): chunks(), current(), decide(), same_name(), entities(), get(), item_rows(), main() (+9 more)
 
 ### Community 83 - "datetime"
-Cohesion: 0.14
-Nodes (8): run(), art(), T, build(), first_sentence(), similar(), week(), write()
+Cohesion: 0.21
+Nodes (7): art(), T, build(), first_sentence(), similar(), week(), write()
 
 ### Community 84 - "serve.py"
 Cohesion: 0.12
 Nodes (8): build_config(), write_build_config(), Handler, load_config(), runtime_script(), validate_config(), BuildRuntimeConfig, PublicConfigurationTest
 
 ### Community 85 - "corporate_significance"
-Cohesion: 0.10
-Nodes (10): CountryRankTests, RelevanceTests, art(), CorporateSlotTests, OverviewTests, company_relevance(), corporate_significance(), country_rank() (+2 more)
+Cohesion: 0.18
+Nodes (5): art(), CorporateSlotTests, OverviewTests, corporate_significance(), overview_rank()
 
 ### Community 86 - "markets-data.yml"
 Cohesion: 0.09
@@ -491,13 +488,13 @@ Nodes (16): commodities(), connect(), crypto(), disconnect(), draw(), flush(), f
 Cohesion: 0.17
 Nodes (16): html(), mark(), matches(), paintLatest(), results(), screen(), boot(), card() (+8 more)
 
-### Community 92 - "news_library_index.py"
-Cohesion: 0.25
-Nodes (4): fingerprint(), roll(), row(), write()
+### Community 92 - "hashlib"
+Cohesion: 0.12
+Nodes (10): encode(), dp(), dpr(), build(), build(), fetch(), fingerprint(), roll() (+2 more)
 
 ### Community 93 - "fetch_logos.py"
-Cohesion: 0.16
-Nodes (10): clear(), detail_check(), main(), search(), tile(), get(), image_ok(), main() (+2 more)
+Cohesion: 0.50
+Nodes (5): get(), image_ok(), main(), website_icon(), wikidata_logo()
 
 ### Community 95 - "assets/globe-companies.js"
 Cohesion: 0.28
@@ -508,7 +505,7 @@ Cohesion: 0.28
 Nodes (10): active(), badgeHTML(), draw(), filtered(), floatCard(), img(), panelHTML(), refresh() (+2 more)
 
 ### Community 97 - "argparse"
-Cohesion: 0.14
+Cohesion: 0.17
 Nodes (7): Curated profiles: partial, Projects source and refresh, main(), prepare(), main(), query_for(), refresh()
 
 ### Community 98 - "earth-shader-equivalence.spec.mjs"
@@ -595,6 +592,10 @@ Nodes (6): close(), mount(), open(), panel(), search(), searchUI()
 Cohesion: 0.52
 Nodes (5): card(), chart(), compute(), span(), verdict()
 
+### Community 127 - "globe-ui-fixes.mjs"
+Cohesion: 0.14
+Nodes (6): out, reports, ROOT, saved, out, report
+
 ### Community 128 - "initArticles"
 Cohesion: 0.53
 Nodes (5): initArticles(), options(), pager(), render(), rows()
@@ -647,10 +648,6 @@ Nodes (4): api(), load(), merge(), mergeStories()
 Cohesion: 0.40
 Nodes (4): Files, Frontend news cleanup, PR conflict resolution, Validation
 
-### Community 155 - "encode"
-Cohesion: 0.50
-Nodes (3): encode(), dp(), dpr()
-
 ### Community 156 - "Investedia frontend"
 Cohesion: 0.50
 Nodes (3): Investedia frontend, Owner rules (all agents: Claude, Codex, others), Who does what
@@ -676,7 +673,7 @@ Cohesion: 0.50
 Nodes (3): Files, Projects dashboard — review, Validation
 
 ## Knowledge Gaps
-- **82 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **84 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -689,9 +686,9 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **Should `js/home-news.js` be split into smaller, more focused modules?**
   _Cohesion score 0.08348457350272233 - nodes in this community are weakly interconnected._
+- **Should `make_briefing.py` be split into smaller, more focused modules?**
+  _Cohesion score 0.14619883040935672 - nodes in this community are weakly interconnected._
 - **Should `economy-history` be split into smaller, more focused modules?**
   _Cohesion score 0.06006006006006006 - nodes in this community are weakly interconnected._
 - **Should `build_market_focus.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.14393939393939395 - nodes in this community are weakly interconnected._
-- **Should `js/ui.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.07057057057057058 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14717741935483872 - nodes in this community are weakly interconnected._
