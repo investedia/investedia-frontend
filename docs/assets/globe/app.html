@@ -256,6 +256,9 @@ body:not(.ws-phone) #wsDock~* #feed{}
 .wsbody>#card{position:static!important;display:block!important;inset:auto!important;width:auto!important;max-height:none!important;margin:0!important;transform:none!important;box-shadow:none!important;background:none!important;border:0!important;border-radius:0!important;backdrop-filter:none!important;padding:14px 16px 18px!important;animation:none!important}.wsbody>#card>.grip,.wsbody>#card>.x{display:none!important}.wsbody #cb [data-tk]:hover span:first-child{color:#ffb27a}
 
 .wsbody>#tl .hd>b{display:none}
+
+/* +N on a project pin = more projects hidden under it; click to zoom in */
+#proj i{overflow:visible}#proj .pmore{position:absolute;left:calc(100% - 6px);top:-9px;min-width:20px;height:18px;padding:0 5px;border-radius:9px;background:#ff7a1a;color:#111;font:700 10.5px/18px Inter,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.45);cursor:zoom-in;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -714,8 +717,10 @@ function projLoop() {
   const els = box.children, gap = z < PZ ? 32 : 26, shown = [];
   for (let i = 0; i < L.length; i++) { const v = w.InvGlobeXY(L[i].la, L[i].lo), e = els[i]; if (!e) break;
     if (!v || v[2] <= 0.05) { e.style.display = 'none'; continue; } const x = r.left + v[0], y = r.top + v[1];
-    if (shown.some(q => Math.abs(q[0] - x) < gap && Math.abs(q[1] - y) < gap)) { e.style.display = 'none'; continue; }
-    shown.push([x, y]); e.style.display = ''; e.style.left = x + 'px'; e.style.top = y + 'px'; }
+    const near = shown.find(q => Math.abs(q[0] - x) < gap && Math.abs(q[1] - y) < gap); if (near) { near[3]++; e.style.display = 'none'; continue; }
+    shown.push([x, y, e, 0]); e.style.display = ''; e.style.left = x + 'px'; e.style.top = y + 'px'; }
+  // owner 29 Nov 2026: pins hidden because they overlap are counted on the pin that stays: "+12" (click it to zoom in there)
+  for (const [x, y, e, n] of shown) { if (!e.dataset.pk) continue; let m = e.querySelector('.pmore'); if (n) { if (!m) { m = document.createElement('b'); m.className = 'pmore'; e.append(m); } const t = '+' + n; if (m.textContent !== t) m.textContent = t; m.dataset.x = x; m.dataset.y = y; } else if (m) m.remove(); }
   requestAnimationFrame(projLoop);
 }
 $('proj').addEventListener('click', e => { const c = e.target.closest('[data-pc]'); if (!c) return; const L = projList().filter(p => p.c === c.dataset.pc); const w = activeWin(); camIn(w);
@@ -723,7 +728,8 @@ $('proj').addEventListener('click', e => { const c = e.target.closest('[data-pc]
   const t = {}; L.forEach(p => t[p.t] = (t[p.t] || 0) + 1);
   $('cb').innerHTML = `<div class="k">Projects</div><h3>${esc(c.dataset.pc)}</h3><p>${L.length} projects</p><div style="margin-top:8px">${Object.entries(t).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="row"><span>${esc((PT[k] || [k])[0])}</span><span>${n}</span></div>`).join('')}</div><div class="src">Zoom in to see each project · Source: Wikidata</div>`;
   const cd = $('card'); cd.classList.remove('in'); void cd.offsetWidth; cd.classList.add('on', 'in'); document.body.classList.add('card'); if (innerWidth > 820) { cd.style.left = '76px'; cd.style.top = '118px'; } });
-$('proj').addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (b) openProject(P.all.find(p => p.k === b.dataset.pk)); });
+$('proj').addEventListener('click', e => { const m = e.target.closest('.pmore'); if (m) { e.stopPropagation(); const fr = document.querySelector('.pane.on iframe') || frames()[0], w = fr.contentWindow, r = fr.getBoundingClientRect(); try { const g = w.InvGlobeLL(+m.dataset.x - r.left, +m.dataset.y - r.top), v = w.InvGlobeView(); if (g) w.flyTo(g[0], g[1], Math.min(v[2] * 2.2, 40), 800); } catch (x) {} return; }
+  const b = e.target.closest('[data-pk]'); if (b) openProject(P.all.find(p => p.k === b.dataset.pk)); });
 requestAnimationFrame(projLoop);
 
 // ---------- alerts (Pro): from the story card, and an area on the map ----------
