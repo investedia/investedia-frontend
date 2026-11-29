@@ -98,3 +98,6 @@ body[data-page=news] main.wrap{max-width:1240px;padding-inline:max(20px,env(safe
 :root[data-theme=light] .fw{background:#f6f6f7}:root[data-theme=light] .fw-menu{background:#fff;box-shadow:0 18px 40px #0002}:root[data-theme=light] .fw-o b{color:#111}
 @media(pointer:coarse){.fw{height:52px}}
 .fw-o svg{flex:none}@media(max-width:640px){.fw-menu{left:0;right:auto;max-width:calc(100vw - 40px)}}
+/* owner 28 Nov 2026: share bar + Follow sat right on the title; give them room, slightly slimmer on phone */
+.sp-acts{margin:18px 0 20px!important;row-gap:10px}
+@media(max-width:760px){.sp-acts{margin:16px 0 18px!important}.sp-acts .sb button,.sp-acts .sb a{width:40px!important;height:40px!important;min-height:40px!important}.sp-acts .fw-m,.sp-acts .fw-x{min-height:40px!important}}

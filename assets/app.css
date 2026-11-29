@@ -1566,3 +1566,102 @@ body:has(.drawer.open) #hdr-login{visibility:hidden}
 
 /* Keyboard shortcut hints are useless on touch and small screens */
 @media (hover:none),(max-width:699px){kbd{display:none}}
+
+/* ---- Phase 1 header (owner 28 Nov 2026): Explore menu, same look as More, two groups, centred under the nav ---- */
+.hdr .dd-explore.dd-more.mm{position:absolute!important;top:calc(100% + 10px)!important;width:600px!important;left:calc(50% - 300px)!important;right:auto!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.drawer .mm-explore .mm-dr-h{margin:12px 0 2px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);font-weight:600}
+/* ---- Footer option A (owner 28 Nov 2026): brand + daily brief, four groups, slim bar ---- */
+@media(min-width:761px){.ftr2-top{grid-template-columns:1.25fr 2.8fr}}
+.ftr2-col summary{list-style:none;cursor:default}.ftr2-col summary::-webkit-details-marker{display:none}
+.ftr2-col summary h6{margin:0 0 14px}
+.ftr2-linkbtn{display:block;padding:7px 0;background:none;border:0;color:var(--fg,#e8e8ec);font:inherit;font-size:14.5px;cursor:pointer;text-align:left}
+.ftr2-linkbtn:hover,.ftr2-col a:hover{color:var(--fg)}
+.ftr2-bar .ftr2-na{color:var(--fg-3,#77777f)}
+.ftr2-ctl{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ftr2-theme .vt{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px}
+.ftr2-theme .vt button{width:30px;height:30px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--fg-3);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ftr2-theme .vt button[aria-checked="true"]{background:var(--card,rgba(255,255,255,.08));color:var(--fg)}
+.ftr2 :is(a,button,summary,input):focus-visible{outline:2px solid #FF7A1A;outline-offset:2px;border-radius:6px}
+@media(max-width:760px){
+ .ftr2-cols{display:block}
+ .ftr2-col{border-bottom:1px solid var(--line)}
+ .ftr2-col summary{display:flex;align-items:center;min-height:52px;cursor:pointer}
+ .ftr2-col summary h6{margin:0;font-size:14px;letter-spacing:0;text-transform:none;color:var(--fg);font-weight:600}
+ .ftr2-col summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.6px solid var(--fg-3);border-bottom:1.6px solid var(--fg-3);transform:rotate(-45deg);transition:transform .2s}
+ .ftr2-col[open] summary::after{transform:rotate(45deg)}
+ .ftr2-col ul{padding:0 0 10px}.ftr2-col a,.ftr2-linkbtn{min-height:44px;display:flex;align-items:center;padding:0}
+ .ftr2-ctl{margin-left:0;width:100%;flex-wrap:wrap}
+ .ftr2-theme .vt button{width:40px;height:40px}
+}
+@media(prefers-reduced-motion:reduce){.ftr2-col summary::after{transition:none}}
+/* ---- Refined proportions (owner 28 Nov 2026): same shapes, 15-20% thinner components, softer borders ---- */
+/* Borders: more subtle, still there */
+html:not([data-theme=light]){--line:#222226!important;--line-soft:#19191c!important}
+html[data-theme=light]{--line:#EBEBED!important;--line-soft:#F2F2F4!important}
+/* Navigation island + tools island: 48 -> 40 */
+@media(min-width:761px){
+ .hdr:not(.scrolled) .nav.has-pill,.hdr:not(.scrolled) .hdr-tools{height:40px!important;min-height:40px!important}
+ .hdr:not(.scrolled) .nav .nav-link{height:32px!important;min-height:32px!important;padding:0 12px!important}
+ .hdr:not(.scrolled) .nav>li.nav-pill{height:30px!important;margin-top:-15px!important}
+ .hdr:not(.scrolled) .hdr-tools{padding:0 4px 0 8px!important;gap:4px!important}
+ .hdr .hdr-tools .icon-btn,.hdr .hn-more-nav .nav-link,.hdr .search-btn{width:32px!important;height:32px!important;min-height:32px!important}
+ .hdr>.wrap{padding-top:10px!important;padding-bottom:10px!important}
+}
+/* Log in / Sign up: 34-36 -> 30, same pill */
+.hdr:not(.scrolled) .btn,.hdr:not(.scrolled) .btn-ghost,.hdr:not(.scrolled) .btn-primary{height:30px!important;min-height:30px!important;padding:0 13px!important;font-size:13px!important}
+/* Phone header island: 52 -> 46 */
+@media(max-width:760px){.hdr>.wrap{height:46px!important;min-height:46px!important}.hdr .icon-btn,.hdr .menu-toggle{width:38px!important;height:38px!important;min-height:38px!important}}
+/* Home search: 52-54 -> 44, same radius family */
+html body .hn-search,html body .hn-hero .hn-search{height:44px!important;min-height:44px!important;font-size:14px!important}
+/* Popular searches: thinner capsules */
+html body .hn-pop a,html body #hnPop.hn-pop a{height:24px!important;padding:0 9px 0 5px!important;font-size:12.5px!important;border-color:rgba(255,255,255,.11)!important}
+.hn-pop .ai-t,.hn-pop .ai-i,.hn-pop .pi{width:14px!important;height:14px!important}
+@media(max-width:760px){html body .hn-pop a,html body #hnPop.hn-pop a{height:30px!important;padding:0 12px 0 7px!important;font-size:13px!important}.hn-pop .ai-t,.hn-pop .ai-i,.hn-pop .pi{width:18px!important;height:18px!important}}
+/* Headline notifier: same shape, 52 -> 43 */
+@media(min-width:761px){html body .hn-ctl{height:43px!important;min-height:43px!important;padding:4px 4px 4px 18px!important}html body .hn-ctl>a,html body .hn-ctl>button{height:33px!important;min-height:33px!important}}
+html body .hn-pill{height:43px!important;min-height:43px!important}
+.hn-explore{height:42px!important;min-height:42px!important}
+.hn-open{min-height:38px!important;height:38px!important}
+.hn-search,.hn-ctl,.hn-pill,.hn-explore{border-color:rgba(255,255,255,.12)!important}
+/* Cards: same corners, less padding */
+.nb3-rail{padding:11px 14px 9px!important}
+.hn-box{padding:4px 15px 8px!important}
+.hn-cty{padding:8px 12px 8px 8px!important}
+.hn-band{padding:30px!important}
+.nb3-rail .nf-t{padding:8px 0!important}
+/* Footer: tighter rhythm and type */
+.ftr.ftr2{margin-top:40px!important}
+.ftr2-top{padding:34px 0 26px!important}
+.ftr2-desc{margin:10px 0 16px!important;font-size:14px!important}
+.ftr2-nl input,.ftr2-nl .btn{height:38px!important}
+.ftr2 .ftr-socials .icon-btn{width:32px!important;height:32px!important;min-height:32px!important}
+.ftr2-col summary h6{margin:0 0 10px!important;font-size:11px!important}
+.ftr2-col a,.ftr2-linkbtn{padding:5px 0!important;font-size:13.5px!important}
+.ftr2-bar{padding:14px 0 24px!important;font-size:12.5px!important}
+.ftr2-theme .vt button{width:26px!important;height:26px!important}
+.ftr2 .ftr-lang .btn,.ftr2 .ftr-top-btn{height:30px!important;min-height:30px!important}
+.ftr2 .ftr-top-btn{width:30px!important}
+@media(max-width:760px){
+ .ftr2-top{padding:26px 0 18px!important}
+ .ftr2-col summary{min-height:46px!important}.ftr2-col summary h6{margin:0!important;font-size:14px!important}
+ .ftr2-col a,.ftr2-linkbtn{min-height:44px!important;padding:0!important;font-size:14px!important}
+ .ftr2-theme .vt button{width:36px!important;height:36px!important}
+ .ftr2 .ftr-lang .btn,.ftr2 .ftr-top-btn{height:36px!important;min-height:36px!important}.ftr2 .ftr-top-btn{width:36px!important}
+}
+/* ---- Language picker (owner 28 Nov 2026): footer + PC More menu, changes the language in place ---- */
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lang-pick{position:relative;display:inline-flex;align-items:center;height:30px;border:1px solid var(--line);border-radius:999px;color:var(--fg-2,#a1a1aa)}
+.lang-pick svg{position:absolute;left:10px;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;pointer-events:none}
+.lang-pick::after{content:"";position:absolute;right:11px;top:50%;width:6px;height:6px;margin-top:-5px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);pointer-events:none}
+.lang-pick select,.dd-more .lang-pick select,.ftr2 .lang-pick select{appearance:none!important;-webkit-appearance:none!important;height:100%!important;min-height:0!important;width:auto!important;margin:0!important;padding:0 28px 0 31px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:var(--fg)!important;font:500 13px Inter,sans-serif!important;cursor:pointer}
+.lang-pick select option{background:var(--bg-2,#111113);color:var(--fg)}
+.lang-pick:hover{border-color:var(--line-2,rgba(255,255,255,.2))}
+.lang-pick:focus-within{outline:2px solid #FF7A1A;outline-offset:2px}
+.dd-more .mm-foot .lang-pick{margin-left:auto}.dd-more .mm-foot .lang-pick+.vt{margin-left:8px}
+@media(max-width:760px){.lang-pick{height:36px}.lang-pick select{font-size:14px}}
+.ftr2 .ftr-lang{border:0!important;padding:0!important;height:auto!important;background:none!important}.ftr2 .ftr-lang::after{display:none!important}
+/* ---- owner 28 Nov 2026: arrows on News + Explore; News menu opens below the header instead of over it ---- */
+.hdr .nav [data-dd="dd-news"] .chev,.hdr .nav [data-dd="dd-explore"] .chev{display:inline-block!important;width:12px;height:12px;margin-left:3px;opacity:.6;transition:transform .2s,opacity .2s}
+.hdr .nav [data-dd][aria-expanded="true"] .chev{transform:rotate(180deg);opacity:1}
+.hdr .dd-news{top:calc(100% + 10px)!important}
+@media(prefers-reduced-motion:reduce){.hdr .nav [data-dd] .chev{transition:none}}
