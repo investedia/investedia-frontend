@@ -34,19 +34,39 @@
   }
   attributes.set(el,saved);
  }
- function apply(){
+ const pending=new Set();
+ function visit(root){
+  if(root.nodeType===3){text(root);return;}
+  if(root.nodeType!==1||root.closest(skip))return;
+  element(root);
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{
+   acceptNode:node=>node.nodeType===1&&node.matches(skip)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT
+  });
+  let node;while(node=walk.nextNode())if(node.nodeType===3)text(node);else element(node);
+ }
+ function apply(roots=[document.body]){
   if(!document.body||busy)return;busy=true;observer?.disconnect();
   try{
    if(document.title!==titleOutput)titleSource=document.title;
    titleOutput=translate(titleSource);if(document.title!==titleOutput)document.title=titleOutput;
-   element(document.body);
-   const walk=document.createTreeWalker(document.body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
-   let node;while(node=walk.nextNode())if(node.nodeType===3)text(node);else element(node);
+   for(const root of roots)if(root?.isConnected)visit(root);
    document.documentElement.lang=language;
-  }finally{busy=false;observer?.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label','alt']});}
+  }finally{busy=false;if(language!=='en')observer?.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label','alt']});}
  }
  let queued=false;
- function schedule(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;apply();});}}
+ function schedule(records){
+  for(const record of records){
+   if(record.type==='childList')for(const node of record.addedNodes)pending.add(node);
+   else pending.add(record.target);
+  }
+  if(!queued&&pending.size){queued=true;requestAnimationFrame(()=>{
+   queued=false;const roots=[...pending].filter(node=>{
+    for(let parent=node.parentNode;parent;parent=parent.parentNode)if(pending.has(parent))return false;
+    return true;
+   });pending.clear();
+   if(language!=='en'&&roots.length)apply(roots);
+  });}
+ }
  async function setLanguage(next,{remember=true}={}){
   if(!languages.includes(next))throw Error('Unsupported language');
   if(next===language)return;
@@ -64,13 +84,13 @@
   if(ticket!==request)return;
   language=next;strings=dictionary;
   if(remember)document.cookie='inv-lang='+next+'; Path=/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');
-  apply();window.dispatchEvent(new CustomEvent('inv-language-change',{detail:{language}}));
+  pending.clear();apply();window.dispatchEvent(new CustomEvent('inv-language-change',{detail:{language}}));
   for(const frame of document.querySelectorAll('iframe'))frame.contentWindow?.postMessage({type:'investedia-language',language},location.origin);
  }
  window.addEventListener('message',event=>{if(event.origin===location.origin&&event.data?.type==='investedia-language'&&languages.includes(event.data.language))setLanguage(event.data.language,{remember:false}).catch(()=>{});});
  window.InvLocale={setLanguage,get language(){return language},normalize};
  function start(){
-  observer=new MutationObserver(schedule);apply();
+  observer=new MutationObserver(schedule);document.documentElement.lang=language;
   const cookie=document.cookie.split(';').map(s=>s.trim()).find(s=>s.startsWith('inv-lang='));
   const saved=cookie?.slice('inv-lang='.length);
   if(languages.includes(saved)&&saved!=='en')setLanguage(saved,{remember:false}).catch(()=>window.dispatchEvent(new CustomEvent('inv-language-error')));

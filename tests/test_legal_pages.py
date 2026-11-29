@@ -41,9 +41,13 @@ class LegalPages(unittest.TestCase):
     def test_footer_links_and_signup_destinations(self):
         ui=(ROOT/'assets/ui.js').read_text()
         footer=ui.split('// ---------- footer ----------',1)[1].split('// ---------- charts ----------',1)[0]
-        # The compact footer routes through the legal hub and cookies page.
-        for name in ('legal', 'terms', 'privacy', 'cookies', 'disclaimer', 'contact'):
+        # The footer opens cookie settings; the legal hub and consent panel link to the policy.
+        for name in ('legal', 'terms', 'privacy', 'disclaimer', 'contact'):
             self.assertIn(f'href="{name}.html"', footer)
+        self.assertRegex(footer, r'<button\b[^>]*\bdata-cookie-settings(?:[\s>])')
+        consent = (ROOT/'assets/consent.js').read_text()
+        self.assertIn('[data-cookie-settings]', consent)
+        self.assertIn("new URL('cookies.html',root)", consent)
         hub = (ROOT/'legal.html').read_text()
         for name in PAGES:
             if name != 'legal': self.assertIn(f'href="{name}.html"', hub)
@@ -52,7 +56,9 @@ class LegalPages(unittest.TestCase):
         parser=Links();parser.feed(footer)
         for href in parser.hrefs:
             if href.startswith(('http','mailto:','${')):continue
-            self.assertTrue((ROOT/href.split('#')[0]).exists(),href)
+            route = href.split('#')[0].split('?')[0].lstrip('/')
+            target = ROOT / (route or 'index.html')
+            self.assertTrue(target.is_file() or (not target.suffix and target.with_suffix('.html').is_file()), href)
 
     def test_storage_inventory_covers_real_literal_keys(self):
         fixture=json.loads((ROOT/'tests/fixtures/legal-storage.json').read_text())
