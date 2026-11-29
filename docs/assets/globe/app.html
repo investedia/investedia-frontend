@@ -203,6 +203,24 @@ body.proj #pchips{display:contents}
   #pro{bottom:calc(34vh + 12px)}
 }
 #mseg{display:none;position:fixed;left:16px;top:104px;z-index:19}
+
+/* owner 29 Nov 2026: one globe, no News | Projects switch; search shows things on the globe */
+#top .seg,#mseg{display:none!important}
+#qr{background:rgba(16,16,19,.98)!important;backdrop-filter:blur(12px)}
+#qr .qh{font:600 10.5px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);padding:10px 10px 4px}
+#qr button:has(.qic){display:flex;align-items:center;gap:10px}#qr .qtx{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#qr .qr{color:var(--t3);font-size:12px}
+#qr .qic{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:rgba(255,255,255,.07);flex:none}
+#qr .qring{width:9px;height:9px;border-radius:50%;border:2px solid #ff7a1a}#qr .qflag{font:700 10px Inter,sans-serif;font-style:normal}
+#qr .qpills{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 8px}#qr .qpills button{display:inline-block;width:auto;padding:6px 11px;border-radius:99px;border:1px solid var(--ln);font-size:12.5px}
+#pbar{position:fixed;left:50%;transform:translateX(-50%);bottom:190px;z-index:30;display:none;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:99px;background:rgba(16,16,19,.95);border:1px solid #ff7a1a;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#pbar.on{display:flex}#pbar b{color:#ffb27a;font-weight:600}#pbar button{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.09);font-size:12px}
+@media(max-width:820px){#pbar{bottom:auto;top:116px;max-width:calc(100vw - 24px)}}
+#chov{position:fixed;z-index:40;pointer-events:none;display:none;flex-direction:column;gap:2px;padding:9px 12px;border-radius:12px;background:rgba(16,16,19,.95);border:1px solid rgba(255,255,255,.14);font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#chov.on{display:flex}#chov span{color:var(--t3);font-size:12px}#chov em{font-style:normal;color:#ff9a55;font-size:12px;margin-top:3px}
+#cb .cproj{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px}#cb .cproj .row{border:0;padding:0}
+#cb .cshow{padding:5px 12px;border-radius:99px;border:1px solid #ff7a1a;color:#ffb27a;font-size:12px}#cb .cshow[aria-pressed=true]{background:rgba(255,122,26,.14)}#cb .cshow[aria-pressed=true]::after{content:' ✓'}
+#cb .ctypes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#cb .ctypes button{padding:5px 10px;border-radius:99px;border:1px solid var(--ln);font-size:12px}#cb .ctypes button[aria-pressed=true]{border-color:#ff7a1a;color:#ffb27a}
+#cb .cart{display:block;width:100%;text-align:left;padding:8px 0;border-top:1px solid var(--ln);font-size:13px;line-height:1.35}#cb .cart small{display:block;color:var(--t3);font-size:11px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -255,7 +273,7 @@ body.proj #pchips{display:contents}
   <button class="x" id="cx" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div id="cb"></div>
 </article>
-<div id="toast" class="glass" role="status"></div>
+<div id="pbar" role="status"></div><div id="chov" aria-hidden="true"></div><div id="toast" class="glass" role="status"></div>
 <div class="na">Not investment advice · sources on every story</div>
 
 <script>
@@ -305,6 +323,33 @@ window.InvGlobeApp = {
   story(s, win) { focusStory(s, win); openStory(s, win); },
   place(list, win) { if (list && list.length) openStory(list[0], win, list); }
 };
+// ---------- country: hover (PC) shows quick counts, click or tap opens the card (owner 29 Nov 2026) ----------
+function countryFly(name) { const w = activeWin(); let ok = false; try { ok = w.InvGlobeNav.country(name); } catch (x) {} if (!ok) countryCard(name, w); }
+function projBlock(name) { const L = P.all.filter(p => p.c === name), t = {}; if (!L.length) return ''; L.forEach(p => t[p.t] = (t[p.t] || 0) + 1);
+  const pr = f => String(!!P.f && JSON.stringify(P.f) === JSON.stringify(f));
+  return `<div class="cproj"><div class="row"><span>${L.length} project${L.length === 1 ? '' : 's'} here</span><button class="cshow" data-cf='${esc(JSON.stringify({ c: name }))}' aria-pressed="${pr({ c: name })}">Show on globe</button></div>
+    <div class="ctypes">${Object.entries(t).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<button data-cf='${esc(JSON.stringify({ c: name, t: k }))}' aria-pressed="${pr({ c: name, t: k })}">${esc(tName(k))} ${n}</button>`).join('')}</div></div>`; }
+function countryCard(name, w) { camIn(w); const arts = S.stories.filter(s => s.location?.country === name).sort((a, b) => new Date(b.published_at) - new Date(a.published_at)), L = P.all.filter(p => p.c === name), t = {};
+  L.forEach(p => t[p.t] = (t[p.t] || 0) + 1);
+  $('cb').innerHTML = `<div class="k">Country</div><h3>${esc(name)}</h3>
+    <div class="row"><span>${arts.length} article${arts.length === 1 ? '' : 's'} in the feed</span><span class="m3">on the globe</span></div>
+    ${projBlock(name)}
+    ${arts.length ? `<div class="k" style="margin-top:12px">Latest</div>${arts.slice(0, 3).map(s => `<button class="cart" data-id="${esc(s.id)}">${esc(s.headline)}<small>${ago(s.published_at)}</small></button>`).join('')}` : ''}
+    <div class="src">Projects: Wikidata · Not investment advice</div>`;
+  const cd = $('card'); cd.classList.remove('in'); void cd.offsetWidth; cd.classList.add('on', 'in'); document.body.classList.add('card'); if (innerWidth > 820) { cd.style.left = '76px'; cd.style.top = '118px'; } }
+$('cb').addEventListener('click', e => { const f = e.target.closest('[data-cf]'); if (f) { const was = P.f && JSON.stringify(P.f) === JSON.stringify(JSON.parse(f.dataset.cf)); if (was) clearFilter(); else showFilter(JSON.parse(f.dataset.cf)); $('cb').querySelectorAll('[data-cf]').forEach(b => b.setAttribute('aria-pressed', String(!was && b === f))); return; }
+  const a = e.target.closest('.cart[data-id]'); if (a) { const s = S.byId[a.dataset.id], w = activeWin(); focusStory(s, w); openStory(s, w); } });
+$('pbar').addEventListener('click', e => { if (e.target.closest('button')) clearFilter(); });
+(() => { const tip = $('chov'); let raf = 0;
+  const hook = () => { if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return; for (const f of frames()) { const d = f.contentDocument; if (!d || d.__invHov) continue; d.__invHov = 1;
+    d.addEventListener('pointermove', e => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const w = f.contentWindow, hv = d.getElementById('hover'), r = f.getBoundingClientRect();
+      const name = !(hv && hv.classList.contains('on')) && w.InvGlobeCountryAt ? w.InvGlobeCountryAt(e.clientX, e.clientY) : null;
+      if (!name || e.buttons) { tip.classList.remove('on'); return; }
+      const a = S.stories.filter(s => s.location?.country === name).length, p = P.all.filter(x => x.c === name).length;
+      tip.innerHTML = `<b>${esc(name)}</b><span>${a} article${a === 1 ? '' : 's'}${p ? ' · ' + p + ' project' + (p === 1 ? '' : 's') : ''}</span><em>Click for more</em>`;
+      tip.style.left = Math.min(innerWidth - 230, r.left + e.clientX + 16) + 'px'; tip.style.top = (r.top + e.clientY + 14) + 'px'; tip.classList.add('on'); }); });
+    d.addEventListener('pointerleave', () => tip.classList.remove('on')); d.addEventListener('pointerdown', () => tip.classList.remove('on')); } };
+  setInterval(hook, 1000); })();
 function priceOf(imp) { const t = imp && (imp.ticker || (imp.asset && imp.asset.px)); return t && S.prices[t] ? S.prices[t] : null; }
 function impactRow(i) {
   const p = priceOf(i); const dir = i.direction === 'up' ? '▲' : i.direction === 'down' ? '▼' : '•';
@@ -379,13 +424,47 @@ $('chips').innerHTML = CATS.map(([k, t]) => `<button class="chip glass" data-cat
 $('chips').onclick = e => { const b = e.target.closest('[data-cat]'); if (!b) return; S.cat = b.dataset.cat; $('chips').querySelectorAll('[data-cat]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); renderTab(); };
 
 // ---------- search ----------
-$('qi').addEventListener('input', () => { const t = $('qi').value.trim().toLowerCase(), r = $('qr');
-  if (t.length < 2) { r.classList.remove('on'); return; }
-  const hits = S.stories.filter(s => (s.headline + ' ' + (s.location?.country || '') + ' ' + (s.impacts || []).map(i => i.name).join(' ')).toLowerCase().includes(t)).slice(0, 8);
-  r.innerHTML = hits.map(s => `<button data-id="${esc(s.id)}">${esc(s.headline)}<div class="m3" style="font-size:11px">${esc(s.location?.country || '')} · ${ago(s.published_at)}</div></button>`).join('') || '<div class="m3" style="padding:8px 10px;font-size:13px">No matches in the live feed</div>';
-  r.classList.add('on'); });
-$('qr').onclick = e => { const b = e.target.closest('[data-id]'); if (!b) return; $('qr').classList.remove('on'); $('qi').value = ''; const s = S.byId[b.dataset.id], w = activeWin(); focusStory(s, w); openStory(s, w); };
-addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('qi').focus(); } if (e.key === 'Escape') { $('qr').classList.remove('on'); $('menu').classList.remove('on'); if ($('card').classList.contains('on') && K.tool === 'cur') closeCard(); } });
+// ---------- search on the globe (owner 29 Nov 2026): type what you want to see, it appears on the globe; suggestions ----------
+const QT = [['solar', 'Solar energy'], ['wind', 'Wind energy'], ['hydro', 'Hydro energy'], ['dam', 'Hydro energy'], ['nuclear', 'Nuclear energy'], ['data cent', 'Data centres'], ['datacent', 'Data centres'], ['rail', 'High-speed rail'], ['train', 'High-speed rail'], ['real estate', 'Real estate'], ['megaproject', 'Megaproject']];
+const QA = { us: 'United States', usa: 'United States', america: 'United States', uk: 'United Kingdom', britain: 'United Kingdom', uae: 'United Arab Emirates', korea: 'South Korea' };
+const tName = t => (PT[t] || [t])[0];
+function qCountries() { const c = new Set(P.all.map(p => p.c)); S.stories.forEach(s => s.location?.country && c.add(s.location.country)); return [...c].sort((a, b) => b.length - a.length); }
+function qParse(t) { const type = (QT.find(([k]) => t.includes(k)) || [])[1] || null; let country = null;
+  for (const w of t.split(/[^a-z]+/)) if (QA[w]) country = QA[w];
+  if (!country) country = qCountries().find(c => t.includes(c.toLowerCase())) || null;
+  if (!country) { const w = t.split(/[^a-z]+/).filter(x => x.length >= 4); country = qCountries().find(c => w.some(x => c.toLowerCase().startsWith(x))) || null; }
+  return { type, country, proj: /project|build|plant|park|farm/.test(t) }; }
+const pCount = f => P.all.filter(p => (!f.c || p.c === f.c) && (!f.t || p.t === f.t)).length;
+const fLabel = f => (f.t ? tName(f.t).toLowerCase() + ' projects' : 'projects') + (f.c ? ' in ' + f.c : ' worldwide');
+const qRow = (attr, ic, html, r) => `<button ${attr}><span class="qic">${ic}</span><span class="qtx">${html}</span><span class="qr">${r}</span></button>`;
+const QTRY = [{ t: 'Solar energy', c: 'India' }, { t: 'Wind energy', c: 'Germany' }, { t: 'Nuclear energy' }, { t: 'Data centres', c: 'United States' }, { t: 'Hydro energy', c: 'Brazil' }];
+function qTry() { return '<div class="qh">Try on the globe</div><div class="qpills">' + QTRY.filter(f => pCount(f)).map(f => `<button data-pf='${esc(JSON.stringify(f))}'>${esc(tName(f.t))}${f.c ? ' in ' + esc(f.c) : ' projects'}</button>`).join('') + '</div>'; }
+function qRender() { const t = $('qi').value.trim().toLowerCase(), r = $('qr');
+  if (t.length < 2) { r.innerHTML = P.all.length ? qTry() : ''; r.classList.toggle('on', !!P.all.length && document.activeElement === $('qi')); return; }
+  const q = qParse(t), F = [], seen = new Set(), add = f => { const k = JSON.stringify(f), n = pCount(f); if (n && !seen.has(k)) { seen.add(k); F.push([f, n]); } };
+  if (q.type && q.country) add({ t: q.type, c: q.country }); if (q.country && (q.proj || q.type)) add({ c: q.country }); if (q.type) add({ t: q.type }); if (q.country && !q.type && !q.proj) add({ c: q.country }); if (q.proj && !q.type && !q.country) add({});
+  let h = F.length ? '<div class="qh">Show on the globe</div>' + F.slice(0, 3).map(([f, n]) => qRow(`data-pf='${esc(JSON.stringify(f))}'`, '<i class="qring"></i>', `<b>${esc(fLabel(f)[0].toUpperCase() + fLabel(f).slice(1))}</b>`, n.toLocaleString('en-US'))).join('') : '';
+  const pn = t.length >= 3 ? P.all.filter(p => p.n.toLowerCase().includes(t)).sort((a, b) => (mw(b) || 0) - (mw(a) || 0)).slice(0, 3) : [];
+  if (pn.length) h += '<div class="qh">Projects</div>' + pn.map(p => qRow(`data-pk="${esc(p.k)}"`, '<i class="qring"></i>', esc(p.n) + ` <span class="m3">${esc(p.c)}</span>`, mw(p) ? Math.round(mw(p)).toLocaleString('en-US') + ' MW' : '')).join('');
+  if (q.country) { const n = S.stories.filter(s => s.location?.country === q.country).length; h += '<div class="qh">Country</div>' + qRow(`data-cc="${esc(q.country)}"`, '<svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>', `<b>${esc(q.country)}</b> <span class="m3">${n} article${n === 1 ? '' : 's'}</span>`, 'open'); }
+  const hits = S.stories.filter(s => (s.headline + ' ' + (s.location?.country || '') + ' ' + (s.impacts || []).map(i => i.name).join(' ')).toLowerCase().includes(t)).slice(0, 5);
+  if (hits.length) h += '<div class="qh">Articles</div>' + hits.map(s => `<button data-id="${esc(s.id)}">${esc(s.headline)}<div class="m3" style="font-size:11px">${esc(s.location?.country || '')} · ${ago(s.published_at)}</div></button>`).join('');
+  r.innerHTML = h || '<div class="m3" style="padding:8px 10px;font-size:13px">No matches. Try a type and a country, like “wind Germany”.</div>' + qTry();
+  r.classList.add('on'); r.querySelector('button')?.classList.add('on'); }
+$('qi').addEventListener('input', qRender); $('qi').addEventListener('focus', qRender);
+$('qi').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const b = $('qr').querySelector('button.on') || $('qr').querySelector('button'); if (b) { e.preventDefault(); b.click(); } });
+function qDone() { $('qr').classList.remove('on'); $('qi').value = ''; $('qi').blur(); }
+$('qr').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pf) { qDone(); return showFilter(JSON.parse(b.dataset.pf)); }
+  if (b.dataset.pk) { qDone(); return openProject(P.all.find(p => p.k === b.dataset.pk)); }
+  if (b.dataset.cc) { qDone(); return countryFly(b.dataset.cc); }
+  if (b.dataset.id) { qDone(); const s = S.byId[b.dataset.id], w = activeWin(); focusStory(s, w); openStory(s, w); } };
+function showFilter(f) { P.f = f; const L = projList(); if (!L.length) return; const w = activeWin();
+  const la = L.reduce((a, p) => a + p.la, 0) / L.length, lo = L.reduce((a, p) => a + p.lo, 0) / L.length, sp = Math.max(...L.map(p => Math.hypot(p.la - la, (p.lo - lo) * Math.cos(la * Math.PI / 180))));
+  try { w.flyTo(lo, la, f.c ? Math.max(1.6, Math.min(4, 40 / Math.max(sp, 1))) : 1.2, 1100); } catch (x) {}
+  $('pbar').innerHTML = `<span>Showing <b>${L.length.toLocaleString('en-US')} ${esc(fLabel(f))}</b></span><button type="button" aria-label="Stop showing these projects">✕</button>`; $('pbar').classList.add('on'); }
+function clearFilter() { P.f = null; $('pbar').classList.remove('on'); }
+addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('qi').focus(); } if (e.key === 'Escape') { $('qr').classList.remove('on'); if (!document.activeElement || document.activeElement !== $('qi')) { if (P.f && !$('card').classList.contains('on')) clearFilter(); } $('menu').classList.remove('on'); if ($('card').classList.contains('on') && K.tool === 'cur') closeCard(); } });
 
 // ---------- timeline (free: last 30 days; Pro: back to 2016) ----------
 const T0 = Date.parse('2016-01-01'), span = () => Date.now() - T0;
@@ -522,11 +601,11 @@ let BIDX = null; fetch('briefs/index.json').then(r => r.json()).then(d => { BIDX
 const BR = { utt: null, name: '', on: false };
 window.InvGlobeApp.country = async (name, win) => {
   if (!CAM.prev) { try { const v = win.InvGlobeView(); CAM.prev = { w: win, v }; } catch (e) {} }
-  const cc = BIDX && BIDX[name]; if (!cc) { const L = S.stories.filter(s => s.location?.country === name); if (L.length) openStory(L[0], win, L); else toast('No briefing for ' + name + ' yet'); return; }
+  const cc = BIDX && BIDX[name]; if (!cc) { const L = S.stories.filter(s => s.location?.country === name); countryCard(name, win); return; }
   let b; try { b = await (await fetch('briefs/' + cc + '.json')).json(); } catch (e) { toast('Briefing unavailable'); return; }
   S.sel = null; $('line').style.display = 'none';
   const d = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  $('cb').innerHTML = `<div class="k">Weekly briefing · ${esc(d(b.from))}–${esc(d(b.to))}</div><h3>${esc(b.country)}</h3><p>${b.n} stories from ${b.sources} sources${b.mm ? ' · ' + b.mm + ' market-moving' : ''}</p>
+  $('cb').innerHTML = `<div class="k">Weekly briefing · ${esc(d(b.from))}–${esc(d(b.to))}</div><h3>${esc(b.country)}</h3><p>${b.n} stories from ${b.sources} sources${b.mm ? ' · ' + b.mm + ' market-moving' : ''}</p>${projBlock(b.country || name)}
     <div style="display:flex;align-items:center;gap:10px;margin:12px 0"><button id="bplay" class="btn glass" style="height:36px">${PLAY}Listen</button><span class="m3" style="font-size:11px">Read by your browser's voice</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${(b.cats || []).slice(0, 5).map(([c, n]) => `<span class="chip glass" style="height:26px;display:inline-flex;align-items:center">${esc(c)} ${n}</span>`).join('')}</div>
     ${(b.lines || []).slice(0, 5).map(l => `<div class="row" style="display:block;font-size:12.5px;line-height:1.45"><a href="/story?id=${encodeURIComponent(l.id)}" style="color:var(--tx);text-decoration:none">${esc(l.x)}</a></div>`).join('')}
@@ -552,7 +631,7 @@ const mw = p => { const c = p.cap; if (!c || !Number.isFinite(c.value)) return n
 fetch('projects.json').then(r => r.json()).then(d => { P.all = (d.projects || []).filter(p => Number.isFinite(p.la)); if (S.mode === 'projects') showProjects(); }).catch(() => {});
 $('chips').insertAdjacentHTML('beforeend', '<span id="pchips">' + [['all', 'All'], ...Object.entries(PT).map(([k, v]) => [k, v[1] ? v[0] : k])].map(([k, t]) => `<button class="chip glass" data-pt="${esc(k)}" aria-pressed="${k === 'all'}">${esc(t)}</button>`).join('') + '</span>');
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; P.type = b.dataset.pt; $('chips').querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); showProjects(); });
-function projList() { return P.all.filter(p => P.type === 'all' || p.t === P.type); }
+function projList() { const f = P.f; return P.all.filter(p => (f ? (!f.c || p.c === f.c) && (!f.t || p.t === f.t) : P.type === 'all' || p.t === P.type)); }
 function showProjects() {
   const L = projList(), R = L.filter(p => mw(p) && p.validation_status === 'verified').sort((a, b) => mw(b) - mw(a));
   $('sub').textContent = L.length.toLocaleString('en-US') + ' projects · largest verified first';
@@ -574,12 +653,12 @@ $('plegend').innerHTML = ['Hydro energy', 'Wind energy', 'Nuclear energy', 'Sola
 const PZ = 2.3; let PMODE = '';
 function projLoop() {
   const box = $('proj');
-  if (S.mode !== 'projects') { if (box.childElementCount) { box.innerHTML = ''; PMODE = ''; } requestAnimationFrame(projLoop); return; }
+  if (S.mode !== 'projects' && !P.f) { if (box.childElementCount) { box.innerHTML = ''; PMODE = ''; } requestAnimationFrame(projLoop); return; }
   const fr = document.querySelector('.pane.on iframe') || frames()[0], w = fr && fr.contentWindow;
   if (!w || !w.InvGlobeXY) { requestAnimationFrame(projLoop); return; }
-  const r = fr.getBoundingClientRect(), z = w.InvGlobeView()[2], mode = (z < PZ ? 'c' : 'i') + P.type;
+  const r = fr.getBoundingClientRect(), z = w.InvGlobeView()[2], ind = P.f || z >= PZ, mode = (ind ? 'i' : 'c') + P.type + JSON.stringify(P.f || '');
   let L;
-  if (z < PZ) {  // D: count per country, at the average position of its projects
+  if (!ind) {  // D: count per country, at the average position of its projects
     const g = {}; for (const p of projList()) { const k = p.c; (g[k] = g[k] || { n: 0, la: 0, lo: 0, c: k }); g[k].n++; g[k].la += p.la; g[k].lo += p.lo; }
     L = Object.values(g).map(o => ({ c: o.c, n: o.n, la: o.la / o.n, lo: o.lo / o.n })).sort((a, b) => b.n - a.n).slice(0, 120);
     if (PMODE !== mode) box.innerHTML = L.map(o => `<i data-pc="${esc(o.c)}" title="${esc(o.c)} · ${o.n} projects" style="width:${o.n > 99 ? 34 : 28}px;height:28px;border-radius:999px;display:grid;place-items:center;font:700 11px Inter,sans-serif;color:#fff;background:#18181b;border:1.5px solid rgba(255,255,255,.55)">${o.n}</i>`).join('');
