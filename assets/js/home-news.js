@@ -38,6 +38,14 @@ function thumb(s) {
   return s.image ? `<img src="assets/globe/${esc(s.image.file)}" alt="${esc(s.image.alt || 'Topic photograph')}"><span class="hn-thumb-label">Illustration</span>` : e ? `<img class="hn-lgo" src="${logoSrc(e)}" alt="" ${hideBad}>` : f ? `<img class="hn-flg" src="${f}" alt="">` : '';
 }
 const row = s => `<a class="hn-row hn-news-card" href="${url(s)}"><span class="hn-source">${esc((s.source?.name || 'N').slice(0,2).toUpperCase())}</span><span><h4>${esc(s.headline)}</h4>${impactChips(s)}<span class="hn-meta">${esc(s.source?.name || '')} · ${ago(s.published_at)}</span></span></a>`;
+/* owner 29 Nov 2026 (homepage B): compact "Market-moving now" row: time and place, category, headline, the article's main asset with its arrow */
+const shortAgo = t => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
+function mrow(s) {
+  const i = (Array.isArray(s.impacts) ? s.impacts : []).find(x => x && typeof x.name === 'string' && ['up', 'down', 'mixed', 'unclear'].includes(x.direction));
+  const ar = i ? `<span class="hb-ar ${i.direction === 'up' ? 'u' : i.direction === 'down' ? 'd' : 'n'}" aria-hidden="true">${i.direction === 'up' ? '↑' : i.direction === 'down' ? '↓' : '↔︎'}</span>` : '';
+  const place = (s.location && (s.location.place || s.location.country)) || '';
+  return `<a class="hb-row" href="${url(s)}"><span class="hb-t">${shortAgo(s.published_at)}${place ? `<span class="hb-p">${esc(place)}</span>` : ''}</span><span><span class="hb-cat">${esc(CAT[s.category] || '')}</span><b>${esc(s.headline)}</b></span><span class="hb-im">${i ? ar + '<span>' + esc(i.name) + '</span>' : ''}</span></a>`;
+}
 function impactChips(s) {
   const rows = (Array.isArray(s.impacts) ? s.impacts : []).filter(i => i && typeof i.name === 'string' && ['up', 'down', 'mixed', 'unclear'].includes(i.direction) && Object.values(ISO).includes(i.country)).slice(0, 2);
   const arrow = { up: '↑', down: '↓', mixed: '↔︎', unclear: '↔︎' };
