@@ -5,7 +5,7 @@
    Phone (≤ 820 px): no floating windows; one bottom sheet (peek / half / full) with chips to switch panels. */
 (() => {
   const KEY = 'inv-ws-v1', SNAP = 8, MINW = 260, MINH = 150, PHONE = () => innerWidth <= 820;
-  const DEF = () => ({ regions: { left: { w: 320 }, right: { w: 380 }, bottom: { h: 120 } }, panels: {} });
+  const DEF = () => ({ regions: { left: { w: 320 }, right: { w: 380 }, bottom: { h: 138 } }, panels: {} });
   let L = DEF(); try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.regions) L = s; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch (e) {} };
   const REG = {}, EL = {}; let zTop = 40, sheet = { h: 'half', active: null };
@@ -48,7 +48,7 @@
     const open = Object.keys(REG).filter(id => st(id).open && !st(id).min);
     const inReg = g => open.filter(id => st(id).mode === 'docked' && st(id).region === g);
     const R = L.regions, has = { left: inReg('left').length, right: inReg('right').length, bottom: inReg('bottom').length };
-    R.left.w = Math.max(MINW, Math.min(R.left.w, innerWidth * .45)); R.right.w = Math.max(MINW, Math.min(R.right.w, innerWidth * .7)); R.bottom.h = Math.max(84, Math.min(R.bottom.h, innerHeight * .5));
+    R.left.w = Math.max(MINW, Math.min(R.left.w, innerWidth * .45)); R.right.w = Math.max(MINW, Math.min(R.right.w, innerWidth * .7)); R.bottom.h = Math.max(130, Math.min(R.bottom.h, innerHeight * .5));
     const box = { left: has.left ? { x: A.left, y: A.top + 76, w: R.left.w, h: A.bottom - A.top - 76 } : null, right: has.right ? { x: A.right - R.right.w, y: A.top, w: R.right.w, h: A.bottom - A.top } : null };
     const bx = (box.left ? A.left + R.left.w + 10 : A.left), br = (box.right ? A.right - R.right.w - 10 : A.right);
     box.bottom = has.bottom ? { x: bx, y: A.bottom - R.bottom.h, w: br - bx, h: R.bottom.h } : null;

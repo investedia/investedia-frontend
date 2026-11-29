@@ -248,6 +248,14 @@ body.proj #pchips{display:contents}
 .wsp[data-id="news"] .wsbody{overflow:hidden}
 body:not(.ws-phone) #wsDock~* #feed{}
 @media(min-width:821px){#tl,#tlBtn{left:var(--ws-left,84px)!important}#pbar{right:auto}}
+
+/* workspace step 2: timeline and detail card inside panels (PC) */
+.wsbody>#tl{position:static!important;display:block!important;inset:auto!important;width:auto!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;backdrop-filter:none!important;padding:10px 16px!important}
+.wsbody>#tl .tlx{display:none}
+@media(min-width:821px){body #tlBtn{display:none!important}body:not(.tl) #tlBtn{display:flex!important}#line{display:none!important}}
+.wsbody>#card{position:static!important;display:block!important;inset:auto!important;width:auto!important;max-height:none!important;margin:0!important;transform:none!important;box-shadow:none!important;background:none!important;border:0!important;border-radius:0!important;backdrop-filter:none!important;padding:14px 16px 18px!important;animation:none!important}.wsbody>#card>.grip,.wsbody>#card>.x{display:none!important}.wsbody #cb [data-tk]:hover span:first-child{color:#ffb27a}
+
+.wsbody>#tl .hd>b{display:none}
 </style>
 </head>
 <body>
@@ -387,7 +395,7 @@ function impactRow(i) {
   const p = priceOf(i); const dir = i.direction === 'up' ? '▲' : i.direction === 'down' ? '▼' : '•';
   const cls = i.direction === 'up' ? 'up' : i.direction === 'down' ? 'dn' : 'm3';
   const v = p && Number.isFinite(p.d) ? `<span class="${p.d >= 0 ? 'up' : 'dn'}">${p.d >= 0 ? '▲ +' : '▼ '}${p.d.toFixed(1)}% today</span>` : `<span class="${cls}">${dir} ${i.direction === 'unclear' ? 'Unclear' : 'Expected'}</span>`;
-  return `<div class="row"><span>${esc(i.name)}</span>${v}</div>`;
+  const tk = i.ticker || (i.asset && i.asset.px); return `<div class="row"${tk && S.prices[tk] ? ` data-tk="${esc(tk)}" role="button" tabindex="0" style="cursor:pointer"` : ''}><span>${esc(i.name)}</span>${v}</div>`;
 }
 function openStory(s, win, list) {
   S.sel = s; S.win = win || frames()[0]?.contentWindow; S.list = list || null;
@@ -478,6 +486,8 @@ function qRender() { const t = $('qi').value.trim().toLowerCase(), r = $('qr');
   let h = F.length ? '<div class="qh">Show on the globe</div>' + F.slice(0, 3).map(([f, n]) => qRow(`data-pf='${esc(JSON.stringify(f))}'`, '<i class="qring"></i>', `<b>${esc(fLabel(f)[0].toUpperCase() + fLabel(f).slice(1))}</b>`, n.toLocaleString('en-US'))).join('') : '';
   const pn = t.length >= 3 ? P.all.filter(p => p.n.toLowerCase().includes(t)).sort((a, b) => (mw(b) || 0) - (mw(a) || 0)).slice(0, 3) : [];
   if (pn.length) h += '<div class="qh">Projects</div>' + pn.map(p => qRow(`data-pk="${esc(p.k)}"`, '<i class="qring"></i>', esc(p.n) + ` <span class="m3">${esc(p.c)}</span>`, mw(p) ? Math.round(mw(p)).toLocaleString('en-US') + ' MW' : '')).join('');
+  const cm = t.length >= 2 ? Object.values(S.prices).filter(a => a.n.toLowerCase().includes(t) || a.s.toLowerCase() === t).slice(0, 3) : [];
+  if (cm.length) h += '<div class="qh">Companies & assets</div>' + cm.map(a => qRow(`data-tk="${esc(a.s)}"`, '<i class="qring" style="border-radius:4px"></i>', `<b>${esc(a.n)}</b> <span class="m3">${esc(a.s)}</span>`, `<span class="${a.d >= 0 ? 'up' : 'dn'}">${a.d >= 0 ? '↑' : '↓'} ${Math.abs(a.d).toFixed(2)}%</span>`)).join('');
   if (q.country) { const n = S.stories.filter(s => s.location?.country === q.country).length; h += '<div class="qh">Country</div>' + qRow(`data-cc="${esc(q.country)}"`, '<svg viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>', `<b>${esc(q.country)}</b> <span class="m3">${n} article${n === 1 ? '' : 's'}</span>`, 'open'); }
   const hits = S.stories.filter(s => (s.headline + ' ' + (s.location?.country || '') + ' ' + (s.impacts || []).map(i => i.name).join(' ')).toLowerCase().includes(t)).slice(0, 5);
   if (hits.length) h += '<div class="qh">Articles</div>' + hits.map(s => `<button data-id="${esc(s.id)}">${esc(s.headline)}<div class="m3" style="font-size:11px">${esc(s.location?.country || '')} · ${ago(s.published_at)}</div></button>`).join('');
@@ -490,6 +500,7 @@ $('qr').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.pf) { qDone(); return showFilter(JSON.parse(b.dataset.pf)); }
   if (b.dataset.pk) { qDone(); return openProject(P.all.find(p => p.k === b.dataset.pk)); }
   if (b.dataset.cc) { qDone(); return countryFly(b.dataset.cc); }
+  if (b.dataset.tk) { qDone(); return companyPanel(b.dataset.tk); }
   if (b.dataset.id) { qDone(); const s = S.byId[b.dataset.id], w = activeWin(); focusStory(s, w); openStory(s, w); } };
 function showFilter(f) { P.f = f; const L = projList(); if (!L.length) return; const w = activeWin();
   const la = L.reduce((a, p) => a + p.la, 0) / L.length, lo = L.reduce((a, p) => a + p.lo, 0) / L.length, sp = Math.max(...L.map(p => Math.hypot(p.la - la, (p.lo - lo) * Math.cos(la * Math.PI / 180))));
@@ -728,7 +739,7 @@ function focusStory(s, w) { camIn(w); if (S.sync && S.layout > 1) frames().forEa
 
 // phone: tap the sheet handle to expand/collapse the feed; timeline behind a button
 $('feed').addEventListener('click', e => { if (innerWidth > 820) return; const r = $('feed').getBoundingClientRect(); if (e.clientY - r.top < 22) $('feed').classList.toggle('big'); });
-function tlOpen(on) { document.body.classList.toggle('tl', on); $('kClock').setAttribute('aria-pressed', String(on)); }
+function tlOpen(on) { if (window.InvWorkspace && innerWidth > 820 && !tlOpen.inner) { tlOpen.inner = 1; on ? InvWorkspace.open('timeline') : InvWorkspace.close('timeline'); tlOpen.inner = 0; } document.body.classList.toggle('tl', on); $('kClock').setAttribute('aria-pressed', String(on)); }
 $('tlBtn').onclick = () => tlOpen(!document.body.classList.contains('tl'));
 $('kClock').onclick = e => { e.stopPropagation(); tlOpen(!document.body.classList.contains('tl')); };
 $('tl').querySelector('.hd').insertAdjacentHTML('beforeend', '<button class="tlx" id="tlX" aria-label="Close timeline" title="Close">✕</button>'); $('tlX').onclick = () => tlOpen(false);
@@ -744,7 +755,7 @@ S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays
 Promise.all([fetch('news-live.json', { cache: 'no-cache' }).then(r => r.json()), fetch('news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} }))]).then(([n, p]) => {
   S.stories = (n.stories || []).filter(s => s.location && Number.isFinite(s.location.lat)); S.byId = Object.fromEntries(S.stories.map(s => [s.id, s]));
   // only prices from the last 2 days count (the daily file can be stale); fresher moves come from the prices API (delayed, not live)
-  S.prices = (Date.now() - Date.parse(p.asof || 0) < 2 * 864e5) ? (p.assets || {}) : {};
+  S.prices = (Date.now() - Date.parse(p.asof || 0) < 2 * 864e5) ? (p.assets || {}) : {}; S.pricesAsof = p.asof;
   renderTab();
   Promise.all([fetch(((window.INV_CONFIG && INV_CONFIG.apiBaseUrl) || 'https://api.investedia.com') + '/v1/prices?group=all').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('price-map.json').then(r => r.json()).catch(() => ({ map: {} }))]).then(([j, pm]) => {
     const inv = {}; for (const [k, v] of Object.entries(pm.map || {})) inv[v] = k; let n = 0;
@@ -804,6 +815,39 @@ document.addEventListener('click', e => { const p = e.target.closest('.wsp[data-
   const f = e.target.closest('[data-cf]'); if (f) { const was = P.f && JSON.stringify(P.f) === f.dataset.cf; if (was) clearFilter(); else showFilter(JSON.parse(f.dataset.cf)); p.querySelectorAll('[data-cf]').forEach(x => x.setAttribute('aria-pressed', String(!was && x.dataset.cf === f.dataset.cf))); return; }
   const a = e.target.closest('[data-id]'); if (a && S.byId[a.dataset.id]) { const s = S.byId[a.dataset.id], w = activeWin(); focusStory(s, w); openStory(s, w); return; }
   const k = e.target.closest('[data-pk]'); if (k) openProject(P.all.find(x => x.k === k.dataset.pk)); });
+
+
+// ---------- workspace step 2 (owner 29 Nov 2026): Timeline, Article / Project details and Company panels ----------
+if (WS && innerWidth > 820) {
+  WS.register('timeline', { title: 'Timeline', icon: 'clock', region: 'bottom', render(b) { b.append($('tl')); }, onClose: () => tlOpen(false) });
+  if (WS.isOpen('timeline')) document.body.classList.add('tl');
+  // the article / project card becomes a panel: same content, now dockable, resizable, minimisable
+  WS.register('detail', { title: 'Details', icon: 'news', region: 'left', render(b) { b.append($('card')); }, onClose: () => { if ($('card').classList.contains('on')) closeCard(); } });
+  if (WS.state().panels.detail && !WS.state().panels.detail.x) Object.assign(WS.state().panels.detail, { mode: 'floating', x: 100, y: 150, w: 380, h: 520 });
+  new MutationObserver(() => { const on = $('card').classList.contains('on'); if (on) { if ($('card').parentElement !== document.querySelector('.wsp[data-id=detail] .wsbody')) WS.open('detail', { rerender: true });
+      const h = $('cb').querySelector('h3'), k = $('cb').querySelector('.k'); const proj = S.sel ? 'Article' : (k && /MW|Projects|energy|rail|centres|estate/i.test(k.textContent + ($('cb').textContent.slice(0, 200))) ? 'Project' : 'Details');
+      WS.open('detail'); const t = document.querySelector('.wsp[data-id=detail] .wst b'); if (t) t.textContent = (S.sel ? 'Article' : proj) + (h ? ' · ' + h.textContent.slice(0, 48) + (h.textContent.length > 48 ? '…' : '') : ''); $('line').style.display = 'none'; }
+    else if (WS.isOpen('detail')) WS.close('detail'); }).observe($('card'), { attributes: true, attributeFilter: ['class'] });
+}
+if (WS && innerWidth > 820 && WS.state().panels.detail) WS.state().panels.detail.open = false;  // details are not reopened on the next visit
+// company / asset panel: price, week, line, headquarters, articles that moved it
+const CO = { t: null };
+function companyPanel(tk) { const a = S.prices[tk]; if (!a || !WS) return; CO.t = tk; WS.open('company', { rerender: true }); }
+async function renderCompany(b, api) { const a = S.prices[CO.t]; if (!a) return; api.setTitle((a.t === 'stocks' ? 'Company' : 'Asset') + ' · ' + a.n);
+  let hq = null; try { const h = await jget('company-hq.json'); hq = h.companies[a.s] || h.companies[a.s.split('.')[0]] || null; } catch (e) {}
+  const L = S.stories.filter(s => (s.impacts || []).some(i => (i.ticker || i.asset?.px) === a.s || i.name === a.n)).sort((x, y) => Date.parse(y.published_at) - Date.parse(x.published_at));
+  const up = a.d >= 0, sp = (a.sp || []).slice(-30);
+  b.innerHTML = `<div class="cp" data-tab="overview"><h2>${esc(a.n)} <span style="color:#8a8a93;font:500 13px Inter,sans-serif">${esc(a.s)}</span></h2><div class="s">${hq ? esc(hq.hq_city) + ' · ' : ''}${esc(a.t === 'stocks' ? 'Listed company' : a.t)}${a.cur ? ' · ' + esc(a.cur) : ''}</div>
+    <div class="g"><div class="c1"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px"><b style="font:600 24px Inter,sans-serif">${a.p.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b><span class="${up ? 'up' : 'dn'}">${up ? '↑' : '↓'} ${Math.abs(a.d).toFixed(2)}% today</span>${Number.isFinite(a.w) ? `<span class="s">${a.w >= 0 ? '↑' : '↓'} ${Math.abs(a.w).toFixed(1)}% week</span>` : ''}</div>
+    ${sp.length > 2 ? SPK(sp, up ? '#34d399' : '#f87171') + '<div class="cap"><span>' + sp.length + ' trading days</span><span>daily close</span></div>' : ''}
+    ${hq ? `<div class="r" style="margin-top:10px"><span>Headquarters: ${esc(hq.hq_city)}</span><button class="btn" data-hq="${hq.hq_lon},${hq.hq_lat}" style="margin-left:auto">Show on globe</button></div>` : ''}</div>
+    <div class="c2"><div class="k">In the news</div>${L.slice(0, 6).map(x => `<button class="art" data-id="${esc(x.id)}"><small><b>${esc(x.category.toUpperCase())}</b> · ${ago(x.published_at)} · ${esc(x.location?.country || '')}</small>${esc(x.headline)}</button>`).join('') || '<div class="empty">No articles about it in the feed right now.</div>'}</div></div>
+    <div class="src">Price: Investedia price feed, ${esc(new Date(S.pricesAsof || Date.now()).toUTCString().slice(5, 22))} UTC${hq ? ' · Headquarters: Wikidata' : ''} · Not investment advice</div></div>`; }
+if (WS) WS.register('company', { title: 'Company', icon: 'bld', region: 'right', render: renderCompany });
+if (WS && WS.state().panels.company) WS.state().panels.company.open = false;
+document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'); if (t) { companyPanel(t.dataset.tk); return; }
+  const h = e.target.closest('.wsp[data-id=company] [data-hq]'); if (h) { const [lo, la] = h.dataset.hq.split(',').map(Number); try { activeWin().flyTo(lo, la, 3, 1000); } catch (x) {} return; }
+  const a = e.target.closest('.wsp[data-id=company] [data-id]'); if (a && S.byId[a.dataset.id]) { const s = S.byId[a.dataset.id], w = activeWin(); focusStory(s, w); openStory(s, w); } });
 
 })();
 </script>
