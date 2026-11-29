@@ -38,6 +38,34 @@ function thumb(s) {
   return s.image ? `<img src="assets/globe/${esc(s.image.file)}" alt="${esc(s.image.alt || 'Topic photograph')}"><span class="hn-thumb-label">Illustration</span>` : e ? `<img class="hn-lgo" src="${logoSrc(e)}" alt="" ${hideBad}>` : f ? `<img class="hn-flg" src="${f}" alt="">` : '';
 }
 const row = s => `<a class="hn-row hn-news-card" href="${url(s)}"><span class="hn-source">${esc((s.source?.name || 'N').slice(0,2).toUpperCase())}</span><span><h4>${esc(s.headline)}</h4>${impactChips(s)}<span class="hn-meta">${esc(s.source?.name || '')} · ${ago(s.published_at)}</span></span></a>`;
+/* owner 29 Nov 2026 (homepage B): compact "Market-moving now" row: time and place, category, headline, the article's main asset with its arrow */
+const shortAgo = t => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
+function mrow(s) {
+  const i = (Array.isArray(s.impacts) ? s.impacts : []).find(x => x && typeof x.name === 'string' && ['up', 'down', 'mixed', 'unclear'].includes(x.direction));
+  const ar = i ? `<span class="hb-ar ${i.direction === 'up' ? 'u' : i.direction === 'down' ? 'd' : 'n'}" aria-hidden="true">${i.direction === 'up' ? '↑' : i.direction === 'down' ? '↓' : '↔︎'}</span>` : '';
+  const place = (s.location && (s.location.place || s.location.country)) || '';
+  return `<a class="hb-row" href="${url(s)}"><span class="hb-t">${shortAgo(s.published_at)}${place ? `<span class="hb-p">${esc(place)}</span>` : ''}</span><span><span class="hb-cat">${esc(CAT[s.category] || '')}</span><b>${esc(s.headline)}</b></span><span class="hb-im">${i ? ar + '<span>' + esc(i.name) + '</span>' : ''}</span></a>`;
+}
+/* owner 29 Nov 2026 (homepage, option 1 upgraded): editorial "Market-moving now", newest first.
+   "Est." = direction the article points to for an asset (AI-assisted); "% today" = the asset's real daily move from news-prices.json, only when we have it. */
+function mmImpact(s, prices) {
+  const i = (Array.isArray(s.impacts) ? s.impacts : []).find(x => x && typeof x.name === 'string' && ['up', 'down', 'mixed', 'unclear'].includes(x.direction));
+  if (!i) return '';
+  const dir = i.direction === 'up' ? 'u' : i.direction === 'down' ? 'd' : 'n', sym = { u: '↑', d: '↓', n: '↔︎' }[dir];
+  const q = prices && i.ticker && prices[i.ticker], pct = q && Number.isFinite(q.d) ? `<span class="mu-act ${q.d >= 0 ? 'u' : 'd'}" title="Real daily move, market data">${q.d >= 0 ? '↑' : '↓'} ${Math.abs(q.d).toFixed(2)}% today</span>` : '';
+  return `<span class="mu-chip"><span class="hb-ar ${dir}" aria-hidden="true">${sym}</span>${esc(i.name)}<em title="AI-assisted estimate from the article">Est.</em></span>${pct}`;
+}
+function mmEditorial(stories, prices) {
+  const list = [...stories].filter(s => s.market_moving || (s.importance || 0) >= 2).sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
+  /* owner 29 Nov 2026: every article gets a photo; without its own, a credited topic photo (assets/topic-photo.js) */
+  const pic = s => s.image || (window.TopicPhoto && TopicPhoto.pick(s.id, [s.headline, s.summary, s.location && s.location.place].join(' '), s.category)) || null;
+  const ph = (s, cls) => { const im = pic(s); return im ? `<span class="${cls}" style="background-image:url('assets/globe/${esc(im.file)}')" role="img" aria-label="${esc(im.alt || '')}"></span>` : `<span class="${cls} mu-noimg"></span>`; };
+  const lead = list.find(s => s.image) || list[0]; if (!lead) return ''; const lim = pic(lead);
+  const rest = list.filter(s => s !== lead).slice(0, 4), place = s => esc((s.location && (s.location.place || s.location.country)) || '');
+  const cat = s => `<span class="mu-cat">${esc(CAT[s.category] || '')} <span>· ${place(s)} · ${shortAgo(s.published_at)}</span></span>`;
+  return `<a class="mu-lead" href="${url(lead)}">${ph(lead, 'mu-img')}${lim ? `<span class="mu-cr">${esc(lim.credit || '')}${lim.source ? ' · ' + esc(lim.source) : ''}</span>` : ''}<span class="mu-ld">${cat(lead)}<b class="mu-h">${esc(lead.headline)}</b>${lead.summary ? `<span class="mu-sum">${esc(lead.summary)}</span>` : ''}<span class="mu-row">${mmImpact(lead, prices)}<span class="mu-src">${esc((lead.source && lead.source.name) || '')}</span></span></span></a>
+  <div class="mu-side">${rest.map((s, k) => `<a class="mu-it" href="${url(s)}"><span class="mu-n">0${k + 2}</span><span class="mu-tx">${cat(s)}<b>${esc(s.headline)}</b><span class="mu-row">${mmImpact(s, prices)}</span></span>${ph(s, 'mu-th')}</a>`).join('')}</div>`;
+}
 function impactChips(s) {
   const rows = (Array.isArray(s.impacts) ? s.impacts : []).filter(i => i && typeof i.name === 'string' && ['up', 'down', 'mixed', 'unclear'].includes(i.direction) && Object.values(ISO).includes(i.country)).slice(0, 2);
   const arrow = { up: '↑', down: '↓', mixed: '↔︎', unclear: '↔︎' };
