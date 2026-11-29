@@ -28,9 +28,7 @@ class LegalPages(unittest.TestCase):
                     if other!=name:self.assertIn(f'{other}.html',parser.hrefs)
                 for href in parser.hrefs:
                     if href.startswith(('https:','mailto:','#','javascript:')): continue
-                    route = href.split('#')[0].split('?')[0].lstrip('/')
-            target = ROOT / (route or 'index.html')
-            self.assertTrue(target.is_file() or (not target.suffix and target.with_suffix('.html').is_file()), href)
+                    self.assertTrue((ROOT/href.split('#')[0]).exists(),href)
 
     def test_sitemap_and_security(self):
         tree=ET.parse(ROOT/'sitemap.xml')
