@@ -124,5 +124,11 @@
     "purpose": "Which homepage numbers you tapped to show in full (for example 80,695 instead of 80K+)",
     "category": "Strictly necessary for requested feature",
     "duration": "Until you close the tab"
+  },
+  {
+    "name": "inv-cal-ccy (sessionStorage)",
+    "purpose": "Selected currency filters for the homepage economic calendar",
+    "category": "Strictly necessary for requested feature",
+    "duration": "Until you close the tab"
   }
 ]
