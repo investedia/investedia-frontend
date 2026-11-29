@@ -1,8 +1,8 @@
-{"title":"Investedia Stock screener","desc":"Filter stocks by region, country, sector, market cap, price, P/E, revenue growth and dividend yield.","key":"screener"}
+{"title":"Investedia Stock screener","desc":"Filter stocks by region, country, sector, market cap, price, P/E, revenue growth and dividend yield.","key":"screener","noindex":true}
 <div class="page-head">
   <div class="crumbs"><a href="index.html">Home</a><span>/</span><span>Tools</span><span>/</span><span>Stock screener</span></div>
   <div class="sec-head" style="margin:0"><div><h1>Stock screener</h1><p class="lede">Narrow thousands of stocks down to the few worth a closer look.</p></div>
-  <div style="display:flex;gap:8px;align-items:center"><span class="demo" data-asof>Delayed data</span><button class="btn btn-ghost" type="button" id="save">Save screen</button><button class="btn btn-primary" type="button" id="export">Export CSV</button></div></div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="demo" data-asof>Delayed data</span><button class="btn btn-ghost" type="button" id="save">Save screen</button></div></div>
 </div>
 
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
@@ -115,7 +115,7 @@ document.getElementById('presets').innerHTML = Object.entries(PRE).map(([k, [t]]
 document.querySelectorAll('#presets .chip').forEach(b => b.onclick = () => preset(b.dataset.p));
 tabs(document.getElementById('views'), v => { st.view = v; render(); });
 document.getElementById('save').onclick = e => e.currentTarget.textContent = 'Saved ✓';
-document.getElementById('export').onclick = e => e.currentTarget.textContent = 'Export ready (demo)';
+
 fillCountries();
 const qp = new URLSearchParams(location.search).get('preset');
 const qr = (new URLSearchParams(location.search).get('region') || '').toLowerCase(), qreg = M.REGIONS.find(r => r.toLowerCase().replace(/\s+/g, '-') === qr);
