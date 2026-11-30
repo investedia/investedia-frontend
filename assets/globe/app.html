@@ -188,11 +188,13 @@ body.proj #pchips{display:contents}
   #mseg{display:flex!important;top:100px;left:12px}
   #kit{top:100px!important;left:auto!important;right:12px;flex-direction:row}
   #kit .g{display:none}#kit .sp2{width:1px;height:22px;margin:0 3px}
-  #feed,#feed.cards{left:0;right:0;bottom:0;top:auto;width:auto;height:34vh;border-radius:20px 20px 0 0;transition:height .25s ease}
-  #feed.big{height:72vh}
+  #feed,#feed.cards{left:0;right:0;bottom:0;top:auto;width:auto;height:var(--sheetH,34vh);border-radius:20px 20px 0 0;transition:height .25s ease}
+  #feed.big{height:72vh}#feed.drag{transition:none}  /* owner 30 Nov 2026: drag the sheet; it stays where you let go */
   #feed::before{content:"";display:block;width:38px;height:4px;border-radius:2px;background:#4a4a50;margin:8px auto 0;flex:none}
+  #feed{touch-action:pan-y}#feed .grabzone{position:absolute;left:0;right:0;top:0;height:30px;touch-action:none;cursor:grab;z-index:2}
+  #feed header .tabs{flex:0 0 auto!important}
   #feed .mini{display:none!important}
-  #tl{display:none;left:12px;right:12px;bottom:calc(34vh + 56px)}
+  #tl{display:none;left:12px;right:12px;bottom:calc(var(--sheetH,34vh) + 56px)}
   body.tl #tl{display:block}
   #tlBtn{display:flex!important}
   #card{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-height:64vh;overflow:auto;border-radius:20px 20px 0 0}
@@ -200,7 +202,7 @@ body.proj #pchips{display:contents}
   #card .why{display:none}#card .grip{display:none}
   #plegend{display:none!important}
   .na{display:none}
-  #pro{bottom:calc(34vh + 12px)}
+  #pro{bottom:calc(var(--sheetH,34vh) + 12px)}
 }
 #mseg{display:none;position:fixed;left:16px;top:104px;z-index:19}
 
@@ -225,7 +227,7 @@ body.proj #pchips{display:contents}
 /* owner 29 Nov 2026: fixes. Pins: keep the icon centred in its tile (show/hide used to wipe the grid layout) */
 #proj i{display:grid;place-items:center}
 /* List | Cards no longer pressed against the panel edge: own row, right-aligned */
-#feed header{flex-wrap:wrap;row-gap:8px}#feed header .tabs{flex:1 1 auto}#feed header .mini{margin-left:auto}
+#feed header{flex-wrap:wrap;row-gap:8px}#feed header .tabs{flex:0 0 auto}#feed header .mini{margin-left:auto}
 /* Timeline: hidden until asked for (clock in the toolbar, or the "Last N days" chip) */
 @media(min-width:821px){
   #tl{display:none;left:84px;right:auto;width:min(640px,calc(100vw - 460px));bottom:16px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
@@ -308,7 +310,7 @@ body:not(.ws-phone) #wsDock~* #feed{}
   <div id="list"></div>
 </section>
 
-<button id="tlBtn" class="btn glass" style="display:none;position:fixed;right:12px;bottom:calc(34vh + 10px);z-index:16;height:36px;font-size:12.5px" aria-label="Timeline"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M4 18h16"/><path d="M6 18V12M10 18V8M14 18v-5M18 18V5"/></svg>Last 2 days</button>
+<button id="tlBtn" class="btn glass" style="display:none;position:fixed;right:12px;bottom:calc(var(--sheetH,34vh) + 10px);z-index:16;height:36px;font-size:12.5px" aria-label="Timeline"><svg class="i" viewBox="0 0 24 24" style="width:15px;height:15px"><path d="M4 18h16"/><path d="M6 18V12M10 18V8M14 18v-5M18 18V5"/></svg>Last 2 days</button>
 <section id="tl" class="glass" aria-label="Timeline">
   <div class="hd"><button id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button><b>Timeline</b><span class="mu" id="tlLab"></span><span class="sp"></span><span class="pro" title="Pro" style="cursor:pointer" onclick="document.getElementById('pro').classList.add('on');document.getElementById('proT').textContent='Go further back in time with Pro';document.getElementById('proP').textContent='Free shows the last 30 days. Pro opens every day back to 2016.'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>PRO · back to 2016</span></div>
   <div id="bar"><i class="tr"></i><i class="free" id="free"></i><i class="kn" id="kn"></i></div>
@@ -757,7 +759,13 @@ function camBack() { const p = CAM.prev; CAM.prev = null; if (!p) return; try { 
 function focusStory(s, w) { camIn(w); if (S.sync && S.layout > 1) frames().forEach(f => { const o = f.contentWindow; if (o && o !== w) try { o.InvGlobeSelect(s.id, s.location?.country); o.flyTo(s.location.lon, s.location.lat, Math.max(o.InvGlobeView()[2], 2.4), 1000); } catch (e) {} }); try { const v = w.InvGlobeView(); w.InvGlobeSelect(s.id, s.location?.country); w.flyTo(s.location.lon, s.location.lat, Math.max(v[2], 2.4), 1000); } catch (e) {} }
 
 // phone: tap the sheet handle to expand/collapse the feed; timeline behind a button
-$('feed').addEventListener('click', e => { if (innerWidth > 820) return; const r = $('feed').getBoundingClientRect(); if (e.clientY - r.top < 22) $('feed').classList.toggle('big'); });
+// owner 30 Nov 2026: drag the sheet smoothly by its top edge and leave it where you let go (tap still toggles)
+{const F=$('feed');F.insertAdjacentHTML('afterbegin','<div class="grabzone" aria-hidden="true"></div>');const G=F.querySelector('.grabzone');let d=null;
+ const setH=px=>{const h=Math.max(innerHeight*.14,Math.min(innerHeight*.9,px));document.documentElement.style.setProperty('--sheetH',h+'px');F.classList.remove('big')};
+ G.addEventListener('pointerdown',e=>{if(innerWidth>820)return;d={y:e.clientY,h:F.getBoundingClientRect().height,moved:0};F.classList.add('drag');G.setPointerCapture(e.pointerId);e.preventDefault()});
+ G.addEventListener('pointermove',e=>{if(!d)return;const dy=d.y-e.clientY;if(Math.abs(dy)>3)d.moved=1;setH(d.h+dy)});
+ const end=e=>{if(!d)return;F.classList.remove('drag');if(!d.moved){const big=F.getBoundingClientRect().height<innerHeight*.5;setH(innerHeight*(big?.72:.34))}d=null};
+ G.addEventListener('pointerup',end);G.addEventListener('pointercancel',end);}
 function tlOpen(on) { if (window.InvWorkspace && innerWidth > 820 && !tlOpen.inner) { tlOpen.inner = 1; on ? InvWorkspace.open('timeline') : InvWorkspace.close('timeline'); tlOpen.inner = 0; } document.body.classList.toggle('tl', on); $('kClock').setAttribute('aria-pressed', String(on)); }
 $('tlBtn').onclick = () => tlOpen(!document.body.classList.contains('tl'));
 $('kClock').onclick = e => { e.stopPropagation(); tlOpen(!document.body.classList.contains('tl')); };

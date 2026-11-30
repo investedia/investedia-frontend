@@ -1876,7 +1876,7 @@ function paintSheet(h, rest) {  // rest = a resting position (also re-pads the a
   panel.style.setProperty('--sheet-max', SHEET_MAX() + 'px'); panel.style.setProperty('--sheet-drop', drop);
   if (rest) { panel.style.setProperty('--sheet-pad', drop); panel.style.setProperty('--sheet-visible', h + 'px'); panel.style.setProperty('--sheet-offset', (H * .92 - h) + 'px'); }
 }
-let cyT = 0, W = 0, H = 0, R0 = 0, R = 0, cx = 0, cy = 0, Z = HOME_ROUND ? 1.85 : 1, Zt = HOME_ROUND ? 1.85 : 1, lon0 = HOME_ROUND ? 28 : -15, lat0 = HOME_ROUND ? 40 : 24,  /* owner 29 Nov 2026: homepage starts zoomed in on Europe and the Middle East */ ZMAX = 6, globeBox = { left: 0, top: 0, right: 0, bottom: 0 };
+let cyT = 0, W = 0, H = 0, R0 = 0, R = 0, cx = 0, cy = 0, Z = HOME_ROUND && innerWidth > 760 ? 1.85 : 1, Zt = HOME_ROUND && innerWidth > 760 ? 1.85 : 1, lon0 = HOME_ROUND && innerWidth > 760 ? 28 : -15, lat0 = HOME_ROUND && innerWidth > 760 ? 40 : 24,  /* owner 30 Nov 2026: the zoomed-in start is PC only; phone shows the whole globe as before */  /* owner 29 Nov 2026: homepage starts zoomed in on Europe and the Middle East */ ZMAX = 6, globeBox = { left: 0, top: 0, right: 0, bottom: 0 };
 /* owner 24 Nov 2026: the homepage re-measures where the globe sits once the page settles (in-app browsers first report a desktop width,
    which put the globe on the left, half off screen) and sends the new place here instead of reloading the globe */
 addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'inv-place') return; const p = e.data;
@@ -2347,7 +2347,7 @@ function soFarHTML(s) {
 }
 function openStory(s) {
   if (EMBED && parent.InvGlobeApp) { parent.InvGlobeApp.story(s, window); return; }  // globe app (restored 29 Nov 2026)
-  if (EMBED) { top.location.href = '/assets/globe/news.html?story=' + encodeURIComponent(s.id); return; }
+  if (EMBED) { top.location.href = '/globe?story=' + encodeURIComponent(s.id); return; }  /* owner 30 Nov 2026: homepage clicks open the new globe app, not the old page */
   sel = s; selCountry = byName[s.location.country] || null; go({ k: 'article', id: s.id });
   if (phone()) { flyTo(s.location.lon, s.location.lat, 3.6); return; }
   const ch = chainOf(s);
@@ -2359,14 +2359,14 @@ function openCountry(c) {
     sel = null; selCountry = c; const span = Math.max((c.b[2] - c.b[0]) * Math.cos(c.c[1] * rad), c.b[3] - c.b[1]);
     flyTo(c.c[0], c.c[1], Math.max(1.6, Math.min(5.5, 70 / Math.max(span, 1))), 1200); parent.InvGlobeApp.country(c.name, window); return; }
   if (MARKET.on) return marketSelect(c.name,new URLSearchParams(location.search).get('exchange'));
-  if (EMBED) { top.location.href = '/assets/globe/news.html?country=' + encodeURIComponent(c.name); return; }
+  if (EMBED) { top.location.href = '/globe?country=' + encodeURIComponent(c.name); return; }
   const wasClosed = sheetState === 'closed'; countryTab = 'overview';
   sel = null; selCountry = c; go({ k: 'country', id: c.name });
   if (phone() && wasClosed) placeSheet('open', Math.min(SHEET_MAX(), H * .62));
   const span = Math.max((c.b[2] - c.b[0]) * Math.cos(c.c[1] * rad), c.b[3] - c.b[1]);
   flyTo(c.c[0], c.c[1], Math.max(1.4, Math.min(4.6, 46 / Math.max(span, 1))));
 }
-function openPlace(list) { if (EMBED && parent.InvGlobeApp) { parent.InvGlobeApp.place(list, window); return; }  /* globe app (restored 29 Nov 2026) */ if (EMBED) { top.location.href = '/assets/globe/news.html?place=' + encodeURIComponent(list.map(s => s.id).join(',')); return; }  /* owner 22 Nov 2026: a place clicked on the home globe opens it on the full globe */ sel = null; selCountry = byName[list[0].location.country] || null; go({ k: 'place', ids: list.map(s => s.id), id: list.map(s => s.id).join() }); flyTo(list[0].location.lon, list[0].location.lat, Math.max(Z, 3)); }
+function openPlace(list) { if (EMBED && parent.InvGlobeApp) { parent.InvGlobeApp.place(list, window); return; }  /* globe app (restored 29 Nov 2026) */ if (EMBED) { top.location.href = '/globe?story=' + encodeURIComponent(list[0].id); return; }  /* owner 22 Nov 2026: a place clicked on the home globe opens it on the full globe */ sel = null; selCountry = byName[list[0].location.country] || null; go({ k: 'place', ids: list.map(s => s.id), id: list.map(s => s.id).join() }); flyTo(list[0].location.lon, list[0].location.lat, Math.max(Z, 3)); }
 pbody.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-asset]'))e.target.click();});
 pbody.addEventListener('pointerover',e=>{const b=e.target.closest('[data-story]');if(b)arcHover={article:byId[b.dataset.story]};});
 pbody.addEventListener('pointerleave',()=>{arcHover=null;});

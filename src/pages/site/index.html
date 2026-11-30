@@ -20,7 +20,7 @@ body[data-page=home] main.wrap{max-width:none;padding:0}
 @media (max-width:900px){.hn-open{min-width:44px;padding:0 14px;gap:6px}.hn-open .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .hn-hero::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0%,rgba(10,10,11,.85) 28%,transparent 55%),linear-gradient(0deg,var(--bg),transparent 22%)}
 .hn-copy{position:absolute;z-index:2;left:0;right:0;top:15%;pointer-events:none}
-.hn-hero.hn-hovering iframe{z-index:3}
+/* owner 30 Nov 2026: the hero text always stays above the globe, also while hovering */
 .hn-copy .hn>*{pointer-events:auto}
 .hn-copy .hn>.hn-title,.hn-copy .hn>.hn-lead{pointer-events:none}  /* full-width text boxes must not block the globe behind them */
 .hn-live{display:inline-flex;align-items:center;gap:8px;padding:5px 11px;border-radius:999px;border:1px solid rgba(255,122,26,.35);color:#FFB37A;font-size:12px;font-weight:550;background:rgba(255,122,26,.06)}
@@ -370,7 +370,7 @@ body[data-page=home] .hdr .hdr-login{border-radius:999px!important;border-color:
  body[data-page=home] .hdr .hdr-login{height:34px;min-height:34px;padding:0 14px!important;font-size:13px!important;background:rgba(44,44,50,.55)!important;border:1px solid rgba(255,255,255,.14)!important;color:#fff!important;margin-right:2px}
 }
 @media(max-width:900px){
- .hn-hero #hnGlobe{height:min(130vw,560px)!important;margin:-90px 0 -110px!important}
+ .hn-hero #hnGlobe{height:min(100vw,460px)!important;margin:22px 0 0!important}  /* owner 30 Nov 2026: phone back to the earlier whole, centred globe */
  .hn-hero .hn-ctl{margin-top:18px!important}
  .hn-hero>.hn-facts{order:4;position:relative;z-index:3;display:grid!important;grid-template-columns:repeat(3,1fr);width:auto;margin:34px 16px 6px!important;text-align:center}
  .hn-hero .hn-ctl{grid-template-columns:1fr!important}
@@ -454,7 +454,7 @@ document.querySelector('.hn-hero').classList.add('hv-a');
 // phone: the globe is centred exactly in the free space between the search bar and the news ticker (side to side and top to bottom), a little smaller than the screen width
 function globeParams() {
   if (!isPhone()) return 'cx=.70&cy=.5&r=.44';  // owner 29 Nov 2026: the whole globe is visible (was r=.56, option F of 28 Nov, cut off at the bottom); zoom with +/− or the wheel
-  return 'cx=.5&cy=.58&r=.47';  // owner 27 Nov 2026: phone globe has a fixed square frame and a fixed place, so it never jumps while the page loads  // owner 27 Nov 2026 (V2): text on the left, globe on the right
+  return 'cx=.5&cy=.5&r=.47';  // owner 27 Nov 2026: phone globe has a fixed square frame and a fixed place, so it never jumps while the page loads  // owner 27 Nov 2026 (V2): text on the left, globe on the right
   const hr = document.querySelector('.hn-hero').getBoundingClientRect(), s = document.querySelector('.hn-search').getBoundingClientRect(), t = (document.querySelector('.hn-explore') || document.querySelector('.hn-tick')).getBoundingClientRect();
   const pop = document.querySelector('.hn-pop'), sb = pop ? Math.max(s.bottom, pop.getBoundingClientRect().bottom) : s.bottom;
   const top = sb - hr.top, bot = t.top - hr.top, mid = (top + bot) / 2, free = bot - top, W = hr.width, base = Math.min(W, hr.height);
