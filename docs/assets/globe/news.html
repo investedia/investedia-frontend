@@ -322,7 +322,7 @@ h1 span{color:var(--fg-3)}
 
 /* Hover preview */
 .hover{position:fixed;z-index:5;width:280px;padding:12px;border-radius:14px;pointer-events:none;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
-.hover.on{opacity:1;transform:none}
+.hover.on{opacity:1;transform:none}.hover.vC{width:320px;display:block;padding:0;overflow:hidden;border-radius:16px}.hover.vC .art{width:100%;height:120px;border-radius:0;display:block}.hover.vC .bd{padding:12px 14px}.hover.vC h3{font-size:16px;line-height:1.3;margin:6px 0 0}.hover.vC .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#b0b3ba}.hover.vC .ft b{color:#FF7A1A;white-space:nowrap}:root[data-theme=light] .hover.vC .ft{border-top-color:rgba(0,0,0,.08);color:#6b6b73}
 /* market impact names are buttons (fly to HQ) */.im-name{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box}.im-name:focus-visible{outline:2px solid #FF7A1A;outline-offset:2px;border-radius:6px}
 .gf-no-image{display:grid!important;place-items:center;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-2);background:linear-gradient(160deg,#1d1d20,#0b0b0d);text-align:center;overflow:hidden}
 .sum-hl .hl-n{color:#ff9d5c;font-weight:650}html[data-theme=light] .sum-hl .hl-n{color:#b45309}
@@ -2163,8 +2163,8 @@ function showHover(d) {
   const hv = $('hover');
   if (d.list.length === 1) {
     const s = d.list[0];
-    hv.className = 'hover glass on';
-    hv.innerHTML = `${art(s, false)}<div><div class="eyebrow">${s.flag ? `<span class="tag">${FLAG[s.flag]}</span>` : ''}${esc(CAT[s.category])}</div><h3>${esc(s.headline)}</h3><div class="meta"><b>${esc(s.location.place)}</b> · ${esc(nm(s.location.country))}<br>${ago(s.t)}${s.demo ? '<span class="dtag">DEMO</span>' : ''}</div></div>`;
+    hv.className = 'hover glass on vC';  /* owner 30 Nov 2026: option C, article card */
+    hv.innerHTML = `${art(s, false)}<div class="bd"><div class="eyebrow">${s.flag ? `<span class="tag">${FLAG[s.flag]}</span>` : ''}${esc(CAT[s.category])}</div><h3>${esc(s.headline)}</h3></div><div class="ft"><span>${esc(s.location.place)} · ${ago(s.t)}${s.demo ? '<span class="dtag">DEMO</span>' : ''}</span><b>Open article →</b></div>`;
   } else {
     hv.className = 'hover glass solo on';
     hv.innerHTML = `<div><div class="eyebrow">${d.list.length} articles · ${esc(d.list[0].location.place)}</div>${d.list.slice(0, 3).map(s => `<h3 style="font-size:13px;margin:8px 0 0">${esc(s.headline)}</h3>`).join('')}<div class="meta" style="margin-top:8px">Click to ${d.same ? 'see all' : 'zoom in'}${d.list[0].demo ? '<span class="dtag">DEMO</span>' : ''}</div></div>`;
