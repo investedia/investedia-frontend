@@ -1,0 +1,31 @@
+# Refreshes the chart history files (assets/hist/*.json) every weekday after the US close and pushes those files only.
+# Owner, 1 Dec 2026: charts stopped on 5 Nov. Source: Yahoo Finance (scripts/update_hist.py). No secrets.
+name: Chart history refresh (daily)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7 22 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: hist-data
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch history (keeps the previous files if fewer than half refresh)
+        run: python scripts/update_hist.py
+      - name: Commit the history files only
+        run: |
+          if git diff --quiet -- assets/hist docs/assets/hist; then echo "No change"; exit 0; fi
+          if [ -n "$(git status --porcelain | grep -v ' assets/hist/\| docs/assets/hist/')" ]; then echo "::error::Unexpected changes; refusing to commit"; git status --porcelain | head; exit 1; fi
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/hist docs/assets/hist
+          git commit -m "Data: chart history $(date -u +%F)"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done; exit 1
