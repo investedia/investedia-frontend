@@ -1665,3 +1665,11 @@ html body .hn-pill{height:43px!important;min-height:43px!important}
 .hdr .nav [data-dd][aria-expanded="true"] .chev{transform:rotate(180deg);opacity:1}
 .hdr .dd-news{top:calc(100% + 10px)!important}
 @media(prefers-reduced-motion:reduce){.hdr .nav [data-dd] .chev{transition:none}}
+
+/* Slim scrollbars across the site (owner 30 Nov 2026) */
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:6px}::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3)}::-webkit-scrollbar-corner{background:transparent}
+html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-theme=light] ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.2)}
+
+/* Owner 30 Nov 2026: the dot sits under the word, not under word + chevron (chevron 11 px wide incl. gap) */
+.nav-link:has(> svg.chev)::after{left:calc(50% - 11px)!important}
