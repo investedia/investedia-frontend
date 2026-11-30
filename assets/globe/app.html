@@ -285,6 +285,10 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 .cologo{width:40px;height:40px;border-radius:11px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}.cologo img{max-width:80%;max-height:80%;object-fit:contain}
 #hqpin{position:fixed;z-index:12;pointer-events:none;transform:translate(-50%,-100%)}#hqpin i{display:block;width:14px;height:14px;margin:0 auto;border-radius:50%;background:#ff7a1a;border:3px solid #0b0b0d;box-shadow:0 0 0 6px rgba(255,122,26,.25);transform:translateY(7px)}
 #hqpin .hqc{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 7px;margin-bottom:8px;border-radius:14px;background:rgba(13,13,16,.94);border:1px solid rgba(255,122,26,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap;font:600 13px Inter,sans-serif;color:#f4f4f2}#hqpin .hqc .cologo{width:30px;height:30px;border-radius:8px}#hqpin small{display:block;font:500 11px Inter,sans-serif;color:#a0a0aa}
+
+#colayer{position:fixed;inset:0;z-index:11;pointer-events:none}#colayer i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:rgba(255,178,122,.85);box-shadow:0 0 0 2px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer}
+#colayer b{position:absolute;transform:translate(-14px,-48px);display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:rgba(13,13,16,.94);border:1px solid rgba(255,255,255,.14);font:600 12px Inter,sans-serif;color:#f4f4f2;white-space:nowrap;pointer-events:auto;cursor:pointer}#colayer b:hover{border-color:#ff7a1a}#colayer b .cologo{width:26px;height:26px;border-radius:7px}
+#colayer b:after{content:'';position:absolute;left:13px;top:100%;width:2px;height:12px;background:rgba(255,255,255,.35)}
 </style>
 </head>
 <body>
@@ -829,6 +833,23 @@ async function wdCompany(q) { let d, cj = null; try { d = await jget('companies-
     <div class="row"><span>Headquarters</span><span>${esc((co && co.hq) || x.city || '—')}</span></div>${co && co.founded ? `<div class="row"><span>Founded</span><span>${esc(co.founded)}</span></div>` : ''}${x.w ? `<div class="row"><span>Website</span><a href="${esc(x.w)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.w.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''))}</a></div>` : ''}
     <div class="act">${co ? `<a href="/companies/${encodeURIComponent(co.slug)}.html" target="_top">Company page</a>` : ''}<a href="/news?q=${encodeURIComponent(x.n)}">Related news</a></div><div class="src">Sources: ${co ? 'Wikipedia, ' : ''}<a href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener" style="color:inherit">Wikidata</a> · Not investment advice</div>`;
   $('card').classList.add('on'); document.body.classList.add('card'); }
+// companies on the globe, option C (owner 30 Nov 2026): small dots for every company, logo labels for the most prominent
+const COL = { list: null, el: null, name: '' };
+async function showCompanies(country) { let d, cj = null; try { d = await jget('companies-wd.json'); cj = await jget('../../data/companies.json'); } catch (e) {} if (!d) return;
+  const L = {}, pg = {}; (cj ? cj.companies : []).forEach(c => (c.sources || []).forEach(z => { const q = (z.url || '').split('/').pop(); if (/^Q\d+$/.test(q)) { pg[q] = c; if (c.logo) L[q] = '../../' + c.logo; } }));
+  const nn = nrm(country); COL.list = d.companies.filter(x => x.c === nn && Number.isFinite(x.la) && x.s).map(x => ({ q: x.q, n: (pg[x.q] && pg[x.q].name) || x.n, la: x.la, lo: x.lo, logo: L[x.q] || '', rank: (pg[x.q] ? 2 : 0) + (L[x.q] ? 2 : 0) + (x.l ? 1 : 0) })).sort((a, b) => b.rank - a.rank);
+  COL.name = country; $('pbar').innerHTML = `<span>Showing <b>${COL.list.length} companies in ${esc(country)}</b></span><button type="button" aria-label="Stop showing companies">✕</button>`; $('pbar').classList.add('on'); $('pbar').dataset.co = '1'; }
+function hideCompanies() { COL.list = null; if ($('pbar').dataset.co) { $('pbar').classList.remove('on'); delete $('pbar').dataset.co; } }
+$('pbar').addEventListener('click', e => { if (e.target.closest('button') && COL.list) hideCompanies(); }, true);
+(function colLoop() { if (!COL.el) { COL.el = document.createElement('div'); COL.el.id = 'colayer'; document.body.append(COL.el); COL.el.addEventListener('click', e => { const b = e.target.closest('[data-co]'); if (b) wdCompany(b.dataset.co); }); }
+  const fr = document.querySelector('.pane.on iframe') || frames()[0], w = fr && fr.contentWindow;
+  if (!COL.list || !w || !w.InvGlobeXY) { if (COL.el.innerHTML) COL.el.innerHTML = ''; return requestAnimationFrame(colLoop); }
+  const r = fr.getBoundingClientRect(), dots = [], labs = [];
+  for (const c of COL.list) { const v = w.InvGlobeXY(c.la, c.lo); if (!v || v[2] <= .05) continue; const x = r.left + v[0], y = r.top + v[1];
+    dots.push(`<i data-co="${c.q}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" title="${esc(c.n)}"></i>`);
+    if (c.rank >= 2 && labs.length < 10 && !labs.some(l => Math.abs(l[0] - x) < 170 && Math.abs(l[1] - y) < 56)) labs.push([x, y, c]); }
+  COL.el.innerHTML = dots.join('') + labs.map(([x, y, c]) => `<b data-co="${c.q}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${c.logo ? `<span class="cologo"><img src="${esc(c.logo)}" alt=""></span>` : ''}${esc(c.n)}</b>`).join('');
+  requestAnimationFrame(colLoop); })();
 // headquarters pin with the company logo, kept on the globe while the company card is open (owner 30 Nov 2026)
 const HQ = { on: null, el: null };
 (function hqLoop() { if (!HQ.el) { HQ.el = document.createElement('div'); HQ.el.id = 'hqpin'; document.body.append(HQ.el); }
@@ -877,7 +898,7 @@ async function renderCountry(b, api) { const name = CN.name; if (!name) return; 
     <div class="tabs" role="tablist">${[['overview', 'Overview'], ['news', 'News', arts.length], ['companies', 'Companies', comps.length], ['projects', 'Projects', PL.length], ['economy', 'Economy']].map(([k, l, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === CN.tab}">${l}${n != null ? `<i>${n}</i>` : ''}</button>`).join('')}</div>
     <div class="compact"><div class="k o">Economy · World Bank</div>${kp}<div class="k">Latest</div>${art(1)}<div class="r"><span>${PL.length} projects</span>${PL.length ? `<button class="btn" data-cf='${esc(JSON.stringify({ c: nn }))}' style="margin-left:auto">Show</button>` : ''}</div></div>
     <div class="g"><div class="c1"><div data-sec="overview economy"><div class="k o">Economy · World Bank</div>${kp}${spark}</div><div data-sec="economy" class="xl-e">${etbl ? '<div class="k">History</div>' + etbl : ''}</div><div data-sec="overview">${brf ? '<div class="k">Briefing</div>' + brf : ''}</div></div>
-    <div class="c2"><div data-sec="overview news"><div class="k">Latest articles</div><div data-sec="overview" data-only>${art(3)}</div><div data-sec="news">${art(12)}</div></div><div data-sec="companies"><div class="k">Companies</div>${comp(12)}</div></div>
+    <div class="c2"><div data-sec="overview news"><div class="k">Latest articles</div><div data-sec="overview" data-only>${art(3)}</div><div data-sec="news">${art(12)}</div></div><div data-sec="companies"><div class="k">Companies</div>${comps.length ? `<div class="r"><span>${comps.length} compan${comps.length === 1 ? 'y' : 'ies'}</span><button class="btn" data-colshow="${esc(name)}" style="margin-left:auto">Show on globe</button></div>` : ''}${comp(12)}</div></div>
     <div class="c3"><div data-sec="overview projects"><div class="k">Projects</div>${proj}</div><div data-sec="projects">${ptbl ? '<div class="k">Largest by capacity</div>' + ptbl : ''}</div></div></div>
     <div class="src">Economy: World Bank WDI${eco && eco.gdp ? ' (' + eco.gdp[0] + ')' : ''} · Projects & companies: Wikidata · Not investment advice</div></div>`;
   b.querySelector('[data-listen]')?.addEventListener('click', () => speak(brief)); }
@@ -888,7 +909,8 @@ document.addEventListener('click', e => { const p = e.target.closest('.wsp[data-
   const f = e.target.closest('[data-cf]'); if (f) { const was = P.f && JSON.stringify(P.f) === f.dataset.cf; if (was) clearFilter(); else showFilter(JSON.parse(f.dataset.cf)); p.querySelectorAll('[data-cf]').forEach(x => x.setAttribute('aria-pressed', String(!was && x.dataset.cf === f.dataset.cf))); return; }
   const a = e.target.closest('[data-id]'); if (a && S.byId[a.dataset.id]) { const s = S.byId[a.dataset.id], w = activeWin(); focusStory(s, w); openStory(s, w); return; }
   const k = e.target.closest('[data-pk]'); if (k) openProject(P.all.find(x => x.k === k.dataset.pk));
-  const co = e.target.closest('[data-co]'); if (co) wdCompany(co.dataset.co); });
+  const co = e.target.closest('[data-co]'); if (co) wdCompany(co.dataset.co);
+  const cs = e.target.closest('[data-colshow]'); if (cs) { if (COL.list && COL.name === cs.dataset.colshow) hideCompanies(); else showCompanies(cs.dataset.colshow); } });
 
 
 // ---------- workspace step 2 (owner 29 Nov 2026): Timeline, Article / Project details and Company panels ----------
