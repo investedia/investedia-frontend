@@ -20,6 +20,11 @@ def strip(s): return re.sub(r'-USD$|=F$|^\^', '', s)
 
 
 def candidates(name):
+    try:  # site code -> Yahoo symbol (DAX -> ^GDAXI, BRENT -> BZ=F, XAU -> GC=F ...)
+        pm = json.loads((ROOT / 'assets/globe/price-map.json').read_text(encoding='utf-8')).get('map', {})
+        if pm.get(name): return [pm[name]]
+    except Exception:
+        pass
     try:
         mk = json.loads((ROOT / 'assets/globe/markets.json').read_text(encoding='utf-8'))
         for a in mk.get('assets', mk if isinstance(mk, list) else []):
