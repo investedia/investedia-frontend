@@ -267,6 +267,20 @@ body:not(.ws-phone) #wsDock~* #feed{}
 .pst::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--c)}
 #proj .pdot{position:absolute;right:-3px;bottom:-3px;width:8px;height:8px;border-radius:50%;border:1.5px solid #0b0b0d;text-decoration:none}
 .cp .stl{margin-top:8px;font-size:12px;line-height:2}.cp .stl .pst{margin-left:0}
+
+/* country panel design A (owner 30 Nov 2026) */
+.cp.cp.cpA .cph{display:flex;align-items:center;gap:14px}.cp.cp.cpA .cpf{width:44px;height:30px;border-radius:6px;object-fit:cover;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.4);flex:none}
+.cp.cp.cpA .cpc{margin-top:10px}
+.cp.cp.cpA .tabs{margin:14px 0 4px;padding:3px;gap:2px;border:0;border-radius:12px;background:rgba(255,255,255,.06)}.cp.cp.cpA .tabs button{flex:1 1 auto;padding:7px 5px;font-size:11.5px!important;border:0;border-radius:9px;font:600 12px Inter,sans-serif;white-space:nowrap}.cp.cp.cpA .tabs button[aria-selected=true]{background:#F4F4F2;color:#111}.cp.cp.cpA .tabs button i{display:none}
+.cp.cp.cpA .kp{grid-template-columns:1fr 1fr;gap:0;border-top:1px solid rgba(255,255,255,.08)}.cp.cp.cpA .kp div{border:0;border-radius:0;border-bottom:1px solid rgba(255,255,255,.08);padding:12px 0}.cp.cp.cpA .kp div:nth-child(even){padding-left:16px;border-left:1px solid rgba(255,255,255,.08)}.cp.cp.cpA .kp small{font-size:12px}.cp.cp.cpA .kp b{font:700 26px Inter,sans-serif;letter-spacing:-.02em}
+.cp.cp.cpA .spw{margin-top:14px}.cp.cp.cpA .sph{display:flex;justify-content:space-between;font-size:11.5px;color:#8a8a93;margin-bottom:4px}.cp.cp.cpA .spk2{width:100%;height:70px;display:block}
+@container wsp (min-width:560px){.cp.cp.cpA .kp{grid-template-columns:repeat(4,1fr)}.cp.cp.cpA .kp div:nth-child(n){padding-left:14px;border-left:1px solid rgba(255,255,255,.08)}.cp.cp.cpA .kp div:first-child{padding-left:0;border-left:0}}
+.cp .stl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cp .stl .pst{margin:0;padding:3px 10px 3px 8px;font-size:11px}.cp .stl .pst b{font-weight:800;margin-left:2px}.cp .stn{margin-top:6px;font-size:11px;color:#6d6d75}
+.cp .rc{cursor:pointer;border-radius:10px;margin:0 -8px;padding:8px}.cp .rc:hover{background:rgba(255,255,255,.05)}.cp .rc:hover .tx{color:#ffb27a}
+/* slim scrollbars everywhere (owner 30 Nov 2026) */
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:6px}::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3)}::-webkit-scrollbar-corner{background:transparent}
+html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-theme=light] ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
@@ -798,17 +812,27 @@ Promise.all([fetch('news-live.json', { cache: 'no-cache' }).then(r => r.json()),
 }).catch(() => { $('list').innerHTML = '<p class="m3" style="padding:14px">News is loading. Please refresh in a moment.</p>'; });
 
 // ---------- workspace (owner 29 Nov 2026, concept C): News and Country are panels of one panel system ----------
+// company card from Wikidata (owner 30 Nov 2026: companies in the country panel are clickable)
+async function wdCompany(q) { let d; try { d = await jget('companies-wd.json'); } catch (e) { return; } const x = d.companies.find(c => c.q === q); if (!x) return;
+  try { if (Number.isFinite(x.la)) activeWin().flyTo(x.lo, x.la, 3.2, 1000); } catch (e) {}
+  const px = Object.values(S.prices || {}).find(a => a.n && x.n && (a.n.toLowerCase() === x.n.toLowerCase())); if (px) return companyPanel(px.s);
+  S.sel = null; $('cb').innerHTML = `<div class="k">${esc(x.s || 'Company')} · ${esc(x.c)}</div><h3>${esc(x.n)}</h3>${x.d ? `<p>${esc(x.d[0].toUpperCase() + x.d.slice(1))}</p>` : ''}
+    <div class="row"><span>Headquarters</span><span>${esc(x.city || '—')}</span></div>${x.w ? `<div class="row"><span>Website</span><a href="${esc(x.w)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.w.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''))}</a></div>` : ''}
+    <div class="act"><a href="/news?q=${encodeURIComponent(x.n)}">Related news</a></div><div class="src">Source: <a href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener" style="color:inherit">Wikidata</a> · Not investment advice</div>`;
+  $('card').classList.add('on'); document.body.classList.add('card'); }
 const WS = window.InvWorkspace, CN = { name: null, win: null, tab: 'overview', cache: {} };
 const nrm = n => n === 'United States of America' ? 'United States' : n;
 const jget = u => CN.cache[u] || (CN.cache[u] = fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete CN.cache[u]; throw e; }));
 if (WS && innerWidth > 820) {
   const first = !WS.state().panels.news; WS.register('news', { title: 'News', icon: 'news', region: 'right', render(b) { b.append($('feed')); } });
-  if (first) WS.open('news');
+  if (first || !WS.state().panels.news.open) WS.open('news');  // owner 30 Nov 2026: the feed is always a panel (drag, resize, minimise)
 }
 document.querySelector('#menu').addEventListener('click', e => { const b = e.target.closest('[data-wsopen],[data-wsreset]'); if (!b || !WS) return; if (b.dataset.wsreset) WS.reset(); else WS.open(b.dataset.wsopen); $('menu').classList.remove('on'); });
 function countryPanel(name, win) { if (!WS) return; camIn(win || activeWin()); CN.name = name; CN.win = win || activeWin(); CN.tab = 'overview'; $('card').classList.remove('on'); document.body.classList.remove('card');
   WS.open('country', { rerender: true }); }
 window.InvGlobeApp.country = (name, win) => countryPanel(name, win);
+const SPK2 = v => { const w = 320, h = 70, mx = Math.max(...v, 0), mn = Math.min(...v, 0), Y = y => 6 + (mx - y) / ((mx - mn) || 1) * (h - 12), X = i => i * w / (v.length - 1), pts = v.map((y, i) => X(i).toFixed(1) + ' ' + Y(y).toFixed(1));
+  return `<svg class="spk2" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff7a1a" stop-opacity=".22"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="rgba(255,255,255,.14)" stroke-dasharray="2 4" vector-effect="non-scaling-stroke"/><path d="M${pts.join(' L')} L${w} ${Y(0)} L0 ${Y(0)}Z" fill="url(#sg)"/><path d="M${pts.join(' L')}" fill="none" stroke="#ff7a1a" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`; };
 const SPK = (v, col = '#ff7a1a') => { const w = 300, h = 46, mx = Math.max(...v), mn = Math.min(...v); return `<svg class="spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${v.map((y, i) => (i ? 'L' : 'M') + (i * w / (v.length - 1)).toFixed(1) + ' ' + (h - 3 - (y - mn) / ((mx - mn) || 1) * (h - 6)).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
 const bnum = x => x >= 1e12 ? (x / 1e12).toFixed(2) + ' T' : x >= 1e9 ? Math.round(x / 1e9) + ' B' : Math.round(x / 1e6) + ' M';
 async function renderCountry(b, api) { const name = CN.name; if (!name) return; api.setTitle('Country · ' + name); const nn = nrm(name);
@@ -821,16 +845,17 @@ async function renderCountry(b, api) { const name = CN.name; if (!name) return; 
   const cc = ((PL[0] || {}).cc || (comps[0] || {}).cc || ccb || '').toUpperCase(); if (e.status === 'fulfilled') eco = e.value.countries[cc] || null; if (br.status === 'fulfilled') brief = br.value;
   const g = eco && eco.growth ? eco.growth.slice(-10) : [], last = g.length ? g[g.length - 1][1] : null;
   const kp = eco ? `<div class="kp"><div><small>GDP ${eco.gdp ? eco.gdp[0] : ''}</small><b>${eco.gdp ? '$' + bnum(eco.gdp[1]) : '—'}</b></div><div><small>Growth</small><b class="${last >= 0 ? 'up' : 'dn'}">${last == null ? '—' : (last >= 0 ? '↑ ' : '↓ ') + Math.abs(last).toFixed(1) + '%'}</b></div><div><small>Inflation</small><b>${eco.infl ? eco.infl[1].toFixed(1) + '%' : '—'}</b></div><div><small>Unemployment</small><b>${eco.unemp ? eco.unemp[1].toFixed(1) + '%' : '—'}</b></div></div>` : '<div class="empty">No World Bank figures for this country.</div>';
-  const spark = g.length > 2 ? `${SPK(g.map(x => x[1]))}<div class="cap"><span>${g[0][0]}</span><span>GDP growth, % a year</span><span>${g[g.length - 1][0]}</span></div>` : '';
+  const spark = g.length > 2 ? `<div class="spw"><div class="sph"><span>GDP growth, % a year</span><span>${g.map(x => x[1]).some(v => v < 0) ? 'low ' + Math.min(...g.map(x => x[1])).toFixed(1) + '%' : ''}</span></div>${SPK2(g.map(x => x[1]))}<div class="cap"><span>${g[0][0]}</span><span>${g[g.length - 1][0]}</span></div></div>` : '';
   const etbl = eco && g.length ? `<table class="tbl"><tr><th>Indicator</th>${g.slice(-5).map(x => `<th>${x[0]}</th>`).join('')}</tr><tr><td>GDP growth %</td>${g.slice(-5).map(x => `<td class="${x[1] >= 0 ? 'up' : 'dn'}">${x[1].toFixed(1)}</td>`).join('')}</tr>${eco.pop ? `<tr><td>Population (${eco.pop[0]})</td><td colspan="5">${(eco.pop[1] / 1e6).toFixed(1)} M</td></tr>` : ''}${eco.gdppc ? `<tr><td>GDP per person (${eco.gdppc[0]})</td><td colspan="5">$${Math.round(eco.gdppc[1]).toLocaleString('en-US')}</td></tr>` : ''}</table>` : '';
   const art = n => arts.slice(0, n).map(a => `<button class="art" data-id="${esc(a.id)}"><small><b>${esc(a.category.toUpperCase())}</b> · ${ago(a.published_at)} · ${esc(a.source?.name || '')}</small>${esc(a.headline)}</button>`).join('') || '<div class="empty">No articles in the feed right now.</div>';
   const pr = f => String(!!P.f && JSON.stringify(P.f) === JSON.stringify(f));
-  const proj = PL.length ? `<div class="r"><span>${PL.length} project${PL.length === 1 ? '' : 's'}</span><button class="btn" data-cf='${esc(JSON.stringify({ c: nn }))}' aria-pressed="${pr({ c: nn })}" style="margin-left:auto">Show on globe</button></div>` + Object.entries(t).sort((a, c) => c[1] - a[1]).map(([k, n]) => `<div class="r"><span class="ic"><svg viewBox="0 0 24 24">${PG[k] || PG['Megaproject']}</svg></span>${esc(tName(k))}<span class="m">${n}</span></div>`).join('') + (() => { const sc = {}; PL.forEach(p => { if (PST[p.s]) sc[p.s] = (sc[p.s] || 0) + 1; }); const e = Object.entries(sc); return e.length ? `<div class="stl">${e.map(([k, n]) => `${stBadge({ s: k })} ${n}`).join(' ')}<span class="s"> · status from Wikidata where given</span></div>` : ''; })() : '<div class="empty">No verified projects here yet.</div>';
+  const proj = PL.length ? `<div class="r"><span>${PL.length} project${PL.length === 1 ? '' : 's'}</span><button class="btn" data-cf='${esc(JSON.stringify({ c: nn }))}' aria-pressed="${pr({ c: nn })}" style="margin-left:auto">Show on globe</button></div>` + Object.entries(t).sort((a, c) => c[1] - a[1]).map(([k, n]) => `<div class="r"><span class="ic"><svg viewBox="0 0 24 24">${PG[k] || PG['Megaproject']}</svg></span>${esc(tName(k))}<span class="m">${n}</span></div>`).join('') + (() => { const sc = {}; PL.forEach(p => { if (PST[p.s]) sc[p.s] = (sc[p.s] || 0) + 1; }); const e = Object.entries(sc); return e.length ? `<div class="stl">${e.map(([k, n]) => stBadge({ s: k }).replace('</span>', ` <b>${n}</b></span>`)).join('')}</div><div class="stn">Status from Wikidata, where given</div>` : ''; })() : '<div class="empty">No verified projects here yet.</div>';
   const big = PL.filter(p => mw(p)).sort((a, c) => mw(c) - mw(a)).slice(0, 6);
   const ptbl = big.length ? `<table class="tbl"><tr><th>Project</th><th>Type</th><th>MW</th></tr>${big.map(p => `<tr><td><button class="art" data-pk="${esc(p.k)}" style="padding:0;border:0">${esc(p.n)}</button>${stBadge(p)}</td><td>${esc(tName(p.t))}</td><td>${Math.round(mw(p)).toLocaleString('en-US')}</td></tr>`).join('')}</table>` : '';
-  const comp = n => comps.slice(0, n).map(x => `<div class="r"><span class="co">${esc(x.n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span><span class="tx">${esc(x.n)}<small>${esc(x.s)}${x.city ? ' · ' + esc(x.city) : ''}</small></span></div>`).join('') || '<div class="empty">No companies listed for this country.</div>';
+  const comp = n => comps.slice(0, n).map(x => `<div class="r rc" role="button" tabindex="0" data-co="${esc(x.q)}"><span class="co">${esc(x.n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase())}</span><span class="tx">${esc(x.n)}<small>${esc(x.s)}${x.city ? ' · ' + esc(x.city) : ''}</small></span></div>`).join('') || '<div class="empty">No companies listed for this country.</div>';
   const brf = brief ? `<div class="listen"><button type="button" data-listen>${PLAY}Listen</button><span class="s">Weekly briefing ${esc(new Date(brief.from).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}–${esc(new Date(brief.to).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}</span></div>` : '';
-  b.innerHTML = `<div class="cp" data-tab="${CN.tab}"><h2>${esc(name)}</h2><div class="s">${arts.length} article${arts.length === 1 ? '' : 's'} · ${PL.length} project${PL.length === 1 ? '' : 's'} · ${comps.length} compan${comps.length === 1 ? 'y' : 'ies'}</div>
+  const cl = (cc || '').toLowerCase(), sub = [eco && eco.pop ? (eco.pop[1] / 1e6).toFixed(1) + ' M people' : '', eco && eco.gdppc ? '$' + Math.round(eco.gdppc[1]).toLocaleString('en-US') + ' per person' : ''].filter(Boolean).join(' · ');
+  b.innerHTML = `<div class="cp cpA" data-tab="${CN.tab}"><div class="cph">${cl ? `<img class="cpf" src="flags/${cl}.svg" alt="" onerror="this.remove()">` : ''}<div><h2>${esc(name)}</h2>${sub ? `<div class="s">${sub}</div>` : ''}</div></div><div class="s cpc">${arts.length} article${arts.length === 1 ? '' : 's'} · ${PL.length} project${PL.length === 1 ? '' : 's'} · ${comps.length} compan${comps.length === 1 ? 'y' : 'ies'}</div>
     <div class="tabs" role="tablist">${[['overview', 'Overview'], ['news', 'News', arts.length], ['companies', 'Companies', comps.length], ['projects', 'Projects', PL.length], ['economy', 'Economy']].map(([k, l, n]) => `<button role="tab" data-t="${k}" aria-selected="${k === CN.tab}">${l}${n != null ? `<i>${n}</i>` : ''}</button>`).join('')}</div>
     <div class="compact"><div class="k o">Economy · World Bank</div>${kp}<div class="k">Latest</div>${art(1)}<div class="r"><span>${PL.length} projects</span>${PL.length ? `<button class="btn" data-cf='${esc(JSON.stringify({ c: nn }))}' style="margin-left:auto">Show</button>` : ''}</div></div>
     <div class="g"><div class="c1"><div data-sec="overview economy"><div class="k o">Economy · World Bank</div>${kp}${spark}</div><div data-sec="economy" class="xl-e">${etbl ? '<div class="k">History</div>' + etbl : ''}</div><div data-sec="overview">${brf ? '<div class="k">Briefing</div>' + brf : ''}</div></div>
@@ -844,7 +869,8 @@ document.addEventListener('click', e => { const p = e.target.closest('.wsp[data-
   const tb = e.target.closest('.tabs [data-t]'); if (tb) { CN.tab = tb.dataset.t; p.querySelector('.cp').dataset.tab = CN.tab; p.querySelectorAll('.tabs [data-t]').forEach(x => x.setAttribute('aria-selected', String(x === tb))); return; }
   const f = e.target.closest('[data-cf]'); if (f) { const was = P.f && JSON.stringify(P.f) === f.dataset.cf; if (was) clearFilter(); else showFilter(JSON.parse(f.dataset.cf)); p.querySelectorAll('[data-cf]').forEach(x => x.setAttribute('aria-pressed', String(!was && x.dataset.cf === f.dataset.cf))); return; }
   const a = e.target.closest('[data-id]'); if (a && S.byId[a.dataset.id]) { const s = S.byId[a.dataset.id], w = activeWin(); focusStory(s, w); openStory(s, w); return; }
-  const k = e.target.closest('[data-pk]'); if (k) openProject(P.all.find(x => x.k === k.dataset.pk)); });
+  const k = e.target.closest('[data-pk]'); if (k) openProject(P.all.find(x => x.k === k.dataset.pk));
+  const co = e.target.closest('[data-co]'); if (co) wdCompany(co.dataset.co); });
 
 
 // ---------- workspace step 2 (owner 29 Nov 2026): Timeline, Article / Project details and Company panels ----------
