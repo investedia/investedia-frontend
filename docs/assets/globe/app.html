@@ -790,7 +790,10 @@ Promise.all([fetch('news-live.json', { cache: 'no-cache' }).then(r => r.json()),
     if (n) renderTab();
   }).catch(() => {});
   const cq = Q.get('country'); if (cq) { const f = frames()[0]; const go = () => { try { f.contentWindow.InvGlobeNav.country(cq); } catch (e) {} }; f.contentWindow?.InvGlobeNav ? setTimeout(go, 800) : f.addEventListener('load', () => setTimeout(go, 1200), { once: true }); }
-  const id = Q.get('story'); if (id && !S.byId[id]) { location.replace('news.html?story=' + encodeURIComponent(id)); return; }  // older stories: the full globe page has the archive
+  const id = Q.get('story');
+  if (id && !S.byId[id]) {  // owner 30 Nov 2026: older articles (e.g. from a connection line) open here too, never on the old globe page
+    const f = frames()[0]; let n = 0; const go = () => { let st = null, w = f.contentWindow; try { st = w.eval('byId')[id]; } catch (e) {} if (!st) { if (++n < 20) setTimeout(go, 500); return; } S.byId[id] = st; focusStory(st, w); openStory(st, w); };
+    if (f.contentWindow?.InvGlobeXY) setTimeout(go, 400); else f.addEventListener('load', () => setTimeout(go, 1500), { once: true }); }
   if (id && S.byId[id]) { const f = frames()[0]; const go = () => { focusStory(S.byId[id], f.contentWindow); openStory(S.byId[id], f.contentWindow); }; if (f.contentWindow?.InvGlobeXY) go(); else f.addEventListener('load', () => setTimeout(go, 600), { once: true }); }
 }).catch(() => { $('list').innerHTML = '<p class="m3" style="padding:14px">News is loading. Please refresh in a moment.</p>'; });
 
