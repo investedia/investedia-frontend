@@ -281,6 +281,10 @@ body:not(.ws-phone) #wsDock~* #feed{}
 *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
 ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:6px}::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.3)}::-webkit-scrollbar-corner{background:transparent}
 html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-theme=light] ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.2)}
+
+.cologo{width:40px;height:40px;border-radius:11px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}.cologo img{max-width:80%;max-height:80%;object-fit:contain}
+#hqpin{position:fixed;z-index:12;pointer-events:none;transform:translate(-50%,-100%)}#hqpin i{display:block;width:14px;height:14px;margin:0 auto;border-radius:50%;background:#ff7a1a;border:3px solid #0b0b0d;box-shadow:0 0 0 6px rgba(255,122,26,.25);transform:translateY(7px)}
+#hqpin .hqc{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 7px;margin-bottom:8px;border-radius:14px;background:rgba(13,13,16,.94);border:1px solid rgba(255,122,26,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap;font:600 13px Inter,sans-serif;color:#f4f4f2}#hqpin .hqc .cologo{width:30px;height:30px;border-radius:8px}#hqpin small{display:block;font:500 11px Inter,sans-serif;color:#a0a0aa}
 </style>
 </head>
 <body>
@@ -813,13 +817,27 @@ Promise.all([fetch('news-live.json', { cache: 'no-cache' }).then(r => r.json()),
 
 // ---------- workspace (owner 29 Nov 2026, concept C): News and Country are panels of one panel system ----------
 // company card from Wikidata (owner 30 Nov 2026: companies in the country panel are clickable)
-async function wdCompany(q) { let d; try { d = await jget('companies-wd.json'); } catch (e) { return; } const x = d.companies.find(c => c.q === q); if (!x) return;
-  try { if (Number.isFinite(x.la)) activeWin().flyTo(x.lo, x.la, 3.2, 1000); } catch (e) {}
-  const px = Object.values(S.prices || {}).find(a => a.n && x.n && (a.n.toLowerCase() === x.n.toLowerCase())); if (px) return companyPanel(px.s);
-  S.sel = null; $('cb').innerHTML = `<div class="k">${esc(x.s || 'Company')} · ${esc(x.c)}</div><h3>${esc(x.n)}</h3>${x.d ? `<p>${esc(x.d[0].toUpperCase() + x.d.slice(1))}</p>` : ''}
-    <div class="row"><span>Headquarters</span><span>${esc(x.city || '—')}</span></div>${x.w ? `<div class="row"><span>Website</span><a href="${esc(x.w)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.w.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''))}</a></div>` : ''}
-    <div class="act"><a href="/news?q=${encodeURIComponent(x.n)}">Related news</a></div><div class="src">Source: <a href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener" style="color:inherit">Wikidata</a> · Not investment advice</div>`;
+async function wdCompany(q) { let d, cj = null; try { d = await jget('companies-wd.json'); } catch (e) { return; } const x = d.companies.find(c => c.q === q); if (!x) return;
+  try { cj = await jget('../../data/companies.json'); } catch (e) {}
+  const nk = v => String(v || '').toLowerCase().replace(/[^a-z0-9]/g, ''), co = cj && (cj.companies.find(c => (c.sources || []).some(s => (s.url || '').endsWith('/' + q))) || cj.companies.find(c => nk(c.name) === nk(x.n) || nk(c.legal_name) === nk(x.n)));
+  const logo = co && co.logo ? '../../' + co.logo : x.lg ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + x.lg + '?width=120' : '';
+  if (Number.isFinite(x.la)) { HQ.on = { la: x.la, lo: x.lo, logo, n: x.n, city: x.city }; try { activeWin().flyTo(x.lo, x.la, 3.4, 1100); } catch (e) {} }
+  const px = Object.values(S.prices || {}).find(a => a.n && nk(a.n) === nk(x.n)); if (px) return companyPanel(px.s);
+  const intro = co && co.description ? co.description : (x.d && !/^(company|business|[a-z]+ business|[a-z]+ company)$/i.test(x.d) ? x.d[0].toUpperCase() + x.d.slice(1) + '.' : '');
+  S.sel = null; $('cb').innerHTML = `<div style="display:flex;align-items:center;gap:12px">${logo ? `<span class="cologo"><img src="${esc(logo)}" alt="" onerror="this.parentNode.remove()"></span>` : ''}<div><div class="k">${esc(x.s || 'Company')} · ${esc(x.c)}</div><h3 style="margin:2px 0 0">${esc(co ? co.name : x.n)}</h3></div></div>
+    ${intro ? `<p style="margin-top:10px">${esc(intro)}</p>` : ''}
+    <div class="row"><span>Headquarters</span><span>${esc((co && co.hq) || x.city || '—')}</span></div>${co && co.founded ? `<div class="row"><span>Founded</span><span>${esc(co.founded)}</span></div>` : ''}${x.w ? `<div class="row"><span>Website</span><a href="${esc(x.w)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.w.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''))}</a></div>` : ''}
+    <div class="act">${co ? `<a href="/companies/${encodeURIComponent(co.slug)}.html" target="_top">Company page</a>` : ''}<a href="/news?q=${encodeURIComponent(x.n)}">Related news</a></div><div class="src">Sources: ${co ? 'Wikipedia, ' : ''}<a href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener" style="color:inherit">Wikidata</a> · Not investment advice</div>`;
   $('card').classList.add('on'); document.body.classList.add('card'); }
+// headquarters pin with the company logo, kept on the globe while the company card is open (owner 30 Nov 2026)
+const HQ = { on: null, el: null };
+(function hqLoop() { if (!HQ.el) { HQ.el = document.createElement('div'); HQ.el.id = 'hqpin'; document.body.append(HQ.el); }
+  const h = HQ.on, fr = document.querySelector('.pane.on iframe') || frames()[0], w = fr && fr.contentWindow;
+  if (h && !$('card').classList.contains('on') && !document.querySelector('.wsp[data-id=company]:not([hidden])')) HQ.on = null;
+  if (!h || !w || !w.InvGlobeXY) { HQ.el.style.display = 'none'; return requestAnimationFrame(hqLoop); }
+  const v = w.InvGlobeXY(h.la, h.lo), r = fr.getBoundingClientRect(); if (!v || v[2] <= .05) { HQ.el.style.display = 'none'; return requestAnimationFrame(hqLoop); }
+  if (HQ.el.dataset.n !== h.n) { HQ.el.dataset.n = h.n; HQ.el.innerHTML = `<div class="hqc">${h.logo ? `<span class="cologo"><img src="${esc(h.logo)}" alt="" onerror="this.parentNode.remove()"></span>` : ''}<span><b>${esc(h.n)}</b><small>HQ · ${esc(h.city || '')}</small></span></div><i></i>`; }
+  HQ.el.style.display = ''; HQ.el.style.left = (r.left + v[0]) + 'px'; HQ.el.style.top = (r.top + v[1]) + 'px'; requestAnimationFrame(hqLoop); })();
 const WS = window.InvWorkspace, CN = { name: null, win: null, tab: 'overview', cache: {} };
 const nrm = n => n === 'United States of America' ? 'United States' : n;
 const jget = u => CN.cache[u] || (CN.cache[u] = fetch(u).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete CN.cache[u]; throw e; }));
