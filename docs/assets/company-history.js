@@ -32,7 +32,7 @@
           <div class="expand" id="ch-det"><div></div></div>
           ${evs.length ? `<div class="scroll"><table class="rt"><thead><tr><th scope="col">Verified event</th><th scope="col">Week ending</th><th scope="col">${esc(sym)}</th><th scope="col">vs typical</th><th scope="col">S&amp;P 500</th><th scope="col"></th></tr></thead><tbody>${evs.map(e => { const r = e.reaction.find(r => r.s === sym), s = e.reaction.find(r => r.s === 'SPX'), g = x => (x.pts.find(p => p[0] === 0) || [])[2]; return `<tr><td>${esc(e.title)}</td><td>${fd(r.event_week)}</td><td>${mv(g(r))}</td><td>${Math.abs(r.z)}×</td><td>${mv(g(s))}</td><td><a href="research#event/${e.id}">Open →</a></td></tr>`; }).join('')}</tbody></table></div>
           <div class="obs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span><b>Observed, not proven.</b> Moves are shown next to events in the same week; other news may explain them.</span></div>` : ''}
-          <p class="note">Stored prices for internal preview. Not investment advice.</p>`;
+          <p class="note">Not investment advice.</p>`;
         anchor.after(sec);
         const ch = IChart(sec.querySelector('#ch-chart'), {
           label: `${sym} price history`, series: [{ id: sym, name: sym, color: '#EDEDEF', width: 1.5, area: 'rgba(255,255,255,.06)', res: [{ step: '1D', label: 'Daily closes', pts: d, maxSpan: 420 * DAY }, { step: '1W', label: 'Weekly closes', pts: w }] }],
