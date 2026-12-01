@@ -289,6 +289,12 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 #colayer{position:fixed;inset:0;z-index:11;pointer-events:none}#colayer i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:rgba(255,178,122,.85);box-shadow:0 0 0 2px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer}
 #colayer b{position:absolute;transform:translate(-14px,-48px);display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:rgba(13,13,16,.94);border:1px solid rgba(255,255,255,.14);font:600 12px Inter,sans-serif;color:#f4f4f2;white-space:nowrap;pointer-events:auto;cursor:pointer}#colayer b:hover{border-color:#ff7a1a}#colayer b .cologo{width:26px;height:26px;border-radius:7px}
 #colayer b:after{content:'';position:absolute;left:13px;top:100%;width:2px;height:12px;background:rgba(255,255,255,.35)}
+
+.ich{margin-top:12px}.ich-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.ich-r,.ich-m{display:flex;gap:2px;padding:3px;border-radius:10px;background:rgba(255,255,255,.06)}
+.ich-bar button{padding:5px 9px;border:0;border-radius:8px;background:none;color:#a0a0aa;font:600 11.5px Inter,sans-serif;cursor:pointer}.ich-bar button[aria-pressed=true]{background:#f4f4f2;color:#111}.ich-sp{margin-left:auto;font-size:11.5px;color:#8a8a93}.ich-sp b{font-weight:700}.ich-sp .up{color:#34d399}.ich-sp .dn{color:#f87171}
+.ich-c{position:relative;height:clamp(210px,42cqw,460px);touch-action:none;cursor:crosshair}.ich-c canvas{display:block;width:100%;height:100%}
+.ich-tip{position:absolute;top:4px;max-width:calc(100% - 64px);white-space:normal!important;padding:6px 9px;border-radius:9px;background:rgba(13,13,16,.95);border:1px solid rgba(255,255,255,.14);font:500 11.5px Inter,sans-serif;color:#d6d6dc;white-space:nowrap;pointer-events:none}.ich-tip small{display:block;color:#8a8a93;margin-bottom:2px}
+.ich-src{margin-top:6px;font-size:10.5px;color:#6d6d75}
 </style>
 </head>
 <body>
@@ -349,6 +355,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 
 <link rel="stylesheet" href="../globe-workspace.css">
 <script src="../globe-workspace.js"></script>
+<script src="../price-chart.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -808,7 +815,7 @@ Promise.all([fetch('news-live.json', { cache: 'no-cache' }).then(r => r.json()),
   renderTab();
   Promise.all([fetch(((window.INV_CONFIG && INV_CONFIG.apiBaseUrl) || 'https://api.investedia.com') + '/v1/prices?group=all').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('price-map.json').then(r => r.json()).catch(() => ({ map: {} }))]).then(([j, pm]) => {
     const inv = {}; for (const [k, v] of Object.entries(pm.map || {})) inv[v] = k; let n = 0;
-    for (const im of S.stories.flatMap(s => s.impacts || [])) { const t = im.ticker || (im.asset && im.asset.px); if (!t) continue; const v = j.data && (j.data[t] || j.data[inv[t]]); if (Array.isArray(v) && isFinite(v[1]) && Date.now() - (v[2] || 0) < 2 * 864e5) { S.prices[t] = { d: Math.round(v[1] * 100) / 100, p: v[0] }; n++; } }
+    for (const im of S.stories.flatMap(s => s.impacts || [])) { const t = im.ticker || (im.asset && im.asset.px); if (!t) continue; const v = j.data && (j.data[t] || j.data[inv[t]]); if (Array.isArray(v) && isFinite(v[1]) && Date.now() - (v[2] || 0) < 2 * 864e5) { S.prices[t] = { ...(S.prices[t] || {}), s: t, n: (S.prices[t] && S.prices[t].n) || im.name || t, d: Math.round(v[1] * 100) / 100, p: v[0] }; n++;  /* owner 1 Dec 2026: live prices keep the name */ } }
     if (n) renderTab();
   }).catch(() => {});
   const cq = Q.get('country'); if (cq) { const f = frames()[0]; const go = () => { try { f.contentWindow.InvGlobeNav.country(cq); } catch (e) {} }; f.contentWindow?.InvGlobeNav ? setTimeout(go, 800) : f.addEventListener('load', () => setTimeout(go, 1200), { once: true }); }
@@ -929,17 +936,17 @@ if (WS && innerWidth > 820 && WS.state().panels.detail) WS.state().panels.detail
 // company / asset panel: price, week, line, headquarters, articles that moved it
 const CO = { t: null };
 function companyPanel(tk) { const a = S.prices[tk]; if (!a || !WS) return; CO.t = tk; WS.open('company', { rerender: true }); }
-async function renderCompany(b, api) { const a = S.prices[CO.t]; if (!a) return; api.setTitle((a.t === 'stocks' ? 'Company' : 'Asset') + ' · ' + a.n);
+async function renderCompany(b, api) { const a = S.prices[CO.t]; if (!a) return; a.s = a.s || CO.t; a.n = a.n || CO.t; api.setTitle((a.t === 'stocks' ? 'Company' : 'Asset') + ' · ' + a.n);
   let hq = null; try { const h = await jget('company-hq.json'); hq = h.companies[a.s] || h.companies[a.s.split('.')[0]] || null; } catch (e) {}
   const L = S.stories.filter(s => (s.impacts || []).some(i => (i.ticker || i.asset?.px) === a.s || i.name === a.n)).sort((x, y) => Date.parse(y.published_at) - Date.parse(x.published_at));
   const up = a.d >= 0, sp = (a.sp || []).slice(-30);
   b.innerHTML = `<div class="cp" data-tab="overview"><h2>${esc(a.n)} <span style="color:#8a8a93;font:500 13px Inter,sans-serif">${esc(a.s)}</span></h2><div class="s">${hq ? esc(hq.hq_city) + ' · ' : ''}${esc(a.t === 'stocks' ? 'Listed company' : a.t)}${a.cur ? ' · ' + esc(a.cur) : ''}</div>
     <div class="g"><div class="c1"><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px"><b style="font:600 24px Inter,sans-serif">${a.p.toLocaleString('en-US', { maximumFractionDigits: 2 })}</b><span class="${up ? 'up' : 'dn'}">${up ? '↑' : '↓'} ${Math.abs(a.d).toFixed(2)}% today</span>${Number.isFinite(a.w) ? `<span class="s">${a.w >= 0 ? '↑' : '↓'} ${Math.abs(a.w).toFixed(1)}% week</span>` : ''}</div>
-    ${sp.length > 2 ? SPK(sp, up ? '#34d399' : '#f87171') + '<div class="cap"><span>' + sp.length + ' trading days</span><span>daily close</span></div>' : ''}
+    <div class="ich" data-sym="${esc(a.s)}"></div>
     ${hq ? `<div class="r" style="margin-top:10px"><span>Headquarters: ${esc(hq.hq_city)}</span><button class="btn" data-hq="${hq.hq_lon},${hq.hq_lat}" style="margin-left:auto">Show on globe</button></div>` : ''}</div>
     <div class="c2"><div class="k">In the news</div>${L.slice(0, 6).map(x => `<button class="art" data-id="${esc(x.id)}"><small><b>${esc(x.category.toUpperCase())}</b> · ${ago(x.published_at)} · ${esc(x.location?.country || '')}</small>${esc(x.headline)}</button>`).join('') || '<div class="empty">No articles about it in the feed right now.</div>'}</div></div>
     <div class="src">Price: Investedia price feed, ${esc(new Date(S.pricesAsof || Date.now()).toUTCString().slice(5, 22))} UTC${hq ? ' · Headquarters: Wikidata' : ''} · Not investment advice</div></div>`; }
-if (WS) WS.register('company', { title: 'Company', icon: 'bld', region: 'right', render: renderCompany });
+if (WS) WS.register('company', { title: 'Company', icon: 'bld', region: 'right', render: async (b, api) => { await renderCompany(b, api); const el = b.querySelector('.ich'); if (el) InvPriceChart.mount(el, S.prices[CO.t]); } });
 if (WS && WS.state().panels.company) WS.state().panels.company.open = false;
 document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'); if (t) { companyPanel(t.dataset.tk); return; }
   const h = e.target.closest('.wsp[data-id=company] [data-hq]'); if (h) { const [lo, la] = h.dataset.hq.split(',').map(Number); try { activeWin().flyTo(lo, la, 3, 1000); } catch (x) {} return; }
