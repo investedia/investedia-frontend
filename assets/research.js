@@ -122,11 +122,13 @@
   function evidencePanel(e, current) {
     const sourceLinks = e.sources.filter(source => /^https:\/\//.test(source.url))
       .map(source => `<a href="${esc(source.url)}">${esc(source.name)}<small>Primary source</small></a>`).join('');
+    const companyLinks = e.companyLinks.map(company =>
+      `<a href="companies/${encodeURIComponent(company.slug)}.html">${I.co}${esc(company.name)}<small>${esc(company.relationship)}</small></a>`).join('');
     return `<div class="rs-k"><span class="dot"></span>${esc(TYPE[e.type] || e.type)} · ${fd(e.date)}</div>
       <h${current ? '1' : '3'} class="${current ? 'd1' : 'pt'}">${esc(e.title)}</h${current ? '1' : '3'}>
       <p class="pd">${esc(e.desc)}</p><p class="t-sm">Date-level evidence. Verified market returns are unavailable.</p>
       <div class="links"><a href="story.html?id=${encodeURIComponent(e.article)}&intelligence=1">${I.arrow}Read the related article</a>
-      ${current ? '' : `<a href="${href('event', e.id)}">Open event details</a>`}${sourceLinks}</div>`;
+      ${current ? '' : `<a href="${href('event', e.id)}">Open event details</a>`}${sourceLinks}${companyLinks}</div>`;
   }
   function panel(e, current) {
     if (e.evidenceOnly) return evidencePanel(e, current);
@@ -281,7 +283,9 @@
     const known = new Set(e.events.map(event => event.id));
     const evidence = verified.filter(event => !known.has(event.event_id) && /^n[0-9a-f]{10}$/.test(event.article_id))
       .map(event => ({id:event.event_id, title:event.title, date:event.date, type:event.type,
-        desc:event.summary, article:event.article_id, sources:event.sources, reaction:[], evidenceOnly:true}));
+        desc:event.summary, article:event.article_id, sources:event.sources, reaction:[], evidenceOnly:true,
+        companyLinks:Array.isArray(event.company_links) ? event.company_links.filter(company =>
+          /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company?.slug ?? '')) : []}));
     EV = [...e.events, ...evidence];
     EV.forEach(x => byId[x.id] = x);
     route.first = true; route(); addEventListener('hashchange', route);
