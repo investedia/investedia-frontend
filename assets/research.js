@@ -160,7 +160,17 @@
       ${layout(`<div id="chart">${skeleton(H())}</div><div class="lg"><span><i style="background:#2e2e34;height:8px"></i>All archive articles (left)</span><span><i style="background:#FF7A1A"></i>${mode === 'share' ? `“${esc(t.k)}” per 1,000 articles (right)` : `Headlines mentioning “${esc(t.k)}” (right)`}</span><span><i style="background:rgba(216,180,74,.5);height:8px"></i>Sparse month (&lt;300 articles)</span></div>
         <p class="t-sm" style="margin:6px 0 0">Coverage shows how much was written, not how important it was. Market significance is on each event.</p>`, `<h2 class="sh">Events in this period</h2><div id="evl" class="evl"></div>`)}
       <section class="cols3 c2"><div><h2 id="mh">Headlines</h2><div id="ml"><p class="t-sm">Select a month on the chart.</p></div></div><div><h2>On the globe</h2><a class="ev-art" href="globe?q=${encodeURIComponent(t.k)}"><small>${t.n.toLocaleString('en-US')} headlines placed where they happened</small><b>See “${esc(t.k)}” on the globe →</b></a><h2 style="margin-top:28px">Data</h2>${dep('the full verified event catalogue (today 12 hand-checked sample events), article-to-event links instead of keyword matching, significance scores.')}</div></section>`;
-    let cur = [0, 0];
+    let cur = [0, 0], listTimer, datesKey, rowsKey;
+    function updateView(a, b) {
+      cur = [a, b];
+      const key = `${new Date(a).toISOString().slice(0, 7)}|${new Date(b).toISOString().slice(0, 7)}`;
+      if (key !== datesKey) {
+        datesKey = key;
+        setDates(a, b);
+      }
+      clearTimeout(listTimer);
+      listTimer = setTimeout(() => { if (live(g)) list(...cur); }, 100);
+    }
     const T = await term(t.f), tot = IDX.tot, share = i => T.s[i] / Math.max(1, tot[i]) * 1000;
     if (!live(g)) return;
     const box = $('#chart'); box.innerHTML = ''; box.style.setProperty('--ch', H() + 'px');
@@ -169,7 +179,7 @@
       series: [{ id: 'all', name: 'All archive articles', kind: 'bar', axis: 'left', color: '#26262b', sparse: p => p[1] < 300, res: [{ step: '1M', label: 'Monthly', pts: ms.map((x, i) => [x, tot[i]]) }] },
         { id: 't', name: mode === 'share' ? 'Per 1,000 articles' : 'Headlines', color: '#FF7A1A', width: 1.8, glow: 'rgba(255,122,26,.35)', res: [{ step: '1M', label: mode === 'share' ? 'Monthly · share of archive' : 'Monthly · headline count', pts: ms.map((x, i) => [x, mode === 'share' ? share(i) : T.s[i]]) }] }],
       yFormat: v => mode === 'share' ? v.toFixed(v < 10 ? 1 : 0) : Math.round(v).toLocaleString('en-US'), endFormat: v => mode === 'share' ? v.toFixed(1) : Math.round(v), tipFormat: v => mode === 'share' ? v.toFixed(1) + ' per 1,000' : Math.round(v) + ' headlines',
-      onView: (a, b) => { setDates(a, b); list(a, b); }, onEvent: e => showEvent(byId[e.id], false), onRange: (a, b) => month(nearest(a + (b - a) / 2)), selectOnce: true
+      onView: updateView, onEvent: e => showEvent(byId[e.id], false), onRange: (a, b) => month(nearest(a + (b - a) / 2)), selectOnce: true
     });
     const nearest = x => { let bi = 0; ms.forEach((m, i) => { if (Math.abs(m - x) < Math.abs(ms[bi] - x)) bi = i; }); return bi; };
     box.querySelector('.ic-plot').addEventListener('click', e => { if (e.target.closest('button,.ic-lab')) return; const r = box.querySelector('.ic-plot').getBoundingClientRect(), [a, b] = chart.view; month(nearest(a + (e.clientX - r.left) / r.width * (b - a))); });
@@ -180,8 +190,12 @@
     }
     function list(a, b) {
       cur = [a, b]; const evs = EV.filter(e => { const x = Date.parse(e.date); return x >= a && x <= b && (!filt || filt.has(e.type)); }).sort((x, y) => sig(y) - sig(x)), el = $('#evl'); if (!el) return;
+      const key = evs.map(event => event.id).join('|');
+      if (key === rowsKey) return;
+      rowsKey = key;
       el.innerHTML = evs.length ? evs.map(e => `<a href="${href('event', e.id, { term: t.k })}" data-ev="${e.id}"><b>${esc(e.title)}</b><span>${fd(e.date)} · ${e.evidenceOnly ? 'Primary-source evidence' : `S&amp;P week ${mv(reac(e, 'SPX', 0))} · ${e.n_articles} articles`}</span></a>`).join('') + '<p class="t-sm" style="margin-top:10px">Sorted by market significance (prototype score).</p>' : '<div class="state-card"><b>No events in this period</b>Widen the range or turn on more categories.</div>';
     }
+    list(...cur);
     window.__rsList = () => list(...cur);
     let pk = 0; T.s.forEach((v, i) => { if (share(i) > share(pk)) pk = i; }); month(pk);
     segInit($('#rg'), k => { const n = k === 'all' ? M.length : +k; chart.setView(ms[Math.max(0, M.length - n)] - 15 * DAY, ms[M.length - 1] + 15 * DAY); });
