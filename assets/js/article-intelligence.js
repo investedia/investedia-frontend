@@ -55,7 +55,7 @@ function paragraph(text, term) {
     const definition = element('span', term.definition, 'ai2-definition');
     definition.hidden = true;
     if (term.glossary) definition.append(' ', link('Related glossary entry',
-      `research-library.html?term=${encodeURIComponent(term.glossary)}`));
+      `education.html?term=${encodeURIComponent(term.glossary)}`));
     const show = open => {
       definition.hidden = !open;
       trigger.setAttribute('aria-expanded', String(open));
@@ -135,9 +135,9 @@ export function mountIntelligence(root, article, record) {
   const context = element('aside', null, 'ai2-side');
   context.append(element('h2', 'In context'),
     element('p', [article.location?.place, article.location?.country].filter(Boolean).join(', ')),
-    link('Historical evidence', `research-library.html?event=${encodeURIComponent(record.event_id)}`),
+    link('Historical evidence', '#historical-evidence'),
     link('Open on Globe', `assets/globe/news.html?story=${encodeURIComponent(article.id)}`));
-  if (record.lesson) context.append(link('Related lesson and quiz', `research-library.html?lesson=${encodeURIComponent(record.lesson)}`));
+  if (record.lesson) context.append(link('Related lesson and quiz', `lesson.html?module=${encodeURIComponent(record.lesson)}`));
   const assets = [...new Set((article.impacts || []).filter(impact => impact.asset?.id)
     .map(impact => impact.asset.n || impact.name).filter(Boolean))];
   if (assets.length) {
@@ -148,6 +148,21 @@ export function mountIntelligence(root, article, record) {
     original.after(exposure);
   }
   layout.querySelector('.sp-side')?.replaceWith(context);
+  const evidence = element('details', null, 'ai2-exposure');
+  evidence.id = 'historical-evidence';
+  evidence.append(element('summary', 'Historical evidence'), link(article.source.name, article.source.url));
+  evidence.addEventListener('toggle', async () => {
+    if (!evidence.open || evidence.dataset.loaded) return;
+    evidence.dataset.loaded = 'true';
+    try {
+      const response = await fetch(new URL('events.json', assetBase));
+      if (!response.ok) return;
+      const match = (await response.json()).find(event => event.event_id === record.event_id);
+      if (match) evidence.append(element('p', `${match.date} · ${match.summary}`));
+    } catch {}
+  });
+  context.append(evidence);
+  context.querySelector('a[href="#historical-evidence"]').addEventListener('click', () => { evidence.open = true; });
   const oldTimeline = layout.querySelector('.sp-tl')?.closest('section');
   if (oldTimeline) oldTimeline.hidden = true;
   for (const item of layout.querySelectorAll('#sp-mi, #sp-px, .sp-more')) item.hidden = true;
