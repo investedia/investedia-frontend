@@ -62,7 +62,7 @@ def build(name):
         d = fetch(sym, '1y', '1d')
         if not d or len(d) < 20: continue
         w = fetch(sym, '5y', '1wk') or old.get('weekly') or []
-        if old.get('daily') and d[-1][0] <= old['daily'][-1][0]: return name, None  # nothing newer
+        if old.get('daily') and d[-1][0] <= old['daily'][-1][0]: return name, 'current'  # already up to date
         if old.get('daily'):  # same asset? the close on the old file's last day must match within 15% (e.g. BTC the ETF vs BTC-USD)
             ot, oc = old['daily'][-1][0], old['daily'][-1][4]; near = min(d, key=lambda r: abs(r[0] - ot))
             if abs(near[0] - ot) > 4 * 86400 or not oc or abs(near[4] / oc - 1) > .15: continue
@@ -79,9 +79,9 @@ def build(name):
 def main():
     names = sorted(p.stem for p in DIRS[0].glob('*.json'))
     with cf.ThreadPoolExecutor(8) as ex: res = list(ex.map(build, names))
-    ok = [(n, o) for n, o in res if o]
-    print(f'refreshed {len(ok)} of {len(names)}')
-    if len(ok) < len(names) / 2:
+    ok = [(n, o) for n, o in res if isinstance(o, dict)]; cur = sum(1 for n, o in res if o == 'current')
+    print(f'refreshed {len(ok)}, already up to date {cur}, failed {len(names) - len(ok) - cur} of {len(names)}')
+    if len(ok) + cur < len(names) / 2:
         print('fewer than half refreshed; keeping the previous files'); return
     for n, o in ok:
         txt = json.dumps(o, separators=(',', ':'))
