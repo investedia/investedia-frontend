@@ -51,7 +51,7 @@
     return syms.map((s, i) => got[i] && { id: s, name: NAME[s] || s, color: PAL[i].c, width: PAL[i].w, dash: PAL[i].d || [], glow: PAL[i].g || null, area: i ? null : 'rgba(255,122,26,.08)', res: [{ step: '1D', label: 'Daily closes', pts: got[i].d, maxSpan: 420 * DAY }, { step: '1W', label: 'Weekly closes', pts: got[i].w }] }).filter(Boolean);
   }
   // prototype significance until Codex supplies scores
-  const sig = e => { const s = e.reaction.find(r => r.s === 'SPX'); return Math.min(1, Math.max(Math.abs(s.z) / 4, e.per1k / 320)); };
+  const sig = e => { const s = e.reaction.find(r => r.s === 'SPX'); return s ? Math.min(1, Math.max(Math.abs(s.z) / 4, e.per1k / 320)) : 0; };
   const eventsFor = () => EV.map(e => ({ x: Date.parse(e.date), id: e.id, label: e.title, short: SHORT[e.id] || e.title, cat: e.type, p: sig(e) }));
   const reac = (e, s, w) => { const r = e.reaction.find(r => r.s === s); const p = r && r.pts.find(p => p[0] === w); return p ? p[2] : null; };
 
@@ -119,8 +119,18 @@
   const tokens = (sel, max) => sel.map((k, i) => `<span class="tok"><i style="background:${swatch(i)}"></i>${esc(NAME[k] || k)}${i ? `<button type="button" data-rm="${k}" aria-label="Remove ${esc(NAME[k] || k)}">${I.x}</button>` : ''}</span>`).join('') + (sel.length < max ? `<button type="button" class="addb" data-menu id="add">${I.plus} Add</button>` : '');
 
   // ---------- event panel (option A) ----------
+  function evidencePanel(e, current) {
+    const sourceLinks = e.sources.filter(source => /^https:\/\//.test(source.url))
+      .map(source => `<a href="${esc(source.url)}">${esc(source.name)}<small>Primary source</small></a>`).join('');
+    return `<div class="rs-k"><span class="dot"></span>${esc(TYPE[e.type] || e.type)} · ${fd(e.date)}</div>
+      <h${current ? '1' : '3'} class="${current ? 'd1' : 'pt'}">${esc(e.title)}</h${current ? '1' : '3'}>
+      <p class="pd">${esc(e.desc)}</p><p class="t-sm">Date-level evidence. Verified market returns are unavailable.</p>
+      <div class="links"><a href="story.html?id=${encodeURIComponent(e.article)}&intelligence=1">${I.arrow}Read the related article</a>
+      ${current ? '' : `<a href="${href('event', e.id)}">Open event details</a>`}${sourceLinks}</div>`;
+  }
   function panel(e, current) {
-    const s = e.reaction.find(r => r.s === 'SPX'), cmp = EV.filter(x => x.id !== e.id && (x.type === e.type || (e.family && x.family === e.family)));
+    if (e.evidenceOnly) return evidencePanel(e, current);
+    const s = e.reaction.find(r => r.s === 'SPX'), cmp = EV.filter(x => !x.evidenceOnly && x.id !== e.id && (x.type === e.type || (e.family && x.family === e.family)));
     return `<div class="rs-k"><span class="dot"></span>${esc(TYPE[e.type] || e.type)} · ${fd(e.date)}</div><h3 class="pt">${esc(e.title)}</h3><p class="pd">${esc(e.desc)}</p>
       <div class="kv"><div><small>Measured from</small>Close ${fd(s.base)}</div><div><small>Event week ends</small>${fd(s.event_week)}</div><div><small>S&amp;P 500, event week</small>${mv(reac(e, 'SPX', 0))} · ${Math.abs(s.z)}× typical</div><div><small>Daily check</small>${s.daily ? pct(s.daily.ret) : 'Not available'}</div></div>
       ${e.n_articles < 30 ? `<p class="warn">⚠ Small sample: ${e.n_articles} matching archive articles.</p>` : ''}${obs(OBS_EVENT)}
@@ -145,7 +155,7 @@
     root.innerHTML = `${path(s)}<div class="rs-k"><span class="dot"></span>Historical research</div><h1 class="d1">How has the world covered “${esc(t.k)}”?</h1>
       <p class="lede">Search a topic, company or country. Pick a period, then open any marked event to see how markets moved around it.</p>
       <button type="button" class="srch big" data-menu id="q">${I.search}<span>${esc(t.k)}</span><small>${esc(t.kind)} · ${t.n.toLocaleString('en-US')} headlines</small><kbd>/</kbd></button>
-      <div class="mx"><div><b>${t.n.toLocaleString('en-US')}</b><span>headlines mention “${esc(t.k)}”</span></div><div><b>${IDX.total.toLocaleString('en-US')}</b><span>archive articles, ${fm(M[0])} – ${fm(M[M.length - 1])}</span></div><div><b>${EV.length}</b><span>verified events (sample)</span></div></div>
+      <div class="mx"><div><b>${t.n.toLocaleString('en-US')}</b><span>headlines mention “${esc(t.k)}”</span></div><div><b>${IDX.total.toLocaleString('en-US')}</b><span>archive articles, ${fm(M[0])} – ${fm(M[M.length - 1])}</span></div><div><b>${EV.length}</b><span>historical events</span></div></div>
       <div class="bar tb">${seg('rg', [['12', '1Y'], ['36', '3Y'], ['60', '5Y'], ['all', 'All']], s.q.from ? '' : '60')}${seg('md', [['share', 'Share of archive'], ['raw', 'Article count']], mode)}<span class="sp"></span>${tools()}</div>
       ${layout(`<div id="chart">${skeleton(H())}</div><div class="lg"><span><i style="background:#2e2e34;height:8px"></i>All archive articles (left)</span><span><i style="background:#FF7A1A"></i>${mode === 'share' ? `“${esc(t.k)}” per 1,000 articles (right)` : `Headlines mentioning “${esc(t.k)}” (right)`}</span><span><i style="background:rgba(216,180,74,.5);height:8px"></i>Sparse month (&lt;300 articles)</span></div>
         <p class="t-sm" style="margin:6px 0 0">Coverage shows how much was written, not how important it was. Market significance is on each event.</p>`, `<h2 class="sh">Events in this period</h2><div id="evl" class="evl"></div>`)}
@@ -170,7 +180,7 @@
     }
     function list(a, b) {
       cur = [a, b]; const evs = EV.filter(e => { const x = Date.parse(e.date); return x >= a && x <= b && (!filt || filt.has(e.type)); }).sort((x, y) => sig(y) - sig(x)), el = $('#evl'); if (!el) return;
-      el.innerHTML = evs.length ? evs.map(e => `<a href="${href('event', e.id, { term: t.k })}" data-ev="${e.id}"><b>${esc(e.title)}</b><span>${fd(e.date)} · S&amp;P week ${mv(reac(e, 'SPX', 0))} · ${e.n_articles} articles</span></a>`).join('') + '<p class="t-sm" style="margin-top:10px">Sorted by market significance (prototype score).</p>' : '<div class="state-card"><b>No events in this period</b>Widen the range or turn on more categories.</div>';
+      el.innerHTML = evs.length ? evs.map(e => `<a href="${href('event', e.id, { term: t.k })}" data-ev="${e.id}"><b>${esc(e.title)}</b><span>${fd(e.date)} · ${e.evidenceOnly ? 'Primary-source evidence' : `S&amp;P week ${mv(reac(e, 'SPX', 0))} · ${e.n_articles} articles`}</span></a>`).join('') + '<p class="t-sm" style="margin-top:10px">Sorted by market significance (prototype score).</p>' : '<div class="state-card"><b>No events in this period</b>Widen the range or turn on more categories.</div>';
     }
     window.__rsList = () => list(...cur);
     let pk = 0; T.s.forEach((v, i) => { if (share(i) > share(pk)) pk = i; }); month(pk);
@@ -185,7 +195,12 @@
   const picked = {};
   async function event(s) {
     const g = gen;
-    const e = byId[s.arg] || byId['liberation-day-2025'], sp = e.reaction.find(r => r.s === 'SPX'), base = Date.parse(sp.base);
+    const e = byId[s.arg] || byId['liberation-day-2025'];
+    if (e.evidenceOnly) {
+      root.innerHTML = path(s) + evidencePanel(e, true);
+      return;
+    }
+    const sp = e.reaction.find(r => r.s === 'SPX'), base = Date.parse(sp.base);
     const sel = picked[e.id] || (picked[e.id] = ['SPX', 'NDX', 'BRENT', ...e.companies.filter(c => NAME[c])].slice(0, 4));
     const rows = e.reaction.filter(r => MARKETS[r.s] || r.company);
     root.innerHTML = `${path(s)}<div class="rs-k"><span class="dot"></span>Market reaction · ${esc(TYPE[e.type] || e.type)} · ${fd(e.date)}</div><h1 class="d1">${esc(e.title)}</h1><p class="lede">${esc(e.desc)}</p>
@@ -213,14 +228,14 @@
     wireTools(); setTimeout(() => chart.select(e.id), 0);
   }
   function relatedLinks(e) {
-    const cmp = EV.filter(x => x.id !== e.id && (x.type === e.type || (e.family && x.family === e.family)));
+    const cmp = EV.filter(x => !x.evidenceOnly && x.id !== e.id && (x.type === e.type || (e.family && x.family === e.family)));
     return `<div class="links" style="margin-top:0">${cmp.map(x => `<a href="${href('event', x.id)}">${I.cmp}${esc(x.title)}<small>${mv(reac(x, 'SPX', 0))}</small></a>`).join('')}<a href="${href('compare', null, { ids: [e.id, ...cmp.slice(0, 3).map(x => x.id)].join(','), ev: e.id })}">${I.cmp}Compare side by side<small>${Math.min(4, cmp.length + 1)} events</small></a><a href="education">${I.learn}${esc(e.lessons.map(l => LESSON[l.split('/')[0]] || l).join(' · '))}<small>Learn</small></a></div>`;
   }
 
   // ---------- COMPARE ----------
   async function compare(s) {
     const g = gen;
-    let ids = (s.q.ids || 'liberation-day-2025,china-100-tariff-2025').split(',').filter(i => byId[i]).slice(0, 4); const asset = MARKETS[s.q.a] ? s.q.a : 'SPX', es = ids.map(i => byId[i]), view = s.q.v === 'table' ? 'table' : 'chart', after = s.q.w === '4' ? 4 : 8;
+    let ids = (s.q.ids || 'liberation-day-2025,china-100-tariff-2025').split(',').filter(i => byId[i] && !byId[i].evidenceOnly).slice(0, 4); if (!ids.length) ids = ['liberation-day-2025']; const asset = MARKETS[s.q.a] ? s.q.a : 'SPX', es = ids.map(i => byId[i]), view = s.q.v === 'table' ? 'table' : 'chart', after = s.q.w === '4' ? 4 : 8;
     const go = o => location.hash = href('compare', null, { ids: ids.join(','), a: asset, v: view, w: String(after), ...o });
     const table = `<div class="tw"><table class="rt cmp"><thead><tr><th scope="col">Event</th><th scope="col">Measured from</th><th scope="col">Event wk</th><th scope="col">+1 wk</th><th scope="col">+4 wks</th><th scope="col">+8 wks</th><th scope="col">vs typical</th><th scope="col">Articles</th><th scope="col">Per 1,000</th></tr></thead><tbody>${es.map((e, i) => { const r = e.reaction.find(r => r.s === asset); return `<tr><td><i style="background:${swatch(i)}"></i><a href="${href('event', e.id)}">${esc(e.title)}</a></td><td>${fd(r.base)}</td>${[0, 1, 4, 8].map(w => `<td>${mv(reac(e, asset, w))}</td>`).join('')}<td>${Math.abs(r.z)}×</td><td>${e.n_articles}${e.n_articles < 30 ? ' <span class="warn">⚠</span>' : ''}</td><td>${e.per1k}</td></tr>`; }).join('')}</tbody></table></div>`;
     root.innerHTML = `${path(s)}<div class="rs-k"><span class="dot"></span>Research tool</div><h1 class="d1">Compare events</h1><p class="lede">Up to four events, measured the same way: weekly closes, change from the close before the event week, 4 weeks before to 8 weeks after.</p>
@@ -230,7 +245,7 @@
       ${obs(`<b>Describes, does not prove.</b> With ${ids.length} event${ids.length > 1 ? 's' : ''}, differences may be chance; events close together overlap. ⚠ = fewer than 30 archive articles.`)}
       ${view === 'chart' ? `<section class="cols3 c2"><div><h2>Numbers</h2>${table}</div><div><h2>Data</h2>${dep('automatic matching of comparable events (family, size, market regime), a significance test against normal volatility, and events before Nov 2021 (needs older weekly prices).')}</div></section>` : `<div class="sec">${dep('automatic matching of comparable events, a significance test against normal volatility, and events before Nov 2021.')}</div>`}`;
     root.querySelector('.toks').onclick = ev => { const b = ev.target.closest('[data-rm]'); if (b) { ids = ids.filter(i => i !== b.dataset.rm); go({ ids: ids.join(',') }); } };
-    const ad = $('#add'); if (ad) ad.onclick = () => menu(ad, Object.entries(EV.reduce((g, e) => ((g[TYPE[e.type] || e.type] = g[TYPE[e.type] || e.type] || []).push([e.id, e.title, e.date.slice(0, 7)]), g), {})), k => ids.includes(k), k => { if (!ids.includes(k) && ids.length < 4) { closePop(); go({ ids: [...ids, k].join(',') }); } }, 'Search events');
+    const ad = $('#add'); if (ad) ad.onclick = () => menu(ad, Object.entries(EV.filter(e => !e.evidenceOnly).reduce((g, e) => ((g[TYPE[e.type] || e.type] = g[TYPE[e.type] || e.type] || []).push([e.id, e.title, e.date.slice(0, 7)]), g), {})), k => ids.includes(k), k => { if (!ids.includes(k) && ids.length < 4) { closePop(); go({ ids: [...ids, k].join(',') }); } }, 'Search events');
     segInit($('#as'), k => go({ a: k })); segInit($('#vv'), k => go({ v: k })); segInit($('#ww'), k => { if (chart && view === 'chart') chart.setView(-4.3, +k + .3); else go({ w: k }); });
     root.querySelectorAll('[data-z="fs"]').forEach(b => b.onclick = () => chart && chart.fullscreen());
     if (view !== 'chart') { chart = null; return; }
@@ -243,9 +258,19 @@
   }
 
   // ---------- router ----------
-  async function route() { gen++; if (chart && chart.destroy) chart.destroy(); chart = null; window.__rsList = null; closePop(); document.querySelectorAll('.rs-sheet').forEach(x => x.remove()); const s = parse(); try { await ({ explore, event, compare }[s.view] || explore)(s); root.insertAdjacentHTML('beforeend', `<p class="t-sm src">Market data: Yahoo Finance closing prices, weekly (daily where stored). Coverage: Investedia article archive. <button type="button" class="lnk" data-rspop="method">How we measure</button> · Not investment advice. Past market reactions do not predict future ones.</p>`); const mb = root.querySelector('[data-rspop="method"]'); if (mb) mb.onclick = () => pop(mb, `<h4>How we measure</h4><div class="kv" style="grid-template-columns:1fr;gap:10px"><div><small>Price change</small>Weekly closes. Change from the close of the week before the event week; weekend events count from the following week.</div><div><small>Window</small>4 weeks before to 8 weeks after, the same for every event.</div><div><small>Typical move</small>One standard deviation of that asset’s weekly moves since Nov 2021.</div><div><small>Daily data</small>Used only where daily closes are stored. Never derived from weekly closes.</div><div><small>Coverage</small>Matching articles per 1,000 archive articles in the same window; months with fewer than 300 articles are marked sparse.</div><div><small>Events</small>12 hand-checked sample events until the verified catalogue arrives.</div><div><small>Causation</small>Price moves are observed alongside events, not proven to be caused by them.</div></div>`, 360); } catch (err) { root.innerHTML = `<div class="state-card" style="margin:80px 0"><b>Research data is unavailable right now.</b>Please try again later.</div>`; console.error(err); } if (!route.first) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); route.first = false; }
+  async function route() { gen++; if (chart && chart.destroy) chart.destroy(); chart = null; window.__rsList = null; closePop(); document.querySelectorAll('.rs-sheet').forEach(x => x.remove()); const s = parse(); try { await ({ explore, event, compare }[s.view] || explore)(s); root.insertAdjacentHTML('beforeend', `<p class="t-sm src">Market data: Yahoo Finance closing prices, weekly (daily where stored). Coverage: Investedia article archive. <button type="button" class="lnk" data-rspop="method">How we measure</button> · Not investment advice. Past market reactions do not predict future ones.</p>`); const mb = root.querySelector('[data-rspop="method"]'); if (mb) mb.onclick = () => pop(mb, `<h4>How we measure</h4><div class="kv" style="grid-template-columns:1fr;gap:10px"><div><small>Price change</small>Weekly closes. Change from the close of the week before the event week; weekend events count from the following week.</div><div><small>Window</small>4 weeks before to 8 weeks after, the same for every event.</div><div><small>Typical move</small>One standard deviation of that asset’s weekly moves since Nov 2021.</div><div><small>Daily data</small>Used only where daily closes are stored. Never derived from weekly closes.</div><div><small>Coverage</small>Matching articles per 1,000 archive articles in the same window; months with fewer than 300 articles are marked sparse.</div><div><small>Events</small>Prototype price studies and verified source-only events are shown separately in event details.</div><div><small>Causation</small>Price moves are observed alongside events, not proven to be caused by them.</div></div>`, 360); } catch (err) { root.innerHTML = `<div class="state-card" style="margin:80px 0"><b>Research data is unavailable right now.</b>Please try again later.</div>`; console.error(err); } if (!route.first) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); route.first = false; }
   addEventListener('keydown', e => { if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { const q = $('#q'); if (q) { e.preventDefault(); q.click(); } } });
   root.innerHTML = `<div class="rs-k"><span class="dot"></span>Historical research</div><h1 class="sk-t">&nbsp;</h1>${skeleton(H())}`;
-  Promise.all([json('assets/research/index.json'), json('assets/research/events.json')]).then(([i, e]) => { IDX = i; EV = e.events; EV.forEach(x => byId[x.id] = x); route.first = true; route(); addEventListener('hashchange', route); })
+  Promise.all([json('assets/research/index.json'), json('assets/research/events.json'),
+    json('assets/research/verified-events.json').catch(() => [])]).then(([i, e, verified]) => {
+    IDX = i;
+    const known = new Set(e.events.map(event => event.id));
+    const evidence = verified.filter(event => !known.has(event.event_id) && /^n[0-9a-f]{10}$/.test(event.article_id))
+      .map(event => ({id:event.event_id, title:event.title, date:event.date, type:event.type,
+        desc:event.summary, article:event.article_id, sources:event.sources, reaction:[], evidenceOnly:true}));
+    EV = [...e.events, ...evidence];
+    EV.forEach(x => byId[x.id] = x);
+    route.first = true; route(); addEventListener('hashchange', route);
+  })
     .catch(() => { root.innerHTML = '<div class="state-card" style="margin:80px 0"><b>Research data is unavailable right now.</b>Please try again later.</div>'; });
 })();
