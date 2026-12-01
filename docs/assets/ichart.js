@@ -127,7 +127,7 @@ function IChart(root,o){
  plot.addEventListener('wheel',e=>{e.preventDefault();S.wheelT=performance.now();const r=plot.getBoundingClientRect(),c=XI(e.clientX-r.left);if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const k=(S.tx1-S.tx0)/(W-P.l-P.r);setView(S.tx0+e.deltaX*k,S.tx1+e.deltaX*k,false);return}
   const f=Math.exp(e.deltaY*(e.ctrlKey?.01:.0018)),a=c-(c-S.tx0)*f,b=c+(S.tx1-c)*f;setView(a,b,false);hoverAt(e.clientX-r.left)},{passive:false});
  plot.addEventListener('dblclick',()=>reset());
- plot.addEventListener('keydown',e=>{const sp=S.tx1-S.tx0,k={ArrowLeft:()=>setView(S.tx0-sp*.15,S.tx1-sp*.15),ArrowRight:()=>setView(S.tx0+sp*.15,S.tx1+sp*.15),'+':()=>zoom(.7),'=':()=>zoom(.7),'-':()=>zoom(1/.7),'0':()=>reset(),f:()=>fullscreen(),Escape:()=>clearHover()}[e.key];if(k){e.preventDefault();k()}});
+ plot.addEventListener('keydown',e=>{const sp=S.tx1-S.tx0,k={ArrowLeft:()=>setView(S.tx0-sp*.15,S.tx1-sp*.15),ArrowRight:()=>setView(S.tx0+sp*.15,S.tx1+sp*.15),'+':()=>zoom(.7),'=':()=>zoom(.7),'-':()=>zoom(1/.7),'0':()=>reset(),f:()=>fullscreen(),Escape:()=>{if((o.fsEl||root).classList.contains('ic-fs'))fullscreen();else clearHover()}}[e.key];if(k){e.preventDefault();k()}});
  // ---------- overview / navigator ----------
  function drawOv(){if(!ovc||!o.series.length)return;const c=ovc.getContext('2d'),w=ovc.width/dpr,h=ovc.height/dpr,s=o.series.find(s=>s.kind!=='bar'&&s.visible!==false)||o.series[0],pts=s.res[s.res.length-1].pts;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);if(!pts.length)return;
   let lo=Infinity,hi=-Infinity;for(const p of pts){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}const ox=x=>(x-E[0])/(E[1]-E[0])*w,oy=v=>4+(hi-v)/((hi-lo)||1)*(h-8);
@@ -142,7 +142,27 @@ function IChart(root,o){
  function zoom(f){const c=(S.tx0+S.tx1)/2,s=(S.tx1-S.tx0)*f;setView(c-s/2,c+s/2)}
  function reset(){setView(o.home?o.home[0]:E[0],o.home?o.home[1]:E[1])}
  function setMode(m){S.mode=m;root.classList.toggle('ic-selmode',m==='select');o.onMode&&o.onMode(m)}
- function fullscreen(){const el=o.fsEl||root;if(document.fullscreenElement){document.exitFullscreen();return}if(el.requestFullscreen)el.requestFullscreen().catch(()=>el.classList.toggle('ic-fs'));else el.classList.toggle('ic-fs')}
+ let fsAttempt=0,fsTimer;
+ function fullscreen(){
+  const el=o.fsEl||root, attempt=++fsAttempt;
+  clearTimeout(fsTimer);
+  if(document.fullscreenElement){document.exitFullscreen().catch(()=>{});return}
+  if(el.classList.contains('ic-fs')){el.classList.remove('ic-fs');resize();return}
+  const fallback=()=>{if(!dead&&attempt===fsAttempt&&!document.fullscreenElement){el.classList.add('ic-fs');resize()}};
+  if(!el.requestFullscreen){fallback();return}
+  // A browser can leave the native request pending. Keep an operable in-page fallback.
+  const timer=setTimeout(fallback,300);fsTimer=timer;
+  try{
+   Promise.resolve(el.requestFullscreen()).then(()=>{
+    clearTimeout(timer);
+    if(attempt!==fsAttempt||dead){
+     if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});
+    }else if(document.fullscreenElement===el){el.classList.remove('ic-fs');resize()}
+    else fallback();
+   },()=>{clearTimeout(timer);fallback()});
+  }catch{clearTimeout(timer);fallback()}
+ }
+
  const onFs=()=>setTimeout(resize,60);document.addEventListener('fullscreenchange',onFs);
  function setVisible(id,v){const s=o.series.find(s=>s.id===id);if(!s)return;s.visible=v;targetY();(S.dirty=true,kick());drawOv();updRes()}
  function setSeries(list){list.forEach(s=>{if(!(s.id in S.alpha))S.alpha[s.id]=0});o.series=list;E=ext();targetY();(S.dirty=true,kick());drawOv();updRes()}
@@ -151,7 +171,7 @@ function IChart(root,o){
  function setRes(v){S.res=v;targetY();(S.dirty=true,kick());updRes()}
  function setState(kind,msg){if(!kind){stEl.hidden=true;return}stEl.hidden=false;stEl.className='ic-state '+kind;stEl.innerHTML=msg}
  const ro=new ResizeObserver(resize);ro.observe(plot);resize();
- function destroy(){if(dead)return;dead=true;if(raf)cancelAnimationFrame(raf);raf=0;ro.disconnect();document.removeEventListener('fullscreenchange',onFs);clearTimeout(S.srT);if(document.fullscreenElement&&root.contains(document.fullscreenElement))document.exitFullscreen().catch(()=>{});o.series=[];o.events=[];root.innerHTML='';root.classList.remove('ic','ic-ready','ic-fs','ic-selmode')}if(!o.series.length)return {destroy,setState:()=>{},setLoading:()=>{}};targetY();S.y=S.ty.slice();S.y2=S.ty2.slice();requestAnimationFrame(()=>{root.classList.add('ic-ready')});kick();updRes();o.onView&&o.onView(S.tx0,S.tx1);
+ function destroy(){if(dead)return;dead=true;if(raf)cancelAnimationFrame(raf);raf=0;ro.disconnect();document.removeEventListener('fullscreenchange',onFs);clearTimeout(S.srT);clearTimeout(fsTimer);if(document.fullscreenElement&&root.contains(document.fullscreenElement))document.exitFullscreen().catch(()=>{});o.series=[];o.events=[];root.innerHTML='';root.classList.remove('ic','ic-ready','ic-fs','ic-selmode')}if(!o.series.length)return {destroy,setState:()=>{},setLoading:()=>{}};targetY();S.y=S.ty.slice();S.y2=S.ty2.slice();requestAnimationFrame(()=>{root.classList.add('ic-ready')});kick();updRes();o.onView&&o.onView(S.tx0,S.tx1);
  return {destroy,get frameMs(){return S.ft||0},setView:(a,b)=>setView(a,b),zoom,reset,setMode,fullscreen,setVisible,setSeries,setEvents,setFilter,setRes,setState,select,setLoading,get view(){return [S.tx0,S.tx1]},get extent(){return E},hoverAt:px=>hoverAt(px),clearHover,get mode(){return S.mode},redraw:()=>{(S.dirty=true,kick())}};
 }
 window.IChart=IChart;
