@@ -1,0 +1,942 @@
+{
+  "central-banks-and-rates": {
+    "course": 15,
+    "title": "Reading a central bank decision",
+    "article": "naa86e98c1f",
+    "body": [
+      "A central bank announcement usually contains several different kinds of information. The policy decision sets a benchmark rate. The vote shows how policymakers divided over the decision. Recent inflation figures describe the economy before the decision, and the forecast describes how the bank thinks it may evolve.",
+      "In November 2026 the Bank of England raised Bank Rate from 3.75% to 4%. The difference is 0.25 percentage points or 25 basis points. Eight voters preferred that change and one preferred a larger, 50-basis-point increase. All nine favoured a rise.",
+      "September inflation was 3.5%. The Bank projected approximately 5% by mid-2027 and identified higher energy prices as a factor in the decision. A forecast is conditional and can change. A policy decision does not change all advertised mortgage or savings rates by the same amount."
+    ],
+    "questions": [
+      {
+        "prompt": "How many basis points did Bank Rate rise?",
+        "options": [
+          "0.25",
+          "25",
+          "50"
+        ],
+        "answer": 1,
+        "explanation": "4.00 minus 3.75 is 0.25 percentage points. Multiply by 100 to get basis points."
+      },
+      {
+        "prompt": "How many voters supported an increase of some size?",
+        "options": [
+          "Eight",
+          "One",
+          "Nine"
+        ],
+        "answer": 2,
+        "explanation": "Eight wanted 25 basis points and one wanted 50, so all nine supported an increase."
+      },
+      {
+        "prompt": "Which figure was a forecast?",
+        "options": [
+          "Approximately 5% inflation by mid-2027",
+          "3.5% inflation in September",
+          "4% Bank Rate"
+        ],
+        "answer": 0,
+        "explanation": "The 5% figure was a projection for a later period."
+      },
+      {
+        "prompt": "What can you conclude about an individual mortgage rate?",
+        "options": [
+          "It rose exactly 25 basis points",
+          "It rose exactly 50 basis points",
+          "The decision alone does not establish its change"
+        ],
+        "answer": 2,
+        "explanation": "Mortgage pricing also depends on the lender and terms of the loan."
+      }
+    ]
+  },
+  "energy-and-opec": {
+    "course": 19,
+    "title": "Reading an oil import series",
+    "article": "n7c894b9f7f",
+    "body": [
+      "A flow reported in barrels per day is a rate. A monthly average can be compared with another monthly average, while monthly totals require multiplying each rate by the number of days in its month.",
+      "US imports of Venezuelan crude averaged around 200,000 barrels per day early in 2026, 701,000 in July and 655,000 in August. Subtracting the July and August rates gives a decline of 46,000 barrels per day. The August rate still exceeded three times the early-year rate.",
+      "The EIA attributed the rise to US refinery demand and relaxed purchasing restrictions. Some Gulf Coast plants can process heavy sour crude. The series measures deliveries from Venezuela to one country. To explain a movement in the price of oil or estimate total Venezuelan exports, you would need other data."
+    ],
+    "questions": [
+      {
+        "prompt": "By how much did the daily average fall from July to August?",
+        "options": [
+          "46,000 barrels per day",
+          "46,000 barrels total",
+          "655,000 barrels per day"
+        ],
+        "answer": 0,
+        "explanation": "701,000 minus 655,000 equals 46,000 barrels per day."
+      },
+      {
+        "prompt": "What did the oil series measure?",
+        "options": [
+          "Venezuela’s exports to all countries",
+          "US imports from Venezuela",
+          "The daily change in the price of oil"
+        ],
+        "answer": 1,
+        "explanation": "The source measures import volumes on the Venezuela–US route."
+      },
+      {
+        "prompt": "How do you estimate the total number of barrels imported in July?",
+        "options": [
+          "Add 31 to the daily rate",
+          "Divide the daily rate by 31",
+          "Multiply the daily rate by 31"
+        ],
+        "answer": 2,
+        "explanation": "The average rate times the number of days estimates the total volume."
+      },
+      {
+        "prompt": "Was the August daily rate more than three times the early-year rate?",
+        "options": [
+          "Yes, 655,000 is above 600,000",
+          "No, it fell below 200,000",
+          "The data report only prices"
+        ],
+        "answer": 0,
+        "explanation": "Three times 200,000 is 600,000 barrels per day."
+      }
+    ]
+  },
+  "policy-rate-and-transmission": {
+    "course": 15,
+    "title": "How policy rates reach the economy",
+    "article": "naa86e98c1f",
+    "body": [
+      "The policy rate is a benchmark, while the rates paid by households and firms are terms set by individual financial institutions. A change in the benchmark can affect funding costs and competition between lenders. Contract terms determine when a borrower is exposed to a new rate.",
+      "The transmission mechanism includes borrowing and saving decisions, asset prices, and expectations. A household with an existing fixed-rate loan may feel little immediate effect until refinancing. A borrower on a variable rate may see a change sooner, depending on how the contract is linked to the benchmark."
+    ],
+    "questions": [
+      {
+        "prompt": "Which rate did the committee directly set in the November decision?",
+        "options": [
+          "Every mortgage rate",
+          "Bank Rate",
+          "Every company’s borrowing spread"
+        ],
+        "answer": 1,
+        "explanation": "Bank Rate is the benchmark the committee set."
+      },
+      {
+        "prompt": "A household fixes its rate for two years. What should you check first?",
+        "options": [
+          "Whether inflation is zero",
+          "Whether the lender raises its new offers today",
+          "When the current contract resets"
+        ],
+        "answer": 2,
+        "explanation": "The existing contract determines when a new rate may apply."
+      },
+      {
+        "prompt": "Which of these can transmit monetary policy?",
+        "options": [
+          "Borrowing and saving choices",
+          "Only imported oil prices",
+          "Only government tax rates"
+        ],
+        "answer": 0,
+        "explanation": "Changing financing terms can influence households’ and firms’ decisions."
+      },
+      {
+        "prompt": "Does a rate decision guarantee a matching move in savings rates?",
+        "options": [
+          "Yes, at every bank",
+          "Only if rates rise",
+          "No, account terms and competition also matter"
+        ],
+        "answer": 2,
+        "explanation": "Retail deposit rates are set separately from the benchmark."
+      }
+    ]
+  },
+  "inflation-outlook": {
+    "course": 15,
+    "title": "Separating inflation data from a forecast",
+    "article": "naa86e98c1f",
+    "body": [
+      "Inflation is the rate of change in a price index. If the inflation rate falls while remaining positive, prices are still rising on that measure, just more slowly. A lower inflation rate is different from a lower price level.",
+      "A central bank’s forecast reflects assumptions and a particular information set. September inflation of 3.5% and projected inflation of approximately 5% by mid-2027 refer to different periods and evidence types. A forecast can change as new data arrive."
+    ],
+    "questions": [
+      {
+        "prompt": "If inflation slows from 5% to 3%, what is consistent with the figures?",
+        "options": [
+          "The price index is still rising more slowly",
+          "All individual prices fall",
+          "The price index returns to its prior level"
+        ],
+        "answer": 0,
+        "explanation": "Positive inflation still represents an increase in the measured price level."
+      },
+      {
+        "prompt": "Which November decision figure was a projection for mid-2027?",
+        "options": [
+          "3.5%",
+          "About 5%",
+          "4%"
+        ],
+        "answer": 1,
+        "explanation": "The 5% figure was a forecast, whereas 3.5% was observed September inflation."
+      },
+      {
+        "prompt": "How should you use a forecast in a historical comparison?",
+        "options": [
+          "Treat it as the realized figure",
+          "Replace it with later data without labeling",
+          "Keep it separate from later observations"
+        ],
+        "answer": 2,
+        "explanation": "That preserves what was known at the time."
+      },
+      {
+        "prompt": "Why can a forecast change?",
+        "options": [
+          "New data or assumptions can change the outlook",
+          "A forecast is always legally binding",
+          "Forecasts cannot be updated"
+        ],
+        "answer": 0,
+        "explanation": "A forecast is conditional on information and assumptions."
+      }
+    ]
+  },
+  "energy-and-inflation": {
+    "course": 15,
+    "title": "Understanding an energy price shock",
+    "article": "naa86e98c1f",
+    "body": [
+      "Energy prices affect inflation directly through the energy items in household price indices. They can also affect the cost of making, transporting and selling other goods. The strength and timing depend on contracts, input shares and whether firms pass on their costs.",
+      "Higher policy rates do not set the price of an imported commodity. They may instead affect domestic demand and the persistence of price pressures. When reading a decision, separate the initial shock from the reasons policymakers expect its effects to spread or fade."
+    ],
+    "questions": [
+      {
+        "prompt": "Which is a direct example of energy inflation?",
+        "options": [
+          "Higher household fuel prices entering the index",
+          "An unrelated change in a bond coupon",
+          "A later shift in share ownership"
+        ],
+        "answer": 0,
+        "explanation": "A higher price for an energy item can directly raise its component of the index."
+      },
+      {
+        "prompt": "What is an indirect channel?",
+        "options": [
+          "Ignoring energy inputs",
+          "Higher transport costs being passed into goods prices",
+          "A move in the number of shares outstanding"
+        ],
+        "answer": 1,
+        "explanation": "Transport uses energy, so cost changes may reach other prices."
+      },
+      {
+        "prompt": "Can Bank Rate directly set the global price of crude oil?",
+        "options": [
+          "Always",
+          "Only when inflation is positive",
+          "No"
+        ],
+        "answer": 2,
+        "explanation": "The benchmark can influence demand but does not directly set commodity prices."
+      },
+      {
+        "prompt": "What affects how quickly firms pass on energy costs?",
+        "options": [
+          "Contracts and how much energy they use",
+          "The title of the policy report",
+          "The number of letters in an index name"
+        ],
+        "answer": 0,
+        "explanation": "The role of energy in costs and the timing of contracts shape pass-through."
+      }
+    ]
+  },
+  "votes-policy-and-expectations": {
+    "course": 15,
+    "title": "Reading votes and market expectations",
+    "article": "naa86e98c1f",
+    "body": [
+      "A vote records the policy choices supported by the committee at the meeting. In November, eight voters supported a 25-basis-point rise and one supported 50. The disagreement was over the size of the rise, not whether rates should increase.",
+      "Investors can react to the difference between a decision and what they had expected. The same rate change can therefore coincide with different market moves in different circumstances. To evaluate an actual response, use timestamped market data and account for other news arriving in the same window."
+    ],
+    "questions": [
+      {
+        "prompt": "What was the disagreement in the November vote?",
+        "options": [
+          "Whether Bank Rate should increase or fall",
+          "How large a rise to support",
+          "Whether the decision concerned exchange rates"
+        ],
+        "answer": 1,
+        "explanation": "The recorded alternatives were a rise of 25 or 50 basis points."
+      },
+      {
+        "prompt": "Can a hike be fully expected by markets?",
+        "options": [
+          "Yes",
+          "No",
+          "Only if the vote is unanimous"
+        ],
+        "answer": 0,
+        "explanation": "Market participants can anticipate a policy action before its announcement."
+      },
+      {
+        "prompt": "What additional evidence is needed to measure the market reaction?",
+        "options": [
+          "The headline alone",
+          "Only the vote count",
+          "Timestamped, appropriately sourced prices"
+        ],
+        "answer": 2,
+        "explanation": "A verified price series is needed to compare observations around the release."
+      },
+      {
+        "prompt": "What does a unanimous direction in one vote prove about the next meeting?",
+        "options": [
+          "The same decision will repeat",
+          "Nothing certain about the next decision",
+          "All later forecasts are fixed"
+        ],
+        "answer": 1,
+        "explanation": "Future votes depend on later conditions and assessments."
+      }
+    ]
+  },
+  "bond-yields-and-rates": {
+    "course": 15,
+    "title": "Distinguishing policy rates and bond yields",
+    "article": "naa86e98c1f",
+    "body": [
+      "A policy rate and a bond yield answer different questions. The policy rate is a central bank benchmark. A bond yield is implied by the market price and the cash flows the bond promises. For a fixed set of payments, a lower price implies a higher yield, all else equal.",
+      "Longer-term yields reflect expectations about rates across many future periods as well as risks and compensation for holding the bond. A policy decision does not mechanically move yields of every maturity by the same number of basis points."
+    ],
+    "questions": [
+      {
+        "prompt": "If a fixed-payment bond’s price falls, all else equal, its yield does what?",
+        "options": [
+          "Falls",
+          "Rises",
+          "Stays fixed by law"
+        ],
+        "answer": 1,
+        "explanation": "Paying less for the same promised cash flows implies a higher yield."
+      },
+      {
+        "prompt": "Which is directly set in a Bank Rate decision?",
+        "options": [
+          "The policy benchmark",
+          "The yield on every bond",
+          "The price of every share"
+        ],
+        "answer": 0,
+        "explanation": "Market prices and yields are established separately."
+      },
+      {
+        "prompt": "What can longer-term yields reflect?",
+        "options": [
+          "Only the last policy vote",
+          "Only the coupon rate",
+          "Expectations and compensation for risk"
+        ],
+        "answer": 2,
+        "explanation": "Investors account for the outlook and risks over the holding period."
+      },
+      {
+        "prompt": "Can the yield on a long bond move less than Bank Rate?",
+        "options": [
+          "Yes",
+          "No",
+          "Only when both are zero"
+        ],
+        "answer": 0,
+        "explanation": "Different maturities need not move by the same amount."
+      }
+    ]
+  },
+  "exchange-rates-and-policy": {
+    "course": 15,
+    "title": "Reading currency moves around decisions",
+    "article": "naa86e98c1f",
+    "body": [
+      "An exchange rate expresses one currency in units of another. GBP/USD measures dollars per pound. If GBP/USD rises, one pound buys more US dollars. The reciprocal quote, pounds per dollar, falls.",
+      "A currency move can reflect domestic and foreign rate expectations, news and investors’ appetite for risk. An increase in Bank Rate does not guarantee a stronger pound. Any historical claim about the direction or size of the movement needs a named quote convention and verified observations."
+    ],
+    "questions": [
+      {
+        "prompt": "If GBP/USD rises, what does one pound buy?",
+        "options": [
+          "Fewer dollars",
+          "Exactly one dollar",
+          "More dollars"
+        ],
+        "answer": 2,
+        "explanation": "GBP/USD measures dollars per pound."
+      },
+      {
+        "prompt": "What happens to the reciprocal quote if GBP/USD rises, other things equal?",
+        "options": [
+          "It also rises",
+          "It falls",
+          "It is unchanged"
+        ],
+        "answer": 1,
+        "explanation": "The reciprocal moves in the opposite direction."
+      },
+      {
+        "prompt": "Does a Bank Rate hike guarantee a stronger pound?",
+        "options": [
+          "Yes",
+          "Only on the same day",
+          "No"
+        ],
+        "answer": 2,
+        "explanation": "The outcome can depend on prior expectations and other news."
+      },
+      {
+        "prompt": "What should accompany a reported FX move?",
+        "options": [
+          "The quote direction, source and observation times",
+          "Only the name of the central bank",
+          "A forecast stated as a fact"
+        ],
+        "answer": 0,
+        "explanation": "The quote and timing make the movement interpretable and reproducible."
+      }
+    ]
+  },
+  "comparing-policy-events": {
+    "course": 15,
+    "title": "Comparing central bank decisions responsibly",
+    "article": "naa86e98c1f",
+    "body": [
+      "Build a comparison around the original announcements, using consistent timestamps and a common definition of the market window. A release late in the day may need a next-session comparison. A date-only event cannot support a precise intraday reaction.",
+      "Several articles may describe the same decision. Use one canonical event ID for that decision, cite the source, and keep the published articles as evidence links. Separate the observed price move from any claim about what caused it."
+    ],
+    "questions": [
+      {
+        "prompt": "What is the correct unit when three articles describe the same meeting?",
+        "options": [
+          "Three independent decisions",
+          "One event with three possible evidence links",
+          "One event per newspaper section"
+        ],
+        "answer": 1,
+        "explanation": "The coverage links are separate from the underlying decision."
+      },
+      {
+        "prompt": "What is missing from a date-only event for an intraday study?",
+        "options": [
+          "A precise timezone-aware announcement time",
+          "A longer article headline",
+          "An extra glossary entry"
+        ],
+        "answer": 0,
+        "explanation": "Intraday windows need a reliable time anchor."
+      },
+      {
+        "prompt": "Why use consistent trading windows?",
+        "options": [
+          "To guarantee a positive return",
+          "To make every market open on weekends",
+          "To support comparisons across decisions"
+        ],
+        "answer": 2,
+        "explanation": "Consistent windows reduce differences caused by measurement choices."
+      },
+      {
+        "prompt": "Does an observed price move prove the decision caused it?",
+        "options": [
+          "Yes",
+          "No",
+          "Only when it is positive"
+        ],
+        "answer": 1,
+        "explanation": "Other developments may affect prices during the same window."
+      }
+    ]
+  },
+  "central-banks-and-rates-final": {
+    "course": 15,
+    "title": "Central banks & rates final assessment",
+    "article": "naa86e98c1f",
+    "assessment": true,
+    "body": [
+      "Use this assessment after the eight lessons. It covers the policy decision, the inflation outlook and interpretation of market evidence."
+    ],
+    "questions": [
+      {
+        "prompt": "A policy benchmark moves from 2.50% to 2.75%. How large is the move?",
+        "options": [
+          "0.25 basis points",
+          "25 basis points",
+          "275 basis points"
+        ],
+        "answer": 1,
+        "explanation": "The difference is 0.25 percentage points, or 25 basis points."
+      },
+      {
+        "prompt": "Nine policymakers want a hike, but one prefers a larger move. Where do they disagree?",
+        "options": [
+          "Direction",
+          "The inflation data’s publication date",
+          "Size of the increase"
+        ],
+        "answer": 2,
+        "explanation": "All prefer a rise. The disagreement concerns the size."
+      },
+      {
+        "prompt": "A borrower’s fixed rate lasts until next year. Which date is most relevant to a change in the contractual rate?",
+        "options": [
+          "The contract reset date",
+          "The central bank decision date in every case",
+          "The end of the calendar quarter"
+        ],
+        "answer": 0,
+        "explanation": "The contract determines when a new rate can apply."
+      },
+      {
+        "prompt": "Which statement describes a slowdown in inflation from 4% to 2%?",
+        "options": [
+          "Prices returned to their starting level",
+          "The measured price level is still rising",
+          "The measured price level is falling by 2%"
+        ],
+        "answer": 1,
+        "explanation": "Positive inflation means the measured index still rises."
+      },
+      {
+        "prompt": "A central bank expected inflation near 5% next year. How would a historical article label that figure?",
+        "options": [
+          "An actual inflation reading",
+          "A market return",
+          "A forecast made at the time"
+        ],
+        "answer": 2,
+        "explanation": "The figure refers to a conditional expectation, not a later observation."
+      },
+      {
+        "prompt": "A grocer’s delivery contractor raises fees after fuel prices climb. What is the mechanism?",
+        "options": [
+          "Energy costs reach retail prices indirectly through transport",
+          "A policy rate directly sets the oil price",
+          "A change in a bond coupon"
+        ],
+        "answer": 0,
+        "explanation": "The fuel cost enters the transportation bill before reaching the grocer."
+      },
+      {
+        "prompt": "The price of an existing fixed-payment bond falls. What happens to its implied yield, all else equal?",
+        "options": [
+          "It falls",
+          "It rises",
+          "It must equal Bank Rate"
+        ],
+        "answer": 1,
+        "explanation": "The same promised payments are bought at a lower price."
+      },
+      {
+        "prompt": "A pound buys 1.25 dollars and later 1.30 dollars. What happens to GBP/USD?",
+        "options": [
+          "It rises",
+          "It falls",
+          "It has no direction"
+        ],
+        "answer": 0,
+        "explanation": "GBP/USD is the number of dollars per pound."
+      },
+      {
+        "prompt": "You know the day of a decision but not the release time. Which comparison should you avoid?",
+        "options": [
+          "Counting vote preferences",
+          "Comparing published decision texts",
+          "Measuring a five-minute reaction around the release"
+        ],
+        "answer": 2,
+        "explanation": "The five-minute window needs a precise, timezone-aware release time."
+      },
+      {
+        "prompt": "Four articles cover one rate decision and another article covers a different meeting. How many decisions are represented?",
+        "options": [
+          "Five",
+          "Two",
+          "One"
+        ],
+        "answer": 1,
+        "explanation": "Each meeting is one event, with multiple articles allowed as evidence."
+      }
+    ]
+  },
+  "crude-grades-and-refineries": {
+    "course": 19,
+    "title": "Crude grades and refinery demand",
+    "article": "n7c894b9f7f",
+    "body": [
+      "Refineries turn crude oil into fuels and other products. Crude grades vary in density and sulphur content. Processing equipment and product requirements affect which grades a refinery can use efficiently.",
+      "Venezuelan heavy sour crude is relevant to US Gulf Coast refineries equipped to process it. The EIA attributed the 2026 increase in US imports to refinery demand and relaxed purchasing restrictions. Access to a cargo and the ability to process it are separate conditions.",
+      "An import series measures physical deliveries. Two cargoes can arrive at similar prices or different prices, and a change in one trade route does not establish a movement in the global benchmark. Trace the specific grade, route and period before comparing flows."
+    ],
+    "questions": [
+      {
+        "prompt": "What makes crude grades different for a refiner?",
+        "options": [
+          "Only the oil company’s name",
+          "Properties such as density and sulphur content",
+          "All grades are physically identical"
+        ],
+        "answer": 1,
+        "explanation": "Grade properties affect the equipment and processing steps needed."
+      },
+      {
+        "prompt": "Why can Gulf Coast refinery equipment be relevant to Venezuelan imports?",
+        "options": [
+          "It affects whether heavy sour crude can be processed",
+          "It determines Venezuelan total exports",
+          "It sets world oil prices directly"
+        ],
+        "answer": 0,
+        "explanation": "Refinery configuration affects the demand for particular crude grades."
+      },
+      {
+        "prompt": "Which two factors did the EIA identify for the 2026 increase?",
+        "options": [
+          "Currency and interest rates",
+          "Lower refining capacity and an import ban",
+          "Refinery demand and relaxed purchasing restrictions"
+        ],
+        "answer": 2,
+        "explanation": "Demand and purchasing access both contributed in the source account."
+      },
+      {
+        "prompt": "What should you use to determine whether a global oil benchmark rose?",
+        "options": [
+          "Verified benchmark price observations",
+          "The import figure alone",
+          "The refinery’s name"
+        ],
+        "answer": 0,
+        "explanation": "The import series records volumes on one route. Use price observations for benchmark moves."
+      }
+    ]
+  },
+  "oil-supply-decisions": {
+    "course": 19,
+    "title": "Reading oil supply decisions",
+    "article": "n7c894b9f7f",
+    "body": [
+      "A production target is a stated amount that a country or producer group aims to produce. A target change can be announced before it takes effect. Actual output can diverge from the target because of capacity, maintenance, exemptions or compliance.",
+      "An OPEC or OPEC+ announcement should be read alongside the production series it refers to. Distinguish the group’s stated target, measured production and exports. A quota change can affect expectations without immediately producing the same-sized change in physical supply."
+    ],
+    "questions": [
+      {
+        "prompt": "What does a production target describe?",
+        "options": [
+          "A spot price",
+          "An intended production level",
+          "A measured tanker cargo"
+        ],
+        "answer": 1,
+        "explanation": "The target describes intended output rather than a reported delivery."
+      },
+      {
+        "prompt": "Can output differ from the announced target?",
+        "options": [
+          "Yes, constraints and compliance can differ",
+          "No, every target is an observation",
+          "Only during a currency change"
+        ],
+        "answer": 0,
+        "explanation": "The reported outcome can differ from the announced target."
+      },
+      {
+        "prompt": "What should accompany a target announcement in a timeline?",
+        "options": [
+          "A guessed market return",
+          "A single headline without a source",
+          "Its effective date and measurement basis"
+        ],
+        "answer": 2,
+        "explanation": "The announcement and implementation can occur at different times."
+      },
+      {
+        "prompt": "Are exports always equal to production?",
+        "options": [
+          "Yes",
+          "No, some output can be used or stored domestically",
+          "Only for every member of OPEC"
+        ],
+        "answer": 1,
+        "explanation": "Production and exported volumes measure different flows."
+      }
+    ]
+  },
+  "oil-benchmarks-and-curves": {
+    "course": 19,
+    "title": "Comparing oil benchmarks and delivery months",
+    "article": "n7c894b9f7f",
+    "body": [
+      "A crude oil benchmark refers to a standardized market reference. Its grade, delivery location and contract month matter. A price series for one benchmark cannot stand in for every physical cargo or every crude grade.",
+      "A futures curve compares contracts for different delivery months at one point in time. Later contracts can trade above or below nearer ones. A calendar spread must name both contracts, their units and the observation time. A difference between two delivery prices is separate from the change in one contract over time."
+    ],
+    "questions": [
+      {
+        "prompt": "Why identify the contract’s delivery month?",
+        "options": [
+          "Two different months can trade at different prices",
+          "The month sets the interest rate",
+          "All maturities always cost the same"
+        ],
+        "answer": 0,
+        "explanation": "The delivery date is part of the contract specification."
+      },
+      {
+        "prompt": "What is a calendar spread?",
+        "options": [
+          "A refinery’s monthly output",
+          "The price difference between two delivery contracts",
+          "A company’s market capitalization"
+        ],
+        "answer": 1,
+        "explanation": "A calendar spread compares delivery months."
+      },
+      {
+        "prompt": "Can a benchmark price describe every cargo?",
+        "options": [
+          "Yes",
+          "Only if it is quoted in dollars",
+          "No, grade and location can affect the price"
+        ],
+        "answer": 2,
+        "explanation": "Cargoes can differ in grade, delivery and commercial terms."
+      },
+      {
+        "prompt": "What does a curve show?",
+        "options": [
+          "Prices for different delivery months observed at the same time",
+          "Only historical spot prices",
+          "A completed production plan"
+        ],
+        "answer": 0,
+        "explanation": "The curve describes the term structure on one observation date."
+      }
+    ]
+  },
+  "oil-inventories-and-balances": {
+    "course": 19,
+    "title": "Reading inventories and supply balances",
+    "article": "n7c894b9f7f",
+    "body": [
+      "Inventory is a stock measured at a point in time. Production, imports, exports and refinery inputs are flows measured over a period. A change in the stock can reflect any combination of flows. The period and units must be consistent when reconciling them.",
+      "In a simplified example, 100,000 barrels arrive and 120,000 leave storage over a week. The implied stock decline is 20,000 barrels before any adjustments. That decline alone does not identify which market factor changed the flows."
+    ],
+    "questions": [
+      {
+        "prompt": "Which of these is a stock measurement?",
+        "options": [
+          "Barrels imported per day",
+          "Barrels refined during the week",
+          "Barrels held at the end of the week"
+        ],
+        "answer": 2,
+        "explanation": "Inventory measures oil held at a point in time."
+      },
+      {
+        "prompt": "In the example, what was the change in stored barrels?",
+        "options": [
+          "An increase of 20,000",
+          "A decrease of 20,000",
+          "A decrease of 120,000"
+        ],
+        "answer": 1,
+        "explanation": "100,000 minus 120,000 equals −20,000 barrels."
+      },
+      {
+        "prompt": "Can you directly subtract a daily rate from a weekly total?",
+        "options": [
+          "No, put both flows on the same period first",
+          "Yes, if both include the word barrels",
+          "Yes, after changing the currency"
+        ],
+        "answer": 0,
+        "explanation": "Barrels per day and barrels per week use different time bases."
+      },
+      {
+        "prompt": "Does a stock decline identify its own cause?",
+        "options": [
+          "Yes, it always means imports rose",
+          "Yes, it proves supply fell",
+          "No, several flows and adjustments can affect the stock"
+        ],
+        "answer": 2,
+        "explanation": "The observed stock change does not isolate a causal factor."
+      }
+    ]
+  },
+  "oil-event-evidence": {
+    "course": 19,
+    "title": "Comparing energy developments responsibly",
+    "article": "n7c894b9f7f",
+    "body": [
+      "Start with the publication date and an official source. Identify whether the release describes production, trade flows, inventory, a policy decision or prices. Store the date of the development separately from the publication date and remember that a release may describe past months.",
+      "Verify market observations separately. A price comparison needs the benchmark, contract, dates and source. If several articles report one decision, keep one canonical event and attach their evidence links. Prior or overlapping news can matter when interpreting any observed movement.",
+      "In its report on Venezuelan crude, the U.S. Energy Information Administration put U.S. imports at 701,000 barrels per day in July 2026 and 655,000 in August. That is a decline of 46,000 barrels per day, about 6.6% relative to July. Record July and August as observation months and keep the release date separate. An analyst comparing oil prices would also need a specific benchmark and independently sourced prices for the same period."
+    ],
+    "questions": [
+      {
+        "prompt": "Why keep publication and observation dates separate?",
+        "options": [
+          "A release can describe earlier periods",
+          "It makes the price move larger",
+          "Official publications have no dates"
+        ],
+        "answer": 0,
+        "explanation": "The release timestamp does not change when the underlying flow occurred."
+      },
+      {
+        "prompt": "What is required for a useful benchmark comparison?",
+        "options": [
+          "Only the names of two publishers",
+          "One unsourced price estimate",
+          "A named contract, observation dates and source"
+        ],
+        "answer": 2,
+        "explanation": "Comparable quotes need known instruments, dates and provenance."
+      },
+      {
+        "prompt": "Four articles describe one policy decision. How many events should you record?",
+        "options": [
+          "Four independent decisions",
+          "One decision with multiple evidence links",
+          "Five, including the policy source"
+        ],
+        "answer": 1,
+        "explanation": "Coverage is recorded separately from the underlying decision."
+      },
+      {
+        "prompt": "Can a contemporaneous price move prove causation?",
+        "options": [
+          "Always",
+          "Only if prices fall",
+          "No"
+        ],
+        "answer": 2,
+        "explanation": "Other information and circumstances may affect the same price window."
+      }
+    ]
+  },
+  "energy-and-opec-final": {
+    "course": 19,
+    "title": "Energy & OPEC final assessment",
+    "article": "n7c894b9f7f",
+    "assessment": true,
+    "body": [
+      "Use this assessment after all six lessons. It covers the physical flows, market conventions and evidence needed to compare energy developments."
+    ],
+    "questions": [
+      {
+        "prompt": "What quantity does the EIA series in the article track?",
+        "options": [
+          "All Venezuelan oil output",
+          "US crude imports from Venezuela",
+          "The price paid for Brent"
+        ],
+        "answer": 1,
+        "explanation": "The series covers physical deliveries on one trade route."
+      },
+      {
+        "prompt": "An importer averages 40,000 barrels/day for 30 days. What is the implied total?",
+        "options": [
+          "1,200,000 barrels",
+          "40,030 barrels",
+          "1,333 barrels"
+        ],
+        "answer": 0,
+        "explanation": "Multiply the daily rate by 30."
+      },
+      {
+        "prompt": "Which inputs affect a refinery’s choice of crude?",
+        "options": [
+          "Publication font and trading date",
+          "The export destination alone",
+          "Grade properties and plant configuration"
+        ],
+        "answer": 2,
+        "explanation": "Equipment and processing needs influence which grades are suitable."
+      },
+      {
+        "prompt": "A producer’s new target takes effect next month. Which figure tells you what it is producing now?",
+        "options": [
+          "Current measured output",
+          "Next month’s target",
+          "A futures spread"
+        ],
+        "answer": 0,
+        "explanation": "The future target and current output are different quantities."
+      },
+      {
+        "prompt": "What does it mean if a later futures contract trades above a near contract?",
+        "options": [
+          "The spot price rose between two dates",
+          "The later contract has a higher quoted price at that observation",
+          "Imports necessarily declined"
+        ],
+        "answer": 1,
+        "explanation": "This compares two maturities at one point in time."
+      },
+      {
+        "prompt": "Why preserve quote units when comparing benchmarks?",
+        "options": [
+          "Quote units identify the producer’s ownership",
+          "Only one unit is legally permitted",
+          "Different units can make raw prices incomparable"
+        ],
+        "answer": 2,
+        "explanation": "The currency and units determine what the quoted figure measures."
+      },
+      {
+        "prompt": "Start with 50,000 barrels in storage, receive 10,000 and withdraw 15,000. What is the closing stock before adjustments?",
+        "options": [
+          "45,000 barrels",
+          "55,000 barrels",
+          "75,000 barrels"
+        ],
+        "answer": 0,
+        "explanation": "50,000 plus 10,000 minus 15,000 equals 45,000."
+      },
+      {
+        "prompt": "A report published in November describes August imports. How should August appear?",
+        "options": [
+          "As the report date",
+          "As the period being measured",
+          "As the date a price moved"
+        ],
+        "answer": 1,
+        "explanation": "The observation period and publication date are separate."
+      },
+      {
+        "prompt": "What can a trade-volume observation establish on its own?",
+        "options": [
+          "The exact effect on global benchmark prices",
+          "The producer’s total worldwide exports",
+          "The measured flow on that route and period"
+        ],
+        "answer": 2,
+        "explanation": "Volume on one route does not establish a total or a price move."
+      },
+      {
+        "prompt": "Which evidence is needed to compare market reactions around two announcements?",
+        "options": [
+          "Verified comparable prices and precise timing",
+          "A pair of similar article titles",
+          "A single annual output figure"
+        ],
+        "answer": 0,
+        "explanation": "Comparable prices and release times are needed for defensible event windows."
+      }
+    ]
+  }
+}
