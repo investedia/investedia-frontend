@@ -19,10 +19,10 @@ const fmtDate=(x,res)=>{const d=new Date(x);return (res==='1W'?'Week ending ':''
 function IChart(root,o){
  const S={o,x0:0,x1:1,tx0:0,tx1:1,y:[0,1],ty:[0,1],y2:[0,1],ty2:[0,1],alpha:{},hover:null,sel:null,brush:null,loading:false,anim:null,mode:'pan',dirty:true,ev:null};
  const xType=o.xType||'time';
- root.classList.add('ic');root.innerHTML=`<div class="ic-plot" tabindex="0" role="application" aria-label="${o.label||'Interactive chart'}. Arrow keys pan, plus and minus zoom, 0 resets."><canvas class="ic-c"></canvas><div class="ic-ev"></div><div class="ic-xh" hidden><span></span></div><div class="ic-tip" hidden></div><div class="ic-badge"></div><div class="ic-spin" hidden></div><div class="ic-skel"></div><div class="ic-state" hidden></div><div class="ic-sr" aria-live="polite"></div></div>${o.overview===false?'':'<div class="ic-ov"><canvas></canvas><div class="ic-win"><i></i><i></i></div></div>'}`;
- const plot=root.querySelector('.ic-plot'),cv=plot.querySelector('canvas'),ctx=cv.getContext('2d'),evl=plot.querySelector('.ic-ev'),tip=plot.querySelector('.ic-tip'),xh=plot.querySelector('.ic-xh'),badge=plot.querySelector('.ic-badge'),spin=plot.querySelector('.ic-spin'),stEl=plot.querySelector('.ic-state'),sr=plot.querySelector('.ic-sr');S.res=o.res||'auto';S.filter=o.eventFilter||null;
+ root.classList.add('ic');root.innerHTML=`<div class="ic-plot" tabindex="0" role="application" aria-label="${o.label||'Interactive chart'}. Arrow keys pan, plus and minus zoom, 0 resets."><canvas class="ic-c"></canvas><canvas class="ic-c ic-o"></canvas><div class="ic-ev"></div><div class="ic-xh" hidden><span></span></div><div class="ic-tip" hidden></div><div class="ic-badge"></div><div class="ic-spin" hidden></div><div class="ic-skel"></div><div class="ic-state" hidden></div><div class="ic-sr" aria-live="polite"></div></div>${o.overview===false?'':'<div class="ic-ov"><canvas></canvas><div class="ic-win"><i></i><i></i></div></div>'}`;
+ const plot=root.querySelector('.ic-plot'),cv=plot.querySelector('canvas'),ctx=cv.getContext('2d'),oc=plot.querySelector('.ic-o'),octx=oc.getContext('2d'),evl=plot.querySelector('.ic-ev'),tip=plot.querySelector('.ic-tip'),xh=plot.querySelector('.ic-xh'),badge=plot.querySelector('.ic-badge'),spin=plot.querySelector('.ic-spin'),stEl=plot.querySelector('.ic-state'),sr=plot.querySelector('.ic-sr');S.res=o.res||'auto';S.filter=o.eventFilter||null;
  const ov=root.querySelector('.ic-ov'),ovc=ov&&ov.querySelector('canvas'),win=ov&&ov.querySelector('.ic-win');
- let W=0,H=0,dpr=1;const P={l:o.padL??12,r:o.padR??58,t:o.padT??34,b:26};
+ let W=0,H=0,dpr=1,BG='#09090a';const P={l:o.padL??12,r:o.padR??58,t:o.padT??34,b:26};
  const ext=()=>{let a=Infinity,b=-Infinity;for(const s of o.series)for(const r of s.res){if(r.pts.length){a=Math.min(a,r.pts[0][0]);b=Math.max(b,r.pts[r.pts.length-1][0])}}return [a,b]};
  let E=ext();S.x0=S.tx0=o.x0??E[0];S.x1=S.tx1=o.x1??E[1];
  o.series.forEach(s=>S.alpha[s.id]=s.visible===false?0:1);
@@ -37,18 +37,19 @@ function IChart(root,o){
   for(const s of o.series){if(s.visible===false)continue;const r=pick(s),ax=s.axis||'right';for(const p of r.pts){if(p[0]<S.tx0||p[0]>S.tx1)continue;const v=val(s,r,p[1]);if(v<lo[ax])lo[ax]=v;if(v>hi[ax])hi[ax]=v}}
   const pad=(a,b,z)=>{if(!isFinite(a))return [0,1];if(z){a=Math.min(a,0)}const d=(b-a)||Math.abs(b)||1;return [a-(z?0:d*.08),b+d*.1]};
   S.ty=pad(lo.right,hi.right,o.zeroRight);S.ty2=pad(lo.left,hi.left,true)}
- function resize(){const r=plot.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;if(ovc){const q=ovc.getBoundingClientRect();ovc.width=q.width*dpr;ovc.height=q.height*dpr}P.r=W<520?(o.padRm??46):(o.padR??58);S.dirty=true;drawOv()}
+ function resize(){if(dead)return;const r=plot.getBoundingClientRect();dpr=S.lod?1:Math.min(3,devicePixelRatio||1);BG=getComputedStyle(document.body).backgroundColor||BG;W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;oc.width=W*dpr;oc.height=H*dpr;S.odirty=true;if(ovc){const q=ovc.getBoundingClientRect();ovc.width=q.width*dpr;ovc.height=q.height*dpr}P.r=W<520?(o.padRm??46):(o.padR??58);(S.dirty=true,kick());drawOv()}
  function setView(a,b,anim=true){const span=Math.max(o.minSpan||(xType==='time'?14*DAY:2),b-a);let c=(a+b)/2;a=c-span/2;b=c+span/2;const full=E[1]-E[0];if(span>=full){a=E[0];b=E[1]}else{if(a<E[0]){b+=E[0]-a;a=E[0]}if(b>E[1]){a-=b-E[1];b=E[1]}}
-  S.tx0=a;S.tx1=b;targetY();if(!anim||RM){S.x0=a;S.x1=b;S.y=S.ty.slice();S.y2=S.ty2.slice();S.anim=null}else S.anim={t0:performance.now(),f:[S.x0,S.x1,...S.y,...S.y2],d:o.dur||220};S.dirty=true;o.onView&&o.onView(a,b);updRes()}
- let lastRes='';function updRes(){if(!o.series.length)return;const s=o.series.find(s=>s.visible!==false)||o.series[0];const want=s.res.find(r=>r.lazy&&!r.pts.length&&(!r.maxSpan||S.tx1-S.tx0<=r.maxSpan));if(want&&!want.loading){want.loading=true;setLoading(true);want.lazy().then(()=>{setLoading(false);S.dirty=true;targetY();updRes()})}
+  S.tx0=a;S.tx1=b;targetY();if(!anim||RM){S.x0=a;S.x1=b;S.y=S.ty.slice();S.y2=S.ty2.slice();S.anim=null}else S.anim={t0:performance.now(),f:[S.x0,S.x1,...S.y,...S.y2],d:o.dur||220};(S.dirty=true,kick());o.onView&&o.onView(a,b);updRes()}
+ let lastRes='';function updRes(){if(!o.series.length)return;const s=o.series.find(s=>s.visible!==false)||o.series[0];const want=s.res.find(r=>r.lazy&&!r.pts.length&&(!r.maxSpan||S.tx1-S.tx0<=r.maxSpan));if(want&&!want.loading){want.loading=true;setLoading(true);want.lazy().then(()=>{if(dead)return;setLoading(false);(S.dirty=true,kick());targetY();updRes()})}
   S.resMiss=false;const r=pick(s);const lbl=(r.label||'')+(S.resMiss?' · daily not stored for this period':'');if(lbl!==lastRes){badge.textContent=lbl;badge.classList.remove('in');void badge.offsetWidth;badge.classList.add('in');lastRes=lbl}}
  function setLoading(b){S.loading=b;spin.hidden=!b}
  // ---------- draw ----------
- function frame(now){requestAnimationFrame(frame);
-  if(S.anim){const t=Math.min(1,(now-S.anim.t0)/S.anim.d),k=ease(t),f=S.anim.f,T=[S.tx0,S.tx1,...S.ty,...S.ty2];[S.x0,S.x1,S.y[0],S.y[1],S.y2[0],S.y2[1]]=T.map((v,i)=>f[i]+(v-f[i])*k);if(t>=1)S.anim=null;S.dirty=true}
-  else if(Math.abs(S.y[0]-S.ty[0])+Math.abs(S.y[1]-S.ty[1])>1e-9*Math.abs(S.ty[1]||1)){const k=RM?1:.25;S.y=S.y.map((v,i)=>v+(S.ty[i]-v)*k);S.y2=S.y2.map((v,i)=>v+(S.ty2[i]-v)*k);S.dirty=true}
-  for(const s of o.series){const tgt=s.visible===false?0:1,a=S.alpha[s.id];if(a!==tgt){S.alpha[s.id]=RM?tgt:Math.abs(tgt-a)<.04?tgt:a+(tgt-a)*.22;S.dirty=true}}
-  if(!S.dirty||!o.series.length)return;S.dirty=false;draw();place();if(win)drawWin();clearTimeout(S.srT);S.srT=setTimeout(summary,400)}
+ let raf=0,dead=false;const kick=()=>{if(!raf&&!dead)raf=requestAnimationFrame(frame)};
+ function frame(now){raf=0;if(dead)return;let busy=false;if(S.hpx!=null){const h=S.hpx;S.hpx=null;hoverNow(h)}
+  if(S.anim){const t=Math.min(1,(now-S.anim.t0)/S.anim.d),k=ease(t),f=S.anim.f,T=[S.tx0,S.tx1,...S.ty,...S.ty2];[S.x0,S.x1,S.y[0],S.y[1],S.y2[0],S.y2[1]]=T.map((v,i)=>f[i]+(v-f[i])*k);if(t>=1)S.anim=null;else busy=true;(S.dirty=true,kick())}
+  else if(Math.abs(S.y[0]-S.ty[0])+Math.abs(S.y[1]-S.ty[1])>1e-9*Math.abs(S.ty[1]||1)){const k=RM?1:.25;S.y=S.y.map((v,i)=>v+(S.ty[i]-v)*k);S.y2=S.y2.map((v,i)=>v+(S.ty2[i]-v)*k);(S.dirty=true,kick());busy=true}
+  for(const s of o.series){const tgt=s.visible===false?0:1,a=S.alpha[s.id];if(a!==tgt){S.alpha[s.id]=RM?tgt:Math.abs(tgt-a)<.04?tgt:a+(tgt-a)*.22;(S.dirty=true,kick());busy=true}}
+  if(busy)kick();if(!o.series.length)return;if(!S.dirty){if(S.odirty){S.odirty=false;over()}return}S.odirty=false;S.dirty=false;const t0=performance.now();draw();over();place();if(win)drawWin();S.ft=(S.ft||0)*.8+(performance.now()-t0)*.2;const gest=ptr.size||performance.now()-(S.wheelT||0)<200;if(S.ft>9&&gest&&dpr>1&&!S.lod){S.lod=true;resize()}if(S.lod&&!gest){clearTimeout(S.lodT);S.lodT=setTimeout(()=>{if(S.lod&&!ptr.size&&performance.now()-(S.wheelT||0)>=200){S.lod=false;resize()}},220)}clearTimeout(S.srT);S.srT=setTimeout(summary,400)}
  function summary(){const f=x=>xType==='time'?fmtDate(x):(o.xFormat||String)(x);sr.textContent=`Showing ${f(S.tx0)} to ${f(S.tx1)}. `+o.series.filter(s=>s.visible!==false&&s.kind!=='bar').map(s=>{const r=pick(s),p=r.pts.filter(p=>p[0]>=S.tx0&&p[0]<=S.tx1);if(!p.length)return s.name+': no data';const a=val(s,r,p[0][1]),b=val(s,r,p[p.length-1][1]);return `${s.name}: ${a.toFixed(2)} to ${b.toFixed(2)}, ${p.length} ${r.step==='1D'?'daily':r.step==='1W'?'weekly':''} points`}).join('. ')+`. ${evVisible().filter(e=>e.x>=S.tx0&&e.x<=S.tx1).length} events.`}
  function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const pw=W-P.l-P.r,ph=H-P.t-P.b;
   ctx.font='500 11px Inter,system-ui';ctx.textBaseline='middle';
@@ -67,20 +68,22 @@ function IChart(root,o){
   for(const s of o.series){const a=S.alpha[s.id];if(a<=0)continue;const r=pick(s),pts=r.pts,ax=s.axis||'right';let i0=0;while(i0<pts.length-1&&pts[i0+1][0]<S.x0)i0++;let i1=pts.length-1;while(i1>0&&pts[i1-1][0]>S.x1)i1--;
    ctx.globalAlpha=a;
    if(s.kind==='bar'){const bw=Math.max(1,(X(pts[Math.min(i0+1,pts.length-1)][0])-X(pts[i0][0]))*.72);for(let i=i0;i<=i1;i++){const x=X(pts[i][0]),y=Y(pts[i][1],ax);ctx.fillStyle=(s.sparse&&s.sparse(pts[i]))?'rgba(216,180,74,.22)':(s.color||'#2b2b31');ctx.fillRect(x-bw/2,y,bw,H-P.b-y)}ctx.globalAlpha=1;continue}
-   ctx.beginPath();for(let i=i0;i<=i1;i++){const x=X(pts[i][0]),y=Y(val(s,r,pts[i][1]),ax);i===i0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
-   if(s.area){const g=ctx.createLinearGradient(0,P.t,0,H-P.b);g.addColorStop(0,s.area);g.addColorStop(1,'rgba(0,0,0,0)');ctx.save();ctx.lineTo(X(pts[i1][0]),H-P.b);ctx.lineTo(X(pts[i0][0]),H-P.b);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.restore();ctx.beginPath();for(let i=i0;i<=i1;i++){const x=X(pts[i][0]),y=Y(val(s,r,pts[i][1]),ax);i===i0?ctx.moveTo(x,y):ctx.lineTo(x,y)}}
+   const dec=i1-i0>pw*2;const path=()=>{ctx.beginPath();if(!dec){for(let i=i0;i<=i1;i++){const x=X(pts[i][0]),y=Y(val(s,r,pts[i][1]),ax);i===i0?ctx.moveTo(x,y):ctx.lineTo(x,y)}return}let col=-1,lo=0,hi=0,first=true;for(let i=i0;i<=i1;i++){const x=X(pts[i][0]),c=Math.round(x),y=Y(val(s,r,pts[i][1]),ax);if(c!==col){if(!first){ctx.lineTo(col,lo);ctx.lineTo(col,hi)}col=c;lo=hi=y;if(first){ctx.moveTo(x,y);first=false}}else{if(y<lo)lo=y;if(y>hi)hi=y}}ctx.lineTo(col,lo)};path();
+   if(s.area){const g=ctx.createLinearGradient(0,P.t,0,H-P.b);g.addColorStop(0,s.area);g.addColorStop(1,'rgba(0,0,0,0)');ctx.save();ctx.lineTo(X(pts[i1][0]),H-P.b);ctx.lineTo(X(pts[i0][0]),H-P.b);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.restore();path()}
    ctx.strokeStyle=s.color;ctx.lineWidth=s.width||1.5;ctx.lineJoin='round';ctx.lineCap='round';ctx.setLineDash(s.dash||[]);if(s.glow){ctx.shadowColor=s.glow;ctx.shadowBlur=8;ctx.shadowOffsetY=2}ctx.stroke();ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.setLineDash([]);
    if(i1>i0&&(X(pts[i1][0])-X(pts[i0][0]))/(i1-i0)>18&&!s.dash?.length){for(let i=i0;i<=i1;i++){ctx.beginPath();ctx.arc(X(pts[i][0]),Y(val(s,r,pts[i][1]),ax),2.2,0,7);ctx.fillStyle=s.color;ctx.fill()}}
    if(o.endLabels!==false){let j=i1;while(j>0&&pts[j][0]>S.x1)j--;const p=pts[j];if(p[0]>=S.x0){const v=val(s,r,p[1]);s._end=[Y(v,ax),v]}else s._end=null}ctx.globalAlpha=1}
   ctx.restore();
   // end labels (collision-avoided) on the axis
   if(o.endLabels!==false){const L=o.series.filter(s=>s.visible!==false&&s._end&&s.kind!=='bar').map(s=>({s,y:s._end[0],v:s._end[1]})).sort((a,b)=>a.y-b.y);for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<17)L[i].y=L[i-1].y+17;
-   for(const l of L){ctx.fillStyle=getComputedStyle(document.body).backgroundColor||'#09090a';ctx.fillRect(W-P.r+1,l.y-9,P.r-1,18)}
+   for(const l of L){ctx.fillStyle=BG;ctx.fillRect(W-P.r+1,l.y-9,P.r-1,18)}
    for(const l of L){const t=(o.endFormat||o.yFormat||(v=>v.toFixed(2)))(l.v),w=ctx.measureText(t).width+10;ctx.fillStyle=l.s.color;ctx.globalAlpha=S.alpha[l.s.id];rr(W-P.r+3,l.y-8,w,16,5);ctx.fill();ctx.fillStyle=l.s.ink||'#0a0a0b';ctx.textAlign='left';ctx.font='600 10.5px Inter';ctx.fillText(t,W-P.r+8,l.y+.5);ctx.font='500 11px Inter';ctx.globalAlpha=1}}
-  // crosshair
-  if(S.hover){const x=Math.round(X(S.hover.x))+.5;ctx.strokeStyle='rgba(255,255,255,.28)';ctx.beginPath();ctx.moveTo(x,P.t-4);ctx.lineTo(x,H-P.b);ctx.stroke();
-   for(const h of S.hover.rows){ctx.fillStyle=h.c;ctx.beginPath();ctx.arc(X(h.x),h.py,3.5,0,7);ctx.fill();ctx.strokeStyle='#0a0a0b';ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=1}}
-  if(S.brush){const a=X(Math.min(S.brush[0],S.brush[1])),b=X(Math.max(S.brush[0],S.brush[1]));ctx.fillStyle='rgba(255,122,26,.10)';ctx.fillRect(a,P.t,b-a,ph);ctx.strokeStyle='rgba(255,122,26,.6)';ctx.strokeRect(a+.5,P.t+.5,b-a-1,ph-1)}}
+}
+
+ function over(){const c=octx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const ph=H-P.t-P.b;
+  if(S.hover){const x=Math.round(X(S.hover.x))+.5;c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1;c.beginPath();c.moveTo(x,P.t-4);c.lineTo(x,H-P.b);c.stroke();
+   for(const h of S.hover.rows){h.py=Y(h.v,h.ax);c.fillStyle=h.c;c.beginPath();c.arc(X(h.x),h.py,3.5,0,7);c.fill();c.strokeStyle='#0a0a0b';c.lineWidth=2;c.stroke();c.lineWidth=1}}
+  if(S.brush){const a=X(Math.min(S.brush[0],S.brush[1])),b=X(Math.max(S.brush[0],S.brush[1]));c.fillStyle='rgba(255,122,26,.10)';c.fillRect(a,P.t,b-a,ph);c.strokeStyle='rgba(255,122,26,.6)';c.strokeRect(a+.5,P.t+.5,b-a-1,ph-1)}}
  function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
  // ---------- event markers: adaptive clustering ----------
  function evVisible(){return (o.events||[]).filter(e=>!S.filter||S.filter.has(e.cat))}
@@ -95,32 +98,33 @@ function IChart(root,o){
   else place.G=G;
   evl.querySelectorAll('[data-g]').forEach(el=>{const g=place.G[+el.dataset.g];if(el.tagName==='BUTTON')el.style.transform=`translate(${g.cx}px,${P.t-9}px)`;else{el.style.transform=`translate(${g.lx}px,${P.t-(g.lane?50:32)}px)`;el.style.width=g.lw+'px'}})}
  evl.addEventListener('click',e=>{const b=e.target.closest('button,.ic-lab');if(!b)return;e.stopPropagation();const g0=place.G[+b.dataset.g];if(g0&&g0.items.length===1){select(g0.items[0].e.id,b);return}if(b.dataset.g){const g=place.G[+b.dataset.g],a=g.items[0].e.x,c=g.items[g.items.length-1].e.x,pad=Math.max((c-a)*.6,(S.x1-S.x0)*.04);setView(a-pad,c+pad)}else select(b.dataset.id,b)});
- function select(id,btn){S.sel=id;S.dirty=true;place.k=null;const e=(o.events||[]).find(e=>e.id===id);o.onEvent&&o.onEvent(e,btn||evl.querySelector(`[data-id="${id}"]`))}
+ function select(id,btn){S.sel=id;(S.dirty=true,kick());place.k=null;const e=(o.events||[]).find(e=>e.id===id);o.onEvent&&o.onEvent(e,btn||evl.querySelector(`[data-id="${id}"]`))}
  // ---------- tooltip ----------
- function hoverAt(px){const x=XI(px);const rows=[];let hx=null,res='';
+ function hoverAt(px){S.hpx=px;kick()}
+ function hoverNow(px){const x=XI(px);const rows=[];let hx=null,res='';
   for(const s of o.series){if(s.visible===false||s.kind==='bar'&&!o.tipBars)continue;const r=pick(s),pts=r.pts;let lo=0,hi=pts.length-1;while(hi-lo>1){const m=(lo+hi)>>1;pts[m][0]<x?lo=m:hi=m}const p=Math.abs(pts[lo][0]-x)<Math.abs(pts[hi][0]-x)?pts[lo]:pts[hi];if(p[0]<S.x0||p[0]>S.x1)continue;
-   if(hx==null){hx=p[0];res=r.step}const v=val(s,r,p[1]);rows.push({id:s.id,n:s.name,c:s.color,x:p[0],v,raw:p[1],py:Y(v,s.axis||'right'),fmt:s.fmt})}
+   if(hx==null){hx=p[0];res=r.step}const v=val(s,r,p[1]);rows.push({id:s.id,n:s.name,c:s.color,x:p[0],v,raw:p[1],ax:s.axis||'right',py:Y(v,s.axis||'right'),fmt:s.fmt})}
   if(hx==null){S.hover=null;tip.hidden=true;xh.hidden=true;return}
-  S.hover={x:hx,rows};S.dirty=true;
+  S.hover={x:hx,rows};S.odirty=true;kick();
   const ev=evVisible().filter(e=>Math.abs(e.x-hx)<=(res==='1W'?3.5*DAY:xType==='time'?.6*DAY:.5));
-  tip.innerHTML=`<div class="ic-th">${xType==='time'?fmtDate(hx,res):(o.xFormat||String)(hx)}</div>`+rows.map(r=>`<div class="ic-tr"><i style="background:${r.c}"></i><span>${r.n}</span><b>${(r.fmt||o.tipFormat||o.yFormat||(v=>v.toFixed(2)))(r.v,r)}</b></div>`).join('')+ev.map(e=>`<div class="ic-te">${e.label}</div>`).join('');
-  tip.hidden=false;const tw=tip.offsetWidth,th=tip.offsetHeight,X0=X(hx);let left=X0+14;if(left+tw>W-P.r)left=X0-14-tw;if(left<4)left=4;const top=Math.max(P.t,Math.min(H-P.b-th,Math.min(...rows.map(r=>r.py))-th/2));
-  tip.style.transform=`translate(${left}px,${top}px)`;xh.hidden=xType!=='time';xh.firstChild.textContent=fmtDate(hx).replace(/^Week ending /,'');xh.style.transform=`translate(${X0}px,${H-P.b+3}px)`}
- function clearHover(){S.hover=null;tip.hidden=true;xh.hidden=true;S.dirty=true}
+  const key=hx+'|'+rows.length+'|'+S.x0;if(key!==S.tipKey){S.tipKey=key;tip.innerHTML=`<div class="ic-th">${xType==='time'?fmtDate(hx,res):(o.xFormat||String)(hx)}</div>`+rows.map(r=>`<div class="ic-tr"><i style="background:${r.c}"></i><span>${r.n}</span><b>${(r.fmt||o.tipFormat||o.yFormat||(v=>v.toFixed(2)))(r.v,r)}</b></div>`).join('')+ev.map(e=>`<div class="ic-te">${e.label}</div>`).join('');tip.hidden=false;S.tw=tip.offsetWidth;S.th=tip.offsetHeight;xh.firstChild.textContent=fmtDate(hx).replace(/^Week ending /,'')}
+  tip.hidden=false;const tw=S.tw,th=S.th,X0=X(hx);let left=X0+14;if(left+tw>W-P.r)left=X0-14-tw;if(left<4)left=4;const top=Math.max(P.t,Math.min(H-P.b-th,Math.min(...rows.map(r=>r.py))-th/2));
+  tip.style.transform=`translate(${left}px,${top}px)`;xh.hidden=xType!=='time';xh.style.transform=`translate(${X0}px,${H-P.b+3}px)`}
+ function clearHover(){S.hover=null;S.hpx=null;S.tipKey=null;tip.hidden=true;xh.hidden=true;S.odirty=true;kick()}
  // ---------- gestures ----------
  const ptr=new Map();let drag=null,pinch=null;
  plot.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;plot.setPointerCapture(e.pointerId);ptr.set(e.pointerId,e);const r=plot.getBoundingClientRect(),px=e.clientX-r.left;
   if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.abs(a.clientX-b.clientX)||1,x0:S.tx0,x1:S.tx1,c:XI((a.clientX+b.clientX)/2-r.left)};drag=null;S.brush=null;return}
-  drag={px,x0:S.tx0,x1:S.tx1,moved:false,brush:S.mode==='select'||e.shiftKey,touch:e.pointerType==='touch',t:performance.now()};if(drag.brush)S.brush=[XI(px),XI(px)]});
+  if(e.pointerType==='touch')S.touchT=performance.now();drag={px,x0:S.tx0,x1:S.tx1,moved:false,brush:S.mode==='select'||e.shiftKey,touch:e.pointerType==='touch',t:performance.now()};if(drag.brush)S.brush=[XI(px),XI(px)]});
  plot.addEventListener('pointermove',e=>{const r=plot.getBoundingClientRect(),px=e.clientX-r.left;if(ptr.has(e.pointerId))ptr.set(e.pointerId,e);
   if(pinch&&ptr.size===2){const [a,b]=[...ptr.values()],d=Math.abs(a.clientX-b.clientX)||1,k=pinch.d/d,span=(pinch.x1-pinch.x0)*k,f=(pinch.c-pinch.x0)/(pinch.x1-pinch.x0);setView(pinch.c-span*f,pinch.c+span*(1-f),false);clearHover();return}
-  if(drag){const dx=px-drag.px;if(Math.abs(dx)>4)drag.moved=true;if(drag.brush){S.brush[1]=XI(px);S.dirty=true;return}if(drag.moved){const k=(drag.x1-drag.x0)/(W-P.l-P.r);setView(drag.x0-dx*k,drag.x1-dx*k,false);if(!drag.touch)hoverAt(px);else clearHover();return}}
+  if(drag){const dx=px-drag.px;if(Math.abs(dx)>4)drag.moved=true;if(drag.brush){S.brush[1]=XI(px);S.odirty=true;kick();return}if(drag.moved){const k=(drag.x1-drag.x0)/(W-P.l-P.r);setView(drag.x0-dx*k,drag.x1-dx*k,false);if(!drag.touch)hoverAt(px);else clearHover();return}}
   if(e.pointerType!=='touch')hoverAt(px)});
- const end=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!drag)return;const r=plot.getBoundingClientRect(),px=e.clientX-r.left;
-  if(drag.brush&&S.brush){const [a,b]=S.brush.sort((p,q)=>p-q);S.brush=null;S.dirty=true;if(X(b)-X(a)>8){setView(a,b);o.onRange&&o.onRange(a,b)}if(o.selectOnce)setMode('pan')}
+ const end=e=>{ptr.delete(e.pointerId);if(!ptr.size&&S.lod){S.lod=false;resize()}if(ptr.size<2)pinch=null;if(!drag)return;const r=plot.getBoundingClientRect(),px=e.clientX-r.left;
+  if(drag.brush&&S.brush){const [a,b]=S.brush.sort((p,q)=>p-q);S.brush=null;(S.dirty=true,kick());if(X(b)-X(a)>8){setView(a,b);o.onRange&&o.onRange(a,b)}if(o.selectOnce)setMode('pan')}
   else if(!drag.moved){hoverAt(px)}drag=null};
- plot.addEventListener('pointerup',end);plot.addEventListener('pointercancel',end);plot.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&!drag)clearHover()});
- plot.addEventListener('wheel',e=>{e.preventDefault();const r=plot.getBoundingClientRect(),c=XI(e.clientX-r.left);if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const k=(S.tx1-S.tx0)/(W-P.l-P.r);setView(S.tx0+e.deltaX*k,S.tx1+e.deltaX*k,false);return}
+ plot.addEventListener('pointerup',end);plot.addEventListener('pointercancel',end);plot.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch'&&!drag&&performance.now()-(S.touchT||0)>800)clearHover()});
+ plot.addEventListener('wheel',e=>{e.preventDefault();S.wheelT=performance.now();const r=plot.getBoundingClientRect(),c=XI(e.clientX-r.left);if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){const k=(S.tx1-S.tx0)/(W-P.l-P.r);setView(S.tx0+e.deltaX*k,S.tx1+e.deltaX*k,false);return}
   const f=Math.exp(e.deltaY*(e.ctrlKey?.01:.0018)),a=c-(c-S.tx0)*f,b=c+(S.tx1-c)*f;setView(a,b,false);hoverAt(e.clientX-r.left)},{passive:false});
  plot.addEventListener('dblclick',()=>reset());
  plot.addEventListener('keydown',e=>{const sp=S.tx1-S.tx0,k={ArrowLeft:()=>setView(S.tx0-sp*.15,S.tx1-sp*.15),ArrowRight:()=>setView(S.tx0+sp*.15,S.tx1+sp*.15),'+':()=>zoom(.7),'=':()=>zoom(.7),'-':()=>zoom(1/.7),'0':()=>reset(),f:()=>fullscreen(),Escape:()=>clearHover()}[e.key];if(k){e.preventDefault();k()}});
@@ -139,15 +143,16 @@ function IChart(root,o){
  function reset(){setView(o.home?o.home[0]:E[0],o.home?o.home[1]:E[1])}
  function setMode(m){S.mode=m;root.classList.toggle('ic-selmode',m==='select');o.onMode&&o.onMode(m)}
  function fullscreen(){const el=o.fsEl||root;if(document.fullscreenElement){document.exitFullscreen();return}if(el.requestFullscreen)el.requestFullscreen().catch(()=>el.classList.toggle('ic-fs'));else el.classList.toggle('ic-fs')}
- document.addEventListener('fullscreenchange',()=>setTimeout(resize,60));
- function setVisible(id,v){const s=o.series.find(s=>s.id===id);if(!s)return;s.visible=v;targetY();S.dirty=true;drawOv();updRes()}
- function setSeries(list){list.forEach(s=>{if(!(s.id in S.alpha))S.alpha[s.id]=0});o.series=list;E=ext();targetY();S.dirty=true;drawOv();updRes()}
- function setEvents(ev){o.events=ev;place.k=null;S.dirty=true;drawOv()}
- function setFilter(set){S.filter=set;place.k=null;S.dirty=true;drawOv()}
- function setRes(v){S.res=v;targetY();S.dirty=true;updRes()}
+ const onFs=()=>setTimeout(resize,60);document.addEventListener('fullscreenchange',onFs);
+ function setVisible(id,v){const s=o.series.find(s=>s.id===id);if(!s)return;s.visible=v;targetY();(S.dirty=true,kick());drawOv();updRes()}
+ function setSeries(list){list.forEach(s=>{if(!(s.id in S.alpha))S.alpha[s.id]=0});o.series=list;E=ext();targetY();(S.dirty=true,kick());drawOv();updRes()}
+ function setEvents(ev){o.events=ev;place.k=null;(S.dirty=true,kick());drawOv()}
+ function setFilter(set){S.filter=set;place.k=null;(S.dirty=true,kick());drawOv()}
+ function setRes(v){S.res=v;targetY();(S.dirty=true,kick());updRes()}
  function setState(kind,msg){if(!kind){stEl.hidden=true;return}stEl.hidden=false;stEl.className='ic-state '+kind;stEl.innerHTML=msg}
- new ResizeObserver(resize).observe(plot);resize();if(!o.series.length)return {};targetY();S.y=S.ty.slice();S.y2=S.ty2.slice();requestAnimationFrame(()=>{root.classList.add('ic-ready')});requestAnimationFrame(frame);updRes();o.onView&&o.onView(S.tx0,S.tx1);
- return {setView:(a,b)=>setView(a,b),zoom,reset,setMode,fullscreen,setVisible,setSeries,setEvents,setFilter,setRes,setState,select,setLoading,get view(){return [S.tx0,S.tx1]},get extent(){return E},hoverAt:px=>hoverAt(px),clearHover,get mode(){return S.mode},redraw:()=>{S.dirty=true}};
+ const ro=new ResizeObserver(resize);ro.observe(plot);resize();
+ function destroy(){if(dead)return;dead=true;if(raf)cancelAnimationFrame(raf);raf=0;ro.disconnect();document.removeEventListener('fullscreenchange',onFs);clearTimeout(S.srT);if(document.fullscreenElement&&root.contains(document.fullscreenElement))document.exitFullscreen().catch(()=>{});o.series=[];o.events=[];root.innerHTML='';root.classList.remove('ic','ic-ready','ic-fs','ic-selmode')}if(!o.series.length)return {destroy,setState:()=>{},setLoading:()=>{}};targetY();S.y=S.ty.slice();S.y2=S.ty2.slice();requestAnimationFrame(()=>{root.classList.add('ic-ready')});kick();updRes();o.onView&&o.onView(S.tx0,S.tx1);
+ return {destroy,get frameMs(){return S.ft||0},setView:(a,b)=>setView(a,b),zoom,reset,setMode,fullscreen,setVisible,setSeries,setEvents,setFilter,setRes,setState,select,setLoading,get view(){return [S.tx0,S.tx1]},get extent(){return E},hoverAt:px=>hoverAt(px),clearHover,get mode(){return S.mode},redraw:()=>{(S.dirty=true,kick())}};
 }
 window.IChart=IChart;
 })();

@@ -30,7 +30,8 @@
   const NAME = { ...MARKETS, ...COMPANIES };
   const PAL = [{ c: '#FF7A1A', w: 2, g: 'rgba(255,122,26,.35)' }, { c: '#F2F2F3', w: 1.4 }, { c: '#A1A1A8', w: 1.4 }, { c: '#A1A1A8', w: 1.4, d: [5, 4] }, { c: '#62626A', w: 1.4, d: [2, 3] }];
   const swatch = i => PAL[i].d ? `repeating-linear-gradient(90deg,${PAL[i].c} 0 4px,transparent 4px 7px)` : PAL[i].c;
-  let IDX, EV, byId = {}, chart = null, filt = null;
+  let IDX, EV, byId = {}, chart = null, filt = null, gen = 0;
+  const live = g => g === gen; // newer navigation wins: stale async results are dropped
   const TERM = new Map(), PX = new Map();
 
   // ---------- data (unchanged contract) ----------
@@ -137,6 +138,7 @@
 
   // ---------- EXPLORE ----------
   async function explore(s) {
+    const g = gen;
     const M = IDX.months, t = IDX.terms.find(t => t.k === (s.q.term || 'Tariffs')) || IDX.terms[0], mode = s.q.m || 'share';
     const a0 = Math.max(0, M.indexOf(s.q.from || M[M.length - 60])), b0 = M.indexOf(s.q.to || M[M.length - 1]) < 0 ? M.length - 1 : M.indexOf(s.q.to || M[M.length - 1]);
     const ms = M.map(m => Date.UTC(+m.slice(0, 4), +m.slice(5) - 1, 15));
@@ -150,6 +152,7 @@
       <section class="cols3 c2"><div><h2 id="mh">Headlines</h2><div id="ml"><p class="t-sm">Select a month on the chart.</p></div></div><div><h2>On the globe</h2><a class="ev-art" href="globe?q=${encodeURIComponent(t.k)}"><small>${t.n.toLocaleString('en-US')} headlines placed where they happened</small><b>See “${esc(t.k)}” on the globe →</b></a><h2 style="margin-top:28px">Data</h2>${dep('the full verified event catalogue (today 12 hand-checked sample events), article-to-event links instead of keyword matching, significance scores.')}</div></section>`;
     let cur = [0, 0];
     const T = await term(t.f), tot = IDX.tot, share = i => T.s[i] / Math.max(1, tot[i]) * 1000;
+    if (!live(g)) return;
     const box = $('#chart'); box.innerHTML = ''; box.style.setProperty('--ch', H() + 'px');
     chart = IChart(box, {
       label: `Coverage of ${t.k} by month`, events: eventsFor(), eventFilter: filt, x0: ms[a0] - 15 * DAY, x1: ms[b0] + 15 * DAY, home: [ms[a0] - 15 * DAY, ms[b0] + 15 * DAY], minSpan: 120 * DAY, zeroRight: true, padT: 62, padR: PH() ? 46 : 58,
@@ -181,6 +184,7 @@
   // ---------- EVENT (market reaction) ----------
   const picked = {};
   async function event(s) {
+    const g = gen;
     const e = byId[s.arg] || byId['liberation-day-2025'], sp = e.reaction.find(r => r.s === 'SPX'), base = Date.parse(sp.base);
     const sel = picked[e.id] || (picked[e.id] = ['SPX', 'NDX', 'BRENT', ...e.companies.filter(c => NAME[c])].slice(0, 4));
     const rows = e.reaction.filter(r => MARKETS[r.s] || r.company);
@@ -193,10 +197,10 @@
         <div><h2>Related research</h2>${relatedLinks(e)}<h2 style="margin-top:28px">Data</h2>${dep('verified event record, article-to-event links, daily prices before Oct 2025 (daily closes are used only where stored), a volatility baseline per asset and period.')}</div></section>`;
     $('#evp').innerHTML = panel(e, true);
     const toks = () => { $('#toks').innerHTML = tokens(sel, 5); $('#lg').innerHTML = sel.map((k, i) => `<span><i style="background:${swatch(i)}"></i>${esc(NAME[k] || k)}</span>`).join('') + `<span class="t-sm">% change vs close ${fd(base)} · weekly closes, daily where stored</span>`; const ad = $('#add'); if (ad) ad.onclick = () => menu(ad, [['Markets', Object.entries(MARKETS).map(([k, l]) => [k, l, k])], ['Companies', Object.entries(COMPANIES).map(([k, l]) => [k, l, k])]], k => sel.includes(k), toggle, 'Search markets and companies'); };
-    const toggle = async k => { if (sel.includes(k)) { if (sel[0] !== k) sel.splice(sel.indexOf(k), 1); } else if (sel.length < 5) sel.push(k); toks(); chart.setLoading(true); chart.setSeries(await series(sel)); chart.setLoading(false); };
+    const toggle = async k => { if (sel.includes(k)) { if (sel[0] !== k) sel.splice(sel.indexOf(k), 1); } else if (sel.length < 5) sel.push(k); toks(); const c0 = chart, my = ++toggle.n; c0.setLoading(true); const ns = await series(sel); if (!live(g) || chart !== c0 || my !== toggle.n) return; c0.setSeries(ns); c0.setLoading(false); }; toggle.n = 0;
     $('#toks').onclick = ev => { const b = ev.target.closest('[data-rm]'); if (b) toggle(b.dataset.rm); };
     toks();
-    const box = $('#chart'), ser = await series(sel); box.innerHTML = ''; box.style.setProperty('--ch', H() + 'px');
+    const ser = await series(sel); if (!live(g)) return; const box = $('#chart'); box.innerHTML = ''; box.style.setProperty('--ch', H() + 'px');
     const home = [base - 31 * DAY, base + 66 * DAY], c = Date.parse(e.date);
     chart = IChart(box, {
       label: `Price change around ${e.title}`, series: ser, rebase: true, rebaseAt: base, events: eventsFor(), eventFilter: filt, x0: home[0], x1: home[1], home, padT: 62,
@@ -215,6 +219,7 @@
 
   // ---------- COMPARE ----------
   async function compare(s) {
+    const g = gen;
     let ids = (s.q.ids || 'liberation-day-2025,china-100-tariff-2025').split(',').filter(i => byId[i]).slice(0, 4); const asset = MARKETS[s.q.a] ? s.q.a : 'SPX', es = ids.map(i => byId[i]), view = s.q.v === 'table' ? 'table' : 'chart', after = s.q.w === '4' ? 4 : 8;
     const go = o => location.hash = href('compare', null, { ids: ids.join(','), a: asset, v: view, w: String(after), ...o });
     const table = `<div class="tw"><table class="rt cmp"><thead><tr><th scope="col">Event</th><th scope="col">Measured from</th><th scope="col">Event wk</th><th scope="col">+1 wk</th><th scope="col">+4 wks</th><th scope="col">+8 wks</th><th scope="col">vs typical</th><th scope="col">Articles</th><th scope="col">Per 1,000</th></tr></thead><tbody>${es.map((e, i) => { const r = e.reaction.find(r => r.s === asset); return `<tr><td><i style="background:${swatch(i)}"></i><a href="${href('event', e.id)}">${esc(e.title)}</a></td><td>${fd(r.base)}</td>${[0, 1, 4, 8].map(w => `<td>${mv(reac(e, asset, w))}</td>`).join('')}<td>${Math.abs(r.z)}×</td><td>${e.n_articles}${e.n_articles < 30 ? ' <span class="warn">⚠</span>' : ''}</td><td>${e.per1k}</td></tr>`; }).join('')}</tbody></table></div>`;
@@ -238,7 +243,7 @@
   }
 
   // ---------- router ----------
-  async function route() { closePop(); document.querySelectorAll('.rs-sheet').forEach(x => x.remove()); const s = parse(); try { await ({ explore, event, compare }[s.view] || explore)(s); root.insertAdjacentHTML('beforeend', '<p class="t-sm" style="margin-top:36px">Not investment advice. Past market reactions do not predict future ones.</p>'); } catch (err) { root.innerHTML = `<div class="state-card" style="margin:80px 0"><b>Research data is unavailable right now.</b>Please try again later.</div>`; console.error(err); } if (!route.first) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); route.first = false; }
+  async function route() { gen++; if (chart && chart.destroy) chart.destroy(); chart = null; window.__rsList = null; closePop(); document.querySelectorAll('.rs-sheet').forEach(x => x.remove()); const s = parse(); try { await ({ explore, event, compare }[s.view] || explore)(s); root.insertAdjacentHTML('beforeend', `<p class="t-sm src">Market data: Yahoo Finance closing prices, weekly (daily where stored). Coverage: Investedia article archive. <button type="button" class="lnk" data-rspop="method">How we measure</button> · Not investment advice. Past market reactions do not predict future ones.</p>`); const mb = root.querySelector('[data-rspop="method"]'); if (mb) mb.onclick = () => pop(mb, `<h4>How we measure</h4><div class="kv" style="grid-template-columns:1fr;gap:10px"><div><small>Price change</small>Weekly closes. Change from the close of the week before the event week; weekend events count from the following week.</div><div><small>Window</small>4 weeks before to 8 weeks after, the same for every event.</div><div><small>Typical move</small>One standard deviation of that asset’s weekly moves since Nov 2021.</div><div><small>Daily data</small>Used only where daily closes are stored. Never derived from weekly closes.</div><div><small>Coverage</small>Matching articles per 1,000 archive articles in the same window; months with fewer than 300 articles are marked sparse.</div><div><small>Events</small>12 hand-checked sample events until the verified catalogue arrives.</div><div><small>Causation</small>Price moves are observed alongside events, not proven to be caused by them.</div></div>`, 360); } catch (err) { root.innerHTML = `<div class="state-card" style="margin:80px 0"><b>Research data is unavailable right now.</b>Please try again later.</div>`; console.error(err); } if (!route.first) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); route.first = false; }
   addEventListener('keydown', e => { if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { const q = $('#q'); if (q) { e.preventDefault(); q.click(); } } });
   root.innerHTML = `<div class="rs-k"><span class="dot"></span>Historical research</div><h1 class="sk-t">&nbsp;</h1>${skeleton(H())}`;
   Promise.all([json('assets/research/index.json'), json('assets/research/events.json')]).then(([i, e]) => { IDX = i; EV = e.events; EV.forEach(x => byId[x.id] = x); route.first = true; route(); addEventListener('hashchange', route); })
