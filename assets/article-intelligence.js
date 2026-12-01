@@ -159,6 +159,14 @@ export function mountIntelligence(root, article, record) {
       if (!response.ok) return;
       const match = (await response.json()).find(event => event.event_id === record.event_id);
       if (match) evidence.append(element('p', `${match.date} · ${match.summary}`));
+      const explorer = await fetch(new URL('../research/verified-events.json', assetBase));
+      if (!explorer.ok) return;
+      const records = await explorer.json();
+      if (Array.isArray(records) && records.some(event =>
+          event.event_id === record.event_id && event.article_id === article.id)) {
+        evidence.append(link('Open in Historical Explorer',
+          `research.html#event/${encodeURIComponent(record.event_id)}`));
+      }
     } catch {}
   });
   context.append(evidence);

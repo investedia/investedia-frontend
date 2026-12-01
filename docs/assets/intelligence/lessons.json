@@ -622,5 +622,320 @@
         "explanation": "The import series records volumes on one route. Use price observations for benchmark moves."
       }
     ]
+  },
+  "oil-supply-decisions": {
+    "course": 19,
+    "title": "Reading oil supply decisions",
+    "article": "n7c894b9f7f",
+    "body": [
+      "A production target is a stated amount that a country or producer group aims to produce. A target change can be announced before it takes effect. Actual output can diverge from the target because of capacity, maintenance, exemptions or compliance.",
+      "An OPEC or OPEC+ announcement should be read alongside the production series it refers to. Distinguish the group’s stated target, measured production and exports. A quota change can affect expectations without immediately producing the same-sized change in physical supply."
+    ],
+    "questions": [
+      {
+        "prompt": "What does a production target describe?",
+        "options": [
+          "A spot price",
+          "An intended production level",
+          "A measured tanker cargo"
+        ],
+        "answer": 1,
+        "explanation": "The target describes intended output rather than a reported delivery."
+      },
+      {
+        "prompt": "Can output differ from the announced target?",
+        "options": [
+          "Yes, constraints and compliance can differ",
+          "No, every target is an observation",
+          "Only during a currency change"
+        ],
+        "answer": 0,
+        "explanation": "The reported outcome can differ from the announced target."
+      },
+      {
+        "prompt": "What should accompany a target announcement in a timeline?",
+        "options": [
+          "A guessed market return",
+          "A single headline without a source",
+          "Its effective date and measurement basis"
+        ],
+        "answer": 2,
+        "explanation": "The announcement and implementation can occur at different times."
+      },
+      {
+        "prompt": "Are exports always equal to production?",
+        "options": [
+          "Yes",
+          "No, some output can be used or stored domestically",
+          "Only for every member of OPEC"
+        ],
+        "answer": 1,
+        "explanation": "Production and exported volumes measure different flows."
+      }
+    ]
+  },
+  "oil-benchmarks-and-curves": {
+    "course": 19,
+    "title": "Comparing oil benchmarks and delivery months",
+    "article": "n7c894b9f7f",
+    "body": [
+      "A crude oil benchmark refers to a standardized market reference. Its grade, delivery location and contract month matter. A price series for one benchmark cannot stand in for every physical cargo or every crude grade.",
+      "A futures curve compares contracts for different delivery months at one point in time. Later contracts can trade above or below nearer ones. A calendar spread must name both contracts, their units and the observation time. A difference between two delivery prices is separate from the change in one contract over time."
+    ],
+    "questions": [
+      {
+        "prompt": "Why identify the contract’s delivery month?",
+        "options": [
+          "Two different months can trade at different prices",
+          "The month sets the interest rate",
+          "All maturities always cost the same"
+        ],
+        "answer": 0,
+        "explanation": "The delivery date is part of the contract specification."
+      },
+      {
+        "prompt": "What is a calendar spread?",
+        "options": [
+          "A refinery’s monthly output",
+          "The price difference between two delivery contracts",
+          "A company’s market capitalization"
+        ],
+        "answer": 1,
+        "explanation": "A calendar spread compares delivery months."
+      },
+      {
+        "prompt": "Can a benchmark price describe every cargo?",
+        "options": [
+          "Yes",
+          "Only if it is quoted in dollars",
+          "No, grade and location can affect the price"
+        ],
+        "answer": 2,
+        "explanation": "Cargoes can differ in grade, delivery and commercial terms."
+      },
+      {
+        "prompt": "What does a curve show?",
+        "options": [
+          "Prices for different delivery months observed at the same time",
+          "Only historical spot prices",
+          "A completed production plan"
+        ],
+        "answer": 0,
+        "explanation": "The curve describes the term structure on one observation date."
+      }
+    ]
+  },
+  "oil-inventories-and-balances": {
+    "course": 19,
+    "title": "Reading inventories and supply balances",
+    "article": "n7c894b9f7f",
+    "body": [
+      "Inventory is a stock measured at a point in time. Production, imports, exports and refinery inputs are flows measured over a period. A change in the stock can reflect any combination of flows. The period and units must be consistent when reconciling them.",
+      "In a simplified example, 100,000 barrels arrive and 120,000 leave storage over a week. The implied stock decline is 20,000 barrels before any adjustments. That decline alone does not identify which market factor changed the flows."
+    ],
+    "questions": [
+      {
+        "prompt": "Which of these is a stock measurement?",
+        "options": [
+          "Barrels imported per day",
+          "Barrels refined during the week",
+          "Barrels held at the end of the week"
+        ],
+        "answer": 2,
+        "explanation": "Inventory measures oil held at a point in time."
+      },
+      {
+        "prompt": "In the example, what was the change in stored barrels?",
+        "options": [
+          "An increase of 20,000",
+          "A decrease of 20,000",
+          "A decrease of 120,000"
+        ],
+        "answer": 1,
+        "explanation": "100,000 minus 120,000 equals −20,000 barrels."
+      },
+      {
+        "prompt": "Can you directly subtract a daily rate from a weekly total?",
+        "options": [
+          "No, put both flows on the same period first",
+          "Yes, if both include the word barrels",
+          "Yes, after changing the currency"
+        ],
+        "answer": 0,
+        "explanation": "Barrels per day and barrels per week use different time bases."
+      },
+      {
+        "prompt": "Does a stock decline identify its own cause?",
+        "options": [
+          "Yes, it always means imports rose",
+          "Yes, it proves supply fell",
+          "No, several flows and adjustments can affect the stock"
+        ],
+        "answer": 2,
+        "explanation": "The observed stock change does not isolate a causal factor."
+      }
+    ]
+  },
+  "oil-event-evidence": {
+    "course": 19,
+    "title": "Comparing energy developments responsibly",
+    "article": "n7c894b9f7f",
+    "body": [
+      "Start with the publication date and an official source. Identify whether the release describes production, trade flows, inventory, a policy decision or prices. Store the date of the development separately from the publication date and remember that a release may describe past months.",
+      "Verify market observations separately. A price comparison needs the benchmark, contract, dates and source. If several articles report one decision, keep one canonical event and attach their evidence links. Prior or overlapping news can matter when interpreting any observed movement."
+    ],
+    "questions": [
+      {
+        "prompt": "Why keep publication and observation dates separate?",
+        "options": [
+          "A release can describe earlier periods",
+          "It makes the price move larger",
+          "Official publications have no dates"
+        ],
+        "answer": 0,
+        "explanation": "The release timestamp does not change when the underlying flow occurred."
+      },
+      {
+        "prompt": "What is required for a useful benchmark comparison?",
+        "options": [
+          "Only the names of two publishers",
+          "One unsourced price estimate",
+          "A named contract, observation dates and source"
+        ],
+        "answer": 2,
+        "explanation": "Comparable quotes need known instruments, dates and provenance."
+      },
+      {
+        "prompt": "Four articles describe one policy decision. How many events should you record?",
+        "options": [
+          "Four independent decisions",
+          "One decision with multiple evidence links",
+          "Five, including the policy source"
+        ],
+        "answer": 1,
+        "explanation": "Coverage is recorded separately from the underlying decision."
+      },
+      {
+        "prompt": "Can a contemporaneous price move prove causation?",
+        "options": [
+          "Always",
+          "Only if prices fall",
+          "No"
+        ],
+        "answer": 2,
+        "explanation": "Other information and circumstances may affect the same price window."
+      }
+    ]
+  },
+  "energy-and-opec-final": {
+    "course": 19,
+    "title": "Energy & OPEC final assessment",
+    "article": "n7c894b9f7f",
+    "assessment": true,
+    "body": [
+      "Use this assessment after all six lessons. It covers the physical flows, market conventions and evidence needed to compare energy developments."
+    ],
+    "questions": [
+      {
+        "prompt": "What quantity does the EIA series in the article track?",
+        "options": [
+          "All Venezuelan oil output",
+          "US crude imports from Venezuela",
+          "The price paid for Brent"
+        ],
+        "answer": 1,
+        "explanation": "The series covers physical deliveries on one trade route."
+      },
+      {
+        "prompt": "An importer averages 40,000 barrels/day for 30 days. What is the implied total?",
+        "options": [
+          "1,200,000 barrels",
+          "40,030 barrels",
+          "1,333 barrels"
+        ],
+        "answer": 0,
+        "explanation": "Multiply the daily rate by 30."
+      },
+      {
+        "prompt": "Which inputs affect a refinery’s choice of crude?",
+        "options": [
+          "Publication font and trading date",
+          "The export destination alone",
+          "Grade properties and plant configuration"
+        ],
+        "answer": 2,
+        "explanation": "Equipment and processing needs influence which grades are suitable."
+      },
+      {
+        "prompt": "A producer’s new target takes effect next month. Which figure tells you what it is producing now?",
+        "options": [
+          "Current measured output",
+          "Next month’s target",
+          "A futures spread"
+        ],
+        "answer": 0,
+        "explanation": "The future target and current output are different quantities."
+      },
+      {
+        "prompt": "What does it mean if a later futures contract trades above a near contract?",
+        "options": [
+          "The spot price rose between two dates",
+          "The later contract has a higher quoted price at that observation",
+          "Imports necessarily declined"
+        ],
+        "answer": 1,
+        "explanation": "This compares two maturities at one point in time."
+      },
+      {
+        "prompt": "Why preserve quote units when comparing benchmarks?",
+        "options": [
+          "Quote units identify the producer’s ownership",
+          "Only one unit is legally permitted",
+          "Different units can make raw prices incomparable"
+        ],
+        "answer": 2,
+        "explanation": "The currency and units determine what the quoted figure measures."
+      },
+      {
+        "prompt": "Start with 50,000 barrels in storage, receive 10,000 and withdraw 15,000. What is the closing stock before adjustments?",
+        "options": [
+          "45,000 barrels",
+          "55,000 barrels",
+          "75,000 barrels"
+        ],
+        "answer": 0,
+        "explanation": "50,000 plus 10,000 minus 15,000 equals 45,000."
+      },
+      {
+        "prompt": "A report published in November describes August imports. How should August appear?",
+        "options": [
+          "As the report date",
+          "As the period being measured",
+          "As the date a price moved"
+        ],
+        "answer": 1,
+        "explanation": "The observation period and publication date are separate."
+      },
+      {
+        "prompt": "What can a trade-volume observation establish on its own?",
+        "options": [
+          "The exact effect on global benchmark prices",
+          "The producer’s total worldwide exports",
+          "The measured flow on that route and period"
+        ],
+        "answer": 2,
+        "explanation": "Volume on one route does not establish a total or a price move."
+      },
+      {
+        "prompt": "Which evidence is needed to compare market reactions around two announcements?",
+        "options": [
+          "Verified comparable prices and precise timing",
+          "A pair of similar article titles",
+          "A single annual output figure"
+        ],
+        "answer": 0,
+        "explanation": "Comparable prices and release times are needed for defensible event windows."
+      }
+    ]
   }
 }
