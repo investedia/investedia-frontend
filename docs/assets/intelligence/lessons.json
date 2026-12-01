@@ -570,5 +570,57 @@
         "explanation": "Each meeting is one event, with multiple articles allowed as evidence."
       }
     ]
+  },
+  "crude-grades-and-refineries": {
+    "course": 19,
+    "title": "Crude grades and refinery demand",
+    "article": "n7c894b9f7f",
+    "body": [
+      "Refineries turn crude oil into fuels and other products. Crude grades vary in density and sulphur content. Processing equipment and product requirements affect which grades a refinery can use efficiently.",
+      "Venezuelan heavy sour crude is relevant to US Gulf Coast refineries equipped to process it. The EIA attributed the 2026 increase in US imports to refinery demand and relaxed purchasing restrictions. Access to a cargo and the ability to process it are separate conditions.",
+      "An import series measures physical deliveries. Two cargoes can arrive at similar prices or different prices, and a change in one trade route does not establish a movement in the global benchmark. Trace the specific grade, route and period before comparing flows."
+    ],
+    "questions": [
+      {
+        "prompt": "What makes crude grades different for a refiner?",
+        "options": [
+          "Only the oil company’s name",
+          "Properties such as density and sulphur content",
+          "All grades are physically identical"
+        ],
+        "answer": 1,
+        "explanation": "Grade properties affect the equipment and processing steps needed."
+      },
+      {
+        "prompt": "Why can Gulf Coast refinery equipment be relevant to Venezuelan imports?",
+        "options": [
+          "It affects whether heavy sour crude can be processed",
+          "It determines Venezuelan total exports",
+          "It sets world oil prices directly"
+        ],
+        "answer": 0,
+        "explanation": "Refinery configuration affects the demand for particular crude grades."
+      },
+      {
+        "prompt": "Which two factors did the EIA identify for the 2026 increase?",
+        "options": [
+          "Currency and interest rates",
+          "Lower refining capacity and an import ban",
+          "Refinery demand and relaxed purchasing restrictions"
+        ],
+        "answer": 2,
+        "explanation": "Demand and purchasing access both contributed in the source account."
+      },
+      {
+        "prompt": "What should you use to determine whether a global oil benchmark rose?",
+        "options": [
+          "Verified benchmark price observations",
+          "The import figure alone",
+          "The refinery’s name"
+        ],
+        "answer": 0,
+        "explanation": "The import series records volumes on one route. Use price observations for benchmark moves."
+      }
+    ]
   }
 }
