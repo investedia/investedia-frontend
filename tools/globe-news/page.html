@@ -1002,7 +1002,7 @@ const NEWS_URL = 'news-live.json', DEMO_URL = 'news-demo.json'; // live news (up
 const ISO = __ISO__, COUNTRY_REGIONS = __COUNTRY_REGIONS__, DOTS = __DOTS__, CTRY = __COUNTRIES__, LOGOS = __LOGOS__, QD = window.QUOTES || { q: {} };
 const $ = id => document.getElementById(id), rad = Math.PI / 180, T0 = Date.now();
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const phone = () => innerWidth <= 760, EMBED = document.documentElement.classList.contains('embed');
+const phone = () => innerWidth <= 760, EMBED = document.documentElement.classList.contains('embed'), APP_EMBED = EMBED && new URLSearchParams(location.search).get('app') === '1';
 const panelParam = new URLSearchParams(location.search).get('panel');
 const PANEL_TEMPLATE = ['a', 'b', 'c'].includes(panelParam) ? panelParam : 'c'; // default: C (collapsible, chosen by the owner)
 document.documentElement.dataset.panel = PANEL_TEMPLATE;
@@ -1208,9 +1208,10 @@ function historyEvent(event) {
     source, sources: [source], summary: '', why: '', entities: [], impacts: [], links: [], historical: true };
 }
 async function loadHistory(window) {
-  if (EMBED || !['7d', '30d'].includes(window)) return;
+  if ((EMBED && !APP_EMBED) || !['7d', '30d'].includes(window)) return;
   await newsReady;
   const minutes = WINS.find(w => w[0] === window)[2], start = T0 - minutes * 60000;
+  const liveHistory = CONN_ON ? loadFullConnections() : Promise.resolve([]);
   const first = new Date(start); first.setUTCHours(0, 0, 0, 0);
   const days = [];
   for (let day = first.getTime(); day <= T0; day += 86400000) {
@@ -1245,7 +1246,7 @@ async function loadHistory(window) {
     }).catch(e => {connectionDays.delete(day);throw e;}));
     return connectionDays.get(day);
   }));
-  CONN_HIST = (await Promise.all([...connectionDays.values()])).flat();
+  CONN_HIST = [...await liveHistory, ...(await Promise.all([...connectionDays.values()])).flat()];
   const normalized = normalize({ stories: added }).filter(article => !byId[article.id]);
   stories = stories.concat(normalized);
   for (const article of normalized) byId[article.id] = article;
@@ -1343,18 +1344,24 @@ const MAIN = '255,122,26', RIPPLE = '255,150,64', SECTOR = '255,190,110';
 // relationship type, evidence, confidence and an explanation. ?lines=v3 shows the previous logic (for comparison).
 let CONN = null, CONN_HIST = [];
 const connectionDays = new Map(), CONNECTION_DAYS = new Set(__CONNECTION_DAYS__); const CONN_ON = QS.get('lines') !== 'v3';
-let connectionsPending=null;
+let connectionsPending=null, fullConnectionsPending=null;
+function loadFullConnections(){
+ if(!fullConnectionsPending)fullConnectionsPending=InvConnectionsSource.load(null,{full:true})
+  .then(d=>d.connections.filter(c=>Date.parse(c.published_at)<Date.now()-48*3600e3).map(c=>({...c,day:c.published_at.slice(0,10)})))
+  .catch(()=>{fullConnectionsPending=null;return [];});
+ return fullConnectionsPending;
+}
 function connectionsFreshness(){
  const node=$('connections-freshness');if(!node)return;
  const t=Date.parse(CONN?.generated_at),age=Number.isFinite(t)?Math.max(0,Math.floor((Date.now()-t)/60000)):null;
- node.textContent=age==null?'Lines update unavailable':`Lines updated ${age<1?'just now':age<60?age+'m ago':age<1440?Math.floor(age/60)+'h ago':Math.floor(age/1440)+'d ago'}${CONN?.connectionSource==='static'?' · saved fallback':''}`;
+ node.textContent=age==null?'Lines update unavailable':`Lines updated ${age<1?'just now':age<60?age+'m ago':age<1440?Math.floor(age/60)+'h ago':Math.floor(age/1440)+'d ago'}${CONN?.connectionSource==='static'?' · saved fallback':' · live'}`;
  node.dataset.source=CONN?.connectionSource||'unavailable';node.dataset.generatedAt=CONN?.generated_at||'';
 }
 function refreshConnections(){
  if(connectionsPending)return connectionsPending;
  connectionsPending=window.InvConnectionsSource.load('connections.json').then(d=>{
   // A transient API failure must not replace a newer in-memory copy with an old static fallback.
-  if(!CONN||Date.parse(d.generated_at)>Date.parse(CONN.generated_at)||(d.connectionSource==='api'&&d.generated_at===CONN.generated_at)){CONN=d;updateNetwork();}
+  if(!CONN||Date.parse(d.generated_at)>Date.parse(CONN.generated_at)||(d.connectionSource==='api'&&Date.parse(d.generated_at)===Date.parse(CONN.generated_at))){CONN=d;updateNetwork();}
   connectionsFreshness();
  }).catch(()=>connectionsFreshness()).finally(()=>{connectionsPending=null;});return connectionsPending;
 }
@@ -1368,7 +1375,7 @@ const trusted = a => !!a && !!(a.id || (IND[a.s] && IND[a.s].id));
 // them). The homepage (EMBED) keeps its fixed budget.
 const WIN_LINES = { now: 1, '1h': 1, '6h': 1, '24h': 1, '48h': 1.5, '7d': 2, '30d': 2.5 };
 const winLines = () => WIN_LINES[F.win] || 1;  // homepage (EMBED) follows the window too
-const BUDGET = () => { const ph = innerWidth <= 760, f = winLines(); return EMBED ? { main: ph ? 12 : 16, ripple: ph ? 2 : 4 } : { main: Math.round((ph ? 14 : 22) * f), ripple: ph ? 5 : 10 }; };  // raised 2026-11-06 after a frame-time check (see design/GLOBE-COVERAGE-UPGRADE.md)
+const BUDGET = () => { const ph = innerWidth <= 760, f = winLines(); return EMBED && (!APP_EMBED || !['7d','30d'].includes(F.win)) ? { main: ph ? 12 : 16, ripple: ph ? 2 : 4 } : { main: Math.round((ph ? 14 : 22) * f), ripple: ph ? 5 : 10 }; };  // raised 2026-11-06 after a frame-time check (see design/GLOBE-COVERAGE-UPGRADE.md)
 const geoKey = p => Math.round(p.phi * 9) + ',' + Math.round(p.lam * 9);  // ~6° cells
 function endDot(pts, col, alpha) {  // a small dot where a line ends, so it visibly lands on a place even when no article marker is there
   const q = pts[pts.length - 1]; if (!q || !q[2] || (q[3] !== undefined && q[3] <= 0)) return;
@@ -1474,13 +1481,13 @@ function drawConnections(t, focus, country) {
   const iso = country && ISO[country.name], sel = !!(focus || iso || sym), fade = sel ? .15 : 1;
   const ph = k => reduce ? null : (t / 4200 + k * .17) % 1;
   const related = e => focus ? e.article === focus : sym ? touches_(e, sym) : iso ? e.article.location.country === country.name : false;
-  const mains = [], cap = cappedBy(EMBED ? 3 : Math.round(4 * winLines()));  // per-country cap grows with the window like the budget
+  const mains = [], cap = cappedBy(EMBED && (!APP_EMBED || !['7d','30d'].includes(F.win)) ? 3 : Math.round(4 * winLines()));  // per-country cap grows with the window like the budget
   const ca=Math.cos(lat0*rad),sa=Math.sin(lat0*rad),cl=Math.cos(lon0*rad),sl=Math.sin(lon0*rad);
   const visibleVector=v=>{const d=v[0]*cl+v[1]*sl,z=sa*v[2]+ca*d;if(z<=.04)return false;const x=cx+R*(v[1]*cl-v[0]*sl),y=cy-R*(ca*v[2]-sa*d);return x>=globeBox.left&&x<=globeBox.right&&y>=globeBox.top&&y<=globeBox.bottom;};
   if (CONNON || sel) {
     // P0b port: keep the newer-first event model, but let wider windows visibly add
     // archived connections. Use only slots above the existing 48H live allowance.
-    const wide = !EMBED && ['7d','30d'].includes(F.win);
+    const wide = (!EMBED || APP_EMBED) && ['7d','30d'].includes(F.win);
     const quota = wide ? Math.min(8, Math.max(0, B.main - Math.round((phone() ? 14 : 22) * WIN_LINES['48h']))) : 0;
     const queued = new Set(), historyCap = cappedBy(2);
     const enqueue = (e, counter) => {
@@ -1769,7 +1776,8 @@ const exPick = (x, y) => exHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y
 // ===== Filters =====
 const F = { country:'', from:'', to:'', cat: 'all', lens: 'all', region: 'global', win: '24h',  // owner 24 Nov: homepage and Globe page open on the last 24 hours (fewer lines)
   mine: new URLSearchParams(location.search).get('mine') === '1' }; let play = null;
-const winMin = () => (WINS.find(w => w[0] === F.win) || [F.win, '', 2880])[2];  // '48h' is the homepage-only window (no button)
+let appWindowDays = null;
+const winMin = () => appWindowDays ? appWindowDays * 1440 : (WINS.find(w => w[0] === F.win) || [F.win, '', 2880])[2];  // '48h' is the homepage-only window (no button)
 const inTime = s => play ? s.t >= play.start && s.t <= play.cur : (!s.historical || winMin() > 2880) && T0 - s.t <= winMin() * 60000;
 // My assets: the watchlist is kept by the site in localStorage ('inv-watch': {a:[{s,...}], c:[...]}); a guest has none.
 function watchSyms() { try { const L = JSON.parse(localStorage.getItem('inv-watch') || '{}'); return new Set((L.a || []).map(x => String(x.s || '').toUpperCase()).filter(Boolean)); } catch { return new Set(); } }
@@ -2885,10 +2893,11 @@ $('wins').onclick = e => { const b = e.target.closest('button'); if (b) setWin(b
 // Phone time control (always visible on phones): a pill under Filters that opens the time options
 const TB = 'a';  // chosen design: time pill under Filters (owner, 2026-11-06)
 const tbEl = document.createElement('div'); tbEl.id = 'tb'; tbEl.className = 'tb tb-' + TB + ' glass'; document.body.appendChild(tbEl);
-async function setWin(k) {
+async function setWin(k, days=null) {
+  appWindowDays = APP_EMBED && days ? days : null;
   const selection = ++historySelection;
   play = null; F.win = k; Object.assign(F,InvNewsFilters.normalize(F,T0,winMin()));historyError = false;
-  historyLoading = !EMBED && ['7d', '30d'].includes(k);
+  historyLoading = (!EMBED || APP_EMBED) && ['7d', '30d'].includes(k);
   press($('wins'), k); refresh(); syncTb();
   if (historyLoading) {
     try { await loadHistory(k); }
@@ -2898,6 +2907,10 @@ async function setWin(k) {
   }
   return selection === historySelection;
 }
+window.InvGlobeSetDays = days => {
+ const d=Math.max(1,Math.min(30,Math.round(Number(days)||1)));
+ return setWin(d===1?'24h':d===2?'48h':d<=7?'7d':'30d',d);
+};
 function syncTb() {
   const lab = (WINS.find(w => w[0] === F.win) || [0, F.win.toUpperCase()])[1], opts = WINS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === F.win}">${l}</button>`).join('');
   const clock = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
