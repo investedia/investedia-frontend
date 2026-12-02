@@ -3274,7 +3274,8 @@ let motionUntil = 0;
 function frame(t) {
   if (!globeBusy() && (document.hidden || !onScreen || t - lastInput > IDLE_MS)) { asleep = true; requestAnimationFrame(frame); return; }
   // Hold one movement quality level through easing/inertia, then restore full detail once.
-  if (fly || spin || modeSpin || (drag && drag.moved) || pinch || Math.abs(Zt - Z) > .0001) motionUntil = t + 180;
+  /* adaptive quality (2 Dec 2026): full detail returns 90 ms after motion (was 180) and during the last slow part of a glide */
+  if (fly || (spin && Math.hypot(spin.vx, spin.vy) > .012) || modeSpin || (drag && drag.moved) || pinch || Math.abs(Zt - Z) > .0001) motionUntil = t + 90;
   const moving = t < motionUntil;
   ringProjections = new WeakMap();
   const dt = Math.min(50, t - last); last = t;
@@ -4565,7 +4566,12 @@ void main(){
   E.draw = (ctx, W, H, cx, cy, R, lon0, lat0, sp, moving = false) => {
     if (!E.ready || !(W > 0) || !(H > 0) || !(R > 0)) return false;  // page not measured yet: use the 2D globe this frame
     // Keep overlay text/markers sharp; only the satellite buffer is lighter during interaction.
-    const t0 = performance.now(), dpr = E.dpr = moving ? Math.min(fullApp ? 1 : 1.5, (devicePixelRatio || 1) * .75) : Math.min(3, devicePixelRatio || 1);
+    /* adaptive quality (2 Dec 2026): while moving, the satellite layer's resolution follows the measured frame rate. It starts at the
+       previous 75 %, steps up on devices that keep 60 fps (up to full sharpness) and down to 55 % on devices that drop frames. Steps of
+       0.25x keep canvas resizes rare. At rest it is always full resolution, as before. */
+    const t0 = performance.now(), iv = t0 - (E.lt || t0); E.lt = t0; if (E.q === undefined) { E.q = .75; E.ok = 0; }
+    if (moving && iv > 0 && iv < 250) { if (iv > 21) { E.q = Math.max(.55, E.q - .05); E.ok = 0; } else if (iv < 17.8 && ++E.ok > 40) { E.q = Math.min(1, E.q + .05); E.ok = 0; } }
+    const full = Math.min(3, devicePixelRatio || 1), base = Math.min(fullApp ? 1 : 1.5, full * .75)  /* the previous moving resolution = the starting point */, mv = E.q >= .75 ? base + (full - base) * (E.q - .75) / .25 : base * E.q / .75, dpr = E.dpr = moving ? Math.max(.5, Math.min(full, Math.round(mv * 4) / 4)) : full;
     const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.res, w, h); gl.uniform3f(u.g, cx, cy, R); gl.uniform2f(u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.nf, window.__homeGlobe ? .5 : .22);
