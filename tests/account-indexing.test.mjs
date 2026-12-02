@@ -16,3 +16,11 @@ for (const prefix of ['', 'docs/']) {
     assert.ok(urls.includes('/privacy'));
   });
 }
+
+test('watchlist container styles do not target the shared wordmark letters', () => {
+  const source = read('assets/css/watchlist-feed.css');
+  assert.match(source, /#wf-root\{[^}]*max-width:1320px/);
+  assert.doesNotMatch(source, /\.wl(?=[\s{])/);
+  assert.equal(read('assets/watchlist-feed.css'), source);
+  assert.equal(read('docs/assets/watchlist-feed.css'), source);
+});
