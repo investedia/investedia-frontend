@@ -570,7 +570,7 @@ placePoster();addEventListener('resize',placePoster);
 function hidePoster(){if(hnPoster.classList.contains('gone'))return;hnPoster.classList.add('gone');setTimeout(()=>hnPoster.remove(),1200);}
 function revealGlobe(){hidePoster();if(hnGlobe.classList.contains('ready'))return;try{sendGlobeMode();}catch(e){}hnGlobe.classList.add('ready');document.querySelector('.hn-hero').classList.add('hn-revealed');globeShown();}
 setTimeout(()=>{document.querySelector('.hn-hero').classList.add('hn-revealed');globeShown();},6000); // numbers never wait more than 6 s
-hnGlobe.addEventListener('load',()=>{sendGlobeMode();requestAnimationFrame(revealGlobe);});
+hnGlobe.addEventListener('load',()=>{sendGlobeMode();});  // 2 Dec 2026: the loading picture stays until the globe reports a drawn frame ('globe-drawn' below), not on iframe load
 // Show the globe as soon as it has drawn its first frame (the frame's load event also waits for photos and data).
 addEventListener('message',e=>{if(e.origin===location.origin&&e.source===hnGlobe.contentWindow&&e.data?.inv==='globe-drawn')revealGlobe();});
 const previousHomeNav=window.InvGlobeNav,marketsHomeNav={...previousHomeNav,market:value=>{if(homeGlobeMode!=='markets')return false;const split=value.indexOf(':');if(split<0)return false;hnGlobe.contentWindow?.postMessage({type:'investedia-mode',mode:'markets',country:value.slice(split+1),exchange:value.slice(0,split)},location.origin);return true;},country:name=>{if(homeGlobeMode!=='markets')return false;hnGlobe.contentWindow?.postMessage({type:'investedia-mode',mode:'markets',country:name},location.origin);return true;}};
