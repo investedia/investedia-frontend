@@ -161,6 +161,7 @@
 
   // ---- globe pins: only the current list (or the selected company), spaced out when they overlap ----
   const circ = (x, y, r, f) => { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = f; ctx.fill(); };
+  let TILE_V = null;  // unit vectors of the 648 tile centres (10° grid)
   function draw() {
     if (!S.ready) return;
     S.hits = []; if (!active()) return;
@@ -175,10 +176,25 @@
     if (!L.length || S.sel) {  // the whole list: every company is a dot, and a logo badge wherever one fits without covering another
       if (!S._rest || S._restSel !== S.sel) { S._restSel = S.sel; S._rest = all.filter(c => c !== S.sel).sort((a, b) => (b.tracked - a.tracked) || (!!(b.badge || b.logo) - !!(a.badge || a.logo))); }
       const rest = S._rest;
+      /* perf (2 Dec 2026, spatial index): each company gets a 10° tile id once per list; every frame only the 648 tiles are tested
+         against the visible cap, and companies in hidden tiles skip the projection. Iteration order is unchanged. */
+      if (S._bidFor !== rest) { S._bidFor = rest; S._bid = new Uint16Array(rest.length);
+        for (let i = 0; i < rest.length; i++) { const h = rest[i].hq; S._bid[i] = Math.min(17, Math.max(0, Math.floor((h.hq_lat + 90) / 10))) * 36 + Math.min(35, Math.max(0, Math.floor((h.hq_lon + 180) / 10))); } }
       const dots = [], bad = [];
       if (S.sel) { const q = proj(S.sel.hq.hq_lat * rad, S.sel.hq.hq_lon * rad); if (q[2] > 0) placed.push({ x: q[0], y: q[1], r: 60 }); }
       /* perf (2 Dec 2026): unit vectors cached per company, projection without trig (same formula as proj()) */
       const cl = Math.cos(lon0 * rad), sl = Math.sin(lon0 * rad), c0 = Math.cos(lat0 * rad), s0 = Math.sin(lat0 * rad);
+      if (!TILE_V) { TILE_V = new Float32Array(648 * 3); for (let t = 0; t < 648; t++) { const ph = (Math.floor(t / 36) * 10 - 85) * rad, la = ((t % 36) * 10 - 175) * rad, cp = Math.cos(ph); TILE_V.set([cp * Math.cos(la), cp * Math.sin(la), Math.sin(ph)], t * 3); } }
+      const Dm = Math.max(Math.hypot(cx, cy), Math.hypot(innerWidth - cx, cy), Math.hypot(cx, innerHeight - cy), Math.hypot(innerWidth - cx, innerHeight - cy)) + 20;
+      const capA = (Dm >= R ? Math.PI / 2 : Math.asin(Dm / R)) + 0.131, capC = Math.cos(Math.min(Math.PI, capA));  // 0.131 rad = a tile's half-diagonal
+      const vis = S._vis || (S._vis = new Uint8Array(648));
+      for (let t = 0; t < 648; t++) { const k = t * 3, d = TILE_V[k] * c0 * cl + TILE_V[k + 1] * c0 * sl + TILE_V[k + 2] * s0; vis[t] = d >= capC ? 1 : 0; }
+      const bid = S._bid;
+      /* level of detail: dots merge into CW px cells, so a tile never needs more candidates than about four times the cells it covers
+         on screen. Logo/tracked companies come first in the list, so they are never the ones skipped. */
+      const CWb = window.__coCW || 4, tpx = 0.1745 * R, bud = S._bud || (S._bud = new Int32Array(648));
+      const lod = rest.length > 30000;  // only above 30,000 companies (owner to approve): output below that is unchanged
+      for (let t = 0; t < 648; t++) bud[t] = !lod ? 1e9 : vis[t] ? Math.ceil(4 * tpx * tpx * Math.max(.05, Math.cos((Math.floor(t / 36) * 10 - 85) * rad)) / (CWb * CWb)) + 8 : 0;
       /* perf (3 Dec 2026, tested to 50,000 companies): one dot per 3 px screen cell (nearby companies merge, like clustering),
          dots batched into 4 alpha paths, and badge spacing checked in a 32 px grid instead of against every placed badge. */
       const CW = window.__coCW || 4, GW = Math.ceil(innerWidth / CW) + 2, cells = S._cells && S._cells.length >= GW * (Math.ceil(innerHeight / CW) + 2) ? S._cells.fill(0) : (S._cells = new Uint8Array(GW * (Math.ceil(innerHeight / CW) + 2)));
@@ -187,8 +203,9 @@
       const addP = p => { const k = gkey(p.x, p.y); (grid.get(k) || grid.set(k, []).get(k)).push(p); };
       for (const p of placed) addP(p);
       const rectMode = window.__coDot === 'rect', paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()], rb = [[], [], [], []];
-      for (const c of rest) {
-        let v = c._v; if (!v) { const ph = c.hq.hq_lat * rad, la = c.hq.hq_lon * rad, cp = Math.cos(ph); v = c._v = [cp * Math.cos(la), cp * Math.sin(la), Math.sin(ph)]; }
+      for (let ri = 0; ri < rest.length; ri++) {
+        const tb = bid[ri]; if (!vis[tb]) continue;
+        const c = rest[ri]; if (bud[tb] <= 0 && !(c.badge || c.logo || c.tracked)) continue; bud[tb]--; let v = c._v; if (!v) { const ph = c.hq.hq_lat * rad, la = c.hq.hq_lon * rad, cp = Math.cos(ph); v = c._v = [cp * Math.cos(la), cp * Math.sin(la), Math.sin(ph)]; }
         const dd = v[0] * cl + v[1] * sl, z = s0 * v[2] + c0 * dd; if (z <= 0) continue;
         const x = cx + R * (v[1] * cl - v[0] * sl), y = cy - R * (c0 * v[2] - s0 * dd);
         if (x < -20 || y < -20 || x > innerWidth + 20 || y > innerHeight + 20) continue;
