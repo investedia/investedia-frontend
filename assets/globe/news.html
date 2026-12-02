@@ -4344,8 +4344,11 @@ void main(){
   // about 1 MP per frame, only while the globe is not moving. The old texture stays on screen until the new one is complete: same final look.
   const upload = (i, img, tier) => {
     if (have[i] && window.createImageBitmap) { stream(i, img, tier); return; }
+    /* perf (2 Dec 2026): the first image is decoded off the main thread (createImageBitmap) instead of inside the GPU upload */
+    if (window.createImageBitmap && !img._bmp && !img._bmpTried) { img._bmpTried = 1; createImageBitmap(img).then(b => { img._bmp = b; }, () => {}).then(() => { if (have[i] < tier) upload(i, img, tier); }); return; }
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, i ? gl.LUMINANCE : gl.RGB, i ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, img);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, i ? gl.LUMINANCE : gl.RGB, i ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, img._bmp || img);
+    if (img._bmp) { img._bmp.close && img._bmp.close(); img._bmp = null; }
     gl.generateMipmap(gl.TEXTURE_2D); texParams(gl.REPEAT); done(i, img, tier);
   };
   const jobs = [];  // pending streamed uploads: { i, tier, img, t, levels: [{ w, h, bmp, y }], li }
@@ -4403,7 +4406,7 @@ void main(){
   const turl = (L, z, row, col) => `${WMTS}${L[0]}/default/${L[1]}/${L[2]}/${z}/${row}/${col}.${L[3]}`;
   const dtex = [gl.createTexture(), gl.createTexture(), gl.createTexture(), gl.createTexture()];
   const D = E.detail = { bb: null, deg: 999, fade: 0, want: 0, timer: 0, key: '', last: 0, set: null, z: 0 };
-  const setTex = (i, src) => { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  const setTex = (i, src, t = dtex[i]) => { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     const f = gl.RGBA; gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, src);
     /* owner 22 Nov 2026: detail canvases are power-of-two sized, so they get mipmaps: no shimmer when zooming back out.
        perf (1 Dec 2026): the mip chain is built by tick() once the camera rests (plain linear filtering until then), not in the swap frame. */
@@ -4453,12 +4456,22 @@ void main(){
         im.src = turl(L, z, r, c);
       }
     });
+    if (D.set && D.set.stage && !D.set.swapped) D.set.stage.tex.forEach(t => t && gl.deleteTexture(t));  // perf (2 Dec 2026): no orphaned textures
     D.set = set;
   };
   const tick = () => {  // called every frame: swap in the new view when most tiles are in, then keep updating it as the rest arrive
     const s = D.set; if (!s) return;
     if (!s.swapped && s.loaded > 0 && performance.now() - (D.moved || 0) > 80  /* owner 21 Nov 2026: show tiles as soon as they arrive; missing ones show the global image underneath (alpha) */) {
-      s.swapped = true; D.tSharp = performance.now(); const had = !!D.bb; s.layers.forEach((l, i) => { setTex(i, l.cv); l.dirty = false; l.rects.length = 0; l.mip = 1; l.mipT = 0; }); D.bb = s.bb; D.deg = s.bb[2] - s.bb[0]; D.z = s.zDay; if (!had) D.fade = 0;
+      /* perf (2 Dec 2026): the four detail layers (up to 4096 px each) were uploaded in one frame (a visible hitch at every zoom swap).
+         Now one layer per frame on phones, two on desktops, into fresh textures; the four are swapped in together once all are up,
+         so the view never shows a mix of old and new layers. The old textures are freed straight after. */
+      const st = s.stage || (s.stage = { k: 0, tex: [] }); let n = phone ? 1 : 2;
+      while (st.k < s.layers.length && n-- > 0) { const i = st.k, l = s.layers[i], t = gl.createTexture(); setTex(i, l.cv, t); st.tex[i] = t; l.dirty = false; l.rects.length = 0; l.mip = 1; l.mipT = 0; st.k++; }
+      if (st.k >= s.layers.length) {
+        s.swapped = true; D.tSharp = performance.now(); const had = !!D.bb;
+        st.tex.forEach((t, i) => { gl.deleteTexture(dtex[i]); dtex[i] = t; }); s.stage = null;
+        D.bb = s.bb; D.deg = s.bb[2] - s.bb[0]; D.z = s.zDay; if (!had) D.fade = 0;
+      }
     } else if (s.swapped) {  /* owner 22 Nov 2026: late tiles go up as small patches, a few per frame, even mid-zoom (was: whole canvases, only at rest) */
       /* perf (1 Dec 2026): the mipmaps of the whole 2048-4096 px layer were rebuilt every frame a patch arrived. Now: patches go up as soon
          as their bitmap is ready; the mip chain is rebuilt once the camera has rested 150 ms (or at most every 600 ms), so zooming back out
