@@ -4602,6 +4602,7 @@ void main(){
   };
   const HOT = new Float32Array(72);
   /* Quality decision for one frame (pure apart from E's own state; E.quality is also used by tests). Returns the satellite render density. */
+  E.setMode = m => { if (!['high', 'balanced', 'performance'].includes(m)) return; E.mode = m; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; try { localStorage.setItem('inv-globe-quality', m); } catch (e) {} };
   E.quality = (moving, iv, devPx) => {
     if (!E.mode) { let m = null; try { const q = new URLSearchParams(location.search).get('gq') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('gq') : null); if (q) localStorage.setItem('inv-globe-quality', q); m = localStorage.getItem('inv-globe-quality'); } catch (e) {}
       E.mode = ['high', 'balanced', 'performance'].includes(m) ? m : 'balanced'; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; }
@@ -4610,12 +4611,12 @@ void main(){
     if (moving && iv > 0 && iv < 250) E.giv.push(iv);
     if (!moving && E.wasMoving && E.giv.length >= 20) {                       // a gesture ended: decide the level for the next one
       const g = E.giv.slice().sort((x, y) => x - y), med = g[g.length >> 1];
-      if (E.mode === 'balanced') { if (med > 22) E.lvl = Math.min(3, E.lvl + 1); else if (med < 17.5) E.lvl = Math.max(0, E.lvl - 1); } }
+      if (E.mode === 'balanced') { if (med > 22) E.lvl = Math.min(2, E.lvl + 1); else if (med < 17.5) E.lvl = Math.max(0, E.lvl - 1); } }
     if (E.mode === 'performance' && moving && iv > 0 && iv < 250) { if (iv > 21) { E.q = Math.max(.55, E.q - .05); E.ok = 0; } else if (iv < 17.8 && ++E.ok > 40) { E.q = Math.min(1, E.q + .05); E.ok = 0; } }
     const perf = E.mode === 'performance', base = Math.min(fullApp ? 1 : 1.5, full * .75), pq = E.q >= .75 ? base + (full - base) * (E.q - .75) / .25 : base * E.q / .75;
-    const scale = E.mode === 'high' ? 1 : perf ? 0 : [1, 1, .9, .8][E.lvl];
+    const scale = E.mode === 'high' ? 1 : perf ? 0 : [1, .9, .8][E.lvl];  // owner 2 Dec: Balanced only trims resolution (floor 80 %), never city lights or detail
     const dpr = E.dpr = !moving ? full : perf ? Math.max(.5, Math.min(full, Math.round(pq * 4) / 4)) : Math.max(1, Math.ceil(full * scale * 8 - 1e-6) / 8);  // 1/8 steps, rounded up: never below the 80 % floor
-    E.extras = !moving || E.mode === 'high' || (E.mode === 'balanced' && E.lvl === 0);   // detail effect + city glow while moving
+    E.extras = !moving || E.mode !== 'performance';   // detail effect + city glow while moving
     return dpr;
   };
   // perf (1 Dec 2026): one array reused every frame
@@ -4632,7 +4633,6 @@ void main(){
     // back to full after a reduced gesture: keep the last reduced frame and fade it out (no visible sharpening)
     if (!moving && E.wasMoving && E.prevDpr && E.prevDpr < dpr - .01 && cv.width > 0) { const sc = E.snapCv || (E.snapCv = document.createElement('canvas')); if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
       const g2 = sc.getContext('2d'); g2.clearRect(0, 0, sc.width, sc.height); g2.drawImage(cv, 0, 0); E.snapT = t0; E.snapCam = E.detail.cam; }
-    if (!moving && E.wasMoving && !E.extrasPrev) E.glowT = t0;                  // city glow fades back in instead of popping
     E.wasMoving = moving; E.prevDpr = dpr; E.extrasPrev = E.extras;
     const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     if (E.detail.swapNow) { const sw = E.detail.swapNow; E.detail.swapNow = null;
@@ -4649,7 +4649,8 @@ void main(){
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     try { ctx.drawImage(cv, 0, 0, W, H);
       if (E.snapT) { const k = (performance.now() - E.snapT) / 260; if (k < 1 && E.detail.cam === E.snapCam) { ctx.save(); ctx.globalAlpha = 1 - k * k * (3 - 2 * k); ctx.drawImage(E.snapCv, 0, 0, W, H); ctx.restore(); } else E.snapT = 0; }
-    } catch (e) { return false; } if (E.extras) { E.gk = E.glowT ? Math.min(1, (performance.now() - E.glowT) / 250) : 1; if (E.gk >= 1) E.glowT = 0; cityGlow(ctx, cx, cy, R, lon0, lat0, sp); } labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
+    } catch (e) { return false; } { const nw = performance.now(), st = Math.min(1, (nw - (E.gkT || nw)) / 220); E.gkT = nw; E.gk = E.gk ?? 1; E.gk += Math.max(-st, Math.min(st, (E.extras ? 1 : 0) - E.gk));  // city glow never pops: it fades out and back in (Performance mode only)
+      if (E.gk > .01) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); } labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
   };
 })();
 

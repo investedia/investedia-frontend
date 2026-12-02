@@ -2662,8 +2662,7 @@ function renderAct(){
 }
 addEventListener('resize',()=>renderAct());
 
-/* PROJECTS_MODE */
-// Reading list + news filter presets (this browser only; not synced to an account)
+/* PROJECTS_MODE */// Reading list + news filter presets (this browser only; not synced to an account)
 const RL=new Set((()=>{try{return JSON.parse(localStorage.getItem('inv-reading')||'[]')}catch{return[]}})());
 const rlSave=()=>{try{localStorage.setItem('inv-reading',JSON.stringify([...RL].slice(-200)))}catch{}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const id=b.dataset.rl;RL.has(id)?RL.delete(id):RL.add(id);rlSave();render();toast(RL.has(id)?'Saved to reading list':'Removed from reading list');});
@@ -3421,8 +3420,7 @@ newsReady = window.InvNewsSource.load(NEWS_URL).finally(() => window.__globeWake
 setInterval(() => { if (view.k === 'top' && (panelTab === 'markets' || panelTab === 'upcoming') && F.lens === 'all') render(); }, 60000);
 /* MARKET_MODE *//* PANELS */
 /* BRIEFING *//* DASHBOARD */
-/* EARTHGL */
-requestAnimationFrame(frame);
+/* EARTHGL */requestAnimationFrame(frame);
 </script>
 <script id="pj-search-js">/* owner 17 Nov 2026: phone full-screen project search (countries, projects with pictures, companies) */
 (()=>{if(document.documentElement.classList.contains('embed'))return;const ic='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
