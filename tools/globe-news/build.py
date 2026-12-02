@@ -4,6 +4,7 @@ Land dots come from tools/globe/dots.json; country shapes from countries-110m.js
 news-demo.json is DEMO content: the page loads it from assets/globe/news-demo.json, so a live pipeline only has to write that file."""
 import argparse, json, os, shutil
 parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--check', action='store_true', help='Assemble the page and compare it with assets/globe/news.html; write nothing; exit 1 if they differ')
 parser.add_argument('--markets-preview', action='store_true', help='Explicitly refresh the isolated M1 preview and its data')
 args = parser.parse_args()
 G = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.dirname(os.path.dirname(G))
@@ -64,7 +65,7 @@ def encode(file, Q, tol):
     return C
 C = encode('countries-110m.json', 10, 0)
 C50 = encode('countries-50m.json', 50, .03)
-open(os.path.join(SITE, 'assets/globe/countries-50m.json'), 'w').write(json.dumps(C50, separators=(',', ':')))
+args.check or open(os.path.join(SITE, 'assets/globe/countries-50m.json'), 'w').write(json.dumps(C50, separators=(',', ':')))
 
 page = open(os.path.join(G, 'page.html'), encoding='utf-8').read()
 history_dir = os.path.join(SITE, 'assets/globe/connections-history')
@@ -87,7 +88,7 @@ logos = {f.rsplit('.', 1)[0]: '../logos/co/' + f for f in sorted(os.listdir(os.p
 logos.update({f.rsplit('.', 1)[0]: '../logos/' + f for f in sorted(os.listdir(LG)) if '.' in f})
 page = page.replace('__LOGOS__', json.dumps(logos, separators=(',', ':')))
 # Share the same local fallback paths with the homepage entity chips.
-open(os.path.join(SITE, 'assets/globe/logos.json'), 'w').write(json.dumps(logos, separators=(',', ':')))
+args.check or open(os.path.join(SITE, 'assets/globe/logos.json'), 'w').write(json.dumps(logos, separators=(',', ':')))
 # country name (as in the map data) -> ISO 3166 two-letter code, for flags and the World Bank economy data
 import re, unicodedata
 key = lambda t: re.sub(r'[^a-z]', '', unicodedata.normalize('NFD', t).encode('ascii', 'ignore').decode().lower())
@@ -117,13 +118,25 @@ for code in ('AU', 'NZ', 'FJ', 'PG', 'NC', 'SB', 'VU', 'WS', 'TO', 'PF'): countr
 for code in ('EG', 'LY', 'TN', 'DZ', 'MA'): country_regions[code] = 'af'
 for code in ('KZ', 'UZ', 'TM', 'KG', 'TJ', 'AF', 'PK'): country_regions[code] = 'asia'
 page = page.replace('__COUNTRY_REGIONS__', json.dumps(country_regions, separators=(',', ':')))
-open(os.path.join(G, 'iso.json'), 'w').write(json.dumps(ISO, ensure_ascii=False, indent=0))  # also used by update_globe_news.py
-open(os.path.join(SITE, 'assets/globe/iso.json'), 'w').write(json.dumps(ISO, ensure_ascii=False, separators=(',', ':')))  # flags on other pages
+args.check or open(os.path.join(G, 'iso.json'), 'w').write(json.dumps(ISO, ensure_ascii=False, indent=0))  # also used by update_globe_news.py
+args.check or open(os.path.join(SITE, 'assets/globe/iso.json'), 'w').write(json.dumps(ISO, ensure_ascii=False, separators=(',', ':')))  # flags on other pages
 # rectangular vector flags (flag-icons, MIT) for the countries on the map
 FL = os.path.join(G, 'flags'); os.makedirs(os.path.join(SITE, 'assets/globe/flags'), exist_ok=True)
-for f in os.listdir(FL):  # all flags (also used by the homepage: market hours, events)
+for f in ([] if args.check else os.listdir(FL)):  # all flags (also used by the homepage: market hours, events)
     if f.endswith('.svg'): shutil.copy(os.path.join(FL, f), os.path.join(SITE, 'assets/globe/flags', f))
 out = os.path.join(SITE, 'assets/globe/news.html')
+if args.check:
+    # 2 Dec 2026: the live page and its sources had drifted apart (edits made only in news.html), so a rebuild silently
+    # reverted approved work. CI runs this check. The two day lists come from data folders the news robot updates.
+    import re as _re, sys as _sys
+    norm = lambda t: _re.sub(r'(Promise\.resolve\(\{days:|CONNECTION_DAYS = new Set\()\[[^\]]*\]', r'\1[]', t)
+    live = open(out, encoding='utf-8').read()
+    if norm(live) != norm(page):
+        import difflib
+        d = list(difflib.unified_diff(norm(live).splitlines(), norm(page).splitlines(), 'assets/globe/news.html (committed)', 'tools/globe-news (built)', n=1, lineterm=''))
+        print('\n'.join(d[:60])); print(f'Globe sources and assets/globe/news.html differ ({len(d)} diff lines). Edit tools/globe-news/*, then run python3 tools/globe-news/build.py.')
+        _sys.exit(1)
+    print('Globe sources reproduce assets/globe/news.html.'); _sys.exit(0)
 open(out, 'w', encoding='utf-8').write(page)
 if args.markets_preview:
     from build_markets_preview import build as build_markets_preview
