@@ -5,11 +5,18 @@ import json, pathlib, re, html
 from tools import legal_check
 
 ROOT = pathlib.Path(__file__).parent
+def _splash():
+    """Owner 2 Dec 2026: logo loading screen, inlined so it is on the first frame (assets/loading/splash.css + splash.js)."""
+    d = ROOT / "assets" / "loading"
+    return "<style>" + (d / "splash.css").read_text(encoding="utf-8").strip() + "</style><script>" + (d / "splash.js").read_text(encoding="utf-8").strip() + "</script>"
+
+SPLASH = _splash()
+
 HEAD = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}}catch(e){{}}</script><style>html{{background:#0a0a0b}}html[data-theme=light]{{background:#fff}}</style>
+<script>try{{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}}catch(e){{}}</script><style>html{{background:#0a0a0b}}html[data-theme=light]{{background:#fff}}</style>{splash}
 <script src="assets/fetch-share.js?v={ver}"></script>
 <link rel="stylesheet" href="assets/consent.css?v={ver}">
 <script src="assets/consent.js?v={ver}"></script>
@@ -133,7 +140,7 @@ def build(release=False, publish=False):
             date = legal_check.html.escape(str(values['last_review_date']), quote=True)
             body = re.sub(r'<time datetime="2026-10-22">22 October 2026</time>', '<time datetime="'+date+'">'+date+'</time>', body)
         extra = "".join(f'<script src="{s}?v={ver}"></script>\n' for s in meta.get("scripts", []))
-        html = HEAD.format(title=meta["title"], desc=meta["desc"], key=meta["key"], extra=extra, ver=ver, page=("" if p.name == "index.html" else p.name[:-5])) + body.rstrip() + "\n" + TAIL
+        html = HEAD.format(splash=SPLASH, title=meta["title"], desc=meta["desc"], key=meta["key"], extra=extra, ver=ver, page=("" if p.name == "index.html" else p.name[:-5])) + body.rstrip() + "\n" + TAIL
         if meta.get("noindex"):  # owner 29 Nov 2026: demo / frozen pages stay reachable but are not indexed
             html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
         if meta.get("redirect"):

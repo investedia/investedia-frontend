@@ -92,46 +92,9 @@
   }
 
 
-  // ---- Concept B: orange progress arc on the globe's edge (owner pick 2 Dec 2026) --------------------------
-  // Draws along the visible limb of the start picture (#hnPoster) and advances only on real milestones:
-  // start picture decoded, fonts ready, globe document parsed, globe first frame. Leaves with the picture.
-  // Circle geometry of each start picture in its own pixels: [centre x, centre y, radius, image w, image h].
-  const GLOBE_PICS = { pc: [1353, 546, 898, 1920, 1093], phone: [390, 395, 370, 780, 780] };
-  function globeRing(poster, frame) {
-    if (!poster || !frame || reduced()) return;
-    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), track = document.createElementNS(NS, 'path'), arc = document.createElementNS(NS, 'path');
-    svg.setAttribute('class', 'ld-ring'); svg.setAttribute('aria-hidden', 'true'); track.setAttribute('class', 'ld-ring-track'); arc.setAttribute('class', 'ld-ring-arc');
-    svg.append(track, arc);
-    let len = 0, f = 0;
-    const place = () => {
-      const w = poster.offsetWidth, h = poster.offsetHeight; if (!w || !h) return;
-      const ph = innerWidth <= 900, [cx, cy, r, iw, ih] = ph ? GLOBE_PICS.phone : GLOBE_PICS.pc;
-      // same mapping as the poster's CSS: phone 100% 100%, PC cover at 70% 50%
-      let sx, sy, ox, oy; if (ph) { sx = w / iw; sy = h / ih; ox = oy = 0; } else { sx = sy = Math.max(w / iw, h / ih); ox = (w - iw * sx) * .7; oy = (h - ih * sy) * .5; }
-      const X = a => ox + (cx + r * Math.cos(a)) * sx, Y = a => oy + (cy + r * Math.sin(a)) * sy, inside = a => X(a) >= 1 && X(a) <= w - 1 && Y(a) >= 1 && Y(a) <= h - 1;
-      // longest visible run of the circle, walked from its top end round the left side
-      const N = 720, vis = []; for (let i = 0; i < N; i++) vis.push(inside(-Math.PI / 2 - i / N * 2 * Math.PI));
-      let best = [0, 0], cur = null; for (let i = 0; i < 2 * N; i++) { const v = vis[i % N]; if (v) { if (cur === null) cur = i; if (i - cur + 1 > best[1] - best[0] && i - cur < N) best = [cur, i + 1]; } else cur = null; }
-      const pts = []; for (let i = best[0]; i < best[1]; i++) { const a = -Math.PI / 2 - i / N * 2 * Math.PI; pts.push(X(a).toFixed(1) + ' ' + Y(a).toFixed(1)); }
-      const d = 'M' + pts.join('L'); track.setAttribute('d', d); arc.setAttribute('d', d);
-      Object.assign(svg.style, { left: poster.offsetLeft + 'px', top: poster.offsetTop + 'px', width: w + 'px', height: h + 'px' }); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      len = arc.getTotalLength(); arc.style.strokeDasharray = len + ' ' + (len + 1); arc.style.strokeDashoffset = (len * (1 - f)).toFixed(1);
-    };
-    const steps = 4; let n = 0; const step = () => { n = Math.min(steps, n + 1); f = n / steps; if (len) arc.style.strokeDashoffset = (len * (1 - f)).toFixed(1); };
-    const pic = getComputedStyle(poster).backgroundImage.match(/url\("?(.+?)"?\)/);
-    if (pic) { const im = new Image(); im.src = pic[1]; (im.decode ? im.decode() : Promise.resolve()).then(step, step); } else step();
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(step);
-    const parsed = setInterval(() => { try { const d = frame.contentDocument; if (d && d.URL !== 'about:blank' && d.readyState !== 'loading') { clearInterval(parsed); step(); } } catch (e) { clearInterval(parsed); step(); } }, 80);
-    let out = false; const leave = () => { if (out) return; out = true; clearInterval(parsed); f = 1; if (len) arc.style.strokeDashoffset = 0; svg.classList.add('ld-out'); setTimeout(() => svg.remove(), 700); };
-    addEventListener('message', e => { if (e.source === frame.contentWindow && e.data?.inv === 'globe-drawn') step(); });
-    new MutationObserver(() => { if (poster.classList.contains('gone') || !poster.isConnected) leave(); }).observe(poster, { attributes: true, attributeFilter: ['class'] });
-    // only show when the globe is genuinely slow; a fast globe never gets a ring
-    setTimeout(() => { if (out || poster.classList.contains('gone') || !poster.isConnected) return; poster.after(svg); place(); requestAnimationFrame(() => svg.classList.add('ld-on')); addEventListener('resize', place); }, SHOW_AFTER);
-  }
-
   // ---- N1 navigation: top line while the next page is requested (owner pick 2 Dec 2026) -----------------------
   // A multi-page site cannot know the next page's byte progress, so the line travels (no fake percentage) and
-  // appears only if the next page takes longer than SHOW_AFTER. The page swap itself is a native view transition (CSS).
+  // appears only if the next page takes longer than SHOW_AFTER. (Owner 2 Dec 2026: no page-swap animation; it felt slow.)
   function navLinks() {
     let t = 0;
     const bar = () => { if (!top) { top = document.createElement('div'); top.className = 'ld-top'; top.innerHTML = '<i></i>'; document.body.appendChild(top); } return top; };
@@ -148,9 +111,8 @@
 
   function auto() {
     navLinks();
-    globeRing(document.getElementById('hnPoster'), document.getElementById('hnGlobe'));
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else auto();
 
-  window.InvLoad = { task, splash, slot, inline, nav, globeRing, when, SHOW_AFTER, MIN_VISIBLE };
+  window.InvLoad = { task, splash, slot, inline, nav, when, SHOW_AFTER, MIN_VISIBLE };
 })();
