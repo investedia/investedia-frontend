@@ -206,3 +206,4 @@ function mkUnusual(){
  if(!rows.length)return `<p class="mkd-e">${MARKET.ready?'Not enough articles yet.':'Loading…'}</p>`;
  return rows.map(x=>`<button type="button" class="mkd-unu" data-unu="${esc(x.c)}"><span><b>${esc(x.c)}</b><small>${x.n} articles · usual ${x.usual<1?x.usual.toFixed(1):Math.round(x.usual)}</small></span><em class="${x.r>=2?'hot':''}">${x.r>=10?Math.round(x.r):x.r.toFixed(1)}×</em></button>`).join('');
 }
+
