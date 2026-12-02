@@ -3054,7 +3054,28 @@ document.addEventListener('visibilitychange', globeWake);
 try { new IntersectionObserver(es => { onScreen = es.some(e => e.isIntersecting); if (onScreen) globeWake(); }).observe(cv); } catch (e) {}
 const globeBusy = () => !!(fly || spin || modeSpin || drag || pinch || Math.abs(Zt - Z) > .0001 || (window.EarthGL && EarthGL.ready && EarthGL.jobs && EarthGL.jobs.length));  // only while the satellite layer is drawing (a lost GPU context must not keep the globe awake)  // perf (1 Dec 2026): stay awake until streamed textures are in
 let motionUntil = 0;
+// Satellite Earth draw, guarded (2 Dec 2026): a missing or throwing renderer falls back to the 2D globe instead of stopping the frame loop.
+function earthDraw(ctx, W, H, cx, cy, R, lon0, lat0, moving) {
+  const E = window.EarthGL;
+  if (!E || E.failed || typeof E.draw !== 'function') return false;
+  try { return E.draw(ctx, W, H, cx, cy, R, lon0, lat0, sunPoint(Date.now()), moving); }
+  catch (err) { E.failed = 'draw'; E.ready = false; console.error('Satellite globe failed; using the 2D globe', err); return false; }
+}
+// Tell the page around the globe (homepage loading picture, app) that a real frame has been drawn and input works.
+// Satellite globe when it is ready; the 2D globe if the satellite renderer failed or is still not ready after 8 s.
+const globeT0 = performance.now(); let globeDrawnSent = false;
+function noteGlobeDrawn(satellite) {
+  if (globeDrawnSent) return;
+  const E = window.EarthGL || {}, waited = performance.now() - globeT0;
+  if (!satellite && !E.failed && waited < 8000) return;
+  globeDrawnSent = true; window.__globeDrawn = { renderer: satellite ? 'satellite' : '2d', ms: Math.round(waited), failed: E.failed || null };
+  try { if (parent !== window) parent.postMessage({ inv: 'globe-drawn', renderer: window.__globeDrawn.renderer, failed: window.__globeDrawn.failed }, location.origin); } catch {}
+}
 function frame(t) {
+  try { frameBody(t); }
+  catch (err) { console.error('Globe frame failed', err); requestAnimationFrame(frame); }  // keep the globe alive; the next frame retries
+}
+function frameBody(t) {
   if (!globeBusy() && (document.hidden || !onScreen || t - lastInput > IDLE_MS)) { asleep = true; requestAnimationFrame(frame); return; }
   // Hold one movement quality level through easing/inertia, then restore full detail once.
   /* adaptive quality (2 Dec 2026): full detail returns 90 ms after motion (was 180) and during the last slow part of a glide */
@@ -3092,7 +3113,7 @@ function frame(t) {
         ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(${GB.rimRGB},${GB.rim})`; ctx.lineWidth = GB.rimW; ctx.shadowColor = `rgba(${GB.glow})`; ctx.shadowBlur = GB.blur; ctx.stroke(); ctx.shadowBlur = 0;
       } finally { ctx = real; } }
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(globeLayer, ox, oy); ctx.restore(); }
-  ctx.shadowBlur = 0; const EGL = window.EarthGL && EarthGL.draw(ctx, W, H, cx, cy, R, lon0, lat0, sunPoint(Date.now()), moving);  // NASA satellite Earth (owner 20 Nov 2026); false = previous 2D globe
+  ctx.shadowBlur = 0; const EGL = earthDraw(ctx, W, H, cx, cy, R, lon0, lat0, moving); noteGlobeDrawn(!!EGL);  // NASA satellite Earth (owner 20 Nov 2026); false = previous 2D globe
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
   // faint latitude / longitude lines
   if (GB.grid > 0 && Z < 2.6) { ctx.beginPath(); for (let lo = -180; lo < 180; lo += 30) { let pen = false; for (let la = -80; la <= 80; la += 4) { const [x, y, z] = proj(la * rad, lo * rad); if (z <= 0) { pen = false; continue; } pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; } }
