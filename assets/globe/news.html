@@ -1970,14 +1970,14 @@ let pinned = null, hoverC = null, hoverCountry = null, sel = null, selCountry = 
 const COUNT_ZOOM = 99;  // owner 2026-11-07: old small number badges on every dot instead of zoom labels
 function zoomCounts() {
   const ph = phone(), max = ph ? 3 : 8, right = ph ? innerWidth - 76 : globeBox.right - 8, boxes = [];
-  const big = drawn.filter(d => d.z > .3 && d.list.length >= 25);  // bright lights a label must not cover
-  const vis = drawn.filter(d => d.z > .3 && d.list.length >= 10).sort((a, b) => b.list.length - a.list.length);
+  const big = drawn.filter(d => d.z > .3 && d.n >= 25);  // bright lights a label must not cover
+  const vis = drawn.filter(d => d.z > .3 && d.n >= 10).sort((a, b) => b.n - a.n);
   ctx.save(); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
   for (const d of vis) {
     if (boxes.length >= max) break;
     const cc = {}; for (const s of d.list) cc[s.category] = (cc[s.category] || 0) + 1;
     const sub = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${CAT[k] || k} ${v}`).join('  ·  ');
-    const num = d.list.length.toLocaleString('en-US'), f1 = `500 ${ph ? 12 : 13}px "Inter",Inter,sans-serif`, f2 = `500 ${ph ? 9.5 : 10.5}px Inter,system-ui,sans-serif`;
+    const num = d.n.toLocaleString('en-US'), f1 = `500 ${ph ? 12 : 13}px "Inter",Inter,sans-serif`, f2 = `500 ${ph ? 9.5 : 10.5}px Inter,system-ui,sans-serif`;
     ctx.font = f1; const w1 = ctx.measureText(num).width; ctx.font = f2; const w = Math.max(w1, ctx.measureText(sub).width) + 30, h = ph ? 34 : 38;
     let b = null, sd = 1;
     for (const k of [1, -1]) { const x = k > 0 ? d.x + 4 : d.x - 4 - w, c = { x, y: d.y - 20 - h + 8, w, h };  // measured box, both sides tried
@@ -2006,9 +2006,9 @@ function glowSprite(hot) {  // built once: a 128 px radial glow (hot = warm-whit
 function heatGlow() {
   // city lights (owner choice 2026-11-07): one light per real news place; busier places are larger and brighter,
   // the 12 busiest have a white-hot core. Pre-rendered sprites, capped for frame time. No text.
-  const L = drawn.filter(d => d.z > .05).sort((a, b) => b.list.length - a.list.length).slice(0, phone() ? 22 : 70);
+  const L = drawn.filter(d => d.z > .05).sort((a, b) => b.n - a.n).slice(0, phone() ? 22 : 70);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  L.forEach((d, i) => { const n = d.list.length, r = (phone() ? 7 : 9) + Math.min(phone() ? 26 : 34, Math.sqrt(n) * 1.6), a = Math.min(1, .35 + n / 300) * Math.min(1, .25 + d.z);
+  L.forEach((d, i) => { const n = d.n, r = (phone() ? 7 : 9) + Math.min(phone() ? 26 : 34, Math.sqrt(n) * 1.6), a = Math.min(1, .35 + n / 300) * Math.min(1, .25 + d.z);
     ctx.globalAlpha = a * .25; ctx.drawImage(glowSprite(i < 12), d.x - r, d.y - r, r * 2, r * 2); });
   ctx.globalAlpha = 1; ctx.restore();
 }
@@ -2042,7 +2042,8 @@ function buildSites() {  // ~0.5 degree cells; the site's position is its first 
   const m = new Map(), on = new Set(shown);
   for (const s of stories) if (!on.has(s)) s.on = false;
   for (const s of shown) { const k = Math.round(s.location.lat * 2) + ',' + Math.round(s.location.lon * 2); let g = m.get(k); if (!g) m.set(k, g = { phi: s.phi, lam: s.lam, m: [] }); g.m.push(s); }
-  SITEKEY = m; SITES = [...m.values()]; SITES.forEach((g, i) => { g.m.sort(sortTop); g.index = i; }); sitesFor = shown; clusterLists.clear();
+  SITEKEY = m; SITES = [...m.values()]; SITES.forEach((g, i) => { g.m.sort(sortTop); g.index = i; const cp = Math.cos(g.phi); g.ux = cp * Math.cos(g.lam); g.uy = cp * Math.sin(g.lam); g.uz = Math.sin(g.phi); });
+  SITES.sort((a, b) => sortTop(a.m[0], b.m[0]));  /* perf (1 Dec 2026): sorted once per filter change, not every frame */ sitesFor = shown; clusterLists.clear();
 }
 // pointer: drag to rotate, pinch / wheel / double-click / buttons to zoom, tap to select
 /* gestures (1 Dec 2026): grab-to-rotate. grabPoint() remembers the place under the pointer; grabTo() turns the globe so it sits under
@@ -2175,13 +2176,13 @@ function hoverAt(x, y) {
 }
 function showHover(d) {
   const hv = $('hover');
-  if (d.list.length === 1) {
-    const s = d.list[0];
+  if (d.n === 1) {
+    const s = d.top;
     hv.className = 'hover glass on vC';  /* owner 30 Nov 2026: option C, article card */
     hv.innerHTML = `${art(s, false)}<div class="bd"><div class="eyebrow">${s.flag ? `<span class="tag">${FLAG[s.flag]}</span>` : ''}${esc(CAT[s.category])}</div><h3>${esc(s.headline)}</h3></div><div class="ft"><span>${esc(s.location.place)} · ${ago(s.t)}${s.demo ? '<span class="dtag">DEMO</span>' : ''}</span><b>Open article →</b></div>`;
   } else {
     hv.className = 'hover glass solo on';
-    hv.innerHTML = `<div><div class="eyebrow">${d.list.length} articles · ${esc(d.list[0].location.place)}</div>${d.list.slice(0, 3).map(s => `<h3 style="font-size:13px;margin:8px 0 0">${esc(s.headline)}</h3>`).join('')}<div class="meta" style="margin-top:8px">Click to ${d.same ? 'see all' : 'zoom in'}${d.list[0].demo ? '<span class="dtag">DEMO</span>' : ''}</div></div>`;
+    hv.innerHTML = `<div><div class="eyebrow">${d.n} articles · ${esc(d.top.location.place)}</div>${d.list.slice(0, 3).map(s => `<h3 style="font-size:13px;margin:8px 0 0">${esc(s.headline)}</h3>`).join('')}<div class="meta" style="margin-top:8px">Click to ${d.same ? 'see all' : 'zoom in'}${d.top.demo ? '<span class="dtag">DEMO</span>' : ''}</div></div>`;
   }
 }
 function placeHover(x, y) { const hv = $('hover'), w = hv.offsetWidth, h = hv.offsetHeight; let l = x + 16, t = y - h / 2; if (l + w > innerWidth - 12) l = x - w - 16; t = Math.max(12, Math.min(innerHeight - h - 12, t)); hv.style.left = l + 'px'; hv.style.top = t + 'px'; }
@@ -2204,7 +2205,7 @@ function tap(x, y, touch) {
   tapEdge=null;
 
   const d = pick(x, y, touch ? 26 : 16);
-  if (d) { hideHover(); if (d.list.length === 1) return openStory(d.list[0]); if (EMBED) return openPlace(d.list); if (d.same || Z >= ZMAX - .2) return openPlace(d.list); return flyTo(d.lo, d.la, Math.min(ZMAX, Z * 2.2)); }
+  if (d) { hideHover(); if (d.n === 1) return openStory(d.top); if (EMBED) return openPlace(d.list); if (d.same || Z >= ZMAX - .2) return openPlace(d.list); return flyTo(d.lo, d.la, Math.min(ZMAX, Z * 2.2)); }
   const g = inv(x, y), c = g && countryAt(g[0], g[1]);
   // PC: clicking empty space keeps the dashboard; it only closes an open detail view (back to the overview). Phone keeps closing the sheet.
   if (!c && !EMBED) { if (phone()) { dismissPanel(); return; } hideHover(); if (view.k !== 'top') { hist = []; sel = null; selCountry = null; view = { k: 'top' }; panel.hidden = false; render(); } return; }
@@ -2221,7 +2222,7 @@ function tap(x, y, touch) {
   hv.addEventListener('pointerup', end); hv.addEventListener('pointercancel', end);
   hv.addEventListener('click', e => { if (hv._swiped && performance.now() - hv._swiped < 350) { e.stopImmediatePropagation(); } }, true); }
 $('hover').addEventListener('click', e => { if (pinned && pinned.article) { const a = pinned.article; if (e.target.closest('.hv-open')) { tapEdge = null; hideHover(); openStory(a); } return; }
-  if (pinned) { const d = pinned; hideHover(); return d.list.length === 1 ? openStory(d.list[0]) : openPlace(d.list); }
+  if (pinned) { const d = pinned; hideHover(); return d.n === 1 ? openStory(d.top) : openPlace(d.list); }
    const n = $('hover').dataset.country; if (n && byName[n] && $('hover').classList.contains('brief')) { $('hover').classList.remove('on'); delete $('hover').dataset.country; openCountry(byName[n]); } });
 
 // Dismiss transient connection/country popovers without changing the selection.
@@ -3315,7 +3316,7 @@ function frame(t) {
   if (!EGL) { ctx.beginPath(); for (const c of map) for (const rr of c.rr) ringPath(rr, true); ctx.fillStyle = `rgba(255,255,255,${la})`; ctx.fill('evenodd');
   drawDayNight(map); }  // real-time sunlight and night with night lights, above the land so night land is darker, the same in News, Markets and Projects (owner 20 Nov 2026)
   if (!EMBED && MKTON) { const n = nightPath(); ctx.save(); ctx.strokeStyle = 'rgba(255,160,100,.22)'; ctx.lineWidth = 1; ctx.stroke(n.path); ctx.restore(); }  // Market hours layer: the day/night line (the shade itself is drawn by drawDayNight)
-  const impactFocus = sel || arcHover?.article || (hoverC && drawn.find(d => d.key === hoverC)?.list.length === 1 ? drawn.find(d => d.key === hoverC).list[0] : null);
+  const impactFocus = sel || arcHover?.article || (hoverC && drawn.find(d => d.key === hoverC)?.n === 1 ? drawn.find(d => d.key === hoverC).list[0] : null);
   // countries with news in the current filters get a soft orange tint
   for (const c of map) { const n = activity[c.name]; if (n) EGL ? countryShape(c, `rgba(255,122,26,${(.012 + .006 * Math.min(4, n)).toFixed(3)})`, `rgba(255,122,26,${(.1 + .035 * Math.min(4, n)).toFixed(3)})`, .7) : countryShape(c, `rgba(255,122,26,${(.035 + .025 * Math.min(4, n)).toFixed(3)})`)  /* owner 20 Nov 2026: orange zones back (news countries) */; }
   ctx.beginPath(); for (const c of map) for (const rr of c.rr) ringPath(rr, false); ctx.strokeStyle = `rgba(255,255,255,${Math.min(.2, .07 + (Z - 1) * .04) + GB.line})`; ctx.lineWidth = .7; ctx.stroke();
@@ -3350,14 +3351,21 @@ function frame(t) {
   // the number of articles (the homepage holds 48 hours). Each site keeps all its articles: older or smaller events stay in the
   // cluster count and its list, and every region's places are drawn whatever the volume elsewhere.
   if (sitesFor !== shown) buildSites();
-  const vis = [];
+  /* perf (1 Dec 2026), for 100K+ articles: places come pre-sorted (buildSites); the far side is skipped with one dot product before any
+     projection; projection uses precomputed unit vectors (no trig per place); clustering uses a 22 px grid instead of scanning every
+     cluster for every place (was quadratic). Same result: same clusters, same order, same representative place. */
+  const vis = [], cl = [], CELL = 22, grid = new Map(), clL = Math.cos(lon0 * rad), slL = Math.sin(lon0 * rad), c0L = Math.cos(lat0 * rad), s0L = Math.sin(lat0 * rad);
   for (const g of SITES) {
     const h = g.m[0]; if (!h.on) { h.on = true; h.vt = t; }
-    const [x, y, z] = proj(g.phi, g.lam); if (z <= .04 || (!EMBED && (x < globeBox.left || x > globeBox.right || y < globeBox.top || y > globeBox.bottom))) continue; vis.push({ g, s: h, x, y, z });
+    if (g.ux === undefined) { const cp = Math.cos(g.phi); g.ux = cp * Math.cos(g.lam); g.uy = cp * Math.sin(g.lam); g.uz = Math.sin(g.phi); }
+    const d = g.ux * clL + g.uy * slL, z = s0L * g.uz + c0L * d; if (z <= .04) continue;
+    const x = cx + R * (g.uy * clL - g.ux * slL), y = cy - R * (c0L * g.uz - s0L * d);
+    if (x < -160 || y < -160 || x > W + 160 || y > H + 160 || (!EMBED && (x < globeBox.left || x > globeBox.right || y < globeBox.top || y > globeBox.bottom))) continue;
+    const v = { g, s: h, x, y, z }; vis.push(v);
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL); let hit = null;
+    for (let i = -1; i <= 1 && !hit; i++) for (let j = -1; j <= 1 && !hit; j++) { const b = grid.get((gx + i) * 65536 + gy + j); if (b) for (const c of b) if ((c.x - x) ** 2 + (c.y - y) ** 2 < CELL * CELL && (!hit || c.n < hit.n)) hit = c; }
+    if (hit) hit.m.push(v); else { const c = { x, y, z, m: [v], n: cl.length }; cl.push(c); const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push(c); }
   }
-  vis.sort((a, b) => sortTop(a.s, b.s));
-  const cl = [];
-  for (const v of vis) { const c = cl.find(c => (c.x - v.x) ** 2 + (c.y - v.y) ** 2 < 22 * 22); if (c) c.m.push(v); else cl.push({ x: v.x, y: v.y, z: v.z, m: [v] }); }
   for (const g of SITES) g.rep = null;
   for (const c of cl) { const rep = c.m[0].g; for (const v of c.m) v.g.rep = rep; }  // where each place's dot is drawn (used by line ends)
   // Geometry changes each frame; article membership changes only when places regroup.
@@ -3366,20 +3374,24 @@ function frame(t) {
   const nextClusters = new Map();
   window.__markPts = [];  // EarthGL city names skip places that already carry an orange news label (filled below; used next frame)
   drawn = cl.map(c => {
-    const membership = c.m.map(v => v.g.index).join(); let data = clusterLists.get(membership);
+    /* perf (1 Dec 2026): numeric membership key (was a string of every member's index, rebuilt every frame) and a lazy article list:
+       the count and the top article are known at once; the full sorted list is only built when something reads it (hover, tap, big labels). */
+    let hsh = 2166136261, n = 0; for (const v of c.m) { hsh = Math.imul(hsh ^ v.g.index, 16777619); n += v.g.m.length; }
+    const membership = c.m.length + ':' + (hsh >>> 0) + ':' + c.m[0].g.index; let data = clusterLists.get(membership);
     if (!data) {
-      const list = c.m.length === 1 ? c.m[0].g.m : c.m.flatMap(v => v.g.m).sort(sortTop), h = list[0];
-      data = { key: list.map(s => s.id).join(), list, lo: h.location.lon, la: h.location.lat, same: list.every(s => Math.abs(s.location.lat - h.location.lat) < 1 && Math.abs(s.location.lon - h.location.lon) < 1) };
+      const ms = c.m.map(v => v.g), h = ms[0].m[0]; let L = ms.length === 1 ? ms[0].m : null;
+      data = { n, top: h, key: membership, lo: h.location.lon, la: h.location.lat, get list() { return L || (L = ms.flatMap(g => g.m).sort(sortTop)); },
+        get same() { return this._same ?? (this._same = this.list.every(s => Math.abs(s.location.lat - h.location.lat) < 1 && Math.abs(s.location.lon - h.location.lon) < 1)); } };
     }
-    nextClusters.set(membership, data); return { ...data, x: c.x, y: c.y, z: c.z };
+    nextClusters.set(membership, data); return Object.create(data, { x: { value: c.x, writable: true, enumerable: true }, y: { value: c.y, writable: true, enumerable: true }, z: { value: c.z, writable: true, enumerable: true } });  // keeps the lazy list shared
   });
   clusterLists = nextClusters;
   const CZ = (window.EarthGL && EarthGL.ready && EarthGL.detail && EarthGL.detail.bb) ? Math.min(1, EarthGL.detail.want * (EarthGL.detail.fade || 0)) : 0;
-  window.__hotPts = CZ > 0 ? drawn.filter(d => d.z > .05).sort((a, b) => b.list.length - a.list.length).slice(0, 24).map(d => [d.lo, d.la, Math.min(1, .55 + d.list.length / 40)]) : [];  // owner 22 Nov 2026: news places glow as the city itself
+  window.__hotPts = CZ > 0 ? drawn.filter(d => d.z > .05).sort((a, b) => b.n - a.n).slice(0, 24).map(d => [d.lo, d.la, Math.min(1, .55 + d.n / 40)]) : [];  // owner 22 Nov 2026: news places glow as the city itself
   ctx.save(); ctx.globalAlpha = 1 - CZ; heatGlow(); ctx.restore();  // under the markers: busier countries glow wider and brighter, no text
   ctx.globalCompositeOperation = 'lighter';
   for (const d of drawn) {
-    const s = d.list[0], pop = Math.min(1, (t - s.vt) / 650), e = 1 - Math.pow(1 - pop, 3), a = (.35 + .65 * d.z) * e, imp = s.importance;
+    const s = d.top, pop = Math.min(1, (t - s.vt) / 650), e = 1 - Math.pow(1 - pop, 3), a = (.35 + .65 * d.z) * e, imp = s.importance;
     if (CZ >= .98) continue;  // zoomed into a city: the city glows instead of a dot
     const gr = (imp === 3 ? 18 : imp === 2 ? 13 : 9) * (1 - .7 * CZ), g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, gr * e);
     const col = imp === 1 ? '228,228,231' : '255,122,26';
@@ -3389,7 +3401,7 @@ function frame(t) {
   ctx.globalCompositeOperation = 'source-over';
   ctx.textBaseline = 'middle';
   for (const d of drawn) {
-    const s = d.list[0], pop = Math.min(1, (t - s.vt) / 650), e = 1 - Math.pow(1 - pop, 3), a = (.45 + .55 * d.z) * e, imp = s.importance, n = d.list.length;
+    const s = d.top, pop = Math.min(1, (t - s.vt) / 650), e = 1 - Math.pow(1 - pop, 3), a = (.45 + .55 * d.z) * e, imp = s.importance, n = d.n;
     const r = (imp === 3 ? 5.6 : imp === 2 ? 4.4 : 3.2) * e * (1 - .75 * CZ);  // owner 21 Nov 2026: stronger markers; shrinks to a small point when zoomed into a city (owner 22 Nov)
     ctx.fillStyle = imp === 1 ? `rgba(228,228,231,${a})` : `rgba(255,140,50,${a})`; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 7); ctx.fill();
     if (imp === 3) { ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(d.x, d.y, 1.5 * e, 0, 7); ctx.fill(); }
