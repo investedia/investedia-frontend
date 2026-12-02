@@ -2,10 +2,93 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script><style>html{background:#0a0a0b}html[data-theme=light]{background:#fff}</style>
-<script src="assets/fetch-share.js?v=20fa77054d"></script>
-<link rel="stylesheet" href="assets/consent.css?v=20fa77054d">
-<script src="assets/consent.js?v=20fa77054d"></script>
+<script>try{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script><style>html{background:#0a0a0b}html[data-theme=light]{background:#fff}</style><style>#ldSplash{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:2147483646;display:grid;place-items:center;background:#000;color:#f4f4f5;transition:opacity .36s cubic-bezier(.22,.61,.36,1)}
+html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
+#ldSplash.lds-out{opacity:0;pointer-events:none}
+#ldSplash .lds-in{position:relative;transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+#ldSplash.lds-out .lds-in{transform:translateY(-6px)}
+#ldSplash .lds-wm{display:flex;font:600 clamp(36px,5.2vw,60px)/1 Inter,system-ui,sans-serif;letter-spacing:-.035em;white-space:nowrap}
+#ldSplash .lds-wm span{opacity:0;transform:translateY(.12em)}
+#ldSplash .lds-mk{position:absolute;overflow:visible;opacity:0}
+#ldSplash .lds-mk polyline{fill:none;stroke:currentColor;stroke-width:58;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1}
+#ldSplash .lds-dot{position:absolute;display:block;border-radius:50%;background:#FF7A1A;opacity:0;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}
+/* 1 line draws (0-.55s)  2 dot appears as the line reaches it (.58s)  3 line gives way, letters rise, dot glides onto the i (.75-1.35s) */
+#ldSplash.lds-go .lds-mk{animation:lds-mk 1.05s cubic-bezier(.4,0,.2,1) both}
+#ldSplash.lds-go .lds-mk polyline{animation:lds-draw .55s cubic-bezier(.55,0,.2,1) .05s both}
+#ldSplash.lds-go .lds-dot{animation:lds-pop .22s cubic-bezier(.3,1.3,.5,1) .58s both,lds-glide .6s cubic-bezier(.45,0,.2,1) .84s forwards}
+#ldSplash.lds-go .lds-wm span{animation:lds-rise .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(.74s + var(--k,0) * 26ms)}
+#ldSplash .lds-wm span:nth-child(2){--k:1}#ldSplash .lds-wm span:nth-child(3){--k:2}#ldSplash .lds-wm span:nth-child(4){--k:3}#ldSplash .lds-wm span:nth-child(5){--k:4}
+#ldSplash .lds-wm span:nth-child(6){--k:5}#ldSplash .lds-wm span:nth-child(7){--k:6}#ldSplash .lds-wm span:nth-child(8){--k:7}#ldSplash .lds-wm span:nth-child(9){--k:8}#ldSplash .lds-wm span:nth-child(10){--k:9}
+@keyframes lds-mk{0%{opacity:1}62%{opacity:1}82%{opacity:0}100%{opacity:0}}
+@keyframes lds-draw{to{stroke-dashoffset:0}}
+@keyframes lds-pop{from{opacity:0;transform:translate(var(--fx),var(--fy)) scale(calc(var(--fs) * .4))}to{opacity:1;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}}
+@keyframes lds-glide{from{opacity:1;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}to{opacity:1;transform:none}}
+@keyframes lds-rise{to{opacity:1;transform:none}}
+/* final state (reduced motion, or after the animation) */
+#ldSplash.lds-end .lds-wm span{opacity:1;transform:none}
+#ldSplash.lds-end .lds-dot{opacity:1;transform:none}</style><script>/* Investedia loading screen (owner 2 Dec 2026): clean, logo only. Inlined into <head> by build.py so it is on the very
+   first frame. First page of a browser session only.
+   Sequence: the chart line (the header's "dash" mark) draws, its orange dot appears at the end of the line, then the
+   line gives way to the wordmark and the dot glides onto the i and stays there. Dot: 0.17em (Inter's own dot size at this scale), place follows the owner's
+   header rule (28 Nov 2026): 0.2em, centred on the stem's ink, a 0.05em gap above the x-height so the dot's top is level with the tall letters.
+   Leaves as soon as the page is ready and the animation has finished; never stays longer than 3 s. */
+(function () {
+  try {
+    if (window.top !== window || sessionStorage.getItem('inv-ld-seen')) return;
+    sessionStorage.setItem('inv-ld-seen', '1');
+  } catch (e) { return; }
+  var D = document, root = D.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = performance.now(), ANIM = reduced ? 0 : 1500, CAP = 3000;
+  var el = D.createElement('div'); el.id = 'ldSplash'; el.setAttribute('role', 'progressbar'); el.setAttribute('aria-label', 'Loading Investedia');
+  el.innerHTML = '<div class="lds-in"><svg class="lds-mk" viewBox="100 280 860 460" aria-hidden="true"><polyline points="138,688 343,540 505,644 735,414" pathLength="1"/></svg>'
+    + '<div class="lds-wm" aria-hidden="true"><span>I</span><span>n</span><span>v</span><span>e</span><span>s</span><span>t</span><span>e</span><span>d</span><span class="lds-i">ı</span><span>a</span></div><i class="lds-dot"></i></div>';
+  root.appendChild(el);
+  // Stay above dialogs: the sign-in window opens in the browser's top layer, which ignores z-index. Join that layer
+  // and move back to its top whenever another dialog or popover opens while the logo plays.
+  var top = function () { try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch (e) {} };
+  if (el.showPopover) { el.setAttribute('popover', 'manual'); top();
+    var mo = new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t !== el && (t.open || (t.matches && t.matches(':popover-open')))) { top(); break; } } });
+    mo.observe(D, { subtree: true, attributes: true, attributeFilter: ['open', 'popover'] });
+    D.addEventListener('toggle', function (e) { if (e.target !== el && e.newState === 'open') top(); }, true);
+  }
+
+  function layout() {
+    var wm = el.querySelector('.lds-wm'), wi = el.querySelector('.lds-i'), dot = el.querySelector('.lds-dot'), mk = el.querySelector('.lds-mk'), box = el.querySelector('.lds-in');
+    var cs = getComputedStyle(wi), fs = parseFloat(cs.fontSize), d = Math.max(5, fs * .17); /* close to Inter's own dot at this size */
+    var cx = D.createElement('canvas').getContext('2d'); cx.font = cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+    var m = cx.measureText('ı'), xh = m.actualBoundingBoxAscent || fs * .55, ink = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) || fs * .1;
+    wi.style.transform = 'none'; var B = box.getBoundingClientRect(), W = wi.getBoundingClientRect(); wi.style.transform = '';  // the i at rest (letters start 0.12em lower)
+    // baseline from the font's own metrics (line-height 1: half-leading split evenly), matches the rendered pixels
+    var fa = m.fontBoundingBoxAscent || fs * .96875, fd = m.fontBoundingBoxDescent || fs * .2421875;
+    var base = (W.top - B.top) + (fs - (fa + fd)) / 2 + fa;
+    var ix = W.left - B.left + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, iy = base - xh - fs * .05 - d / 2;  /* 0.05em gap: dot top level with the tall letters, as in Inter's own i */  // final dot centre
+    // the mark, centred on the wordmark, about two cap heights tall
+    var mh = fs * 1.3, mw = mh * 860 / 460, mx = (B.width - mw) / 2, my = (base - fs * .36) - mh / 2;
+    mk.style.cssText = 'left:' + mx + 'px;top:' + my + 'px;width:' + mw + 'px;height:' + mh + 'px';
+    var sx = mx + mw * 750 / 860, sy = my + mh * 40 / 460, sd = mw * 166 / 860;  // dot of the mark
+    dot.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (ix - d / 2) + 'px;top:' + (iy - d / 2) + 'px;'
+      + '--fx:' + (sx - ix) + 'px;--fy:' + (sy - iy) + 'px;--fs:' + (sd / d);
+    el.classList.add(reduced ? 'lds-end' : 'lds-go');
+  }
+  // Measure only with Inter itself (a fallback font has a different x-height and stem). If Inter is late (>450 ms),
+  // start anyway and measure again the moment it arrives, so the dot always ends centred on the i.
+  var started = false, fontOK = false;
+  function start() { if (started) return; started = true; try { layout(); } catch (e) { el.classList.add('lds-end'); } }
+  function fontReady() { fontOK = true; if (started) { try { layout(); } catch (e) {} } else start(); }
+  if (D.fonts && D.fonts.load) { D.fonts.load('600 48px Inter').then(function () { return D.fonts.ready; }).then(fontReady, start); setTimeout(start, 450); } else setTimeout(start, 0);
+
+  var gone = false;
+  function leave() {
+    if (gone) return; gone = true;
+    var wait = Math.max(0, ANIM - (performance.now() - t0));
+    setTimeout(function () { el.classList.add('lds-out'); setTimeout(function () { if (typeof mo !== "undefined") mo.disconnect(); el.remove(); }, 380); }, wait);
+  }
+  if (D.readyState === 'complete' || D.readyState === 'interactive') leave(); else D.addEventListener('DOMContentLoaded', leave);
+  setTimeout(function () { gone = false; leave(); }, CAP);
+})();</script>
+<script src="assets/fetch-share.js?v=3fd52f487f"></script>
+<link rel="stylesheet" href="assets/consent.css?v=3fd52f487f">
+<script src="assets/consent.js?v=3fd52f487f"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Investedia Privacy policy</title>
 <meta name="description" content="What we collect, why we use it and how you can exercise your rights.">
@@ -26,11 +109,11 @@
 <meta name="twitter:image" content="https://www.investedia.com/assets/og-default.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.investedia.com/#org","name":"Investedia","url":"https://www.investedia.com/","logo":"https://www.investedia.com/assets/app/icon-512.png","sameAs":["https://www.linkedin.com/company/investedia/","https://x.com/investedia","https://www.youtube.com/@investedia","https://www.instagram.com/investedia/"]},{"@type":"WebSite","@id":"https://www.investedia.com/#site","name":"Investedia","alternateName":"Investedia.com","url":"https://www.investedia.com/","publisher":{"@id":"https://www.investedia.com/#org"}}]}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/app.css?v=20fa77054d">
-<link rel="stylesheet" href="assets/skin.css?v=20fa77054d">
-<link rel="stylesheet" href="assets/header-v2.css?v=20fa77054d">
-<link rel="stylesheet" href="assets/loading/loading.css?v=20fa77054d">
-<script src="assets/loading/loading.js?v=20fa77054d" defer></script>
+<link rel="stylesheet" href="assets/app.css?v=3fd52f487f">
+<link rel="stylesheet" href="assets/skin.css?v=3fd52f487f">
+<link rel="stylesheet" href="assets/header-v2.css?v=3fd52f487f">
+<link rel="stylesheet" href="assets/loading/loading.css?v=3fd52f487f">
+<script src="assets/loading/loading.js?v=3fd52f487f" defer></script>
 <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,20 +136,20 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <script src="assets/quotes.js"></script>
 <script src="assets/news.js"></script>
-<script src="assets/mock.js?v=20fa77054d"></script>
-<link rel="stylesheet" href="assets/news-menu.css?v=20fa77054d">
-<script src="assets/runtime-config.js?v=20fa77054d"></script>
-<script src="assets/live-config.js?v=20fa77054d"></script>
-<script src="assets/live-data.js?v=20fa77054d" defer></script>
-<script src="assets/news-source.js?v=20fa77054d"></script>
-<script src="assets/prefs.js?v=20fa77054d"></script>
-<script src="assets/peek.js?v=20fa77054d"></script>
-<script src="assets/sectors.js?v=20fa77054d"></script>
-<script src="assets/news-menu.js?v=20fa77054d"></script>
-<script src="assets/locale.js?v=20fa77054d"></script>
-<script src="assets/ui.js?v=20fa77054d"></script>
-<script src="assets/push-alerts.js?v=20fa77054d" defer></script>
-<script src="assets/news-alerts.js?v=20fa77054d" defer></script>
+<script src="assets/mock.js?v=3fd52f487f"></script>
+<link rel="stylesheet" href="assets/news-menu.css?v=3fd52f487f">
+<script src="assets/runtime-config.js?v=3fd52f487f"></script>
+<script src="assets/live-config.js?v=3fd52f487f"></script>
+<script src="assets/live-data.js?v=3fd52f487f" defer></script>
+<script src="assets/news-source.js?v=3fd52f487f"></script>
+<script src="assets/prefs.js?v=3fd52f487f"></script>
+<script src="assets/peek.js?v=3fd52f487f"></script>
+<script src="assets/sectors.js?v=3fd52f487f"></script>
+<script src="assets/news-menu.js?v=3fd52f487f"></script>
+<script src="assets/locale.js?v=3fd52f487f"></script>
+<script src="assets/ui.js?v=3fd52f487f"></script>
+<script src="assets/push-alerts.js?v=3fd52f487f" defer></script>
+<script src="assets/news-alerts.js?v=3fd52f487f" defer></script>
 <main class="wrap" id="main-content" tabindex="-1">
 <link rel="stylesheet" href="assets/legal.css">
 <article class="legal-page"><header><a class="legal-back" href="legal.html">Legal & privacy</a><h1>Privacy policy</h1><p class="legal-intro">What we collect, why we use it and how you can exercise your rights.</p><p class="legal-date">Last updated <time datetime="2026-10-22">22 October 2026</time></p></header><nav class="legal-toc" aria-label="On this page"><h2>On this page</h2><ul><li><a href="#controller">The controller</a></li><li><a href="#data">Data we actually use</a></li><li><a href="#purposes">Purposes and legal bases</a></li><li><a href="#recipients">Providers and recipients</a></li><li><a href="#transfers">International transfers</a></li><li><a href="#retention">How long data is kept</a></li><li><a href="#rights">Your rights and choices</a></li><li><a href="#children">Children, security and changes</a></li></ul></nav><div class="legal-copy"><section id="controller"><h2>The controller</h2><p>Investedia is operated by Adonay Kabeya, eenmanszaak, at <mark class="owner-placeholder">[OWNER: registered address]</mark>, Belgium. This operator is the controller for the processing described here. Privacy requests: <a href="mailto:privacy@investedia.com">privacy@investedia.com</a> <mark class="owner-placeholder">[OWNER: confirm mailbox forwarding and monitoring]</mark>. No data protection officer is claimed to have been appointed.</p></section><section id="data"><h2>Data we actually use</h2><p>For accounts, Supabase processes your email, password authentication information, user ID and authentication/session metadata. Your password is sent to Supabase for authentication; the site does not store a readable password. Google sign-in can provide your name, email, profile picture and provider identifier. Your account can hold a name, newsletter choice and watchlist. Country, topic and article follows are stored on the device in this branch.</p><p>Device storage can contain guest lists, country/topic follows, learning progress, display choices and popup-dismissal flags. Our <a href="cookies.html">storage inventory</a> identifies the keys. Messages you send us include the contact details and information you provide.</p><p>Hosting, authentication and email services process technical logs such as IP addresses, request times, browser information and delivery/security events. We do not claim these logs are anonymous.</p></section><section id="purposes"><h2>Purposes and legal bases</h2><div class="legal-table"><table><thead><tr><th>Purpose</th><th>Data and proposed basis</th></tr></thead><tbody><tr><td>Provide requested accounts, lists and sign-in</td><td>Account details, auth data and saved lists; performance of the service contract (GDPR art. 6(1)(b)).</td></tr><tr><td>Account and security emails</td><td>Email and delivery information; contract and proportionate security interests.</td></tr><tr><td>Optional stored preferences and external media</td><td>Device choices and third-party requests; consent, withdrawable in Cookie settings.</td></tr><tr><td>Optional usage statistics</td><td>Event type, page path, referring hostname, device category, timezone, browser language, member flag and limited interaction detail; consent.</td></tr><tr><td>Reply to requests, prevent abuse and resolve complaints</td><td>Correspondence and proportionate technical records; legitimate interests in operating a safe service, or legal obligation where required.</td></tr><tr><td>Optional marketing</td><td>Newsletter preference and email; consent if an email programme is activated. The current preference form is not a promise that a daily newsletter is being sent.</td></tr></tbody></table></div><p><mark class="owner-placeholder">[OWNER: confirm these bases, assess legitimate interests and document provider contracts before publication]</mark>. We do not use account data to generate public news summaries, sell personal information or operate advertising trackers.</p></section><section id="recipients"><h2>Providers and recipients</h2><p>Supabase provides accounts and database storage (contracting entity and processing locations require verification; selected project region: <mark class="owner-placeholder">[OWNER: verify Supabase project region]</mark>). Resend is configured for transactional email templates; its contracting entity and processing locations require verification. GitHub Pages hosts the site; the contracting entity and locations require verification. Their infrastructure and support subprocessors may operate in other countries.</p><p>Google processes sign-in when you choose it and, with the third-party-services choice, serves fonts. Brandfetch receives browser requests for logos only with that choice. Coinbase receives optional live-rate requests. Those requests disclose network information such as your IP address, user agent and permitted referrer. Google, Brandfetch and Coinbase may use international infrastructure: <mark class="owner-placeholder">[OWNER: verify contracting entities, countries and processing terms]</mark>.</p><p>Pixabay provides photographs downloaded by our news robot and served locally; displaying those saved photographs does not contact Pixabay. Google Gemini receives public source headlines/descriptions in the news workflow, not your account details. Google Search Console supports search-site administration; it is not a visitor tracking script added here. Instagram and original publishers receive data if you follow their links under their own policies.</p></section><section id="transfers"><h2>International transfers</h2><p>Transfers outside the EEA require an applicable legal mechanism. Depending on the provider and destination, that may be an adequacy decision, verified participation in the EU–US Data Privacy Framework, or standard contractual clauses with necessary supplementary measures. We do not assume every provider is DPF-certified. <mark class="owner-placeholder">[OWNER: verify region settings, DPAs, SCCs, certification where relied on, and the transfer assessment]</mark>.</p><p>See <a href="https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq">Supabase’s transfer information</a>, <a href="https://resend.com/legal">Resend’s legal hub</a> and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>.</p></section><section id="retention"><h2>How long data is kept</h2><p>Account and list data is needed while an account is active. Device keys without an expiry remain until cleared, withdrawn where applicable, or removed by your browser; closing a tab does not clear local storage. Consent expires after 12 months or a policy-version change. Session-only flags end with the browser session.</p><p>The current code does not enforce a scheduled deletion period for database events, account backups or provider logs. We therefore do not promise deletion within a fixed number of days. <mark class="owner-placeholder">[OWNER: set and implement account-closure, backup, usage-event, correspondence, email and security-log retention periods; confirm each provider’s retention]</mark>. Any legal hold must be limited to what is required.</p></section><section id="rights"><h2>Your rights and choices</h2><p>You may request access, correction, erasure, restriction, portability where applicable, and object to processing based on legitimate interests. You can withdraw optional consent through Cookie settings without affecting earlier lawful processing. Write to <a href="mailto:privacy@investedia.com">privacy@investedia.com</a> <mark class="owner-placeholder">[OWNER: confirm mailbox forwarding and monitoring]</mark>, describing your request and the relevant account; we may ask for proportionate identity verification.</p><p>We aim to handle GDPR requests within one month, subject to the Regulation’s permitted extensions and exceptions. We will explain any extension or refusal and the available remedies. You can complain to Belgium’s Gegevensbeschermingsautoriteit / Autorité de protection des données via its <a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte">official complaints page</a>, or another competent supervisory authority.</p></section><section id="alerts"><h2>Alerts and smart alerts</h2>
