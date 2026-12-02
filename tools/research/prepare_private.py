@@ -1,0 +1,108 @@
+"""Fill assets/research/private/ (git-ignored, never deployed) for the internal Historical Explorer preview.
+
+Reads, never regenerates:
+  * the historical drafts saved in the private docs repo
+    (design/historical-evidence/claude-acquisition: checkpoint queue + phase1 polish overlay)
+  * the market-reaction studies (Yahoo Finance closes, unlicensed) kept in the docs repo
+    (design/historical-evidence/explorer-private/reaction.json)
+
+Usage: python3 tools/research/prepare_private.py /path/to/investedia-investedia-docs
+Writes: assets/research/private/{drafts.json, drafts/<year>.json, reaction.json, manifest.json}
+"""
+import gzip, hashlib, html, json, pathlib, re, sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / 'assets' / 'research' / 'private'
+
+
+def company_pages():
+    """Exact company names of existing company pages -> slug (from each page's <title>)."""
+    names = {}
+    for f in sorted((ROOT / 'companies').glob('*.html')):
+        m = re.search(r'<title>(.*?): company profile', f.read_text(encoding='utf-8', errors='ignore'))
+        if m:
+            names[html.unescape(m.group(1)).strip()] = f.stem
+    return names
+
+
+# Also names shared by different companies in different countries (e.g. Tanzania's vs Ghana's development bank).
+GENERIC = {'Agricultural Development Bank', 'Fidelity Bank', 'Compass', 'Kingdom', 'Partners', 'Equatorial', 'Express', 'Southern', 'National', 'Capital', 'General', 'United', 'Global'}
+
+
+def name_pattern(pages, corpus):
+    """One alternation of exact full company names (longest first). Skipped as too ambiguous: short or all-caps names,
+    and one-word names that are ordinary words (listed in GENERIC, or used in lower case anywhere in the draft text)."""
+    def ok(n):
+        if len(n) < 5 or (n.isupper() and len(n) < 6):
+            return False
+        if n in GENERIC:
+            return False
+        if ' ' not in n and ( re.search(r'(?<![\w-])' + re.escape(n.lower()) + r'(?![\w-])', corpus)):
+            return False
+        return True
+    names = sorted(filter(ok, pages), key=len, reverse=True)
+    return re.compile(r'(?<![\w-])(' + '|'.join(map(re.escape, names)) + r')(?![\w-])')
+
+
+def company_links(title, linked, pages, pattern):
+    out, seen = [], set()
+    for c in linked:  # hand-checked Wikidata matches from phase 1
+        out.append({'name': c['name'], 'slug': pages.get(c['name']), 'how': 'Checked company match'})
+        seen.add(c['name'])
+    for m in pattern.finditer(title):  # exact full company name in the headline only
+        name = m.group(1)
+        if name not in seen:
+            out.append({'name': name, 'slug': pages[name], 'how': 'Named in the headline'})
+            seen.add(name)
+    return out
+
+
+def main(docs):
+    acq = pathlib.Path(docs) / 'design' / 'historical-evidence' / 'claude-acquisition'
+    rows = [json.loads(line) for line in gzip.open(acq / 'checkpoint' / 'queue.jsonl.gz', 'rt', encoding='utf-8')]
+    overlay = json.loads((acq / 'phase1' / 'overlay.json').read_text(encoding='utf-8'))
+    linked = json.loads((acq / 'phase1' / 'company-links.json').read_text(encoding='utf-8'))
+    pages = company_pages()
+    corpus = ' '.join(' '.join(o['paragraphs']) for o in overlay.values())
+    pattern = name_pattern(pages, corpus)
+    index, text, unpolished = [], {}, 0
+    for event_id, state, _reason, payload in rows:
+        if state != 'accepted':
+            continue
+        a = json.loads(payload)
+        o = overlay.get(event_id)
+        if o is None:  # accepted but never polished: use the stored draft unchanged
+            unpolished += 1
+            date = re.search(r'(\d{4}-\d{2}-\d{2})$', event_id).group(1)
+            o = {'headline': a['headline'], 'paragraphs': a['paragraphs'], 'date': date, 'type': 'geopolitics',
+                 'family': a.get('kind', 'election'), 'countries': [], 'loc': None}
+            if a.get('country_code') and len(a['country_code']) == 2:
+                o['countries'] = [a['country_code']]
+        sid = 'h' + hashlib.sha1(event_id.encode()).hexdigest()[:10]
+        cos = company_links(o['headline'], linked.get(event_id, []), pages, pattern)
+        index.append({'id': event_id, 'a': sid, 't': o['headline'], 'd': o['date'], 'ty': o['type'], 'f': o['family'],
+                      'c': o.get('countries') or [], 'co': cos, 'loc': o.get('loc')})
+        text.setdefault(o['date'][:4], {})[event_id] = {
+            'p': o['paragraphs'],
+            's': [{'n': r.get('source') or r.get('publisher') or '', 'u': r['url']} for r in a.get('source_refs', []) if str(r.get('url', '')).startswith('https://')],
+            'oh': o.get('original_headline')}
+    index.sort(key=lambda x: (x['d'], x['id']))
+    (OUT / 'drafts').mkdir(parents=True, exist_ok=True)
+    (OUT / 'drafts.json').write_text(json.dumps({'status': 'unpublished drafts awaiting owner approval', 'events': index}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    for year, items in text.items():
+        (OUT / 'drafts' / f'{year}.json').write_text(json.dumps(items, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    reaction = pathlib.Path(docs) / 'design' / 'historical-evidence' / 'explorer-private' / 'reaction.json'
+    has_reaction = reaction.exists()
+    if has_reaction:
+        (OUT / 'reaction.json').write_bytes(reaction.read_bytes())
+    manifest = {'drafts': len(index), 'unpolished': unpolished, 'years': sorted(text),
+                'with_company_page': sum(1 for x in index if any(c['slug'] for c in x['co'])),
+                'with_country': sum(1 for x in index if x['c']), 'reaction': has_reaction}
+    (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1), encoding='utf-8')
+    print(json.dumps(manifest))
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    main(sys.argv[1])

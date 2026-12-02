@@ -23,7 +23,9 @@
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'assets/research.css'; document.head.appendChild(css);
   json('assets/research/companies.json').then(map => {
     const sym = map[slug]; if (!sym) return;
-    Promise.all([json('assets/hist/' + encodeURIComponent(sym) + '.json'), json('assets/research/events.json')]).then(([h, E]) => {
+    Promise.all([json('assets/hist/' + encodeURIComponent(sym) + '.json'), json('assets/research/events.json'), json('assets/research/private/reaction.json').catch(() => null)]).then(([h, E, R]) => {
+      // event returns live only in the private (never deployed) file; without it the chart shows prices and no event moves
+      E.events.forEach(e => { e.reaction = (R && R.events && R.events[e.id] && R.events[e.id].reaction) || []; });
       const w = (h.weekly || []).filter(x => x[4] != null).map(x => [friday(utcDay(x[0])), x[4]]), d = (h.daily || []).filter(x => x[4] != null).map(x => [utcDay(x[0]), x[4]]);
       if (w.length < 10) return;
       const evs = E.events.filter(e => e.companies.includes(sym) && e.reaction.some(r => r.s === sym));
