@@ -265,3 +265,4 @@
  // the strips render before this file runs: draw them again so the Briefing tab appears
  setTimeout(()=>{try{if(typeof mkdRender==='function'&&document.documentElement.classList.contains('mkd-on'))mkdRender();}catch{}try{if(typeof renderAct==='function')renderAct();}catch{}},0);
 })();
+

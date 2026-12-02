@@ -132,3 +132,5 @@ function projTap(x,y){const h=PROJ.hits.find(h=>h.rect&&x>=h.rect.l&&x<=h.rect.l
 $('q').addEventListener('input',e=>{if(!PROJ.on)return;e.stopImmediatePropagation();PROJ.q=e.target.value;PROJ.n=30;projRender();},true);
 function projTop(){if(PROJ.on)$('q').placeholder='Search projects or places';const b=$('sbox').getBoundingClientRect();document.documentElement.style.setProperty('--pj-top',(b.bottom+12)+'px');}
 addEventListener('resize',projTop);
+
+

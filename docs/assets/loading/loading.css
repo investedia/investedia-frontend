@@ -1,0 +1,68 @@
+/* Investedia loading system. Self-contained: only .ld-* classes, no global resets.
+   Motion uses opacity and transform only (GPU friendly). Owner approval pending; not loaded by any page yet. */
+:root{
+  --ld-bg:#000;--ld-g1:#0e0e10;--ld-g2:#17171a;--ld-g3:#232327;--ld-fg:#f4f4f5;--ld-mut:#8b8b94;--ld-or:#FF7A1A;
+  --ld-e:cubic-bezier(.22,.61,.36,1);   /* soft deceleration: things arriving */
+  --ld-e2:cubic-bezier(.65,0,.35,1);    /* symmetric: things moving between states */
+  --ld-in:.42s;--ld-out:.32s}
+:root[data-theme="light"]{--ld-bg:#fff;--ld-g1:#f6f6f7;--ld-g2:#ececef;--ld-g3:#dcdce0;--ld-fg:#0b0b0d;--ld-mut:#6b6b74}
+
+/* Splash (first visit only) */
+.ld-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:var(--ld-bg);transition:opacity var(--ld-out) var(--ld-e);contain:strict}
+.ld-splash.ld-out{opacity:0;pointer-events:none}
+.ld-splash .ld-stack{display:grid;justify-items:center;gap:22px;transition:transform .6s var(--ld-e)}
+.ld-splash.ld-out .ld-stack{transform:translateY(-10px) scale(.94)}
+
+/* Wordmark (concept D): Inter, the font's own i-dot replaced by an orange dot */
+.ld-word{font:600 44px/1 Inter,system-ui,sans-serif;letter-spacing:-.04em;color:var(--ld-fg)}
+.ld-idot{position:relative}.ld-idot::after{content:"";position:absolute;left:50%;top:.08em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:var(--ld-or)}
+@media (max-width:700px){.ld-word{font-size:34px}}
+
+/* Hairline progress: always shows real completed work, never fake creep */
+.ld-hair{width:120px;height:1px;background:var(--ld-g3);overflow:hidden;border-radius:1px}
+.ld-hair>i{display:block;height:100%;background:var(--ld-fg);transform-origin:0 50%;transform:scaleX(0);transition:transform .35s var(--ld-e)}
+
+/* Top bar for page navigation (N1) */
+.ld-top{position:fixed;left:0;right:0;top:0;height:2px;z-index:2147483001;pointer-events:none;opacity:0;transition:opacity .25s var(--ld-e)}
+.ld-top.ld-on{opacity:1}
+.ld-top>i{display:block;height:100%;background:linear-gradient(90deg,var(--ld-or),#fff);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s var(--ld-e)}
+
+/* Skeletons: three looks, same geometry */
+.ld-sk{position:relative;background:var(--ld-g2);border-radius:8px;overflow:hidden}
+.ld-sk.ld-r{border-radius:999px}.ld-sk.ld-c{border-radius:50%}
+.ld-pulse .ld-sk{animation:ld-breathe 1.6s ease-in-out infinite}
+@keyframes ld-breathe{50%{opacity:.55}}
+.ld-sweep .ld-sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);transform:translateX(-100%);animation:ld-sweep 1.5s var(--ld-e2) infinite}
+:root[data-theme="light"] .ld-sweep .ld-sk::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)}
+@keyframes ld-sweep{to{transform:translateX(100%)}}
+.ld-trace .ld-sk{background:transparent;box-shadow:inset 0 0 0 1px var(--ld-g3)}
+.ld-trace .ld-sk::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--ld-or);transform-origin:0;transform:scaleX(0);animation:ld-trace 1.8s var(--ld-e) infinite}
+@keyframes ld-trace{60%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+
+/* Content swap: skeleton out, real content in, no layout shift (both share the same box) */
+.ld-slot{position:relative}
+.ld-slot>.ld-skel{position:absolute;inset:0;transition:opacity var(--ld-out) var(--ld-e)}
+.ld-slot>.ld-real{opacity:0;transform:translateY(4px);transition:opacity var(--ld-in) var(--ld-e),transform var(--ld-in) var(--ld-e)}
+.ld-slot.ld-done>.ld-skel{opacity:0;pointer-events:none}
+.ld-slot.ld-done>.ld-real{opacity:1;transform:none}
+
+/* Inline: tiny orange line under a field or panel header (search, filters) */
+.ld-inline{position:absolute;left:0;right:0;bottom:0;height:1px;overflow:hidden;opacity:0;transition:opacity .2s}
+.ld-inline.ld-on{opacity:1}
+.ld-inline>i{position:absolute;top:0;bottom:0;width:30%;background:var(--ld-or);animation:ld-run 1.1s var(--ld-e2) infinite}
+@keyframes ld-run{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+
+/* Page transitions */
+.ld-page{transition:opacity .28s var(--ld-e),transform .5s var(--ld-e)}
+.ld-page.ld-leave{opacity:.0;transform:translateY(-4px)}
+.ld-page.ld-enter{opacity:0;transform:translateY(8px);transition:none}
+
+@media (prefers-reduced-motion:reduce){
+  .ld-pulse .ld-sk,.ld-sweep .ld-sk::after,.ld-trace .ld-sk::after,.ld-inline>i{animation:none}
+  .ld-splash .ld-stack,.ld-slot>.ld-real,.ld-page{transform:none!important}
+  .ld-hair>i,.ld-top>i{transition-duration:.01s}}
+
+/* ---- Owner picks 2 Dec 2026: B Globe ring, S2 Sweep, N1 Top line + fade ---- */
+/* N1: travelling line while the next page is requested (no fake percentage) */
+.ld-top.ld-busy>i{width:28%;transform:translateX(-100%);transition:none;animation:ld-run 1.2s var(--ld-e2) infinite}
+@media (prefers-reduced-motion:reduce){.ld-top.ld-busy>i{animation:none;width:100%;transform:none}}
