@@ -2,16 +2,17 @@
 Edit page.html (layout, CSS and behaviour) or news-demo.json (stories), then run:  python3 tools/globe-news/build.py && python3 build.py
 Land dots come from tools/globe/dots.json; country shapes from countries-110m.json (overview) and countries-50m.json (detailed, loaded when you zoom in) (world-atlas 2.0.2, Natural Earth, public domain).
 news-demo.json is DEMO content: the page loads it from assets/globe/news-demo.json, so a live pipeline only has to write that file."""
-import argparse, json, os, shutil
+import argparse, difflib, json, os, shutil
+from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--check', action='store_true', help='Assemble the page and compare it with assets/globe/news.html; write nothing; exit 1 if they differ')
+parser.add_argument('--check', action='store_true', help='Compare the built page with the site and docs copies without writing')
 parser.add_argument('--markets-preview', action='store_true', help='Explicitly refresh the isolated M1 preview and its data')
 args = parser.parse_args()
 G = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.dirname(os.path.dirname(G))
 
 # TopoJSON -> [name, centroid lon, centroid lat (x Q), ring, ring, ...]; each ring is delta-encoded integers (x Q), simplified (Douglas-Peucker)
 def encode(file, Q, tol):
-    topo = json.load(open(os.path.join(G, file)))
+    topo = json.loads(Path(G, file).read_text(encoding='utf-8'))
     sx, sy = topo['transform']['scale']; tx, ty = topo['transform']['translate']
     arcs = []
     for a in topo['arcs']:
@@ -65,7 +66,11 @@ def encode(file, Q, tol):
     return C
 C = encode('countries-110m.json', 10, 0)
 C50 = encode('countries-50m.json', 50, .03)
-args.check or open(os.path.join(SITE, 'assets/globe/countries-50m.json'), 'w').write(json.dumps(C50, separators=(',', ':')))
+def write_text(path, text):
+    Path(path).write_text(text, encoding='utf-8', newline='\n')
+
+
+args.check or write_text(Path(SITE, 'assets/globe/countries-50m.json'), json.dumps(C50, separators=(',', ':')))
 
 page = open(os.path.join(G, 'page.html'), encoding='utf-8').read()
 history_dir = os.path.join(SITE, 'assets/globe/connections-history')
@@ -80,7 +85,7 @@ page = page.replace('/* BRIEFING */', open(os.path.join(G, 'briefing.js'), encod
 page = page.replace('/* DASHBOARD */', open(os.path.join(G, 'dashboard.js'), encoding='utf-8').read())
 page = page.replace('/* EARTHGL */', open(os.path.join(G, 'earth-gl.js'), encoding='utf-8').read())
 page = page.replace('__MARKET_DAYS__', json.dumps(sorted(f[:-5] for f in os.listdir(os.path.join(SITE, 'assets/globe/events')) if f.endswith('.json'))))
-page = page.replace('__DOTS__', open(os.path.join('/'.join([SITE, 'tools/globe']), 'dots.json')).read()).replace('__COUNTRIES__', json.dumps(C, separators=(',', ':')))
+page = page.replace('__DOTS__', Path(SITE, 'tools/globe/dots.json').read_text(encoding='utf-8')).replace('__COUNTRIES__', json.dumps(C, separators=(',', ':')))
 # logo index for the image cards: symbol -> path (site logos by Investedia symbol, company logos by exchange ticker)
 LG = os.path.join(SITE, 'assets/logos')
 logos = {f.rsplit('.', 1)[0]: '../logos/co/' + f for f in sorted(os.listdir(os.path.join(LG, 'co')))}
@@ -88,13 +93,14 @@ logos = {f.rsplit('.', 1)[0]: '../logos/co/' + f for f in sorted(os.listdir(os.p
 logos.update({f.rsplit('.', 1)[0]: '../logos/' + f for f in sorted(os.listdir(LG)) if '.' in f})
 page = page.replace('__LOGOS__', json.dumps(logos, separators=(',', ':')))
 # Share the same local fallback paths with the homepage entity chips.
-args.check or open(os.path.join(SITE, 'assets/globe/logos.json'), 'w').write(json.dumps(logos, separators=(',', ':')))
+args.check or write_text(Path(SITE, 'assets/globe/logos.json'), json.dumps(logos, separators=(',', ':')))
 # country name (as in the map data) -> ISO 3166 two-letter code, for flags and the World Bank economy data
 import re, unicodedata
 key = lambda t: re.sub(r'[^a-z]', '', unicodedata.normalize('NFD', t).encode('ascii', 'ignore').decode().lower())
 codes = {}
-for c in json.load(open(os.path.join(SITE, 'assets/world-map.json')))['c']: codes[key(c['n'])] = c['id']
-for c in json.load(open(os.path.join(G, 'wb-countries.json')))[1]:
+for c in json.loads(Path(SITE, 'assets/world-map.json').read_text(encoding='utf-8'))['c']: codes[key(c['n'])] = c['id']
+wb_countries = json.loads(Path(G, 'wb-countries.json').read_text(encoding='utf-8'))[1]
+for c in wb_countries:
     if c['region']['value'] != 'Aggregates': codes.setdefault(key(c['name']), c['iso2Code'])
 FIX = {'Vatican': 'VA', 'Marshall Is.': 'MH', 'N. Mariana Is.': 'MP', 'U.S. Virgin Is.': 'VI', 'United States of America': 'US', 'S. Geo. and the Is.': 'GS', 'Br. Indian Ocean Ter.': 'IO',
        'Saint Helena': 'SH', 'Pitcairn Is.': 'PN', 'Falkland Is.': 'FK', 'Cayman Is.': 'KY', 'British Virgin Is.': 'VG', 'Turks and Caicos Is.': 'TC', 'Turkey': 'TR', 'S. Sudan': 'SS',
@@ -112,32 +118,41 @@ region_codes = {'North America': 'na', 'Europe & Central Asia': 'eu', 'East Asia
                 'Middle East & North Africa': 'me', 'Middle East, North Africa, Afghanistan & Pakistan': 'me',
                 'Sub-Saharan Africa': 'af', 'Latin America & Caribbean': 'latam'}
 country_regions = {c['iso2Code']: region_codes[c['region']['value'].strip()]
-                   for c in json.load(open(os.path.join(G, 'wb-countries.json')))[1]
+                   for c in wb_countries
                    if c['region']['value'].strip() in region_codes}
 for code in ('AU', 'NZ', 'FJ', 'PG', 'NC', 'SB', 'VU', 'WS', 'TO', 'PF'): country_regions[code] = 'oc'
 for code in ('EG', 'LY', 'TN', 'DZ', 'MA'): country_regions[code] = 'af'
 for code in ('KZ', 'UZ', 'TM', 'KG', 'TJ', 'AF', 'PK'): country_regions[code] = 'asia'
 page = page.replace('__COUNTRY_REGIONS__', json.dumps(country_regions, separators=(',', ':')))
-args.check or open(os.path.join(G, 'iso.json'), 'w').write(json.dumps(ISO, ensure_ascii=False, indent=0))  # also used by update_globe_news.py
-args.check or open(os.path.join(SITE, 'assets/globe/iso.json'), 'w').write(json.dumps(ISO, ensure_ascii=False, separators=(',', ':')))  # flags on other pages
+args.check or write_text(Path(G, 'iso.json'), json.dumps(ISO, ensure_ascii=False, indent=0))  # also used by update_globe_news.py
+args.check or write_text(Path(SITE, 'assets/globe/iso.json'), json.dumps(ISO, ensure_ascii=False, separators=(',', ':')))  # flags on other pages
 # rectangular vector flags (flag-icons, MIT) for the countries on the map
-FL = os.path.join(G, 'flags'); os.makedirs(os.path.join(SITE, 'assets/globe/flags'), exist_ok=True)
-for f in ([] if args.check else os.listdir(FL)):  # all flags (also used by the homepage: market hours, events)
-    if f.endswith('.svg'): shutil.copy(os.path.join(FL, f), os.path.join(SITE, 'assets/globe/flags', f))
-out = os.path.join(SITE, 'assets/globe/news.html')
+out = Path(SITE, 'assets/globe/news.html')
+mirror = Path(SITE, 'docs/assets/globe/news.html')
 if args.check:
-    # 2 Dec 2026: the live page and its sources had drifted apart (edits made only in news.html), so a rebuild silently
-    # reverted approved work. CI runs this check. The two day lists come from data folders the news robot updates.
-    import re as _re, sys as _sys
-    norm = lambda t: _re.sub(r'(Promise\.resolve\(\{days:|CONNECTION_DAYS = new Set\()\[[^\]]*\]', r'\1[]', t)
-    live = open(out, encoding='utf-8').read()
-    if norm(live) != norm(page):
-        import difflib
-        d = list(difflib.unified_diff(norm(live).splitlines(), norm(page).splitlines(), 'assets/globe/news.html (committed)', 'tools/globe-news (built)', n=1, lineterm=''))
-        print('\n'.join(d[:60])); print(f'Globe sources and assets/globe/news.html differ ({len(d)} diff lines). Edit tools/globe-news/*, then run python3 tools/globe-news/build.py.')
-        _sys.exit(1)
-    print('Globe sources reproduce assets/globe/news.html.'); _sys.exit(0)
-open(out, 'w', encoding='utf-8').write(page)
+    failed = False
+    for path in (out, mirror):
+        relative = path.relative_to(SITE).as_posix()
+        committed = path.read_text(encoding='utf-8') if path.is_file() else ''
+        if committed != page:
+            failed = True
+            print(f'{relative} differs from the Globe sources. Run python tools/globe-news/build.py.')
+            diff = difflib.unified_diff(committed.splitlines(), page.splitlines(), relative, 'generated', n=0, lineterm='')
+            for index, line in enumerate(diff):
+                if index >= 20:
+                    break
+                print(line if len(line) <= 240 else line[:100] + ' … ' + line[-100:])
+    if not failed:
+        print('Globe sources reproduce both committed news.html copies.')
+    raise SystemExit(int(failed))
+
+for path in (out, mirror):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_text(path, page)
+flags = Path(SITE, 'assets/globe/flags')
+flags.mkdir(parents=True, exist_ok=True)
+for flag in sorted(Path(G, 'flags').glob('*.svg')):
+    shutil.copy(flag, flags / flag.name)
 if args.markets_preview:
     from build_markets_preview import build as build_markets_preview
     build_markets_preview(page)
