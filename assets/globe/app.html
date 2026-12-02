@@ -337,7 +337,6 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
     <button class="lay" role="radio" data-q="balanced" aria-checked="true" aria-pressed="true" title="Balanced: sharp visuals with intelligent performance adjustments">Balanced</button>
     <button class="lay" role="radio" data-q="performance" aria-checked="false" aria-pressed="false" title="Performance: optimised for less powerful devices">Performance</button>
   </div>
-  <button class="mi" id="perf" role="menuitemcheckbox"><svg class="i" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>Performance mode<i class="tg" id="perfTg"></i></button>
 </div>
 
 <section id="feed" class="glass" aria-label="Latest stories">
@@ -372,14 +371,16 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 const Q = new URLSearchParams(location.search);
 const FREE_SCREENS = 2;       // free plan: up to 2 screens (owner may change to 3)
 const FREE_DAYS = 30;         // free plan timeline: last 30 days
-const S = { stories: [], byId: {}, prices: {}, mode: 'news', cat: 'all', days: 2, sel: null, win: null, layout: 1, perf: store('inv-globe-perf') === '1' || Q.get('perf') === '1' };
+const S = { stories: [], byId: {}, prices: {}, mode: 'news', cat: 'all', days: 2, sel: null, win: null, layout: 1 };
+// Old 'Performance mode' switch (inv-globe-perf) folded into Graphics quality (2 Dec 2026): carry a saved 'on' over once.
+try { if (localStorage.getItem('inv-globe-perf') === '1' && !localStorage.getItem('inv-globe-quality')) localStorage.setItem('inv-globe-quality', 'performance'); localStorage.removeItem('inv-globe-perf'); } catch (e) {}
 const CATS = [['all', 'All'], ['markets', 'Markets'], ['commodities', 'Commodities'], ['economy', 'Economy'], ['companies', 'Companies'], ['crypto', 'Crypto'], ['geopolitics', 'Geopolitics'], ['technology', 'Technology']];
 const REG = [['global', 'Global', -15, 24, 1], ['na', 'North America', -97, 40, 2], ['latam', 'Latin America', -62, -16, 1.8], ['eu', 'Europe', 10, 50, 2.6], ['me', 'Middle East', 46, 26, 2.8], ['af', 'Africa', 20, 3, 1.8], ['asia', 'Asia', 108, 28, 1.8], ['oc', 'Oceania', 140, -26, 2]];
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
 
 // ---------- screens (each one is the existing globe page in embed mode) ----------
-function src() { return 'news.html?embed=1&app=1&cx=.5&cy=.5&r=.40' + (S.perf ? '&perf=1' : '') + (S.mode === 'projects' ? '&mode=projects' : ''); }
+function src() { return 'news.html?embed=1&app=1&cx=.5&cy=.5&r=.40' + (S.mode === 'projects' ? '&mode=projects' : ''); }
 function buildScreens() {
   const box = $('screens'); box.className = 'l' + S.layout; box.innerHTML = '';
   document.body.classList.toggle('split', S.layout === 2 && innerWidth > 820); placeDiv();
@@ -590,8 +591,6 @@ $('shot').onclick = async () => {
   } catch (e) { toast('Screenshot is not available here'); }
 };
 $('share').onclick = async () => { $('menu').classList.remove('on'); try { await navigator.clipboard.writeText(location.href); toast('Link copied'); } catch (e) { toast(location.href); } };
-function paintPerf() { $('perfTg').classList.toggle('on', S.perf); $('perf').setAttribute('aria-checked', String(S.perf)); }
-$('perf').onclick = () => { S.perf = !S.perf; store('inv-globe-perf', S.perf ? '1' : '0'); paintPerf(); closeCard(); buildScreens(); toast(S.perf ? 'Performance mode on' : 'Performance mode off'); };
 document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
 $('exit').onclick = e => { if (document.referrer && new URL(document.referrer).origin === location.origin) { e.preventDefault(); history.back(); } };
 
@@ -815,7 +814,7 @@ function paintSync() { $('syncTg').classList.toggle('on', S.sync); $('sync').set
 $('sync').onclick = () => { S.sync = !S.sync; store('inv-sync', S.sync ? '1' : '0'); paintSync(); toast(S.sync ? 'Screens follow the selected story' : 'Screens move on their own'); }; paintSync();
 // ---------- start ----------
 if (store('inv-app-feed') === 'cards') document.querySelector('[data-fs="cards"]').click();
-S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays(); paintPerf(); buildScreens(); setDays(2);
+S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays(); buildScreens(); setDays(2);
 Promise.all([fetch('news-live.json', { cache: 'no-cache' }).then(r => r.json()), fetch('news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} }))]).then(([n, p]) => {
   S.stories = (n.stories || []).filter(s => s.location && Number.isFinite(s.location.lat)); S.byId = Object.fromEntries(S.stories.map(s => [s.id, s]));
   // only prices from the last 2 days count (the daily file can be stale); fresher moves come from the prices API (delayed, not live)
