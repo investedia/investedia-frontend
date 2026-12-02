@@ -154,7 +154,7 @@ def build(release=False, publish=False):
                     f'<meta http-equiv="refresh" content="0;url={target}"></head><body><main>'
                     f'<p>This page has moved. <a href="{target}">Continue to {"Home" if target == "index.html" else "Markets"}</a>.</p>'
                     f'<script>location.replace({json.dumps(target)})</script></main></body></html>')
-        (ROOT / p.name).write_text(html)
+        (ROOT / p.name).write_text(asset_versions(html))
     # Owner details are no longer shipped to every page as a script (they appear only on the legal pages that need them).
     security = legal_check.render((ROOT/'src/security.txt').read_text(), values, styled=False)
     if values.get('security_email'): security = security.replace('mailto:info@investedia.com', 'mailto:'+str(values['security_email']))
@@ -182,6 +182,22 @@ def write_companies():
         (out / name).write_text(base(page, "companies/" + c["slug"]).replace("<title>Company · Investedia</title>", f"<title>{html.escape(c['name'])}: company profile · Investedia</title>", 1))
     for f in out.glob("*.html"):
         if f.name not in keep: f.unlink()
+
+_ASSET_V = {}
+def asset_versions(html):
+    """Per-file cache versions (owner 2 Dec 2026): each assets/... reference gets the short hash of THAT file, so a page's
+    HTML changes only when a script or stylesheet it loads changes. Before, one global hash of all code was stamped on every
+    page, and any code change rewrote ~1,870 generated files. Returning visitors are unaffected: changed files still get a new
+    ?v=, and the deploy gives sw.js a new VERSION on every release."""
+    import hashlib
+    def ver(m):
+        rel = m.group(2).split('assets/', 1)[1]
+        f = ROOT / 'assets' / rel
+        if rel not in _ASSET_V:
+            _ASSET_V[rel] = hashlib.sha1(f.read_bytes()).hexdigest()[:10] if f.is_file() else None
+        v = _ASSET_V[rel]
+        return m.group(0) if v is None else f"{m.group(1)}{m.group(2)}?v={v}"
+    return re.sub(r'(["\'(=])((?:\.\./)*(?:/)?assets/[^"\'?)\s]+)\?v=[0-9a-f]{10}', ver, html)
 
 def code_version(pages):
     """Short hash of the site's code and pages (not the price/news data), used to bust phone caches."""
