@@ -50,13 +50,21 @@
         syms: c.listings.map(x => x.s), hq: h, badge: B[c.slug] || null });
     }
     // owner 20 Nov 2026: more companies per country from Wikidata (CC0); logos are Wikimedia Commons files
-    return fetch(ROOT + 'assets/globe/companies-wd.json').then(r => r.ok ? r.json() : null).catch(() => null).then(wd => {
+    /* perf (3 Dec 2026): slim index first (no descriptions or websites); details load per country when a company is opened.
+       Falls back to the full file when the index is not published. */
+    return fetch(ROOT + 'assets/globe/companies-wd-index.json').then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(ix => ix || fetch(ROOT + 'assets/globe/companies-wd.json').then(r => r.ok ? r.json() : null).catch(() => null)).then(wd => {
+      S.lazy = !!(wd && wd.lazy_details);
+      if (wd && wd.format === 'rows') {  // compact index: rows + lookup tables -> the usual record shape
+        const L = wd.lookups, F = wd.fields;
+        wd.companies = wd.rows.map(r => { const o = {}; F.forEach((f, i) => { o[f] = L[f] ? L[f][r[i]] : r[i]; }); return o; });
+      }
       const qs = new Set(S.list.map(c => c.hq.qid).filter(Boolean)), nm = new Set(S.list.map(c => c.name.toLowerCase()));
       const okImg = !window.InvConsent || window.InvConsent.allows?.('images') !== false;
       for (const w of wd?.companies || []) {
         if (qs.has(w.q) || nm.has(String(w.n).toLowerCase())) continue;
         S.list.push({ slug: 'wd-' + w.q, name: w.n, short: w.n, country: w.c || '', region: w.r || '', sym: '', ex: '', tracked: false, syms: [], wd: true,
-          sector: w.s || w.i || '', desc: w.d || '', descAI: !!w.da, web: w.w || '', listed: !!w.l,
+          sector: w.s || w.i || '', desc: w.d || '', descAI: !!w.da, web: w.w || '', listed: !!w.l, cc: w.cc || '',
           hq: { hq_city: w.city || '', hq_lat: w.la, hq_lon: w.lo, qid: w.q, source_url: 'https://www.wikidata.org/wiki/' + w.q, checked_at: '2026-11-20' },
           badge: null, logo: okImg && w.lg ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(w.lg) + '?width=96' : null });
       }
@@ -126,9 +134,17 @@
     const z = Math.max(1.6, Math.min(7, 22 / span));
     flyTo((Math.max(...lo) + Math.min(...lo)) / 2, (Math.max(...la) + Math.min(...la)) / 2 - span * .45, z);  // aim lower: the open panel covers the bottom of the globe
   }
+  // perf (3 Dec 2026): descriptions and websites for one country, fetched the first time a company there is opened
+  const DET = {};
+  function details(c) {
+    if (!S.lazy || !c || !c.wd || c._det || !c.cc) return;
+    const cc = c.cc.toLowerCase();
+    (DET[cc] = DET[cc] || fetch(ROOT + 'assets/globe/companies-wd-detail/' + cc + '.json').then(r => r.ok ? r.json() : {}).catch(() => ({})))
+      .then(d => { const x = d[c.hq.qid]; c._det = true; if (x) { c.desc = x.d || ''; c.descAI = !!x.da; c.web = x.w || ''; } if (S.sel === c) refresh(); });
+  }
   function select(sym, open) {
     const c = typeof sym === 'string' ? find(sym) : sym; if (!c) return false;
-    S.sel = c; S.open = true;
+    S.sel = c; S.open = true; details(c);
     if (open) { try { if (!inMarkets()) document.querySelector('#gswitch [data-m=markets]')?.click(); mkTab = 'co'; } catch {} }
     if (isPhone()) { try { setSheet('closed'); } catch {} }
     if (typeof flyTo === 'function') flyTo(c.hq.hq_lon, c.hq.hq_lat - (isPhone() ? 1.2 : 2.2), 5.5);
@@ -163,16 +179,28 @@
       if (S.sel) { const q = proj(S.sel.hq.hq_lat * rad, S.sel.hq.hq_lon * rad); if (q[2] > 0) placed.push({ x: q[0], y: q[1], r: 60 }); }
       /* perf (2 Dec 2026): unit vectors cached per company, projection without trig (same formula as proj()) */
       const cl = Math.cos(lon0 * rad), sl = Math.sin(lon0 * rad), c0 = Math.cos(lat0 * rad), s0 = Math.sin(lat0 * rad);
+      /* perf (3 Dec 2026, tested to 50,000 companies): one dot per 3 px screen cell (nearby companies merge, like clustering),
+         dots batched into 4 alpha paths, and badge spacing checked in a 32 px grid instead of against every placed badge. */
+      const CW = window.__coCW || 4, GW = Math.ceil(innerWidth / CW) + 2, cells = S._cells && S._cells.length >= GW * (Math.ceil(innerHeight / CW) + 2) ? S._cells.fill(0) : (S._cells = new Uint8Array(GW * (Math.ceil(innerHeight / CW) + 2)));
+      const BG = 32, grid = new Map(), gkey = (x, y) => (Math.floor(x / BG) & 0xffff) * 65536 + (Math.floor(y / BG) & 0xffff);
+      const near = (x, y, r) => { for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const p of grid.get(gkey(x + i * BG, y + j * BG)) || []) if (Math.hypot(p.x - x, p.y - y) < p.r + r + 3) return true; return false; };
+      const addP = p => { const k = gkey(p.x, p.y); (grid.get(k) || grid.set(k, []).get(k)).push(p); };
+      for (const p of placed) addP(p);
+      const rectMode = window.__coDot === 'rect', paths = [new Path2D(), new Path2D(), new Path2D(), new Path2D()], rb = [[], [], [], []];
       for (const c of rest) {
         let v = c._v; if (!v) { const ph = c.hq.hq_lat * rad, la = c.hq.hq_lon * rad, cp = Math.cos(ph); v = c._v = [cp * Math.cos(la), cp * Math.sin(la), Math.sin(ph)]; }
         const dd = v[0] * cl + v[1] * sl, z = s0 * v[2] + c0 * dd; if (z <= 0) continue;
-        const q = [cx + R * (v[1] * cl - v[0] * sl), cy - R * (c0 * v[2] - s0 * dd), z];
-        dots.push(q); S.hits.push({ c, x: q[0], y: q[1], r: 7 });
-        if (S.sel || !(c.badge || c.logo) || placed.some(p => Math.hypot(p.x - q[0], p.y - q[1]) < p.r + 13 + 3)) continue;  // only real logos become badges; the rest stay dots
-        placed.push({ x: q[0], y: q[1], r: 13 }); bad.push({ c, x: q[0], y: q[1], r: 13, ax: q[0], ay: q[1], fade: Math.min(1, q[2] * 3) });
+        const x = cx + R * (v[1] * cl - v[0] * sl), y = cy - R * (c0 * v[2] - s0 * dd);
+        if (x < -20 || y < -20 || x > innerWidth + 20 || y > innerHeight + 20) continue;
+        const ci = (Math.floor(y / CW) + 1) * GW + Math.floor(x / CW) + 1;
+        const first = ci >= 0 && ci < cells.length && !cells[ci];
+        if (first) { cells[ci] = 1; const b = Math.min(3, Math.floor(Math.min(1, z * 3) * 4)); if (rectMode) { rb[b].push(x, y); } else { paths[b].moveTo(x + 2.2, y); paths[b].arc(x, y, 2.2, 0, 6.2832); }; S.hits.push({ c, x, y, r: 7 }); }
+        if (S.sel || !(c.badge || c.logo) || bad.length >= 160 || near(x, y, 13)) continue;  // only real logos become badges; the rest stay dots
+        const pb = { x, y, r: 13 }; placed.push(pb); addP(pb); bad.push({ c, x, y, r: 13, ax: x, ay: y, fade: Math.min(1, z * 3) });
+        if (!first) S.hits.push({ c, x, y, r: 7 });
       }
       ctx.save(); ctx.fillStyle = 'rgba(255,170,110,.85)';
-      for (const q of dots) { ctx.globalAlpha = Math.min(1, q[2] * 3); ctx.beginPath(); ctx.arc(q[0], q[1], 2.2, 0, 7); ctx.fill(); }
+      for (let i = 0; i < 4; i++) { ctx.globalAlpha = (i + 1) / 4; if (rectMode) { const a = rb[i]; for (let k = 0; k < a.length; k += 2) ctx.fillRect(a[k] - 2.1, a[k + 1] - 2.1, 4.2, 4.2); } else ctx.fill(paths[i]); }
       ctx.restore(); pos.push(...bad.reverse());
       for (const p of bad) S.hits.push({ c: p.c, x: p.x, y: p.y, r: 15 });
     }
