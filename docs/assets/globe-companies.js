@@ -149,15 +149,24 @@
     if (!S.ready) return;
     S.hits = []; if (!active()) return;
     const narrowed = S.country || S.q.trim() || S.news;
-    const all = filtered(), L = narrowed && all.length <= MAXPINS ? all : [];
+    /* perf (2 Dec 2026): the filtered list and its badge order were rebuilt every frame (text search + sort over every company);
+       now only when the list, the filters, the selection or the news set change. */
+    const fk = S.list.length + '|' + S.country + '|' + S.q + '|' + S.news + '|' + (typeof stories !== 'undefined' && stories ? stories.length : 0);
+    if (fk !== S._fk) { S._fk = fk; S._all = filtered(); S._rest = null; }
+    const all = S._all, L = narrowed && all.length <= MAXPINS ? all : [];
     const list = S.sel ? [S.sel, ...L.filter(c => c !== S.sel)] : L;
     const placed = [], pos = [];
     if (!L.length || S.sel) {  // the whole list: every company is a dot, and a logo badge wherever one fits without covering another
-      const rest = all.filter(c => c !== S.sel).sort((a, b) => (b.tracked - a.tracked) || (!!(b.badge || b.logo) - !!(a.badge || a.logo)));
+      if (!S._rest || S._restSel !== S.sel) { S._restSel = S.sel; S._rest = all.filter(c => c !== S.sel).sort((a, b) => (b.tracked - a.tracked) || (!!(b.badge || b.logo) - !!(a.badge || a.logo))); }
+      const rest = S._rest;
       const dots = [], bad = [];
       if (S.sel) { const q = proj(S.sel.hq.hq_lat * rad, S.sel.hq.hq_lon * rad); if (q[2] > 0) placed.push({ x: q[0], y: q[1], r: 60 }); }
+      /* perf (2 Dec 2026): unit vectors cached per company, projection without trig (same formula as proj()) */
+      const cl = Math.cos(lon0 * rad), sl = Math.sin(lon0 * rad), c0 = Math.cos(lat0 * rad), s0 = Math.sin(lat0 * rad);
       for (const c of rest) {
-        const q = proj(c.hq.hq_lat * rad, c.hq.hq_lon * rad); if (q[2] <= 0) continue;
+        let v = c._v; if (!v) { const ph = c.hq.hq_lat * rad, la = c.hq.hq_lon * rad, cp = Math.cos(ph); v = c._v = [cp * Math.cos(la), cp * Math.sin(la), Math.sin(ph)]; }
+        const dd = v[0] * cl + v[1] * sl, z = s0 * v[2] + c0 * dd; if (z <= 0) continue;
+        const q = [cx + R * (v[1] * cl - v[0] * sl), cy - R * (c0 * v[2] - s0 * dd), z];
         dots.push(q); S.hits.push({ c, x: q[0], y: q[1], r: 7 });
         if (S.sel || !(c.badge || c.logo) || placed.some(p => Math.hypot(p.x - q[0], p.y - q[1]) < p.r + 13 + 3)) continue;  // only real logos become badges; the rest stay dots
         placed.push({ x: q[0], y: q[1], r: 13 }); bad.push({ c, x: q[0], y: q[1], r: 13, ax: q[0], ay: q[1], fade: Math.min(1, q[2] * 3) });

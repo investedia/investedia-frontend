@@ -286,7 +286,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 #hqpin{position:fixed;z-index:12;pointer-events:none;transform:translate(-50%,-100%)}#hqpin i{display:block;width:14px;height:14px;margin:0 auto;border-radius:50%;background:#ff7a1a;border:3px solid #0b0b0d;box-shadow:0 0 0 6px rgba(255,122,26,.25);transform:translateY(7px)}
 #hqpin .hqc{display:flex;align-items:center;gap:10px;padding:7px 12px 7px 7px;margin-bottom:8px;border-radius:14px;background:rgba(13,13,16,.94);border:1px solid rgba(255,122,26,.5);box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap;font:600 13px Inter,sans-serif;color:#f4f4f2}#hqpin .hqc .cologo{width:30px;height:30px;border-radius:8px}#hqpin small{display:block;font:500 11px Inter,sans-serif;color:#a0a0aa}
 
-#colayer{position:fixed;inset:0;z-index:11;pointer-events:none}#colayer i{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:rgba(255,178,122,.85);box-shadow:0 0 0 2px rgba(0,0,0,.45);pointer-events:auto;cursor:pointer}
+#colayer{position:fixed;inset:0;z-index:11;pointer-events:none}
 #colayer b{position:absolute;transform:translate(-14px,-48px);display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:12px;background:rgba(13,13,16,.94);border:1px solid rgba(255,255,255,.14);font:600 12px Inter,sans-serif;color:#f4f4f2;white-space:nowrap;pointer-events:auto;cursor:pointer}#colayer b:hover{border-color:#ff7a1a}#colayer b .cologo{width:26px;height:26px;border-radius:7px}
 #colayer b:after{content:'';position:absolute;left:13px;top:100%;width:2px;height:12px;background:rgba(255,255,255,.35)}
 
@@ -848,14 +848,34 @@ async function showCompanies(country) { let d, cj = null; try { d = await jget('
   COL.name = country; $('pbar').innerHTML = `<span>Showing <b>${COL.list.length} companies in ${esc(country)}</b></span><button type="button" aria-label="Stop showing companies">✕</button>`; $('pbar').classList.add('on'); $('pbar').dataset.co = '1'; }
 function hideCompanies() { COL.list = null; if ($('pbar').dataset.co) { $('pbar').classList.remove('on'); delete $('pbar').dataset.co; } }
 $('pbar').addEventListener('click', e => { if (e.target.closest('button') && COL.list) hideCompanies(); }, true);
-(function colLoop() { if (!COL.el) { COL.el = document.createElement('div'); COL.el.id = 'colayer'; document.body.append(COL.el); COL.el.addEventListener('click', e => { const b = e.target.closest('[data-co]'); if (b) wdCompany(b.dataset.co); }); }
+/* perf (2 Dec 2026): company dots are drawn on one canvas instead of one HTML element per company rebuilt every frame
+   (2,221 elements for the US, 60 times a second, even with the globe still). Same look (7 px dot, dark ring), same click,
+   pointer and name tooltip; the logo labels (max 10) stay HTML and are only rebuilt when the set changes. Nothing is redrawn
+   while the camera, the window and the list are unchanged. */
+(function colLoop() {
+  if (!COL.el) { COL.el = document.createElement('div'); COL.el.id = 'colayer'; document.body.append(COL.el); COL.el.addEventListener('click', e => { const b = e.target.closest('[data-co]'); if (b) wdCompany(b.dataset.co); });
+    COL.cv = document.createElement('canvas'); COL.cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none'; COL.el.append(COL.cv); COL.lab = document.createElement('div'); COL.el.append(COL.lab); COL.pts = []; COL.key = ''; COL.labKey = ''; }
   const fr = document.querySelector('.pane.on iframe') || frames()[0], w = fr && fr.contentWindow;
-  if (!COL.list || !w || !w.InvGlobeXY) { if (COL.el.innerHTML) COL.el.innerHTML = ''; return requestAnimationFrame(colLoop); }
-  const r = fr.getBoundingClientRect(), dots = [], labs = [];
-  for (const c of COL.list) { const v = w.InvGlobeXY(c.la, c.lo); if (!v || v[2] <= .05) continue; const x = r.left + v[0], y = r.top + v[1];
-    dots.push(`<i data-co="${c.q}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px" title="${esc(c.n)}"></i>`);
-    if (c.rank >= 2 && labs.length < 10 && !labs.some(l => Math.abs(l[0] - x) < 170 && Math.abs(l[1] - y) < 56)) labs.push([x, y, c]); }
-  COL.el.innerHTML = dots.join('') + labs.map(([x, y, c]) => `<b data-co="${c.q}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${c.logo ? `<span class="cologo"><img src="${esc(c.logo)}" alt=""></span>` : ''}${esc(c.n)}</b>`).join('');
+  if (!COL.list || !w || !w.InvGlobeXY) { if (COL.key) { COL.key = ''; COL.labKey = ''; COL.lab.innerHTML = ''; COL.pts = []; const g = COL.cv.getContext('2d'); g.clearRect(0, 0, COL.cv.width, COL.cv.height); } return requestAnimationFrame(colLoop); }
+  const r = fr.getBoundingClientRect(), dpr = Math.min(3, devicePixelRatio || 1), v0 = w.InvGlobeView ? w.InvGlobeView() : [];
+  const key = v0.map(n => n.toFixed(4)).join() + '|' + r.left + ',' + r.top + ',' + r.width + ',' + r.height + '|' + innerWidth + 'x' + innerHeight + '|' + dpr + '|' + COL.name + COL.list.length;
+  if (key !== COL.key) { COL.key = key;
+    const cv = COL.cv, W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+    const pts = [], labs = [];
+    for (const c of COL.list) { const v = w.InvGlobeXY(c.la, c.lo); if (!v || v[2] <= .05) continue; const x = r.left + v[0], y = r.top + v[1];
+      if (x < -8 || y < -8 || x > innerWidth + 8 || y > innerHeight + 8) continue; pts.push([x, y, c]);
+      if (c.rank >= 2 && labs.length < 10 && !labs.some(l => Math.abs(l[0] - x) < 170 && Math.abs(l[1] - y) < 56)) labs.push([x, y, c]); }
+    for (const [x, y] of pts) { g.beginPath(); g.arc(x, y, 5.5, 0, 6.2832); g.fillStyle = 'rgba(0,0,0,.45)'; g.fill(); g.beginPath(); g.arc(x, y, 3.5, 0, 6.2832); g.fillStyle = 'rgba(255,178,122,.85)'; g.fill(); }  // ring then dot, per company, in list order (as the HTML elements painted)
+    COL.pts = pts;
+    const lk = labs.map(l => l[2].q).join();
+    if (lk !== COL.labKey) { COL.labKey = lk; COL.lab.innerHTML = labs.map(([x, y, c]) => `<b data-co="${c.q}" style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px">${c.logo ? `<span class="cologo"><img src="${esc(c.logo)}" alt=""></span>` : ''}${esc(c.n)}</b>`).join(''); }
+    else { const bs = COL.lab.children; labs.forEach(([x, y], i) => { if (bs[i]) { bs[i].style.left = x.toFixed(1) + 'px'; bs[i].style.top = y.toFixed(1) + 'px'; } }); }
+    if (!COL.hooked || COL.hooked !== w) { COL.hooked = w; const doc = w.document, hit = e => { const fr2 = document.querySelector('.pane.on iframe') || frames()[0]; if (!COL.list || !fr2 || fr2.contentWindow !== w) return null; const rr = fr2.getBoundingClientRect(), x = rr.left + e.clientX, y = rr.top + e.clientY; let best = null, bd = 49; for (const p of COL.pts) { const d = (p[0] - x) ** 2 + (p[1] - y) ** 2; if (d < bd) { bd = d; best = p[2]; } } return best; };
+      doc.addEventListener('click', e => { const c = hit(e); if (c) { e.stopPropagation(); e.preventDefault(); wdCompany(c.q); } }, true);
+      doc.addEventListener('pointerdown', e => { if (hit(e)) e.stopPropagation(); }, true);
+      doc.addEventListener('pointermove', e => { const c = hit(e), t = doc.getElementById('cv'); if (!t) return; if (c) { t.style.cursor = 'pointer'; t.title = c.n; } else if (t.title) { t.style.cursor = ''; t.title = ''; } }, true); }
+  }
   requestAnimationFrame(colLoop); })();
 // headquarters pin with the company logo, kept on the globe while the company card is open (owner 30 Nov 2026)
 const HQ = { on: null, el: null };
