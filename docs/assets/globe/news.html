@@ -4468,10 +4468,12 @@ void main(){
          so the view never shows a mix of old and new layers. The old textures are freed straight after. */
       const st = s.stage || (s.stage = { k: 0, tex: [] }); let n = phone ? 1 : 2;
       while (st.k < s.layers.length && n-- > 0) { const i = st.k, l = s.layers[i], t = gl.createTexture(); setTex(i, l.cv, t); st.tex[i] = t; l.dirty = false; l.rects.length = 0; l.mip = 1; l.mipT = 0; st.k++; }
-      if (st.k >= s.layers.length) {
-        s.swapped = true; D.tSharp = performance.now(); const had = !!D.bb;
-        st.tex.forEach((t, i) => { gl.deleteTexture(dtex[i]); dtex[i] = t; }); s.stage = null;
-        D.bb = s.bb; D.deg = s.bb[2] - s.bb[0]; D.z = s.zDay; if (!had) D.fade = 0;
+      if (st.k >= s.layers.length && !D.swapNow) {
+        /* transitions (2 Dec 2026): the swap itself runs at the start of the next frame, before the buffer is cleared, so the current
+           image can be kept and faded out over the new, sharper one (no pop). */
+        D.swapNow = () => { s.swapped = true; D.tSharp = performance.now(); const had = !!D.bb;
+          st.tex.forEach((t, i) => { gl.deleteTexture(dtex[i]); dtex[i] = t; }); s.stage = null;
+          D.bb = s.bb; D.deg = s.bb[2] - s.bb[0]; D.z = s.zDay; if (!had) D.fade = 0; return had; };
       }
     } else if (s.swapped) {  /* owner 22 Nov 2026: late tiles go up as small patches, a few per frame, even mid-zoom (was: whole canvases, only at rest) */
       /* perf (1 Dec 2026): the mipmaps of the whole 2048-4096 px layer were rebuilt every frame a patch arrived. Now: patches go up as soon
@@ -4573,6 +4575,9 @@ void main(){
     if (moving && iv > 0 && iv < 250) { if (iv > 21) { E.q = Math.max(.55, E.q - .05); E.ok = 0; } else if (iv < 17.8 && ++E.ok > 40) { E.q = Math.min(1, E.q + .05); E.ok = 0; } }
     const full = Math.min(3, devicePixelRatio || 1), base = Math.min(fullApp ? 1 : 1.5, full * .75)  /* the previous moving resolution = the starting point */, mv = E.q >= .75 ? base + (full - base) * (E.q - .75) / .25 : base * E.q / .75, dpr = E.dpr = moving ? Math.max(.5, Math.min(full, Math.round(mv * 4) / 4)) : full;
     const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    if (E.detail.swapNow) { const sw = E.detail.swapNow; E.detail.swapNow = null;
+      if (cv.width > 0 && cv.height > 0) { const sc = E.snapCv || (E.snapCv = document.createElement('canvas')); if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
+        const g = sc.getContext('2d'); g.clearRect(0, 0, sc.width, sc.height); g.drawImage(cv, 0, 0); if (sw()) { E.snapT = performance.now(); E.snapCam = E.detail.cam; } } else sw(); }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.res, w, h); gl.uniform3f(u.g, cx, cy, R); gl.uniform2f(u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.nf, window.__homeGlobe ? .5 : .22);
     gl.uniform3f(u.sun, sp.lo, Math.cos(sp.la), Math.sin(sp.la));
@@ -4582,7 +4587,9 @@ void main(){
     for (let i = 0; i < 4; i++) { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[1]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    try { ctx.drawImage(cv, 0, 0, W, H); } catch (e) { return false; } if (!moving) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
+    try { ctx.drawImage(cv, 0, 0, W, H);
+      if (E.snapT) { const k = (performance.now() - E.snapT) / 260; if (k < 1 && E.detail.cam === E.snapCam) { ctx.save(); ctx.globalAlpha = 1 - k * k * (3 - 2 * k); ctx.drawImage(E.snapCv, 0, 0, W, H); ctx.restore(); } else E.snapT = 0; }
+    } catch (e) { return false; } if (!moving) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
   };
 })();
 
