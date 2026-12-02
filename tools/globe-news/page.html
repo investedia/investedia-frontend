@@ -322,7 +322,7 @@ h1 span{color:var(--fg-3)}
 
 /* Hover preview */
 .hover{position:fixed;z-index:5;width:280px;padding:12px;border-radius:14px;pointer-events:none;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:start;box-shadow:0 18px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(4px);transition:opacity .14s,transform .14s}
-.hover.on{opacity:1;transform:none}
+.hover.on{opacity:1;transform:none}.hover.vC{width:320px;display:block;padding:0;overflow:hidden;border-radius:16px}.hover.vC .art{width:100%;height:120px;border-radius:0;display:block}.hover.vC .bd{padding:12px 14px}.hover.vC h3{font-size:16px;line-height:1.3;margin:6px 0 0}.hover.vC .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.08);font-size:12px;color:#b0b3ba}.hover.vC .ft b{color:#FF7A1A;white-space:nowrap}:root[data-theme=light] .hover.vC .ft{border-top-color:rgba(0,0,0,.08);color:#6b6b73}
 /* market impact names are buttons (fly to HQ) */.im-name{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;width:100%;box-sizing:border-box}.im-name:focus-visible{outline:2px solid #FF7A1A;outline-offset:2px;border-radius:6px}
 .gf-no-image{display:grid!important;place-items:center;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--fg-2);background:linear-gradient(160deg,#1d1d20,#0b0b0d);text-align:center;overflow:hidden}
 .sum-hl .hl-n{color:#ff9d5c;font-weight:650}html[data-theme=light] .sum-hl .hl-n{color:#b45309}
@@ -883,10 +883,9 @@ html[data-theme=light] .detail-header{background:#f4f7fb}
  .detail-header .gm-tabs button{font-size:12px;min-height:40px;padding:7px 2px}
 }
 
-/* NEWS_FILTERS_CSS */
-.mk-favourite{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--fg-2);background:none;border:0;border-radius:8px;flex:none}.mk-favourite[aria-pressed=true]{color:#ff7a1a}.mk-favourite:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.mk-head>.mk-favourite{margin-left:auto}.mk-session-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--line)}.mk-session-row .mkd-sr{border:0;min-width:0}.mk-favourites{margin:8px 0 14px}.mk-favourites h4{font:600 13px var(--sans);margin:0 0 7px}.mk-favourites h4 small{font:12px Inter,sans-serif;color:var(--fg-2);margin-left:8px}.mk-favourites>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:6px}.mk-favourites [data-favourite-country]{min-height:44px;display:flex;align-items:center;gap:8px;flex:1;color:var(--fg);text-align:left;font:12px Inter,sans-serif}.mk-favourites img{width:20px;height:14px}.mk-favourites p{font:12px/1.5 Inter,sans-serif;color:var(--fg-2);margin:6px 0 10px}.mp-ss{position:relative;padding-right:44px}.mp-ss>.mk-favourite{position:absolute;right:0;top:0}.mp-ss{width:145px}
-/* PROJECTS_CSS */
-</style>
+
+/* NEWS_FILTERS_CSS */.mk-favourite{display:grid;place-items:center;min-width:44px;min-height:44px;color:var(--fg-2);background:none;border:0;border-radius:8px;flex:none}.mk-favourite[aria-pressed=true]{color:#ff7a1a}.mk-favourite:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.mk-head>.mk-favourite{margin-left:auto}.mk-session-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--line)}.mk-session-row .mkd-sr{border:0;min-width:0}.mk-favourites{margin:8px 0 14px}.mk-favourites h4{font:600 13px var(--sans);margin:0 0 7px}.mk-favourites h4 small{font:12px Inter,sans-serif;color:var(--fg-2);margin-left:8px}.mk-favourites>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:6px}.mk-favourites [data-favourite-country]{min-height:44px;display:flex;align-items:center;gap:8px;flex:1;color:var(--fg);text-align:left;font:12px Inter,sans-serif}.mk-favourites img{width:20px;height:14px}.mk-favourites p{font:12px/1.5 Inter,sans-serif;color:var(--fg-2);margin:6px 0 10px}.mp-ss{position:relative;padding-right:44px}.mp-ss>.mk-favourite{position:absolute;right:0;top:0}.mp-ss{width:145px}
+/* PROJECTS_CSS */</style>
 <script src="../locale.js"></script>
 <style id="pj-pics">/* owner 17 Nov 2026: project pictures visible while scrolling */.pj-pick>img,.pj-pick .pji{width:104px!important;height:84px!important;border-radius:12px!important;object-fit:cover;flex:none}.pj-pick{grid-template-columns:104px minmax(0,1fr)!important;gap:12px!important;align-items:start}.pj-satthumb{filter:brightness(1.12) contrast(1.08) saturate(1.1)}@media(max-width:760px){.pj-pick{grid-template-columns:92px minmax(0,1fr)!important}.pj-pick>img,.pj-pick .pji{width:92px!important;height:76px!important}}</style>
 <style id="pj-cards-b">/* owner 17 Nov 2026: card style B (big picture cards) */
@@ -922,7 +921,9 @@ html.proj-on .pjq-btn{display:flex}}
 .pjx-it{display:grid;grid-template-columns:84px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #1d1d21;width:100%;background:none;border-left:0;border-right:0;border-top:0;color:#f4f4f5;text-align:left;font-family:inherit}
 .pjx-it img,.pjx-it .pji{width:84px;height:64px;object-fit:cover;border-radius:10px}.pjx-it b{font-size:14px}.pjx-it small{display:block;color:#8a8a92;font-size:12px;margin-top:2px}
 </style>
-<style id="embed-proj-chrome">:root[data-theme=light].embed,:root[data-theme=light].embed body{background:transparent!important;background-image:none!important}@media(max-width:760px){#mdesc{display:none!important}}html.embed #mdesc{display:none!important}:root[data-theme=light] #peek{background:rgba(255,255,255,.95)!important;color:#111!important;border-color:rgba(10,10,11,.1)!important}:root[data-theme=light] #peek *{color:inherit}html.embed #sideSec{display:none!important}html.embed #zin,html.embed #zout,html.embed .zoom{display:none!important}/* homepage embed in Projects mode: no globe-page header or search button over the homepage */html.embed.proj-mode .wm,html.embed .pjq-btn{display:none!important}</style>
+<style id="embed-proj-chrome">:root[data-theme=light].embed,:root[data-theme=light].embed body{background:transparent!important;background-image:none!important}@media(max-width:760px){#mdesc{display:none!important}}html.embed #mdesc{display:none!important}:root[data-theme=light] #peek{background:rgba(255,255,255,.95)!important;color:#111!important;border-color:rgba(10,10,11,.1)!important}:root[data-theme=light] #peek *{color:inherit}html.embed #sideSec{display:none!important}html.embed #zin,html.embed #zout,html.embed .zoom{display:none!important}/* homepage embed in Projects mode: no globe-page header or search button over the homepage */html.embed.proj-mode .wm,html.embed .pjq-btn{display:none!important}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:6px}
+</style>
 </head>
 <body>
 <a class="globe-skip" href="#pbody">Skip to article panel</a><canvas id="cv" aria-label="3D globe of financial and business news. Use the article list in the panel to browse by keyboard."></canvas>
@@ -1335,7 +1336,7 @@ let network = [], arcHits = [], arcHover = null, pillRects = [];
 // Default: main lines + only the strongest ripple. Clicking an event or an asset reveals the rest; unrelated lines fade to ~15 %.
 // All lines are orange/amber; green and red appear only in price labels and cards.
 const QS = new URLSearchParams(location.search);
-const HOME_ROUND = EMBED && !QS.has('at'); window.__homeGlobe = HOME_ROUND;
+const HOME_ROUND = EMBED && !QS.has('at') && !QS.has('app');  /* owner 29 Nov 2026: the globe page (app) zooms like before; only the homepage globe is limited */ window.__homeGlobe = HOME_ROUND; if (HOME_ROUND) document.documentElement.classList.add('home-round');  /* owner 29 Nov 2026: homepage globe shows +/− (zoom-in stays capped at 2.2x) */
 let SECTORON = QS.get('sector') === '1', STORYON = QS.get('story') === '1';
 const MAIN = '255,122,26', RIPPLE = '255,150,64', SECTOR = '255,190,110';
 // Evidence-based connections (tools/globe-news/connections.py -> connections.json): every line has an event id, origin, destination,
@@ -1811,7 +1812,7 @@ function paintSheet(h, rest) {  // rest = a resting position (also re-pads the a
   panel.style.setProperty('--sheet-max', SHEET_MAX() + 'px'); panel.style.setProperty('--sheet-drop', drop);
   if (rest) { panel.style.setProperty('--sheet-pad', drop); panel.style.setProperty('--sheet-visible', h + 'px'); panel.style.setProperty('--sheet-offset', (H * .92 - h) + 'px'); }
 }
-let cyT = 0, W = 0, H = 0, R0 = 0, R = 0, cx = 0, cy = 0, Z = 1, Zt = 1, lon0 = -15, lat0 = 24, ZMAX = 6, globeBox = { left: 0, top: 0, right: 0, bottom: 0 };
+let cyT = 0, W = 0, H = 0, R0 = 0, R = 0, cx = 0, cy = 0, Z = HOME_ROUND && innerWidth > 760 ? 1.85 : 1, Zt = HOME_ROUND && innerWidth > 760 ? 1.85 : 1, lon0 = HOME_ROUND && innerWidth > 760 ? 28 : -15, lat0 = HOME_ROUND && innerWidth > 760 ? 40 : 24,  /* owner 30 Nov 2026: the zoomed-in start is PC only; phone shows the whole globe as before */  /* owner 29 Nov 2026: homepage starts zoomed in on Europe and the Middle East */ ZMAX = 6, globeBox = { left: 0, top: 0, right: 0, bottom: 0 };
 /* owner 24 Nov 2026: the homepage re-measures where the globe sits once the page settles (in-app browsers first report a desktop width,
    which put the globe on the left, half off screen) and sends the new place here instead of reloading the globe */
 addEventListener('message', e => { if (e.origin !== location.origin || !e.data || e.data.type !== 'inv-place') return; const p = e.data;
@@ -1850,6 +1851,8 @@ function size() {
   if (!cy) cy = cyT; R = R0 * Z;
 }
 addEventListener('resize', size);
+window.InvGlobeXY = (la, lo) => proj(la * rad, lo * rad); window.InvGlobeLL = (x, y) => inv(x, y); window.InvGlobeView = () => [lon0, lat0, Z]; window.InvGlobeClear = () => { sel = null; selCountry = null; }; window.InvGlobeSelect = (id, country) => { sel = byId[id] || null; selCountry = byName[country] || null; };  // globe app hooks (owner 27 Nov 2026; restored 29 Nov 2026, lost in #310)
+window.InvGlobeCountryAt = (x, y) => { const g = inv(x, y), c = g && countryAt(g[0], g[1]); return c ? c.name : null; };  // unified globe: country under the pointer (owner 29 Nov 2026)
 const pts = []; for (let i = 0; i < DOTS.length; i += 2) pts.push([DOTS[i] / 10 * rad, DOTS[i + 1] / 10 * rad]);
 function proj(phi, lam, h = 1) { const c0 = Math.cos(lat0 * rad), s0 = Math.sin(lat0 * rad), d = lam - lon0 * rad, cp = Math.cos(phi); return [cx + R * h * cp * Math.sin(d), cy - R * h * (c0 * Math.sin(phi) - s0 * cp * Math.cos(d)), s0 * Math.sin(phi) + c0 * cp * Math.cos(d)]; }
 function inv(x, y) {
@@ -1889,7 +1892,7 @@ function setZ(z, x, y, anchor) {
   fly = null;
   const g = Number.isFinite(x) && Number.isFinite(y) ? (anchor || inv(x, y)) : null;
   zoomAnchor = g ? { phi: g[1] * rad, lam: g[0] * rad, x, y } : null;
-  Zt = Math.max(1, Math.min(ZMAX, z));
+  Zt = Math.max(1, Math.min(ZMAX, z));  /* owner 29 Nov 2026: homepage globe zooms out no further than the whole globe (1x; was 0.6x) */
   if (reduce) { Z = Zt; R = R0 * Z; keepZoomAnchor(); zoomAnchor = null; }
 }
 
@@ -1901,14 +1904,14 @@ let pinned = null, hoverC = null, hoverCountry = null, sel = null, selCountry = 
 const COUNT_ZOOM = 99;  // owner 2026-11-07: old small number badges on every dot instead of zoom labels
 function zoomCounts() {
   const ph = phone(), max = ph ? 3 : 8, right = ph ? innerWidth - 76 : globeBox.right - 8, boxes = [];
-  const big = drawn.filter(d => d.z > .3 && d.list.length >= 25);  // bright lights a label must not cover
-  const vis = drawn.filter(d => d.z > .3 && d.list.length >= 10).sort((a, b) => b.list.length - a.list.length);
+  const big = drawn.filter(d => d.z > .3 && d.n >= 25);  // bright lights a label must not cover
+  const vis = drawn.filter(d => d.z > .3 && d.n >= 10).sort((a, b) => b.n - a.n);
   ctx.save(); ctx.lineWidth = 1; ctx.textBaseline = 'alphabetic';
   for (const d of vis) {
     if (boxes.length >= max) break;
     const cc = {}; for (const s of d.list) cc[s.category] = (cc[s.category] || 0) + 1;
     const sub = Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, v]) => `${CAT[k] || k} ${v}`).join('  ·  ');
-    const num = d.list.length.toLocaleString('en-US'), f1 = `500 ${ph ? 12 : 13}px "Inter",Inter,sans-serif`, f2 = `500 ${ph ? 9.5 : 10.5}px Inter,system-ui,sans-serif`;
+    const num = d.n.toLocaleString('en-US'), f1 = `500 ${ph ? 12 : 13}px "Inter",Inter,sans-serif`, f2 = `500 ${ph ? 9.5 : 10.5}px Inter,system-ui,sans-serif`;
     ctx.font = f1; const w1 = ctx.measureText(num).width; ctx.font = f2; const w = Math.max(w1, ctx.measureText(sub).width) + 30, h = ph ? 34 : 38;
     let b = null, sd = 1;
     for (const k of [1, -1]) { const x = k > 0 ? d.x + 4 : d.x - 4 - w, c = { x, y: d.y - 20 - h + 8, w, h };  // measured box, both sides tried
@@ -1937,9 +1940,9 @@ function glowSprite(hot) {  // built once: a 128 px radial glow (hot = warm-whit
 function heatGlow() {
   // city lights (owner choice 2026-11-07): one light per real news place; busier places are larger and brighter,
   // the 12 busiest have a white-hot core. Pre-rendered sprites, capped for frame time. No text.
-  const L = drawn.filter(d => d.z > .05).sort((a, b) => b.list.length - a.list.length).slice(0, phone() ? 22 : 70);
+  const L = drawn.filter(d => d.z > .05).sort((a, b) => b.n - a.n).slice(0, phone() ? 22 : 70);
   ctx.save(); ctx.globalCompositeOperation = 'lighter';
-  L.forEach((d, i) => { const n = d.list.length, r = (phone() ? 7 : 9) + Math.min(phone() ? 26 : 34, Math.sqrt(n) * 1.6), a = Math.min(1, .35 + n / 300) * Math.min(1, .25 + d.z);
+  L.forEach((d, i) => { const n = d.n, r = (phone() ? 7 : 9) + Math.min(phone() ? 26 : 34, Math.sqrt(n) * 1.6), a = Math.min(1, .35 + n / 300) * Math.min(1, .25 + d.z);
     ctx.globalAlpha = a * .25; ctx.drawImage(glowSprite(i < 12), d.x - r, d.y - r, r * 2, r * 2); });
   ctx.globalAlpha = 1; ctx.restore();
 }
@@ -1973,9 +1976,19 @@ function buildSites() {  // ~0.5 degree cells; the site's position is its first 
   const m = new Map(), on = new Set(shown);
   for (const s of stories) if (!on.has(s)) s.on = false;
   for (const s of shown) { const k = Math.round(s.location.lat * 2) + ',' + Math.round(s.location.lon * 2); let g = m.get(k); if (!g) m.set(k, g = { phi: s.phi, lam: s.lam, m: [] }); g.m.push(s); }
-  SITEKEY = m; SITES = [...m.values()]; SITES.forEach((g, i) => { g.m.sort(sortTop); g.index = i; }); sitesFor = shown; clusterLists.clear();
+  SITEKEY = m; SITES = [...m.values()]; SITES.forEach((g, i) => { g.m.sort(sortTop); g.index = i; const cp = Math.cos(g.phi); g.ux = cp * Math.cos(g.lam); g.uy = cp * Math.sin(g.lam); g.uz = Math.sin(g.phi); });
+  SITES.sort((a, b) => sortTop(a.m[0], b.m[0]));  /* perf (1 Dec 2026): sorted once per filter change, not every frame */ sitesFor = shown; clusterLists.clear();
 }
 // pointer: drag to rotate, pinch / wheel / double-click / buttons to zoom, tap to select
+/* gestures (1 Dec 2026): grab-to-rotate. grabPoint() remembers the place under the pointer; grabTo() turns the globe so it sits under
+   the pointer again (same two-angle solver as zoom anchoring, so north stays up). Returns false near the rim, where that is unstable. */
+function grabPoint(x, y) { return Math.hypot(x - cx, y - cy) < R * .92 ? inv(x, y) : null; }
+function grabTo(d, x, y) {
+  if (!d.g || Math.hypot(x - cx, y - cy) > R * .92) { if (d.g) { d.g = null; d.x = x; d.y = y; d.lon = lon0; d.lat = lat0; } return false; }
+  const keep = zoomAnchor; zoomAnchor = { phi: d.g[1] * rad, lam: d.g[0] * rad, x, y }; keepZoomAnchor(); zoomAnchor = keep;
+  const p = proj(d.g[1] * rad, d.g[0] * rad); if (p[2] <= .01 || Math.hypot(p[0] - x, p[1] - y) > 6) { d.g = null; d.x = x; d.y = y; d.lon = lon0; d.lat = lat0; return false; }
+  return true;
+}
 const touches = new Map(); let pinch = null, drag = null, spin = null;  // spin: momentum after a drag is released (degrees per ms)
 // In the homepage embed a pinch must zoom the globe only: the page behind must not scroll with it. Two fingers cancel the browser's scrolling,
 // and the parent page is asked to hold its scroll position for the length of the gesture (some browsers start scrolling before the second finger lands).
@@ -1988,7 +2001,7 @@ cv.addEventListener('touchstart', e => { claimGlobe(e); twoFingers(e); }, { pass
 cv.addEventListener('pointerdown', e => {
   touches.set(e.pointerId, { x: e.clientX, y: e.clientY }); cv.setPointerCapture(e.pointerId);
   if (touches.size === 2 && (() => { const [a, b] = [...touches.values()]; return !EMBED || onGlobe((a.x + b.x) / 2, (a.y + b.y) / 2); })()) { const [a, b] = [...touches.values()]; pinch = { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), z: Zt, anchor: inv((a.x + b.x) / 2, (a.y + b.y) / 2) }; drag = null; gestureLock(true); return; }
-  spin = null; drag = { x: e.clientX, y: e.clientY, lon: lon0, lat: lat0, moved: false, rot: !EMBED || onGlobe(e.clientX, e.clientY), t: performance.now(), vx: 0, vy: 0, touch: e.pointerType !== 'mouse' };
+  spin = null; drag = { x: e.clientX, y: e.clientY, lon: lon0, lat: lat0, moved: false, rot: !EMBED || onGlobe(e.clientX, e.clientY), t: performance.now(), vx: 0, vy: 0, touch: e.pointerType !== 'mouse', g: grabPoint(e.clientX, e.clientY) };
 });
 cv.addEventListener('pointermove', e => {
   if (touches.has(e.pointerId)) touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -2000,7 +2013,9 @@ cv.addEventListener('pointermove', e => {
     if (drag.moved) {
       const gain = 1;  // original sensitivity (a faster phone setting was tried and was too fast)
       const pl = lon0, pa = lat0, now = performance.now(), dt = Math.max(1, now - drag.t); drag.t = now;
-      lon0 = drag.lon - dx * .3 * gain / Z; lat0 = Math.max(-70, Math.min(70, drag.lat + dy * .26 * gain / Z));
+      /* gestures (1 Dec 2026): the place you grabbed stays under your finger or cursor, like a native map, at every zoom level.
+         Near the rim or off the globe it falls back to the earlier constant-speed rotation. */
+      if (!grabTo(drag, e.clientX, e.clientY)) { lon0 = drag.lon - dx * .3 * gain / Z; lat0 = Math.max(-70, Math.min(70, drag.lat + dy * .26 * gain / Z)); }
       drag.vx = drag.vx * .6 + ((lon0 - pl) / dt) * .4; drag.vy = drag.vy * .6 + ((lat0 - pa) / dt) * .4;  // smoothed velocity, for the glide
     }
     return;
@@ -2010,9 +2025,10 @@ cv.addEventListener('pointermove', e => {
 });
 function endPointer(e) {
   touches.delete(e.pointerId);
-  if (pinch) { if (touches.size < 2) { pinch = null; gestureLock(false); } drag = null; return; }
+  if (pinch) { if (touches.size < 2) { pinch = null; gestureLock(false); const rest = [...touches.values()][0];  /* gestures (1 Dec 2026): lifting one finger keeps panning with the other */
+      zoomAnchor = null; Zt = Z; drag = rest ? { x: rest.x, y: rest.y, lon: lon0, lat: lat0, moved: true, rot: true, t: performance.now(), vx: 0, vy: 0, touch: true, g: grabPoint(rest.x, rest.y) } : null; } else drag = null; return; }
   if (drag && !drag.moved && e.type === 'pointerup') tap(e.clientX, e.clientY, e.pointerType !== 'mouse');
-  if (drag && drag.moved && e.type === 'pointerup' && e.pointerType === 'touch' && !reduce && performance.now() - drag.t < 90 && Math.hypot(drag.vx, drag.vy) > .005) spin = { vx: Math.max(-.6 / Z, Math.min(.6 / Z, drag.vx)), vy: Math.max(-.3 / Z, Math.min(.3 / Z, drag.vy)) };  /* owner 21 Nov 2026: glide limit scales with zoom (zoomed in, a flick flung you across the globe) */
+  if (drag && drag.moved && e.type === 'pointerup' && !reduce && performance.now() - drag.t < 90 && Math.hypot(drag.vx, drag.vy) > .005)  /* gestures (1 Dec 2026): mouse flicks glide too */ spin = { vx: Math.max(-.6 / Z, Math.min(.6 / Z, drag.vx)), vy: Math.max(-.3 / Z, Math.min(.3 / Z, drag.vy)) };  /* owner 21 Nov 2026: glide limit scales with zoom (zoomed in, a flick flung you across the globe) */
   drag = null; cv.classList.remove('drag');
 }
 cv.addEventListener('pointerup', endPointer); cv.addEventListener('pointercancel', endPointer);
@@ -2094,13 +2110,13 @@ function hoverAt(x, y) {
 }
 function showHover(d) {
   const hv = $('hover');
-  if (d.list.length === 1) {
-    const s = d.list[0];
-    hv.className = 'hover glass on';
-    hv.innerHTML = `${art(s, false)}<div><div class="eyebrow">${s.flag ? `<span class="tag">${FLAG[s.flag]}</span>` : ''}${esc(CAT[s.category])}</div><h3>${esc(s.headline)}</h3><div class="meta"><b>${esc(s.location.place)}</b> · ${esc(nm(s.location.country))}<br>${ago(s.t)}${s.demo ? '<span class="dtag">DEMO</span>' : ''}</div></div>`;
+  if (d.n === 1) {
+    const s = d.top;
+    hv.className = 'hover glass on vC';  /* owner 30 Nov 2026: option C, article card */
+    hv.innerHTML = `${art(s, false)}<div class="bd"><div class="eyebrow">${s.flag ? `<span class="tag">${FLAG[s.flag]}</span>` : ''}${esc(CAT[s.category])}</div><h3>${esc(s.headline)}</h3></div><div class="ft"><span>${esc(s.location.place)} · ${ago(s.t)}${s.demo ? '<span class="dtag">DEMO</span>' : ''}</span><b>Open article →</b></div>`;
   } else {
     hv.className = 'hover glass solo on';
-    hv.innerHTML = `<div><div class="eyebrow">${d.list.length} articles · ${esc(d.list[0].location.place)}</div>${d.list.slice(0, 3).map(s => `<h3 style="font-size:13px;margin:8px 0 0">${esc(s.headline)}</h3>`).join('')}<div class="meta" style="margin-top:8px">Click to ${d.same ? 'see all' : 'zoom in'}${d.list[0].demo ? '<span class="dtag">DEMO</span>' : ''}</div></div>`;
+    hv.innerHTML = `<div><div class="eyebrow">${d.n} articles · ${esc(d.top.location.place)}</div>${d.list.slice(0, 3).map(s => `<h3 style="font-size:13px;margin:8px 0 0">${esc(s.headline)}</h3>`).join('')}<div class="meta" style="margin-top:8px">Click to ${d.same ? 'see all' : 'zoom in'}${d.top.demo ? '<span class="dtag">DEMO</span>' : ''}</div></div>`;
   }
 }
 function placeHover(x, y) { const hv = $('hover'), w = hv.offsetWidth, h = hv.offsetHeight; let l = x + 16, t = y - h / 2; if (l + w > innerWidth - 12) l = x - w - 16; t = Math.max(12, Math.min(innerHeight - h - 12, t)); hv.style.left = l + 'px'; hv.style.top = t + 'px'; }
@@ -2123,7 +2139,7 @@ function tap(x, y, touch) {
   tapEdge=null;
 
   const d = pick(x, y, touch ? 26 : 16);
-  if (d) { hideHover(); if (d.list.length === 1) return openStory(d.list[0]); if (EMBED) return openPlace(d.list); if (d.same || Z >= ZMAX - .2) return openPlace(d.list); return flyTo(d.lo, d.la, Math.min(ZMAX, Z * 2.2)); }
+  if (d) { hideHover(); if (d.n === 1) return openStory(d.top); if (EMBED) return openPlace(d.list); if (d.same || Z >= ZMAX - .2) return openPlace(d.list); return flyTo(d.lo, d.la, Math.min(ZMAX, Z * 2.2)); }
   const g = inv(x, y), c = g && countryAt(g[0], g[1]);
   // PC: clicking empty space keeps the dashboard; it only closes an open detail view (back to the overview). Phone keeps closing the sheet.
   if (!c && !EMBED) { if (phone()) { dismissPanel(); return; } hideHover(); if (view.k !== 'top') { hist = []; sel = null; selCountry = null; view = { k: 'top' }; panel.hidden = false; render(); } return; }
@@ -2140,7 +2156,7 @@ function tap(x, y, touch) {
   hv.addEventListener('pointerup', end); hv.addEventListener('pointercancel', end);
   hv.addEventListener('click', e => { if (hv._swiped && performance.now() - hv._swiped < 350) { e.stopImmediatePropagation(); } }, true); }
 $('hover').addEventListener('click', e => { if (pinned && pinned.article) { const a = pinned.article; if (e.target.closest('.hv-open')) { tapEdge = null; hideHover(); openStory(a); } return; }
-  if (pinned) { const d = pinned; hideHover(); return d.list.length === 1 ? openStory(d.list[0]) : openPlace(d.list); }
+  if (pinned) { const d = pinned; hideHover(); return d.n === 1 ? openStory(d.top) : openPlace(d.list); }
    const n = $('hover').dataset.country; if (n && byName[n] && $('hover').classList.contains('brief')) { $('hover').classList.remove('on'); delete $('hover').dataset.country; openCountry(byName[n]); } });
 
 // Dismiss transient connection/country popovers without changing the selection.
@@ -2279,7 +2295,8 @@ function soFarHTML(s) {
   return `<div class="sec-h">The story so far</div><div class="sofar">${same.map(x => `<button type="button" class="sf-i" data-story="${esc(x.id)}"><small>${day(x.t)} · ${esc(x.source?.name || '')}</small><span>${esc(x.headline)}</span></button>`).join('')}<div class="sf-i now"><small>${day(s.t)} · ${esc(s.source?.name || '')}</small><span>${esc(s.headline)}</span></div></div>`;
 }
 function openStory(s) {
-  if (EMBED) { top.location.href = '/assets/globe/news.html?story=' + encodeURIComponent(s.id); return; }
+  if (EMBED && parent.InvGlobeApp) { parent.InvGlobeApp.story(s, window); return; }  // globe app (restored 29 Nov 2026)
+  if (EMBED) { top.location.href = '/globe?story=' + encodeURIComponent(s.id); return; }  /* owner 30 Nov 2026: homepage clicks open the new globe app, not the old page */
   sel = s; selCountry = byName[s.location.country] || null; go({ k: 'article', id: s.id });
   if (phone()) { flyTo(s.location.lon, s.location.lat, 3.6); return; }
   const ch = chainOf(s);
@@ -2287,15 +2304,18 @@ function openStory(s) {
   else flyTo(s.location.lon, s.location.lat, Math.max(Z, phone() ? 1.5 : 2.2));
 }
 function openCountry(c) {
+  if (EMBED && parent.InvGlobeApp && parent.InvGlobeApp.country) {  // globe app: highlight the country and fly to it (restored 29 Nov 2026)
+    sel = null; selCountry = c; const span = Math.max((c.b[2] - c.b[0]) * Math.cos(c.c[1] * rad), c.b[3] - c.b[1]);
+    flyTo(c.c[0], c.c[1], Math.max(1.6, Math.min(5.5, 70 / Math.max(span, 1))), 1200); parent.InvGlobeApp.country(c.name, window); return; }
   if (MARKET.on) return marketSelect(c.name,new URLSearchParams(location.search).get('exchange'));
-  if (EMBED) { top.location.href = '/assets/globe/news.html?country=' + encodeURIComponent(c.name); return; }
+  if (EMBED) { top.location.href = '/globe?country=' + encodeURIComponent(c.name); return; }
   const wasClosed = sheetState === 'closed'; countryTab = 'overview';
   sel = null; selCountry = c; go({ k: 'country', id: c.name });
   if (phone() && wasClosed) placeSheet('open', Math.min(SHEET_MAX(), H * .62));
   const span = Math.max((c.b[2] - c.b[0]) * Math.cos(c.c[1] * rad), c.b[3] - c.b[1]);
   flyTo(c.c[0], c.c[1], Math.max(1.4, Math.min(4.6, 46 / Math.max(span, 1))));
 }
-function openPlace(list) { if (EMBED) { top.location.href = '/assets/globe/news.html?place=' + encodeURIComponent(list.map(s => s.id).join(',')); return; }  /* owner 22 Nov 2026: a place clicked on the home globe opens it on the full globe */ sel = null; selCountry = byName[list[0].location.country] || null; go({ k: 'place', ids: list.map(s => s.id), id: list.map(s => s.id).join() }); flyTo(list[0].location.lon, list[0].location.lat, Math.max(Z, 3)); }
+function openPlace(list) { if (EMBED && parent.InvGlobeApp) { parent.InvGlobeApp.place(list, window); return; }  /* globe app (restored 29 Nov 2026) */ if (EMBED) { top.location.href = '/globe?story=' + encodeURIComponent(list[0].id); return; }  /* owner 22 Nov 2026: a place clicked on the home globe opens it on the full globe */ sel = null; selCountry = byName[list[0].location.country] || null; go({ k: 'place', ids: list.map(s => s.id), id: list.map(s => s.id).join() }); flyTo(list[0].location.lon, list[0].location.lat, Math.max(Z, 3)); }
 pbody.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-asset]'))e.target.click();});
 pbody.addEventListener('pointerover',e=>{const b=e.target.closest('[data-story]');if(b)arcHover={article:byId[b.dataset.story]};});
 pbody.addEventListener('pointerleave',()=>{arcHover=null;});
@@ -2643,7 +2663,6 @@ function renderAct(){
 addEventListener('resize',()=>renderAct());
 
 /* PROJECTS_MODE */
-
 // Reading list + news filter presets (this browser only; not synced to an account)
 const RL=new Set((()=>{try{return JSON.parse(localStorage.getItem('inv-reading')||'[]')}catch{return[]}})());
 const rlSave=()=>{try{localStorage.setItem('inv-reading',JSON.stringify([...RL].slice(-200)))}catch{}};
@@ -3003,7 +3022,7 @@ function drawGalaxy() {
   }
   ctx.drawImage(galaxyCv, 0, 0, W, H);
 }
-let skyCv = null, skyKey = '';
+let skyCv = null, skyKey = '', globeLayer = null, globeLayerKey = '';
 function drawSky() {
   const key = W + 'x' + H + ':' + GALAXY + ':' + STARS + ':' + STAR_DIM + ':' + DAY + ':' + GB.s0;
   if (key !== skyKey) {
@@ -3033,17 +3052,18 @@ window.__globeWake = globeWake;
 for (const ev of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart', 'message', 'resize', 'focus']) addEventListener(ev, globeWake, { capture: true, passive: true });
 document.addEventListener('visibilitychange', globeWake);
 try { new IntersectionObserver(es => { onScreen = es.some(e => e.isIntersecting); if (onScreen) globeWake(); }).observe(cv); } catch (e) {}
-const globeBusy = () => !!(fly || spin || modeSpin || drag || pinch || Math.abs(Zt - Z) > .0001);
+const globeBusy = () => !!(fly || spin || modeSpin || drag || pinch || Math.abs(Zt - Z) > .0001 || (window.EarthGL && EarthGL.ready && EarthGL.jobs && EarthGL.jobs.length));  // only while the satellite layer is drawing (a lost GPU context must not keep the globe awake)  // perf (1 Dec 2026): stay awake until streamed textures are in
 let motionUntil = 0;
 function frame(t) {
   if (!globeBusy() && (document.hidden || !onScreen || t - lastInput > IDLE_MS)) { asleep = true; requestAnimationFrame(frame); return; }
   // Hold one movement quality level through easing/inertia, then restore full detail once.
-  if (fly || spin || modeSpin || (drag && drag.moved) || pinch || Math.abs(Zt - Z) > .0001) motionUntil = t + 180;
+  /* adaptive quality (2 Dec 2026): full detail returns 90 ms after motion (was 180) and during the last slow part of a glide */
+  if (fly || (spin && Math.hypot(spin.vx, spin.vy) > .012) || modeSpin || (drag && drag.moved) || pinch || Math.abs(Zt - Z) > .0001) motionUntil = t + 90;
   const moving = t < motionUntil;
   ringProjections = new WeakMap();
   const dt = Math.min(50, t - last); last = t;
   if (modeSpin) { const k = Math.min(1, (t - modeSpin.t0) / modeSpin.dur), inc = -(modeSpin.deg || 360) * spinEase(k) - modeSpin.done; modeSpin.done += inc; lon0 += inc; if (k >= 1) modeSpin = null; }
-  if (fly) { spin = null; const k = Math.min(1, (t - fly.t0) / fly.dur), e = ease(k); lon0 = fly.from[0] + fly.dl * e; lat0 = fly.from[1] + (fly.la - fly.from[1]) * e; Zt = fly.from[2] + (fly.z - fly.from[2]) * e; if (k >= 1) fly = null; }
+  if (fly) { spin = null; const k = Math.max(0, Math.min(1, (t - fly.t0) / fly.dur)), e = ease(k);  /* perf (1 Dec 2026): a frame stamped just before the click gave k < 0 */ lon0 = fly.from[0] + fly.dl * e; lat0 = fly.from[1] + (fly.la - fly.from[1]) * e; Zt = fly.from[2] + (fly.z - fly.from[2]) * e; if (k >= 1) fly = null; }
   else if (spin) { lon0 += spin.vx * dt; lat0 = Math.max(-70, Math.min(70, lat0 + spin.vy * dt)); const f = Math.exp(-dt / 380); spin.vx *= f; spin.vy *= f; if (Math.hypot(spin.vx, spin.vy) < .004) spin = null; }  // friction: glides to a stop in about a second
   else if (!drag && !pinch && !reduce && !sel && !selCountry && !hoverC && !hoverCountry && view.k === 'top' && F.region === 'global' && (Zt < 1.05 || HOME_ROUND) && (!zoomAnchor || HOME_ROUND)) lon0 -= dt * .0022 / (HOME_ROUND ? Math.max(1, Z) : 1);  /* owner 22 Nov 2026: home globe keeps turning while zoomed in (a bit slower) */
   ZMAX = window.EarthGL && EarthGL.ready && R0 > 0 ? Math.max(6, Math.min(W, H) * .5 / Math.sin(1.5 * rad) / R0) : 6;  // Phase 1 (owner 21 Nov 2026): with the satellite Earth, zoom to regional/metro level (~3° across), never street level
@@ -3058,10 +3078,20 @@ function frame(t) {
   ctx.save(); // no hard clip: when zoomed in, the map runs softly behind the controls (markers still stay inside the free area)
   drawSky();  // galaxy and stars: built once per size, then one copy per frame
   // atmosphere + sphere
-  const at = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.22); at.addColorStop(0, `rgba(${GB.atmRGB},${GB.atm})`); at.addColorStop(.25, `rgba(${GB.atmRGB},${GB.atm / 3})`); at.addColorStop(1, `rgba(${GB.atmRGB},0)`);
-  ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 7); ctx.fill();
-  const sg = ctx.createRadialGradient(cx - R * .4, cy - R * .45, R * .05, cx, cy, R); sg.addColorStop(0, GB.s0); sg.addColorStop(1, GB.s1);
-  ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(${GB.rimRGB},${GB.rim})`; ctx.lineWidth = GB.rimW; ctx.shadowColor = `rgba(${GB.glow})`; ctx.shadowBlur = GB.blur; ctx.stroke(); ctx.shadowBlur = 0;
+  /* perf (2 Dec 2026): atmosphere, graphite sphere and glowing rim are drawn once into a cached layer and copied each frame while the
+     globe's size, position (to the device pixel) and palette are unchanged, e.g. during every drag and rotation. Same drawing code,
+     same pixels: the layer is aligned to the device-pixel grid. Zooming redraws it each frame, as before. */
+  { const dp = ctx.getTransform().a || 1, ext = R * 1.22 + GB.blur * 2 + 4, ox = Math.floor((cx - ext) * dp), oy = Math.floor((cy - ext) * dp), sz = Math.ceil(ext * 2 * dp) + 2;
+    const key = [R, cx, cy, dp, GB.atmRGB, GB.atm, GB.s0, GB.s1, GB.rimRGB, GB.rim, GB.rimW, GB.glow, GB.blur].join('|');
+    if (key !== globeLayerKey) { globeLayerKey = key; const L = globeLayer || (globeLayer = document.createElement('canvas')); if (L.width !== sz || L.height !== sz) { L.width = sz; L.height = sz; }
+      const real = ctx; ctx = L.getContext('2d'); ctx.setTransform(dp, 0, 0, dp, -ox, -oy); ctx.clearRect(ox / dp, oy / dp, sz / dp, sz / dp);
+      try {
+        const at = ctx.createRadialGradient(cx, cy, R * .96, cx, cy, R * 1.22); at.addColorStop(0, `rgba(${GB.atmRGB},${GB.atm})`); at.addColorStop(.25, `rgba(${GB.atmRGB},${GB.atm / 3})`); at.addColorStop(1, `rgba(${GB.atmRGB},0)`);
+        ctx.fillStyle = at; ctx.beginPath(); ctx.arc(cx, cy, R * 1.22, 0, 7); ctx.fill();
+        const sg = ctx.createRadialGradient(cx - R * .4, cy - R * .45, R * .05, cx, cy, R); sg.addColorStop(0, GB.s0); sg.addColorStop(1, GB.s1);
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(${GB.rimRGB},${GB.rim})`; ctx.lineWidth = GB.rimW; ctx.shadowColor = `rgba(${GB.glow})`; ctx.shadowBlur = GB.blur; ctx.stroke(); ctx.shadowBlur = 0;
+      } finally { ctx = real; } }
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(globeLayer, ox, oy); ctx.restore(); }
   ctx.shadowBlur = 0; const EGL = window.EarthGL && EarthGL.draw(ctx, W, H, cx, cy, R, lon0, lat0, sunPoint(Date.now()), moving);  // NASA satellite Earth (owner 20 Nov 2026); false = previous 2D globe
   ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip();
   // faint latitude / longitude lines
@@ -3080,7 +3110,7 @@ function frame(t) {
   if (!EGL) { ctx.beginPath(); for (const c of map) for (const rr of c.rr) ringPath(rr, true); ctx.fillStyle = `rgba(255,255,255,${la})`; ctx.fill('evenodd');
   drawDayNight(map); }  // real-time sunlight and night with night lights, above the land so night land is darker, the same in News, Markets and Projects (owner 20 Nov 2026)
   if (!EMBED && MKTON) { const n = nightPath(); ctx.save(); ctx.strokeStyle = 'rgba(255,160,100,.22)'; ctx.lineWidth = 1; ctx.stroke(n.path); ctx.restore(); }  // Market hours layer: the day/night line (the shade itself is drawn by drawDayNight)
-  const impactFocus = sel || arcHover?.article || (hoverC && drawn.find(d => d.key === hoverC)?.list.length === 1 ? drawn.find(d => d.key === hoverC).list[0] : null);
+  const impactFocus = sel || arcHover?.article || (hoverC && drawn.find(d => d.key === hoverC)?.n === 1 ? drawn.find(d => d.key === hoverC).list[0] : null);
   // countries with news in the current filters get a soft orange tint
   for (const c of map) { const n = activity[c.name]; if (n) EGL ? countryShape(c, `rgba(255,122,26,${(.012 + .006 * Math.min(4, n)).toFixed(3)})`, `rgba(255,122,26,${(.1 + .035 * Math.min(4, n)).toFixed(3)})`, .7) : countryShape(c, `rgba(255,122,26,${(.035 + .025 * Math.min(4, n)).toFixed(3)})`)  /* owner 20 Nov 2026: orange zones back (news countries) */; }
   ctx.beginPath(); for (const c of map) for (const rr of c.rr) ringPath(rr, false); ctx.strokeStyle = `rgba(255,255,255,${Math.min(.2, .07 + (Z - 1) * .04) + GB.line})`; ctx.lineWidth = .7; ctx.stroke();
@@ -3115,14 +3145,21 @@ function frame(t) {
   // the number of articles (the homepage holds 48 hours). Each site keeps all its articles: older or smaller events stay in the
   // cluster count and its list, and every region's places are drawn whatever the volume elsewhere.
   if (sitesFor !== shown) buildSites();
-  const vis = [];
+  /* perf (1 Dec 2026), for 100K+ articles: places come pre-sorted (buildSites); the far side is skipped with one dot product before any
+     projection; projection uses precomputed unit vectors (no trig per place); clustering uses a 22 px grid instead of scanning every
+     cluster for every place (was quadratic). Same result: same clusters, same order, same representative place. */
+  const vis = [], cl = [], CELL = 22, grid = new Map(), clL = Math.cos(lon0 * rad), slL = Math.sin(lon0 * rad), c0L = Math.cos(lat0 * rad), s0L = Math.sin(lat0 * rad);
   for (const g of SITES) {
     const h = g.m[0]; if (!h.on) { h.on = true; h.vt = t; }
-    const [x, y, z] = proj(g.phi, g.lam); if (z <= .04 || (!EMBED && (x < globeBox.left || x > globeBox.right || y < globeBox.top || y > globeBox.bottom))) continue; vis.push({ g, s: h, x, y, z });
+    if (g.ux === undefined) { const cp = Math.cos(g.phi); g.ux = cp * Math.cos(g.lam); g.uy = cp * Math.sin(g.lam); g.uz = Math.sin(g.phi); }
+    const d = g.ux * clL + g.uy * slL, z = s0L * g.uz + c0L * d; if (z <= .04) continue;
+    const x = cx + R * (g.uy * clL - g.ux * slL), y = cy - R * (c0L * g.uz - s0L * d);
+    if (x < -160 || y < -160 || x > W + 160 || y > H + 160 || (!EMBED && (x < globeBox.left || x > globeBox.right || y < globeBox.top || y > globeBox.bottom))) continue;
+    const v = { g, s: h, x, y, z }; vis.push(v);
+    const gx = Math.floor(x / CELL), gy = Math.floor(y / CELL); let hit = null;
+    for (let i = -1; i <= 1 && !hit; i++) for (let j = -1; j <= 1 && !hit; j++) { const b = grid.get((gx + i) * 65536 + gy + j); if (b) for (const c of b) if ((c.x - x) ** 2 + (c.y - y) ** 2 < CELL * CELL && (!hit || c.n < hit.n)) hit = c; }
+    if (hit) hit.m.push(v); else { const c = { x, y, z, m: [v], n: cl.length }; cl.push(c); const k = gx * 65536 + gy; (grid.get(k) || grid.set(k, []).get(k)).push(c); }
   }
-  vis.sort((a, b) => sortTop(a.s, b.s));
-  const cl = [];
-  for (const v of vis) { const c = cl.find(c => (c.x - v.x) ** 2 + (c.y - v.y) ** 2 < 22 * 22); if (c) c.m.push(v); else cl.push({ x: v.x, y: v.y, z: v.z, m: [v] }); }
   for (const g of SITES) g.rep = null;
   for (const c of cl) { const rep = c.m[0].g; for (const v of c.m) v.g.rep = rep; }  // where each place's dot is drawn (used by line ends)
   // Geometry changes each frame; article membership changes only when places regroup.
@@ -3131,20 +3168,24 @@ function frame(t) {
   const nextClusters = new Map();
   window.__markPts = [];  // EarthGL city names skip places that already carry an orange news label (filled below; used next frame)
   drawn = cl.map(c => {
-    const membership = c.m.map(v => v.g.index).join(); let data = clusterLists.get(membership);
+    /* perf (1 Dec 2026): numeric membership key (was a string of every member's index, rebuilt every frame) and a lazy article list:
+       the count and the top article are known at once; the full sorted list is only built when something reads it (hover, tap, big labels). */
+    let hsh = 2166136261, n = 0; for (const v of c.m) { hsh = Math.imul(hsh ^ v.g.index, 16777619); n += v.g.m.length; }
+    const membership = c.m.length + ':' + (hsh >>> 0) + ':' + c.m[0].g.index; let data = clusterLists.get(membership);
     if (!data) {
-      const list = c.m.length === 1 ? c.m[0].g.m : c.m.flatMap(v => v.g.m).sort(sortTop), h = list[0];
-      data = { key: list.map(s => s.id).join(), list, lo: h.location.lon, la: h.location.lat, same: list.every(s => Math.abs(s.location.lat - h.location.lat) < 1 && Math.abs(s.location.lon - h.location.lon) < 1) };
+      const ms = c.m.map(v => v.g), h = ms[0].m[0]; let L = ms.length === 1 ? ms[0].m : null;
+      data = { n, top: h, key: membership, lo: h.location.lon, la: h.location.lat, get list() { return L || (L = ms.flatMap(g => g.m).sort(sortTop)); },
+        get same() { return this._same ?? (this._same = this.list.every(s => Math.abs(s.location.lat - h.location.lat) < 1 && Math.abs(s.location.lon - h.location.lon) < 1)); } };
     }
-    nextClusters.set(membership, data); return { ...data, x: c.x, y: c.y, z: c.z };
+    nextClusters.set(membership, data); return Object.create(data, { x: { value: c.x, writable: true, enumerable: true }, y: { value: c.y, writable: true, enumerable: true }, z: { value: c.z, writable: true, enumerable: true } });  // keeps the lazy list shared
   });
   clusterLists = nextClusters;
   const CZ = (window.EarthGL && EarthGL.ready && EarthGL.detail && EarthGL.detail.bb) ? Math.min(1, EarthGL.detail.want * (EarthGL.detail.fade || 0)) : 0;
-  window.__hotPts = CZ > 0 ? drawn.filter(d => d.z > .05).sort((a, b) => b.list.length - a.list.length).slice(0, 24).map(d => [d.lo, d.la, Math.min(1, .55 + d.list.length / 40)]) : [];  // owner 22 Nov 2026: news places glow as the city itself
+  window.__hotPts = CZ > 0 ? drawn.filter(d => d.z > .05).sort((a, b) => b.n - a.n).slice(0, 24).map(d => [d.lo, d.la, Math.min(1, .55 + d.n / 40)]) : [];  // owner 22 Nov 2026: news places glow as the city itself
   ctx.save(); ctx.globalAlpha = 1 - CZ; heatGlow(); ctx.restore();  // under the markers: busier countries glow wider and brighter, no text
   ctx.globalCompositeOperation = 'lighter';
   for (const d of drawn) {
-    const s = d.list[0], pop = Math.min(1, (t - s.vt) / 650), e = 1 - Math.pow(1 - pop, 3), a = (.35 + .65 * d.z) * e, imp = s.importance;
+    const s = d.top, pop = Math.min(1, (t - s.vt) / 650), e = 1 - Math.pow(1 - pop, 3), a = (.35 + .65 * d.z) * e, imp = s.importance;
     if (CZ >= .98) continue;  // zoomed into a city: the city glows instead of a dot
     const gr = (imp === 3 ? 18 : imp === 2 ? 13 : 9) * (1 - .7 * CZ), g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, gr * e);
     const col = imp === 1 ? '228,228,231' : '255,122,26';
@@ -3154,7 +3195,7 @@ function frame(t) {
   ctx.globalCompositeOperation = 'source-over';
   ctx.textBaseline = 'middle';
   for (const d of drawn) {
-    const s = d.list[0], pop = Math.min(1, (t - s.vt) / 650), e = 1 - Math.pow(1 - pop, 3), a = (.45 + .55 * d.z) * e, imp = s.importance, n = d.list.length;
+    const s = d.top, pop = Math.min(1, (t - s.vt) / 650), e = 1 - Math.pow(1 - pop, 3), a = (.45 + .55 * d.z) * e, imp = s.importance, n = d.n;
     const r = (imp === 3 ? 5.6 : imp === 2 ? 4.4 : 3.2) * e * (1 - .75 * CZ);  // owner 21 Nov 2026: stronger markers; shrinks to a small point when zoomed into a city (owner 22 Nov)
     ctx.fillStyle = imp === 1 ? `rgba(228,228,231,${a})` : `rgba(255,140,50,${a})`; ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 7); ctx.fill();
     if (imp === 3) { ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.arc(d.x, d.y, 1.5 * e, 0, 7); ctx.fill(); }
@@ -3357,10 +3398,8 @@ newsReady = window.InvNewsSource.load(NEWS_URL).finally(() => window.__globeWake
   }
 }).catch(() => { pbody.innerHTML = '<div class="empty">News could not be loaded. Please refresh the page.</div>'; });
 setInterval(() => { if (view.k === 'top' && (panelTab === 'markets' || panelTab === 'upcoming') && F.lens === 'all') render(); }, 60000);
-/* MARKET_MODE */
-/* PANELS */
-/* BRIEFING */
-/* DASHBOARD */
+/* MARKET_MODE *//* PANELS */
+/* BRIEFING *//* DASHBOARD */
 /* EARTHGL */
 requestAnimationFrame(frame);
 </script>
