@@ -8,8 +8,9 @@
   const BASE = (document.currentScript && document.currentScript.dataset.tex) || '/assets/globe/earth/';
   const cv = document.createElement('canvas');
   const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true });
-  const E = window.EarthGL = { ready: false, tier: 0, dpr: 1, ms: 0 };
-  if (!gl) return;
+  // draw() exists from the start and returns false (2D globe) until the satellite renderer is set up; an early exit below marks failed (2 Dec 2026: 'EarthGL.draw is not a function' left the globe blank).
+  const E = window.EarthGL = { ready: false, failed: false, tier: 0, dpr: 1, ms: 0, draw: () => false };
+  if (!gl) { E.failed = 'no-webgl'; return; }
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); E.ready = false; E.lost = true; });  // iPhone can drop the GPU context under memory pressure: fall back to the 2D globe instead of a blank one
   const big = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 16384);
   const fullApp = new URLSearchParams(location.search).get('app') === '1';
@@ -89,7 +90,7 @@ void main(){
   gl_FragColor=vec4(col*edge,edge);
 }`;
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(o); return o; };
-  let pr; try { pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); } catch (e) { return; }
+  let pr; try { pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); } catch (e) { E.failed = 'shader'; return; }
   gl.useProgram(pr);
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const ap = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
@@ -105,10 +106,14 @@ void main(){
   // in one go too, which froze the page for a few hundred ms right after load (seconds on slow phones). Perf (1 Dec 2026): upgrades are
   // decoded off the main thread, every mip level is resized off the main thread, and the levels are copied to the GPU in strips of
   // about 1 MP per frame, only while the globe is not moving. The old texture stays on screen until the new one is complete: same final look.
+  // 2 Dec 2026 (desktop freeze): createImageBitmap(<img>) decodes and resizes on the MAIN thread in Chrome (a 4-5 s freeze for the
+  // big night/day images). A Blob of the same, already cached file is decoded and resized off the main thread. Same pixels, same look.
+  const srcBlob = img => img._blob || (img._blob = fetch(img.currentSrc || img.src, { cache: 'force-cache' }).then(r => r.ok ? r.blob() : Promise.reject(r.status)).catch(() => null));
+  const bitmap = async (img, opts) => { const b = await srcBlob(img); return b ? createImageBitmap(b, opts || {}) : createImageBitmap(img, opts || {}); };
   const upload = (i, img, tier) => {
     if (have[i] && window.createImageBitmap) { stream(i, img, tier); return; }
     /* perf (2 Dec 2026): the first image is decoded off the main thread (createImageBitmap) instead of inside the GPU upload */
-    if (window.createImageBitmap && !img._bmp && !img._bmpTried) { img._bmpTried = 1; createImageBitmap(img).then(b => { img._bmp = b; }, () => {}).then(() => { if (have[i] < tier) upload(i, img, tier); }); return; }
+    if (window.createImageBitmap && !img._bmp && !img._bmpTried) { img._bmpTried = 1; bitmap(img).then(b => { img._bmp = b; }, () => {}).then(() => { if (have[i] < tier) upload(i, img, tier); }); return; }
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, i ? gl.LUMINANCE : gl.RGB, i ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, img._bmp || img);
     if (img._bmp) { img._bmp.close && img._bmp.close(); img._bmp = null; }
@@ -120,7 +125,7 @@ void main(){
     if (jobs.some(j => j.i === i && j.tier >= tier)) return;
     const W0 = img.naturalWidth, H0 = img.naturalHeight, levels = [];
     for (let w = W0, h = H0; ; w = Math.max(1, w >> 1), h = Math.max(1, h >> 1)) { levels.push({ w, h, y: 0, bmp: null }); if (w === 1 && h === 1) break; }
-    try { await Promise.all(levels.map(async (L, k) => { L.bmp = await createImageBitmap(img, k ? { resizeWidth: L.w, resizeHeight: L.h, resizeQuality: 'high' } : {}); })); }
+    try { await Promise.all(levels.map(async (L, k) => { L.bmp = await bitmap(img, k ? { resizeWidth: L.w, resizeHeight: L.h, resizeQuality: 'high' } : {}); })); }
     catch (e) { levels.forEach(L => L.bmp && L.bmp.close && L.bmp.close()); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
       gl.texImage2D(gl.TEXTURE_2D, 0, i ? gl.LUMINANCE : gl.RGB, i ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); texParams(gl.REPEAT); done(i, img, tier); return; }
     if (have[i] >= tier) { levels.forEach(L => L.bmp.close && L.bmp.close()); return; }
