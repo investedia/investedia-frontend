@@ -63,19 +63,6 @@
   .ld-hair>i,.ld-top>i{transition-duration:.01s}}
 
 /* ---- Owner picks 2 Dec 2026: B Globe ring, S2 Sweep, N1 Top line + fade ---- */
-/* B: thin orange arc on the edge of the globe start picture, real milestones only */
-.ld-ring{position:absolute;z-index:2;pointer-events:none;overflow:visible;opacity:0;transition:opacity .45s var(--ld-e)}
-.ld-ring.ld-on{opacity:1}.ld-ring.ld-out{opacity:0;transition-duration:.6s}
-.ld-ring-track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:1.5}
-.ld-ring-arc{fill:none;stroke:var(--ld-or);stroke-width:1.5;stroke-linecap:round;transition:stroke-dashoffset .5s var(--ld-e)}
 /* N1: travelling line while the next page is requested (no fake percentage) */
 .ld-top.ld-busy>i{width:28%;transform:translateX(-100%);transition:none;animation:ld-run 1.2s var(--ld-e2) infinite}
-/* N1: page swap. Native cross-document view transition; the header keeps its own layer so it does not move. */
-@view-transition{navigation:auto}
-.hdr{view-transition-name:inv-header}
-::view-transition-old(root){animation:ld-vt-out .22s var(--ld-e) both}
-::view-transition-new(root){animation:ld-vt-in .42s var(--ld-e) both}
-::view-transition-group(inv-header){animation-duration:0s}
-@keyframes ld-vt-out{to{opacity:0;transform:translateY(-4px)}}
-@keyframes ld-vt-in{from{opacity:0;transform:translateY(8px)}}
-@media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation-duration:.01s}.ld-top.ld-busy>i{animation:none;width:100%;transform:none}}
+@media (prefers-reduced-motion:reduce){.ld-top.ld-busy>i{animation:none;width:100%;transform:none}}
