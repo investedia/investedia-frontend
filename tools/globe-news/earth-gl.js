@@ -96,14 +96,49 @@ void main(){
   const U = n => gl.getUniformLocation(pr, n), u = { res: U('res'), g: U('g'), rot: U('rot'), sun: U('sun'), dpr: U('dpr'), nf: U('nf'), dbb: U('dbb'), dk: U('dk'), fx: U('fx'), lt: U('lt'), zw: U('zw'), hot: U('hot') };
   gl.uniform1i(U('dayT'), 0); gl.uniform1i(U('nightT'), 1); gl.uniform1i(U('dDay'), 2); gl.uniform1i(U('dRel'), 3); gl.uniform1i(U('dNight'), 4); gl.uniform1i(U('dImp'), 5);
   const aniso = gl.getExtension('EXT_texture_filter_anisotropic') || gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');
+  const ANISO = aniso ? Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;  // perf (1 Dec 2026): asked once, not on every upload
   const tex = [gl.createTexture(), gl.createTexture()], have = [0, 0];
+  const texParams = wrapS => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (ANISO) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, ANISO); };
+  const done = (i, img, tier) => { (E.gimg = E.gimg || [])[i] = img; have[i] = tier; E.tier = Math.min(have[0], have[1]); E.ready = have[0] > 0 && have[1] > 0; };
+  // First image of each kind: uploaded at once (the globe has to appear). Sharper upgrades (8K, 16K) used to be uploaded and mipmapped
+  // in one go too, which froze the page for a few hundred ms right after load (seconds on slow phones). Perf (1 Dec 2026): upgrades are
+  // decoded off the main thread, every mip level is resized off the main thread, and the levels are copied to the GPU in strips of
+  // about 1 MP per frame, only while the globe is not moving. The old texture stays on screen until the new one is complete: same final look.
   const upload = (i, img, tier) => {
+    if (have[i] && window.createImageBitmap) { stream(i, img, tier); return; }
+    /* perf (2 Dec 2026): the first image is decoded off the main thread (createImageBitmap) instead of inside the GPU upload */
+    if (window.createImageBitmap && !img._bmp && !img._bmpTried) { img._bmpTried = 1; createImageBitmap(img).then(b => { img._bmp = b; }, () => {}).then(() => { if (have[i] < tier) upload(i, img, tier); }); return; }
     gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, i ? gl.LUMINANCE : gl.RGB, i ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, img);
-    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-    (E.gimg = E.gimg || [])[i] = img; have[i] = tier; E.tier = Math.min(have[0], have[1]); E.ready = have[0] > 0 && have[1] > 0;
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, i ? gl.LUMINANCE : gl.RGB, i ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, img._bmp || img);
+    if (img._bmp) { img._bmp.close && img._bmp.close(); img._bmp = null; }
+    gl.generateMipmap(gl.TEXTURE_2D); texParams(gl.REPEAT); done(i, img, tier);
+  };
+  const jobs = [];  // pending streamed uploads: { i, tier, img, t, levels: [{ w, h, bmp, y }], li }
+  E.jobs = jobs;
+  const stream = async (i, img, tier) => {
+    if (jobs.some(j => j.i === i && j.tier >= tier)) return;
+    const W0 = img.naturalWidth, H0 = img.naturalHeight, levels = [];
+    for (let w = W0, h = H0; ; w = Math.max(1, w >> 1), h = Math.max(1, h >> 1)) { levels.push({ w, h, y: 0, bmp: null }); if (w === 1 && h === 1) break; }
+    try { await Promise.all(levels.map(async (L, k) => { L.bmp = await createImageBitmap(img, k ? { resizeWidth: L.w, resizeHeight: L.h, resizeQuality: 'high' } : {}); })); }
+    catch (e) { levels.forEach(L => L.bmp && L.bmp.close && L.bmp.close()); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, i ? gl.LUMINANCE : gl.RGB, i ? gl.LUMINANCE : gl.RGB, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); texParams(gl.REPEAT); done(i, img, tier); return; }
+    if (have[i] >= tier) { levels.forEach(L => L.bmp.close && L.bmp.close()); return; }
+    const t = gl.createTexture(), f = i ? gl.LUMINANCE : gl.RGB; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t);
+    levels.forEach((L, k) => gl.texImage2D(gl.TEXTURE_2D, k, f, L.w, L.h, 0, f, gl.UNSIGNED_BYTE, null)); texParams(gl.REPEAT);
+    jobs.push({ i, tier, img, t, f, levels, li: levels.length - 1 });  // small levels first, the full-size level last
+  };
+  const pump = (moving, budget) => {  // called every frame from draw(): a little upload work, never while dragging/zooming
+    if (!jobs.length || moving) return; const t0 = performance.now(), j = jobs[0];
+    gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, j.t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    while (j.li >= 0 && performance.now() - t0 < budget) {
+      const L = j.levels[j.li], rows = Math.max(1, Math.min(L.h - L.y, Math.floor(1048576 / L.w)));
+      if (L.y === 0 && rows >= L.h) gl.texSubImage2D(gl.TEXTURE_2D, j.li, 0, 0, j.f, gl.UNSIGNED_BYTE, L.bmp);
+      else { if (!L.strips) L.strips = {}; const key = L.y; const sb = L.strips[key]; if (!sb) { if (!L.wait) { L.wait = 1; createImageBitmap(L.bmp, 0, L.y, L.w, rows).then(b => { L.strips[key] = b; L.wait = 0; }).catch(() => { L.wait = 0; }); } break; }
+        gl.texSubImage2D(gl.TEXTURE_2D, j.li, 0, L.y, j.f, gl.UNSIGNED_BYTE, sb); sb.close && sb.close(); delete L.strips[key]; }
+      L.y += rows; if (L.y >= L.h) { L.bmp.close && L.bmp.close(); j.li--; }
+    }
+    if (j.li < 0) { jobs.shift(); gl.deleteTexture(tex[j.i]); tex[j.i] = j.t; done(j.i, j.img, j.tier); }
   };
   const load = tier => ['day', 'night'].forEach((k, i) => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
     img.onload = () => { if (have[i] < tier) upload(i, img, tier); if (tier === 4 && wantTier === 8 && E.ready && !load.hi) { load.hi = 1; setTimeout(() => load(8), 400); } };
@@ -134,19 +169,29 @@ void main(){
   const turl = (L, z, row, col) => `${WMTS}${L[0]}/default/${L[1]}/${L[2]}/${z}/${row}/${col}.${L[3]}`;
   const dtex = [gl.createTexture(), gl.createTexture(), gl.createTexture(), gl.createTexture()];
   const D = E.detail = { bb: null, deg: 999, fade: 0, want: 0, timer: 0, key: '', last: 0, set: null, z: 0 };
-  const setTex = (i, src) => { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    const f = gl.RGBA; gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D);
-    /* owner 22 Nov 2026: detail canvases are power-of-two sized, so they get mipmaps: no shimmer when zooming back out */
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  const setTex = (i, src, t = dtex[i]) => { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    const f = gl.RGBA; gl.texImage2D(gl.TEXTURE_2D, 0, f, f, gl.UNSIGNED_BYTE, src);
+    /* owner 22 Nov 2026: detail canvases are power-of-two sized, so they get mipmaps: no shimmer when zooming back out.
+       perf (1 Dec 2026): the mip chain is built by tick() once the camera rests (plain linear filtering until then), not in the swap frame. */
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    if (ANISO) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, ANISO);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
   /* owner 22 Nov 2026 (no zoom hitches): a tile that arrives after the swap is uploaded on its own (a small patch), not the whole canvas */
   const scratch = document.createElement('canvas'), sg = scratch.getContext('2d');
-  const subTex = (i, lay, r) => { const w = r[2] - r[0], h = r[3] - r[1]; if (w <= 0 || h <= 0) return;
+  /* perf (1 Dec 2026): a late tile goes to the GPU straight from a bitmap made off the main thread (cropped to the canvas and resized
+     to its exact patch). The old path copied the patch into a scratch canvas and read it back with getImageData (seconds on phones). */
+  const subTex = (i, lay, r) => { const w = r[2] - r[0], h = r[3] - r[1]; if (w <= 0 || h <= 0) return true;
+    const put = src => { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, r[0], r[1], gl.RGBA, gl.UNSIGNED_BYTE, src); };
+    if (r.bmp) { put(r.bmp); r.bmp.close && r.bmp.close(); r.bmp = null; return true; }
+    if (r.im && window.createImageBitmap && !r.wait) {
+      const [x, y, sw, sh] = r.src, iw = r.im.naturalWidth, ih = r.im.naturalHeight;
+      const sx = (r[0] - x) / sw * iw, sy = (r[1] - y) / sh * ih, cw = w / sw * iw, ch = h / sh * ih;
+      r.wait = 1; createImageBitmap(r.im, sx, sy, cw, ch, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).then(b => { r.bmp = b; r.wait = 0; }).catch(() => { r.im = null; r.wait = 0; });
+      return false;
+    }
+    if (r.wait) return false;
     if (scratch.width < w || scratch.height < h) { scratch.width = Math.max(scratch.width, w); scratch.height = Math.max(scratch.height, h); }
-    sg.clearRect(0, 0, w, h); sg.drawImage(lay.cv, r[0], r[1], w, h, 0, 0, w, h);
-    gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, r[0], r[1], gl.RGBA, gl.UNSIGNED_BYTE, sg.getImageData(0, 0, w, h)); };
+    sg.clearRect(0, 0, w, h); sg.drawImage(lay.cv, r[0], r[1], w, h, 0, 0, w, h); put(sg.getImageData(0, 0, w, h)); return true; };  // fallback: no createImageBitmap
   const pot = n => 2 ** Math.round(Math.log2(Math.max(1, n)));  // nearest power of two
   /* owner 22 Nov 2026: phones 2048 (stutter fixed by per-tile uploads); big, high-density desktop screens (≥3000 device px, ≥8 GB) 8192, others 4096 */
   const scrPx = Math.max(screen.width, screen.height) * (devicePixelRatio || 1);
@@ -168,20 +213,37 @@ void main(){
         set.total++; const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
         im.onload = () => { if (D.set !== set) return; const lon = c * d - 180, lat = 90 - r * d;
           const x = (lon - bb[0]) * px, y = (bb[3] - lat) * py; g.drawImage(im, x, y, d * px, d * py);
-          lay.rects.push([Math.max(0, Math.floor(x)), Math.max(0, Math.floor(y)), Math.min(cv2.width, Math.ceil(x + d * px)), Math.min(cv2.height, Math.ceil(y + d * py))]); lay.dirty = true; set.loaded++; };
+          const rc = [Math.max(0, Math.floor(x)), Math.max(0, Math.floor(y)), Math.min(cv2.width, Math.ceil(x + d * px)), Math.min(cv2.height, Math.ceil(y + d * py))];
+          rc.im = im; rc.src = [x, y, d * px, d * py]; lay.rects.push(rc); lay.dirty = true; set.loaded++; };
         im.onerror = () => { if (im.src.indexOf(NASA) < 0 && WMTS !== NASA) im.src = NASA + im.src.split('/gibs/')[1]; };  // Only successful images may trigger a regional texture swap.
         im.src = turl(L, z, r, c);
       }
     });
+    if (D.set && D.set.stage && !D.set.swapped) D.set.stage.tex.forEach(t => t && gl.deleteTexture(t));  // perf (2 Dec 2026): no orphaned textures
     D.set = set;
   };
   const tick = () => {  // called every frame: swap in the new view when most tiles are in, then keep updating it as the rest arrive
     const s = D.set; if (!s) return;
     if (!s.swapped && s.loaded > 0 && performance.now() - (D.moved || 0) > 80  /* owner 21 Nov 2026: show tiles as soon as they arrive; missing ones show the global image underneath (alpha) */) {
-      s.swapped = true; D.tSharp = performance.now(); const had = !!D.bb; s.layers.forEach((l, i) => { setTex(i, l.cv); l.dirty = false; l.rects.length = 0; }); D.bb = s.bb; D.deg = s.bb[2] - s.bb[0]; D.z = s.zDay; if (!had) D.fade = 0;
+      /* perf (2 Dec 2026): the four detail layers (up to 4096 px each) were uploaded in one frame (a visible hitch at every zoom swap).
+         Now one layer per frame on phones, two on desktops, into fresh textures; the four are swapped in together once all are up,
+         so the view never shows a mix of old and new layers. The old textures are freed straight after. */
+      const st = s.stage || (s.stage = { k: 0, tex: [] }); let n = phone ? 1 : 2;
+      while (st.k < s.layers.length && n-- > 0) { const i = st.k, l = s.layers[i], t = gl.createTexture(); setTex(i, l.cv, t); st.tex[i] = t; l.dirty = false; l.rects.length = 0; l.mip = 1; l.mipT = 0; st.k++; }
+      if (st.k >= s.layers.length && !D.swapNow) {
+        /* transitions (2 Dec 2026): the swap itself runs at the start of the next frame, before the buffer is cleared, so the current
+           image can be kept and faded out over the new, sharper one (no pop). */
+        D.swapNow = () => { s.swapped = true; D.tSharp = performance.now(); const had = !!D.bb;
+          st.tex.forEach((t, i) => { gl.deleteTexture(dtex[i]); dtex[i] = t; }); s.stage = null;
+          D.bb = s.bb; D.deg = s.bb[2] - s.bb[0]; D.z = s.zDay; if (!had) D.fade = 0; return had; };
+      }
     } else if (s.swapped) {  /* owner 22 Nov 2026: late tiles go up as small patches, a few per frame, even mid-zoom (was: whole canvases, only at rest) */
-      let n = phone ? 2 : 4; s.layers.forEach((l, i) => { if (!l.dirty || n <= 0) return; while (n > 0 && l.rects.length) { subTex(i, l, l.rects.shift()); n--; }
-        if (!l.rects.length) l.dirty = false; gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); gl.generateMipmap(gl.TEXTURE_2D); });
+      /* perf (1 Dec 2026): the mipmaps of the whole 2048-4096 px layer were rebuilt every frame a patch arrived. Now: patches go up as soon
+         as their bitmap is ready; the mip chain is rebuilt once the camera has rested 150 ms (or at most every 600 ms), so zooming back out
+         still never shimmers, and the layer is never resampled mid-gesture. */
+      let n = phone ? 2 : 4; const now = performance.now();
+      s.layers.forEach((l, i) => { if (l.dirty && n > 0) { for (let k = 0; k < l.rects.length && n > 0; ) { if (subTex(i, l, l.rects[k])) { l.rects.splice(k, 1); n--; l.mip = 1; } else k++; } if (!l.rects.length) l.dirty = false; }
+        if (l.mip && now - (D.moved || 0) > 150 && now - (l.mipT || 0) > 600) { l.mip = 0; l.mipT = now; gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } });
     }
   };
   /* Owner 21 Nov 2026 (load ahead): once a view has loaded, quietly fetch the next, sharper level for the middle of the screen
@@ -260,24 +322,115 @@ void main(){
       if (pop < ((la > 47 && lo < -50) || (la > 48 && lo > 30) || (la < -10 && lo > 110) || (la < 16 && la > -36 && lo > -20 && lo < 52) ? 1e5 : 3e5)) continue;  /* sparse regions (Canada, Russia, Australia, Africa): towns over 100k too */ const ph = la * r, l2 = lo * r, cp = Math.cos(ph), nf = -(cp * Math.cos(l2) * sx + cp * Math.sin(l2) * sy + Math.sin(ph) * sz); if (nf < .02) continue;
       const d = l2 - lon0 * r, z = s0 * Math.sin(ph) + c0 * cp * Math.cos(d); if (z < .05) continue;
       const x = cx + R * cp * Math.sin(d), y = cy - R * (c0 * Math.sin(ph) - s0 * cp * Math.cos(d)), rr = b * (1.2 + Math.log10(pop / 3e5) * 1.3) * 2.4;
-      ctx.globalAlpha = Math.min(1, nf * 4) * Math.min(1, z * 3) * .3 * (1 - E.detail.want * .85 * (E.detail.gk || 0)); ctx.drawImage(GLOW, x - rr, y - rr, rr * 2, rr * 2);
+      ctx.globalAlpha = (E.gk ?? 1) * Math.min(1, nf * 4) * Math.min(1, z * 3) * .3 * (1 - E.detail.want * .85 * (E.detail.gk || 0)); ctx.drawImage(GLOW, x - rr, y - rr, rr * 2, rr * 2);
     }
     ctx.restore();
   };
+  const HOT = new Float32Array(72);
+  /* Quality decision for one frame (pure apart from E's own state; E.quality is also used by tests). Returns the satellite render density. */
+  E.quality = (moving, iv, devPx) => {
+    if (!E.mode) { let m = null; try { const q = new URLSearchParams(location.search).get('gq') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('gq') : null); if (q) localStorage.setItem('inv-globe-quality', q); m = localStorage.getItem('inv-globe-quality'); } catch (e) {}
+      E.mode = ['high', 'balanced', 'performance'].includes(m) ? m : 'balanced'; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; }
+    const full = Math.min(3, devPx || devicePixelRatio || 1);
+    if (moving && !E.wasMoving) E.giv = [];                                   // a gesture starts: its level is fixed until it ends
+    if (moving && iv > 0 && iv < 250) E.giv.push(iv);
+    if (!moving && E.wasMoving && E.giv.length >= 20) {                       // a gesture ended: decide the level for the next one
+      const g = E.giv.slice().sort((x, y) => x - y), med = g[g.length >> 1];
+      if (E.mode === 'balanced') { if (med > 22) E.lvl = Math.min(3, E.lvl + 1); else if (med < 17.5) E.lvl = Math.max(0, E.lvl - 1); } }
+    if (E.mode === 'performance' && moving && iv > 0 && iv < 250) { if (iv > 21) { E.q = Math.max(.55, E.q - .05); E.ok = 0; } else if (iv < 17.8 && ++E.ok > 40) { E.q = Math.min(1, E.q + .05); E.ok = 0; } }
+    const perf = E.mode === 'performance', base = Math.min(fullApp ? 1 : 1.5, full * .75), pq = E.q >= .75 ? base + (full - base) * (E.q - .75) / .25 : base * E.q / .75;
+    const scale = E.mode === 'high' ? 1 : perf ? 0 : [1, 1, .9, .8][E.lvl];
+    const dpr = E.dpr = !moving ? full : perf ? Math.max(.5, Math.min(full, Math.round(pq * 4) / 4)) : Math.max(1, Math.ceil(full * scale * 8 - 1e-6) / 8);  // 1/8 steps, rounded up: never below the 80 % floor
+    E.extras = !moving || E.mode === 'high' || (E.mode === 'balanced' && E.lvl === 0);   // detail effect + city glow while moving
+    return dpr;
+  };
+  // perf (1 Dec 2026): one array reused every frame
   E.draw = (ctx, W, H, cx, cy, R, lon0, lat0, sp, moving = false) => {
     if (!E.ready || !(W > 0) || !(H > 0) || !(R > 0)) return false;  // page not measured yet: use the 2D globe this frame
     // Keep overlay text/markers sharp; only the satellite buffer is lighter during interaction.
-    const t0 = performance.now(), dpr = E.dpr = moving ? Math.min(fullApp ? 1 : 1.5, (devicePixelRatio || 1) * .75) : Math.min(3, devicePixelRatio || 1);
+    /* Quality modes (2 Dec 2026, owner: no blur while touching the globe). ?gq=high | balanced | performance, remembered on this device.
+       high:        full resolution, detail effect and city glow at all times.
+       balanced:    (default) the same, unless the previous gesture averaged under 45 fps; then, one step per gesture, first the detail
+                    effect and city glow are paused while moving, then resolution goes to 90 %, then 80 % (the floor). Never changes mid-gesture;
+                    a fast gesture earns a step back. Full quality returns with a short crossfade, so there is no visible sharpening.
+       performance: the earlier behaviour: 75 % while moving (max 1.5x, 1x in the Globe app), adapting down to 55 %, extras paused. */
+    const t0 = performance.now(), iv = t0 - (E.lt || t0); E.lt = t0; const full = Math.min(3, devicePixelRatio || 1), dpr = E.quality(moving, iv);
+    // back to full after a reduced gesture: keep the last reduced frame and fade it out (no visible sharpening)
+    if (!moving && E.wasMoving && E.prevDpr && E.prevDpr < dpr - .01 && cv.width > 0) { const sc = E.snapCv || (E.snapCv = document.createElement('canvas')); if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
+      const g2 = sc.getContext('2d'); g2.clearRect(0, 0, sc.width, sc.height); g2.drawImage(cv, 0, 0); E.snapT = t0; E.snapCam = E.detail.cam; }
+    if (!moving && E.wasMoving && !E.extrasPrev) E.glowT = t0;                  // city glow fades back in instead of popping
+    E.wasMoving = moving; E.prevDpr = dpr; E.extrasPrev = E.extras;
     const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    if (E.detail.swapNow) { const sw = E.detail.swapNow; E.detail.swapNow = null;
+      if (cv.width > 0 && cv.height > 0) { const sc = E.snapCv || (E.snapCv = document.createElement('canvas')); if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
+        const g = sc.getContext('2d'); g.clearRect(0, 0, sc.width, sc.height); g.drawImage(cv, 0, 0); if (sw()) { E.snapT = performance.now(); E.snapCam = E.detail.cam; } } else sw(); }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(u.res, w, h); gl.uniform3f(u.g, cx, cy, R); gl.uniform2f(u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.nf, window.__homeGlobe ? .5 : .22);
     gl.uniform3f(u.sun, sp.lo, Math.cos(sp.la), Math.sin(sp.la));
-    plan(W, H, R, lon0, lat0, moving); if (!fullApp || !moving) tick(); const D2 = E.detail; const now = performance.now(); if (D2.bb) D2.fade = Math.min(1, D2.fade + Math.min(.5, (now - (D2.tf || now)) / 300)); D2.tf = now;  /* glow hand-over: one smooth fade, never reset by new tiles during a zoom (owner 21 Nov 2026: zoom flickered) */ D2.gk = (D2.gk || 0) + (((D2.bb && D2.fade >= 1) ? 1 : 0) - (D2.gk || 0)) * Math.min(1, (now - (D2.tg || now)) / 600); D2.tg = now;  // ~0.3 s fade-in, whatever the frame rate
+    pump(moving, phone ? 3 : 5); plan(W, H, R, lon0, lat0, moving); if (!fullApp || !moving) tick(); const D2 = E.detail; const now = performance.now(); if (D2.bb) D2.fade = Math.min(1, D2.fade + Math.min(.5, (now - (D2.tf || now)) / 300)); D2.tf = now;  /* glow hand-over: one smooth fade, never reset by new tiles during a zoom (owner 21 Nov 2026: zoom flickered) */ D2.gk = (D2.gk || 0) + (((D2.bb && D2.fade >= 1) ? 1 : 0) - (D2.gk || 0)) * Math.min(1, (now - (D2.tg || now)) / 600); D2.tg = now;  // ~0.3 s fade-in, whatever the frame rate
     const k = D2.bb ? D2.want * D2.fade : 0, r = Math.PI / 180, b = D2.bb || [0, 0, 1, 1];
-    gl.uniform1f(u.fx, moving ? 0 : 1); gl.uniform1f(u.dk, k); gl.uniform1f(u.zw, D2.want || 0); { const H = new Float32Array(72), src = window.__hotPts || []; for (let i = 0; i < Math.min(24, src.length); i++) { H[i * 3] = src[i][0] * Math.PI / 180; H[i * 3 + 1] = src[i][1] * Math.PI / 180; H[i * 3 + 2] = src[i][2]; } gl.uniform3fv(u.hot, H); } gl.uniform1f(u.lt, document.documentElement.dataset.theme === 'light' ? 1 : 0); gl.uniform4f(u.dbb, b[0] * r, b[1] * r, b[2] * r, b[3] * r);
+    gl.uniform1f(u.fx, E.extras ? 1 : 0); gl.uniform1f(u.dk, k); gl.uniform1f(u.zw, D2.want || 0); { const H = HOT.fill(0), src = window.__hotPts || []; for (let i = 0; i < Math.min(24, src.length); i++) { H[i * 3] = src[i][0] * Math.PI / 180; H[i * 3 + 1] = src[i][1] * Math.PI / 180; H[i * 3 + 2] = src[i][2]; } gl.uniform3fv(u.hot, H); } gl.uniform1f(u.lt, document.documentElement.dataset.theme === 'light' ? 1 : 0); gl.uniform4f(u.dbb, b[0] * r, b[1] * r, b[2] * r, b[3] * r);
     for (let i = 0; i < 4; i++) { gl.activeTexture(gl.TEXTURE2 + i); gl.bindTexture(gl.TEXTURE_2D, dtex[i]); }
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex[0]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex[1]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    try { ctx.drawImage(cv, 0, 0, W, H); } catch (e) { return false; } if (!moving) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
+    try { ctx.drawImage(cv, 0, 0, W, H);
+      if (E.snapT) { const k = (performance.now() - E.snapT) / 260; if (k < 1 && E.detail.cam === E.snapCam) { ctx.save(); ctx.globalAlpha = 1 - k * k * (3 - 2 * k); ctx.drawImage(E.snapCv, 0, 0, W, H); ctx.restore(); } else E.snapT = 0; }
+    } catch (e) { return false; } if (E.extras) { E.gk = E.glowT ? Math.min(1, (performance.now() - E.glowT) / 250) : 1; if (E.gk >= 1) E.glowT = 0; cityGlow(ctx, cx, cy, R, lon0, lat0, sp); } labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
   };
+})();
+
+/* Perf diagnostics (1 Dec 2026): optional FPS and frame-time overlay. Turn on with ?fps=1 (remembered for the tab), off with ?fps=0.
+   Shows frames per second, frame time p50/p95/max over the last 2 s, time spent in the globe's own frame code, satellite-layer time,
+   render density, texture tier and pending texture uploads. Costs nothing when off. */
+(() => {
+  let on = false; try { const q = new URLSearchParams(location.search).get('fps') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('fps') : null);  // the Globe app embeds this page: ?fps=1 on the app URL works too
+    if (q !== null) sessionStorage.setItem('inv-fps', q === '1' ? '1' : ''); on = sessionStorage.getItem('inv-fps') === '1'; } catch (e) {}
+  if (!on) return;
+  const box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99999;font:500 11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8e8ea;background:rgba(10,10,12,.82);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:6px 8px;pointer-events:none;white-space:pre;font-variant-numeric:tabular-nums';
+  document.body.append(box);
+  const ft = [], js = []; let prev = 0, shown = 0;
+  const inner = frame;
+  frame = t => { const s = performance.now(); if (prev) { ft.push(t - prev); if (ft.length > 120) ft.shift(); } prev = t; inner(t); js.push(performance.now() - s); if (js.length > 120) js.shift();
+    if (t - shown > 250) { shown = t; const q = (a, k) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(k * b.length))]; };
+      const fps = ft.length ? 1000 / (ft.reduce((x, y) => x + y, 0) / ft.length) : 0, E = window.EarthGL || {};
+      box.textContent = `${fps.toFixed(0).padStart(3)} fps   frame ${q(ft, .5).toFixed(1)} / ${q(ft, .95).toFixed(1)} / ${Math.max(0, ...ft).toFixed(0)} ms\n` +
+        `globe js ${q(js, .5).toFixed(1)} / ${q(js, .95).toFixed(1)} ms   satellite ${(E.ms || 0).toFixed(1)} ms\n` +
+        `${E.mode || ""} · density ${(E.dpr || 0).toFixed(2)}x   tex ${E.tier || 0}K   uploads ${(E.jobs || []).length}   zoom ${Z.toFixed(2)}x`;
+      box.style.color = q(ft, .95) > 20 ? '#ffb27a' : '#e8e8ea'; } };
+})();
+
+
+/* Benchmark tour (2 Dec 2026): ?bench=1 (on the Globe app URL or this page). Runs the same scripted tour on any device and shows
+   frame times per phase, so before/after numbers are comparable on real phones and computers: whole globe spinning (news markers),
+   the United States with its companies layer (Globe app), panning zoomed in (city labels, detail tiles), a zoom into Paris (detail
+   swap, high-resolution textures) and back out. Nothing runs unless ?bench=1 is in the address. */
+(() => {
+  let q = null; try { q = new URLSearchParams(location.search).get('bench') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('bench') : null); } catch (e) {}
+  if (q !== '1') return;
+  const app = (() => { try { return parent !== window && parent.InvGlobeApp ? parent : null; } catch (e) { return null; } })();
+  const box = document.createElement('div'); box.setAttribute('role', 'status');
+  box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:12px;z-index:2147483647;font:500 11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8e8ea;background:rgba(10,10,12,.9);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;white-space:pre;font-variant-numeric:tabular-nums;max-width:calc(100vw - 16px);overflow:auto';
+  (app ? app.document.body : document.body).append(box);  // in the Globe app: on top of the app's panels
+  const ft = []; let prev = 0, rec = false; const inner = frame;
+  frame = t => { if (rec && prev) ft.push(t - prev); prev = t; inner(t); };
+  const wait = ms => new Promise(r => setTimeout(r, ms)), keep = () => { lastInput = performance.now(); };
+  const st = a => { const b = a.slice().sort((x, y) => x - y), k = p => b.length ? b[Math.min(b.length - 1, Math.floor(p * b.length))] : 0; return { n: b.length, p50: k(.5), p95: k(.95), max: b.length ? b[b.length - 1] : 0, jank: b.filter(x => x > 33.4).length }; };
+  const rows = [], fmt = (n, r) => `${n.padEnd(22)}${String(r.n).padStart(5)}${r.p50.toFixed(1).padStart(8)}${r.p95.toFixed(1).padStart(8)}${r.max.toFixed(0).padStart(7)}${String(r.jank).padStart(6)}`;
+  const head = `${'phase'.padEnd(22)}${'frames'.padStart(5)}${'p50'.padStart(8)}${'p95'.padStart(8)}${'max'.padStart(7)}${'jank'.padStart(6)}`;
+  const show = (msg) => { const E = window.EarthGL || {}; box.textContent = `Globe benchmark ${msg || ''}\n${head}\n${rows.join('\n')}\n` + `screen ${innerWidth}×${innerHeight} @${devicePixelRatio}x · tex ${E.tier || 0}K · ${(navigator.userAgent.match(/(iPhone|iPad|Android[^;)]*|Mac OS X|Windows NT[^;)]*|Linux)/) || [''])[0]}`; };
+  const phase = async (name, ms, step) => { ft.length = 0; prev = 0; rec = true; const t0 = performance.now(); while (performance.now() - t0 < ms) { keep(); if (step) step((performance.now() - t0) / ms); await wait(50); } rec = false; rows.push(fmt(name, st(ft))); show('running…'); };
+  (async () => {
+    show('loading…'); for (let i = 0; i < 200 && !(window.EarthGL && EarthGL.ready); i++) await wait(100); await wait(2500);
+    flyTo(10, 25, 1, 600); await wait(900);
+    await phase('spin, whole globe', 5000, () => { spin = { vx: .03, vy: 0 }; });
+    spin = null; flyTo(-96, 38, 3.2, 1600); await phase('fly to United States', 1800);
+    if (app) { try { app.InvGlobeApp.country('United States of America'); await wait(2500); const b = app.document.querySelector('[data-colshow]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); } catch (e) {} await wait(1500); }
+    await phase('pan US zoomed' + (app ? ' + cos' : ''), 6000, k => { spin = { vx: -.006, vy: .0015 * Math.cos(k * 6.28) }; }); spin = null;
+    flyTo(2.35, 48.85, 5, 2200); await phase('zoom into Paris', 2400);
+    await phase('Paris detail loading', 4000);
+    flyTo(10, 25, 1, 2200); await phase('zoom out', 2400);
+    try { const x = app && app.document.querySelector('#pbar[data-co] button'); if (x) x.click(); } catch (e) {}  // companies layer off again
+    show('done (ms; jank = frames over 33 ms)');
+  })();
 })();

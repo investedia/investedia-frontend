@@ -36,6 +36,8 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="assets/app.css?v={ver}">
 <link rel="stylesheet" href="assets/skin.css?v={ver}">
 <link rel="stylesheet" href="assets/header-v2.css?v={ver}">
+<link rel="stylesheet" href="assets/loading/loading.css?v={ver}">
+<script src="assets/loading/loading.js?v={ver}" defer></script>
 <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
