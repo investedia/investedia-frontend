@@ -14,7 +14,10 @@ export async function onRequest(context) {
     // Keep projects and every unrelated homepage statistic from the deployed site.
     const stats = await context.env.ASSETS.fetch(new Request(new URL("/assets/globe/site-stats.json", context.request.url)));
     if (!stats.ok) return fallback;
-    const body = { ...await stats.json(), articles: meta.total, sources: meta.sources };
+    // Release 2b: the live news total replaces only the news part; published historical articles (built from the
+    // release ledger into site-stats.json) are added once, so the homepage shows one count of every published article.
+    const base = await stats.json(), hist = Number.isSafeInteger(base.historical) && base.historical >= 0 ? base.historical : 0;
+    const body = { ...base, news: meta.total, articles: meta.total + hist, sources: meta.sources };
     return new Response(context.request.method === "HEAD" ? null : JSON.stringify(body), { headers: indexHeaders() });
   } catch { return fallback; }
 }

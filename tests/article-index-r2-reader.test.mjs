@@ -83,7 +83,7 @@ test("malformed manifests and unfulfilled ranges fail closed", async () => {
 });
 test("homepage totals change only article/source counts and preserve project totals", async () => {
   const ctx = fixture(); const response = await statsRequest(ctx);
-  assert.deepEqual(await response.json(), { articles: real.length, sources: JSON.parse(meta.toString()).sources, projects: 2797 });
+  assert.deepEqual(await response.json(), { articles: real.length, news: real.length, sources: JSON.parse(meta.toString()).sources, projects: 2797 });
 });
 test("homepage totals retain the static response if the catalog changed or publication is unavailable", async () => {
   for (const change of [ctx => ctx.manifest.baseline_sha256 = sha("different"), ctx => ctx.env.ARTICLE_STORE.get = async () => null]) {

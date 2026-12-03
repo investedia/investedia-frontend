@@ -161,6 +161,7 @@
       `<a href="companies/${encodeURIComponent(company.slug)}.html">${I.co}${esc(company.name)}<small>${esc(company.relationship)}</small></a>` : `<span class="t-sm">${I.co}${esc(company.name)} · no company page yet</span>`).join('');
     const article = e.draft
       ? `<div class="rs-draft" data-draft="${esc(e.id)}"><p class="warn">Unpublished draft · awaiting owner approval · not on the public site</p>${current ? '<p class="t-sm">Loading the draft…</p>' : `<a href="${href('event', e.id)}">${I.arrow}Read the draft</a>`}</div>`
+      : e.hist ? `<a href="history?id=${encodeURIComponent(e.id)}">${I.arrow}Read the historical article</a>`
       : `<a href="story.html?id=${encodeURIComponent(e.article)}&intelligence=1">${I.arrow}Read the related article</a>`;
     return `<div class="rs-k"><span class="dot"></span>${esc(TYPE[e.type] || e.type)} · ${fd(e.date)}</div>
       <h${current ? '1' : '3'} class="${current ? 'd1' : 'pt'}">${esc(e.title)}</h${current ? '1' : '3'}>
@@ -360,9 +361,10 @@
   addEventListener('keydown', e => { if (parse().view !== 'event' || /input|textarea|select/i.test(document.activeElement.tagName) || e.altKey || e.metaKey || e.ctrlKey) return; const a = root.querySelector(`[data-step="${e.key === 'ArrowLeft' ? 'prev' : e.key === 'ArrowRight' ? 'next' : ''}"]`); if (a) { e.preventDefault(); a.click(); } });
   root.addEventListener('click', ev => { const a = ev.target.closest('[data-ctry]'); if (!a) return; ev.preventDefault(); opts.country = a.dataset.ctry; if (parse().view === 'explore') refilter(); else location.hash = href('explore', null, { ev: '' }); });
   const optional = u => json(u).catch(() => null);
+  const histRows = optional('assets/history/index.json').then(i => i && i.find ? Promise.all(i.find.map(f => optional('assets/history/' + f.file))).then(l => l.flatMap(x => (x && x.rows) || [])) : []);
   Promise.all([json('assets/research/index.json'), json('assets/research/events.json'),
     json('assets/research/verified-events.json').catch(() => []),
-    (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?optional('assets/research/private/reaction.json'):null, (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?optional('assets/research/private/drafts.json'):null]).then(([i, e, verified, reaction, drafts]) => {
+    (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?optional('assets/research/private/reaction.json'):null, (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?optional('assets/research/private/drafts.json'):null, histRows]).then(([i, e, verified, reaction, drafts, hrows]) => {
     IDX = i;
     INTERNAL = !!(reaction && reaction.events);
     // price studies: returns are merged only from the private file; the public events.json carries none
@@ -377,7 +379,12 @@
     const draft = ((drafts && drafts.events) || []).filter(d => !known.has(d.id) && /^\d{4}-\d{2}-\d{2}$/.test(d.d)).map(d => ({ id: d.id, title: d.t, date: d.d, type: d.ty, family: d.f, sector: d.s || null,
       desc: '', sources: [], reaction: [], evidenceOnly: true, draft: true, ready: d.r !== 0, loc: d.loc || null, locKind: d.lk || null, countries: d.c || [],
       companyLinks: (d.co || []).map(c => ({ name: c.name, slug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.slug || '') ? c.slug : null, relationship: c.how })) }));
-    EV = [...e.events, ...evidence, ...draft];
+    // published historical articles (Release 2): assets/history find rows, ledger-published batches only
+    const seen = new Set([...known, ...evidence.map(x => x.id)]);
+    const hist = (hrows || []).filter(r => r && !seen.has(r[0]) && /^h[0-9a-f]{10}$/.test(r[0]) && /^\d{4}-\d{2}-\d{2}$/.test(r[1])).map(r => ({ id: r[0], title: r[2], date: r[1], type: r[5], desc: '', sources: [], reaction: [],
+      evidenceOnly: true, hist: true, loc: null, countries: [r[6] || r[7]].filter(Boolean),
+      companies: (r[8] || []).map(c => c[1]), companyLinks: [] }));
+    EV = [...e.events, ...evidence, ...hist, ...draft];
     EV.forEach(x => byId[x.id] = x);
     route.first = true; route(); addEventListener('hashchange', route);
   })
