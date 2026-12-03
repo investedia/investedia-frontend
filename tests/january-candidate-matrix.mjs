@@ -7,6 +7,7 @@ import { launch, viewport } from './browser-support.mjs';
 
 const candidates = JSON.parse(process.env.QA_CANDIDATES || '{}');
 const output = resolve(process.env.QA_OUTPUT || 'qa/candidate-matrix');
+const accessibility = process.env.QA_ACCESSIBILITY === '1';
 const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.css':'text/css',
   '.json':'application/json', '.svg':'image/svg+xml', '.png':'image/png', '.jpg':'image/jpeg',
   '.webp':'image/webp', '.woff2':'font/woff2' };
@@ -126,6 +127,24 @@ try {
               title:document.title, unnamedButtons:[...document.querySelectorAll('button')].filter(el =>
                 el.getClientRects().length && !el.innerText.trim() && !el.getAttribute('aria-label') &&
                 !el.getAttribute('aria-labelledby') && !el.title).length }));
+            if (accessibility) {
+              const snapshot = await page.locator('body').ariaSnapshot();
+              await writeFile(resolve(output,label+'.aria.yml'),snapshot+'\n');
+              row.accessibility = await page.evaluate(() => {
+                const doc = document.documentElement;
+                const smallControls = [...document.querySelectorAll('button,[role=button],input,select')].filter(el => {
+                  const b=el.getBoundingClientRect();
+                  return b.width>0 && b.height>0 && b.top>=0 && b.left>=0 && b.bottom<=innerHeight &&
+                    b.right<=innerWidth && getComputedStyle(el).visibility==='visible' && !el.closest('[inert]');
+                }).filter(el=>el.offsetWidth<24 || el.offsetHeight<24).map(el=>el.id||el.className.toString());
+                const previous=doc.style.fontSize;
+                doc.style.fontSize='200%';
+                const textResizeOverflow=doc.scrollWidth>doc.clientWidth+1;
+                doc.style.fontSize=previous;
+                return {smallControls,textResizeOverflow};
+              });
+              row.accessibility.unnamedButtons = (snapshot.match(/^\s*- button(?:\s*\[[^\]]+\])?:?\s*$/gm)||[]).length;
+            }
             assert.ok(row.layout.scroll <= width+1, 'horizontal overflow at ' + width);
             assert.deepEqual(row.errors, [], 'uncaught browser errors');
             row.status = 'pass';

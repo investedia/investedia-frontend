@@ -10,6 +10,7 @@ const out=resolve(process.env.QA_OUTPUT||'qa/critical-journeys');
 const companyAttempts=Number(process.env.QA_COMPANY_ATTEMPTS||1);
 assert.ok(Number.isInteger(companyAttempts)&&companyAttempts>=1&&companyAttempts<=50,'QA_COMPANY_ATTEMPTS must be between 1 and 50');
 const companyOnly=process.env.QA_COMPANY_ONLY==='1';
+const publicOnly=process.env.QA_PUBLIC_ONLY==='1';
 const motion=process.env.QA_MOTION==='normal'?'no-preference':'reduce';
 const disableTransitions=process.env.QA_DISABLE_NAV_TRANSITIONS==='1';
 const recordVideo=process.env.QA_CAPTURE_VIDEO==='1';
@@ -37,6 +38,7 @@ try{
  for(const width of [1440,390]){
   async function check(name,run,{account=false}={}){
    if(companyOnly&&!name.startsWith('company-search'))return;
+   if(publicOnly&&name.startsWith('account-'))return;
    const context=await browser.newContext({
     viewport:viewport(width),isMobile:width===390,hasTouch:width===390,serviceWorkers:'block',reducedMotion:motion,
     ...(recordVideo?{recordVideo:{dir:out,size:viewport(width)}}:{})
