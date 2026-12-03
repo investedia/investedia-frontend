@@ -121,6 +121,7 @@ try {
       assert.equal(attempts(),2);
       timings.push({fallbackGeneratedAt:await status.getAttribute('data-generated-at'),
         fallbackStatus:await status.textContent()});
+      await page.screenshot({path:resolve(output,`${width}-connections-fallback.png`)});
       await globe.locator(width===390?'#dock':'.top').waitFor();
       await globe.locator('#cv').waitFor();
       const canvas = globe.locator('#cv');
