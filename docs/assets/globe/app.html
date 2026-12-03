@@ -339,7 +339,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
   </div>
 </div>
 
-<section id="feed" class="glass" aria-label="Latest stories">
+<section id="feed" class="glass" aria-label="Latest articles">
   <header><div class="tabs" role="tablist"><button data-tab="latest" aria-pressed="true">Latest</button><button data-tab="up" aria-pressed="false">Upcoming</button><button data-tab="watch" aria-pressed="false">Watchlist</button></div><span class="m3" id="cnt" style="display:none"></span><div class="mini" role="group" aria-label="Feed style"><button data-fs="list" aria-pressed="true">List</button><button data-fs="cards" aria-pressed="false">Cards</button></div></header>
   <div class="sub" id="sub">Newest first · big moves and big companies on top</div>
   <div id="list"></div>
@@ -500,7 +500,7 @@ function moveOwners(list) { const own = {}; for (const s of list) for (const i o
 function renderFeed() {
   S.own = moveOwners(visible());
   const L = visible().map(s => ({ s, b: isBig(s), br: brand(s) })).sort((a, b) => (b.b - a.b) || ((b.s.importance >= 3) - (a.s.importance >= 3)) || (b.br - a.br) || (Date.parse(b.s.published_at) - Date.parse(a.s.published_at)));
-  $('cnt').textContent = L.length + ' stories';
+  $('cnt').textContent = L.length + ' articles';
   $('list').innerHTML = L.slice(0, 80).map(({ s, b }) => { const im = s.impacts || [], ow = (S.own && S.own[s.id]) || [], i = im.find(x => ow.includes(x.ticker || x.asset?.px)) || im[0], p = ow.length ? priceOf(i) : null;
     const mv = p && Number.isFinite(p.d) ? `<span class="${p.d >= 0 ? 'up' : 'dn'}">${p.d >= 0 ? '▲ +' : '▼ '}${p.d.toFixed(1)}% · ${esc(i.name)}</span>` : i ? `<span class="m3">${esc(i.name)}</span>` : '';
     return `<button class="it${b ? ' big' : ''}" data-id="${esc(s.id)}"><div class="tp"><b>${esc(s.category)}${b ? ' <span class="big">· Big move</span>' : ''}</b><span>${esc(s.location?.place || '')} · ${ago(s.published_at)}</span></div><h4>${esc(s.headline)}</h4><div class="mv">${mv}</div></button>`; }).join('') || '<p class="m3" style="padding:14px">No stories in this window.</p>';
@@ -631,7 +631,7 @@ function renderWatch() {
 }
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-wc],[data-ws]'); if (!b) return; const w = activeWin();
   const L = b.dataset.wc ? S.stories.filter(s => s.location?.country === b.dataset.wc) : S.stories.filter(s => (s.impacts || []).some(i => (i.ticker || i.asset?.px) === b.dataset.ws));
-  if (!L.length) { toast('No stories on the globe for this one right now'); return; } const s = L.sort((a, x) => Date.parse(x.published_at) - Date.parse(a.published_at))[0];
+  if (!L.length) { toast('No articles on the globe for this one right now'); return; } const s = L.sort((a, x) => Date.parse(x.published_at) - Date.parse(a.published_at))[0];
   try { w.flyTo(s.location.lon, s.location.lat, 2.2); } catch (x) {} openStory(s, w); });
 function activeWin() { return (document.querySelector('.pane.on iframe') || frames()[0]).contentWindow; }
 fetch('../calendar-live.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { S.events = Array.isArray(d) ? d : (Object.values(d).find(Array.isArray) || []); if (S.tab === 'up') renderUp(); }).catch(() => {});
@@ -703,7 +703,7 @@ window.InvGlobeApp.countryOld = async (name, win) => {
   let b; try { b = await (await fetch('briefs/' + cc + '.json')).json(); } catch (e) { toast('Briefing unavailable'); return; }
   S.sel = null; $('line').style.display = 'none';
   const d = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-  $('cb').innerHTML = `<div class="k">Weekly briefing · ${esc(d(b.from))}–${esc(d(b.to))}</div><h3>${esc(b.country)}</h3><p>${b.n} stories from ${b.sources} sources${b.mm ? ' · ' + b.mm + ' market-moving' : ''}</p>${projBlock(b.country || name)}
+  $('cb').innerHTML = `<div class="k">Weekly briefing · ${esc(d(b.from))}–${esc(d(b.to))}</div><h3>${esc(b.country)}</h3><p>${b.n} articles from ${b.sources} sources${b.mm ? ' · ' + b.mm + ' market-moving' : ''}</p>${projBlock(b.country || name)}
     <div style="display:flex;align-items:center;gap:10px;margin:12px 0"><button id="bplay" class="btn glass" style="height:36px">${PLAY}Listen</button><span class="m3" style="font-size:11px">Read by your browser's voice</span></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${(b.cats || []).slice(0, 5).map(([c, n]) => `<span class="chip glass" style="height:26px;display:inline-flex;align-items:center">${esc(c)} ${n}</span>`).join('')}</div>
     ${(b.lines || []).slice(0, 5).map(l => `<div class="row" style="display:block;font-size:12.5px;line-height:1.45"><a href="/story?id=${encodeURIComponent(l.id)}" style="color:var(--tx);text-decoration:none">${esc(l.x)}</a></div>`).join('')}

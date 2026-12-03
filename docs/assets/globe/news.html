@@ -4457,7 +4457,7 @@ void main(){
   const LAY = [  // [name, time, matrix set, ext, max level]
     ['Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual', '2000-12-01', '31.25m', 'jpg', 10],
     ['ASTER_GDEM_Greyscale_Shaded_Relief', 'default', '31.25m', 'jpg', 10],
-    ['VIIRS_Black_Marble', '2012-01-01', '500m', 'png', 6],
+    ['VIIRS_Black_Marble', '2012-01-01', '500m', 'png', 7],  // 3 Dec 2026: 500 m set goes to level 7 (was capped at 6, ~1 km): sharper city lights when zoomed in
     ['Landsat_Global_Man-made_Impervious_Surface', '2000-12-01', '31.25m', 'png', 10]];
   const BM = ['BlueMarble_NextGeneration', 'default', '500m', 'jpeg', 6];  // day layer when the view is wider than Landsat makes sense
   const tdeg = z => 288 / 2 ** z;  // degrees covered by one 512 px tile at level z (GIBS EPSG:4326 grid)
@@ -4496,7 +4496,7 @@ void main(){
     const wide = bb[2] - bb[0] > 25, layers = LAY.map((L, i) => i === 0 && wide ? BM : L);
     const set = { bb, zDay, layers: [], loaded: 0, total: 0, swapped: false, t0: performance.now() };
     layers.forEach((L, i) => {
-      const z = Math.min(L[4], i === 2 || L === BM ? Math.min(6, zDay) : zDay), d = tdeg(z);
+      const z = Math.min(L[4], L === BM ? Math.min(6, zDay) : i === 2 ? Math.min(7, zDay) : zDay), d = tdeg(z);
       const c0 = Math.floor((bb[0] + 180) / d), c1 = Math.floor((bb[2] + 180 - 1e-9) / d), r0 = Math.floor((90 - bb[3]) / d), r1 = Math.floor((90 - bb[1] - 1e-9) / d);
       const ppd = Math.min(512 / d, MAXC / (bb[2] - bb[0]), MAXC / (bb[3] - bb[1]));  // canvas pixels per degree (capped)
       const cv2 = document.createElement('canvas'); cv2.width = Math.min(MAXC, pot((bb[2] - bb[0]) * ppd)); cv2.height = Math.min(MAXC, pot((bb[3] - bb[1]) * ppd));
@@ -4547,7 +4547,7 @@ void main(){
     if (document.hidden || zDay >= (phone ? 9 : 10)) return;
     const cx = (bb[0] + bb[2]) / 2, cy = (bb[1] + bb[3]) / 2, hx = (bb[2] - bb[0]) / 4, hy = (bb[3] - bb[1]) / 4, wide = bb[2] - bb[0] > 25;
     let n = 0;
-    [[wide ? BM : LAY[0], Math.min(wide ? 6 : 10, zDay + 1)], [LAY[2], Math.min(6, zDay + 1)]].forEach(([L, z]) => {
+    [[wide ? BM : LAY[0], Math.min(wide ? 6 : 10, zDay + 1)], [LAY[2], Math.min(7, zDay + 1)]].forEach(([L, z]) => {
       const d = tdeg(z), c0 = Math.floor((cx - hx + 180) / d), c1 = Math.floor((cx + hx + 180) / d), r0 = Math.floor((90 - cy - hy) / d), r1 = Math.floor((90 - cy + hy) / d);
       for (let r = Math.max(0, r0); r <= r1; r++) for (let c = Math.max(0, c0); c <= c1; c++) { if (n++ >= 24) return; const im = new Image(); im.crossOrigin = 'anonymous'; im.src = turl(L, z, r, c); }
     });
@@ -4570,7 +4570,7 @@ void main(){
     const go = () => { request(sb, zDay); clearTimeout(D.pre); D.pre = setTimeout(() => ahead(sb, zDay), 450); };
     /* Owner 21 Nov 2026 (smoother zoom): wait until the camera rests for 0.14 s before swapping in new detail, so tiles do not
        change mid-gesture; a long zoom still refreshes at least every 0.7 s */
-    clearTimeout(D.timer); if (performance.now() - D.last > 700) go(); else D.timer = setTimeout(go, 140);
+    clearTimeout(D.timer); if (performance.now() - D.last > 700 || (fullApp && !moving)) go(); else D.timer = setTimeout(go, 140);  // 3 Dec: Globe app loads sharper detail the moment a zoom ends
   };
   // preload the busiest news places at the level a full zoom would use, so zooming there is instant (from the browser cache)
   const preload = () => {
