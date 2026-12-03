@@ -4332,7 +4332,7 @@ function mkUnusual(){
   try { const ri = gl.getExtension('WEBGL_debug_renderer_info'); E.renderer = String(ri ? gl.getParameter(ri.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) { E.renderer = '?'; }
   E.soft = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(E.renderer);
   const fullApp = new URLSearchParams(location.search).get('app') === '1';
-  const phone = matchMedia('(max-width: 760px)').matches || /iPhone|Android.+Mobile/.test(navigator.userAgent);
+  const phone = matchMedia('(max-width: 760px)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);  /* 3 Dec 2026: every phone and tablet (iPadOS reports a Mac UA) stays on 4K textures */
   const wantTier = big >= 8192 && !phone ? 8 : 4;  // phones: 4K (about 1.3 MB); desktops: 4K first, then 8K (about 4.4 MB)
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const DER = !!gl.getExtension('OES_standard_derivatives');
@@ -4472,7 +4472,7 @@ void main(){
   const night = tier => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
     img.onload = () => { if (have[1] < tier) upload(1, img, tier); if (tier === 8 && big >= 16384 && !phone && (navigator.deviceMemory || 8) >= 8) setTimeout(() => night(16), 600); };
     img.src = `${BASE}earth-night-${tier}k.jpg`; };
-  const nightWait = () => E.ready ? setTimeout(() => night(big >= 8192 ? 8 : 4), wantTier === 8 ? 1500 : 300) : setTimeout(nightWait, 250);
+  const nightWait = () => E.ready ? setTimeout(() => night(big >= 8192 && !phone ? 8 : 4) /* 3 Dec 2026 (from 6511175): phones 4K night only; the 8K night image (~180 MB of graphics memory) crashed iPhone Safari */, wantTier === 8 ? 1500 : 300) : setTimeout(nightWait, 250);
   if (big >= 8192) nightWait();
   // Phase 1 regional detail (owner 21 Nov 2026). Regional and metro level only: the request never asks for finer than 500 m per pixel
   // (the night-light source resolution), so close zoom stays soft and honest instead of blocky. Source: NASA GIBS (public domain).
