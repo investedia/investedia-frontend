@@ -4436,7 +4436,7 @@ void main(){
   const night = tier => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
     img.onload = () => { if (have[1] < tier) upload(1, img, tier); if (tier === 8 && big >= 16384 && !phone && (navigator.deviceMemory || 8) >= 8) setTimeout(() => night(16), 600); };
     img.src = `${BASE}earth-night-${tier}k.jpg`; };
-  const nightWait = () => E.ready ? setTimeout(() => night(big >= 8192 ? 8 : 4), wantTier === 8 ? 1500 : 300) : setTimeout(nightWait, 250);
+  const nightWait = () => E.ready ? setTimeout(() => night(big >= 8192 && !phone ? 8 : 4) /* 3 Dec 2026: phones 4K night only; the 8K night image (~180 MB of graphics memory) crashed iPhone Safari */, wantTier === 8 ? 1500 : 300) : setTimeout(nightWait, 250);
   if (big >= 8192) nightWait();
   // Phase 1 regional detail (owner 21 Nov 2026). Regional and metro level only: the request never asks for finer than 500 m per pixel
   // (the night-light source resolution), so close zoom stays soft and honest instead of blocky. Source: NASA GIBS (public domain).
