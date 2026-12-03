@@ -237,6 +237,15 @@
       "licence": "HKEX terms forbid publication",
       "status": "held",
       "hold": "excluded"
+    },
+    {
+      "id": "historical/batch-14-backfill-v3",
+      "dataset": "historical-articles",
+      "count": 9768,
+      "licence": "World Bank WDI/GFDD/IDS and Pink Sheet (CC BY 4.0); US EIA (public domain)",
+      "status": "pending_review",
+      "source_manifest": "backend claude/intelligent-maxwell-olydby 85028b82 (112 packets, audit final_articles 9768)",
+      "note": "Release 2b candidate. AI-written, verified only (755 rule-built excluded). Disclosure: 'Prepared with AI assistance using cited source data.'; review_basis: automated checks only."
     }
   ]
 }
