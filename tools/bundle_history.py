@@ -53,13 +53,20 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
 search = json.load(open(SRC / "integration/search.json"))["rows"] if live else []
 seo = json.load(open(SRC / "integration/seo.json")) if live else {"rows": []}
 sy, ey = collections.defaultdict(list), collections.defaultdict(list)
-ART = {a["id"]: a for y in by_year for a in by_year[y]}  # only published articles are indexed; dates follow the article
-for y in by_year:  # drop links to articles that are not in this bundle
-    by_year[y] = [dict(a, related=[x for x in a.get("related") or [] if x.get("id") in ART]) for a in by_year[y]]
-for r in search:
-    bid = f"historical/{r['batch']}"
-    if bid in live and r.get("id") in ART:
-        d = ART[r["id"]]["date"]; sy[d[:4]].append(dict(r, date=d, batch=bid, published=True, editorial_status="published"))
+# Release 2 (3 Dec): search rows are built from the bundled articles themselves (so removed or re-dated articles
+# and batches missing from integration/search.json stay consistent); company links come from integration rows.
+integ = {r["id"]: r for r in search}
+for y in by_year:
+    for a in by_year[y]:
+        b = integ.get(a["id"], {}); L = a.get("location") or {}
+        cos = [c for c in a.get("companies") or [] if c.get("entity_id")]
+        sy[y].append({"id": a["id"], "type": "historical-article", "title": a["headline"], "summary": a.get("summary") or (a.get("body") or [""])[0],
+            "date": a["date"], "url": f"/history?id={a['id']}", "explorer": f"research#event/{a['id']}", "category": a["category"],
+            "event_type": a["event_type"], "countries": a.get("countries", []), "place": L.get("place"),
+            "company_ids": b.get("company_ids", [c["entity_id"] for c in cos]), "company_names": b.get("company_names", [c.get("name") for c in cos if c.get("name")]),
+            "group_ids": b.get("group_ids", []), "attribution": a.get("attribution"), "no_paywall": (a.get("rights") or {}).get("no_paywall", False),
+            "batch": a["batch"], "published": True, "editorial_status": "published",
+            **({"disclosure": a["disclosure"]} if a.get("ai_written") and a.get("disclosure") else {})})
 for y in sorted(by_year):
     shard("articles", y, by_year[y]); shard("search", y, sy[y])
     ey[y] = [{"id": a["id"], "batch": a["batch"], "published": True, "date": a["date"], "headline": a["headline"], "category": a["category"], "event_type": a["event_type"],
