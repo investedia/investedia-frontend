@@ -3,8 +3,14 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const source = readFileSync(new URL('../assets/js/ui.js', import.meta.url), 'utf8');
-const slice = (from, to) => source.slice(source.indexOf(from), source.indexOf(to));
+const source = readFileSync(new URL('../assets/js/ui.js', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const slice = (from, to) => {
+  const start = source.indexOf(from);
+  assert.notEqual(start, -1, 'Expected source fragment: ' + from);
+  const end = source.indexOf(to, start + from.length);
+  assert.notEqual(end, -1, 'Expected end of source fragment: ' + to);
+  return source.slice(start, end);
+};
 
 test('optional analytics requires consent and sends only bounded fields', () => {
   const sent = [];
