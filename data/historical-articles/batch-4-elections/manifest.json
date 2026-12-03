@@ -2,7 +2,8 @@
  "count": 27,
  "days": 27,
  "failed_checks": {
-  "loc": 10
+  "loc": 10,
+  "region": 10
  },
  "by_attribution": {
   "Wikidata (CC0)": 27
@@ -22,15 +23,18 @@
  },
  "countries": 26,
  "context": {
+  "event_specific": 0,
   "background": 27,
   "education": 0,
   "related": 0,
-  "charts": 0
+  "charts": 0,
+  "macro_charts": 27
  },
  "linked": {
   "companies": 0,
+  "registry_entities": 0,
   "projects": 0,
   "assets": 0
  },
- "articles_sha256": "5f80c82f43517c0139b211036077e8dc3842dfc8fa514de68b2765f43229cad3"
+ "articles_sha256": "1382d928a58f6bd7fabc94d2a8192844c24e021b88c91ed17d6d55d192dcdb3e"
 }
