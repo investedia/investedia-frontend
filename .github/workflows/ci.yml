@@ -28,6 +28,7 @@ jobs:
 
       - name: Search relevance and index-size benchmark
         run: node tools/search/benchmark.mjs
+      - run: node --test tests/seo-edge.test.mjs tests/articles-lib.test.mjs
 
   windows-portability:
     runs-on: windows-latest
