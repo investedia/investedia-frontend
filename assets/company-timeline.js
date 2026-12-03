@@ -38,10 +38,16 @@
       if (window.InvFin && d.series && d.series.years) chart = InvFin.chart({ ...d.series, fy: null, qend: null, tab: 'rev' }) || chart;
       const s = document.createElement('section'); s.id = 'co-timeline'; s.className = 'sec co2-sec rs co-tl'; s.setAttribute('aria-label', 'Corporate history');
       s.innerHTML = `<div class="sec-head"><div><h2>Corporate history</h2><p>${ev.length} dated events from company filings. <span class="warn">Internal preview · unpublished drafts</span></p></div></div>${chart}
-        <ol class="tl">${ev.map(e => `<li class="tl-${esc(e.f)}"><span class="tl-dot"></span><div><small>${esc(fd(e.d))} · <em>${esc(FAM[e.f] || e.f)}</em>${e.v ? '' : ' · <span class="warn">review</span>'}</small><a href="research.html#event/${encodeURIComponent(e.id)}">${esc(e.t)}</a></div></li>`).join('')}</ol>
+        <div class="tl-filter" role="group" aria-label="Filter corporate history" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0">${['all', ...new Set(ev.map(e => e.f))].map(f => `<button type="button" class="chip${f === 'all' ? ' on' : ''}" data-tlf="${esc(f)}">${esc(f === 'all' ? 'All (' + ev.length + ')' : (FAM[f] || f) + ' (' + ev.filter(e => e.f === f).length + ')')}</button>`).join('')}</div>
+        <ol class="tl">${ev.map((e, i) => (i === 0 || e.d.slice(0, 4) !== ev[i - 1].d.slice(0, 4) ? `<li class="tl-year" data-y="${esc(e.d.slice(0, 4))}"><h3 style="margin:14px 0 4px;font-size:15px">${esc(e.d.slice(0, 4))}</h3></li>` : '') + `<li class="tl-${esc(e.f)}" data-f="${esc(e.f)}" data-y="${esc(e.d.slice(0, 4))}"><span class="tl-dot"></span><div><small>${esc(fd(e.d))} · <em>${esc(FAM[e.f] || e.f)}</em>${e.v ? '' : ' · <span class="warn">review</span>'}</small><a href="research.html#event/${encodeURIComponent(e.id)}">${esc(e.t)}</a></div></li>`).join('')}</ol>
         <p class="note">Sources: company filings with the SEC (US) and CVM (Brazil); each event links to its Historical Explorer draft with the filing. Not investment advice.</p>`;
       (document.getElementById('co-hist') || document.getElementById('co-hist-ev'))?.after(s) || host.append(s);
       if (window.InvFin) InvFin.wire(s);
+      // filter chips: show one event type; year headings hide when their year has no visible event
+      s.querySelector('.tl-filter')?.addEventListener('click', ev2 => { const b = ev2.target.closest('[data-tlf]'); if (!b) return; const f = b.dataset.tlf;
+        s.querySelectorAll('[data-tlf]').forEach(x => x.classList.toggle('on', x === b));
+        s.querySelectorAll('.tl li[data-f]').forEach(li => { li.hidden = f !== 'all' && li.dataset.f !== f; });
+        s.querySelectorAll('.tl li.tl-year').forEach(h => { h.hidden = ![...s.querySelectorAll(`.tl li[data-f][data-y="${h.dataset.y}"]`)].some(li => !li.hidden); }); });
     });
     if (host.children.length > 1) place(); else { const mo = new MutationObserver(() => { if (host.children.length > 1) { mo.disconnect(); place(); } }); mo.observe(host, { childList: true }); setTimeout(() => { mo.disconnect(); place(); }, 8000); }
   });
