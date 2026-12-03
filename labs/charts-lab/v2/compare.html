@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Compare · Charts lab v2 (Prototype)</title>
+<link rel="stylesheet" href="v2.css">
+<style>
+  .trellis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; margin-top: 10px; }
+  .trellis .pane-t { color: var(--tx); }
+  .lay-e { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: var(--gap); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 11.5px; } .tbl td, .tbl th { padding: 3px 4px; border-bottom: 1px solid var(--ln); text-align: right; white-space: nowrap; } .tbl th { color: var(--t3); font-weight: 600; } .tbl td:first-child, .tbl th:first-child { text-align: left; }
+  .tbl i { display: inline-block; width: 8px; height: 8px; border-radius: 1px; margin-right: 6px; }
+  .kpis { margin-bottom: var(--gap); }
+  @media (max-width: 760px) { .trellis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lay-e { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main class="main">
+  <div class="h"><h1>Compare</h1><span id="tag"></span><span class="sub">Countries, central banks, currencies, companies and historical periods. Different units are never drawn on one axis.</span></div>
+  <div class="ctl"><div class="tabs" id="tabs"></div></div>
+  <div class="ctl" id="ctl"></div>
+  <div class="chips" id="pick" style="margin-bottom:12px"></div>
+  <div id="kpis" class="kpis"></div>
+  <div id="body"></div>
+  <p class="nia">Prototype in the Investedia charts lab (v2). Sources: World Bank WDI (CC BY 4.0), BIS policy rates and US dollar exchange rates (free reuse with attribution), SEC EDGAR XBRL (public domain). Candles summarise BIS daily rates per week or month (open = first, high = highest, low = lowest, close = last daily rate); nothing is interpolated. Not investment advice.</p>
+</main>
+<script src="v2.js"></script>
+<script src="../engine/inv-chart.js"></script>
+<script>
+(async function () {
+  const { load, esc, DAY, dms, ohlc } = Lab; const dir = Lab.dir, N = Lab.narrow(), $ = id => document.getElementById(id);
+  document.getElementById('tag').innerHTML = Lab.tag();
+  const [WB, BIS, SEC, EV] = await Promise.all([load('worldbank.json'), load('bis/index.json'), load('sec.json'), load('events.json')]);
+  const yms = y => Date.UTC(y, 6, 1), mms = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, 15);
+  const TABS = [['countries', 'Countries'], ['rates', 'Policy rates'], ['fx', 'Currencies'], ['companies', 'Companies'], ['periods', 'Historical periods']];
+  const st = { tab: (location.hash.match(/tab=(\w+)/) || [])[1] || (dir === 'f' ? 'fx' : 'countries'), mode: 'abs', ind: 'growth', metric: 'rev', pser: 'EUR', picks: { countries: ['US', 'DE', 'CN', 'IN'], rates: ['US', 'XM', 'GB', 'JP'], fx: ['EUR', 'JPY', 'GBP', 'BRL'], companies: ['apple', 'microsoft', 'nvidia'], periods: ['ukraine-invasion-2022', 'svb-collapse-2023', 'yen-carry-unwind-2024'] } };
+  $('tabs').innerHTML = TABS.map(([k, l]) => `<button data-k="${k}">${l}</button>`).join('');
+  const UNITS = { pct: { name: '%', axis: (v, s) => InvChart.fmtNum(v, s) + '%', fmt: v => v.toFixed(2) + '%' }, usd: { name: 'US$', axis: v => '$' + InvChart.fmtBig(v), fmt: v => '$' + InvChart.fmtBig(v) }, usdps: { name: 'US$ per share', axis: v => '$' + v.toFixed(2), fmt: v => '$' + v.toFixed(2) }, pp: { name: 'pp', axis: v => (v > 0 ? '+' : '') + v.toFixed(2) + ' pp', fmt: v => (v > 0 ? '+' : '') + v.toFixed(2) + ' pp' }, idx: { name: 'index', axis: v => v.toFixed(0), fmt: v => v.toFixed(1) } };
+  for (const [c, m] of Object.entries(BIS.fx)) UNITS['fx' + c] = { name: m.unit, axis: (v, s) => InvChart.fmtNum(v, s), fmt: v => v.toFixed(4) + ' ' + c };
+  const fxD = {}, polD = {};
+  const MET = { rev: ['Revenue', 'usd'], ni: ['Net income', 'usd'], eps: ['Diluted EPS', 'usdps'], dps: ['Dividends per share', 'usdps'], bb: ['Buybacks', 'usd'] };
+  const col = i => Lab.pal(i), dash = i => Lab.dash(i);
+  // ---------- series ----------
+  const wb = (iso, i) => { const v = WB.data[iso][st.ind], m = WB.indicators[st.ind]; const bars = dir === 'e';
+    return { id: iso, name: WB.countries[iso], unit: st.ind === 'gdp' ? 'usd' : 'pct', color: col(i), dash: dash(i), kind: bars ? 'bar' : 'line', group: bars ? [i, st.picks.countries.length] : null, area: dir === 'f' && i === 0,
+      res: [{ step: '1Y', label: 'Annual', slot: 365.25 * DAY, x: v.map(p => bars ? Date.UTC(p[0], 11, 31) : yms(p[0])), y: v.map(p => p[1]) }], source: 'World Bank WDI ' + m.code, unitLabel: m.unit, license: 'CC BY 4.0', retrieved: WB.retrieved.slice(0, 10) }; };
+  const polS = async (c, i) => { const m = BIS.policy[c], p = polD[c] || (polD[c] = await load('bis/pol-' + c + '.json'));
+    return { id: 'p' + c, name: m.name, unit: 'pct', step: true, extendLast: true, color: col(i), dash: dash(i), dots: false, area: dir === 'f' && i === 0,
+      res: [{ step: '1D', label: 'Daily (as published)', x: p.changes.map(q => dms(q[0])).concat([dms(p.last_day)]), y: p.changes.map(q => q[1]).concat([p.changes.at(-1)[1]]) }, { step: '1M', label: 'Monthly', x: m.monthly.map(q => mms(q[0])), y: m.monthly.map(q => q[1]) }], source: 'BIS policy rates', unitLabel: '% per year', retrieved: BIS.retrieved.slice(0, 10) }; };
+  async function fxS(c, i, candles) { const m = BIS.fx[c], d = fxD[c] || (fxD[c] = await load('bis/fx-' + c + '.json')); const xs = d.t.map(t => dms(d.t0 + t)), res = [];
+    if (candles) { const W = ohlc(xs, d.v, 'W'), M = ohlc(xs, d.v, 'M'); res.push({ step: '1D', label: 'Daily rates', minPx: 7, x: xs, y: d.v }, { step: '1W', kind: 'candle', label: 'Weekly range (from daily rates)', slot: 7 * DAY, minPx: 6, ...W }, { step: '1M', kind: 'candle', label: 'Monthly range (from daily rates)', slot: 30.4 * DAY, ...M }); }
+    else res.push({ step: '1D', label: 'Daily', x: xs, y: d.v }, { step: '1M', label: 'Monthly average', x: m.monthly.map(q => mms(q[0])), y: m.monthly.map(q => q[1]) });
+    return { id: 'fx' + c + (candles ? 'c' : ''), name: m.name + ' (' + c + ' per US$)', unit: 'fx' + c, color: col(i), dash: dash(i), res, source: 'BIS US dollar exchange rates', unitLabel: c + ' per US$', retrieved: BIS.retrieved.slice(0, 10), area: dir === 'f' && !candles && i === 0, upColor: '#f4f4f2', dnColor: '#FF7A1A' }; }
+  const coS = (slug, i) => { const c = SEC.companies[slug], k = st.metric, A = c.annual.filter(p => p[k] != null), Q = c.quarterly.filter(p => p[k] != null), bars = dir === 'e', res = [];
+    if (!bars && Q.length > 4 && k !== 'dps' && k !== 'bb') res.push({ step: '1Q', label: 'Quarterly (fiscal)', dateStep: 'FQ', x: Q.map(p => Date.parse(p.end)), y: Q.map(p => p[k]) });
+    res.push({ step: '1Y', label: 'Annual (fiscal years)', dateStep: 'FY', slot: 365.25 * DAY, x: A.map(p => Date.parse(p.end)), y: A.map(p => p[k]) });
+    return { id: slug, name: c.name, unit: MET[k][1], color: col(i), dash: dash(i), kind: bars ? 'bar' : 'line', group: bars ? [i, st.picks.companies.length] : null, area: dir === 'f' && i === 0, res, source: 'SEC EDGAR XBRL', unitLabel: MET[k][0], currency: 'USD', retrieved: SEC.retrieved.slice(0, 10) }; };
+  // ---------- render ----------
+  let charts = [], main;
+  const mk = (el, o) => InvChart.create(el, Object.assign({ theme: Lab.theme(), group: 'c2', units: UNITS, onHover: hov, padX: 0 }, o));
+  async function render() {
+    charts.forEach(c => c.destroy()); charts = []; $('body').innerHTML = ''; $('kpis').innerHTML = '';
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === st.tab));
+    const P = st.picks[st.tab]; let series = [], all = [], modes = ['abs', 'pct', 'rebased'], note = '', home, minSpan = 30 * DAY, xType = 'time', ext = null, xFormat = null;
+    let ctl = '';
+    if (st.tab === 'countries') { all = Object.entries(WB.countries); series = P.map(wb); if (st.ind !== 'gdp') { modes = ['abs']; note = 'Rates in % are compared as they are (a % change of a percentage would mislead).'; }
+      ctl = `<select class="sel" id="ind">${Object.entries(WB.indicators).map(([k, m]) => `<option value="${k}" ${k === st.ind ? 'selected' : ''}>${m.name} (${m.unit})</option>`).join('')}</select>`; home = [Date.UTC(dir === 'e' ? 2006 : 1990, 0, 1), Date.UTC(2026, 0, 1)]; minSpan = 3 * 365 * DAY; }
+    else if (st.tab === 'rates') { all = Object.entries(BIS.policy).map(([k, m]) => [k, m.name]); series = await Promise.all(P.map(polS)); modes = ['abs']; note = 'Step lines: each rate holds until the next decision. Compared in % only.'; home = [Date.UTC(2005, 0, 1), Date.now()]; }
+    else if (st.tab === 'fx') { all = Object.entries(BIS.fx).map(([k, m]) => [k, m.name]);
+      if (dir === 'f') { series = [await fxS(P[0], 0, true)]; modes = ['abs']; ctl = `<span class="lbl">Candles: ${esc(BIS.fx[P[0]].name)} per US$ · hollow = rate rose over the period, orange = fell · zoom in for weekly candles, then daily rates</span>`; }
+      else { series = await Promise.all(P.map((c, i) => fxS(c, i))); if (st.mode === 'abs' && P.length > 2) st.mode = 'rebased'; }
+      home = [Date.UTC(2018, 0, 1), Date.now()]; minSpan = 20 * DAY; }
+    else if (st.tab === 'companies') { all = Object.entries(SEC.companies).map(([k, c]) => [k, c.name]); series = P.map(coS); ctl = `<div class="tabs" id="met">${Object.entries(MET).map(([k, m]) => `<button data-m="${k}" class="${k === st.metric ? 'on' : ''}">${m[0]}</button>`).join('')}</div>`; home = [Date.UTC(2012, 0, 1), Date.now()]; minSpan = 2 * 365 * DAY; }
+    else { all = EV.events.map(e => [e.id, e.title + ' ' + e.date.slice(0, 4)]); xType = 'num'; ext = [-60, 180]; minSpan = 10; xFormat = v => (v > 0 ? '+' : '') + Math.round(v) + ' d';
+      ctl = `<select class="sel" id="pser">${Object.entries(BIS.fx).map(([k, m]) => `<option value="${k}" ${st.pser === k ? 'selected' : ''}>${m.name} per US$ (daily)</option>`).join('')}<option value="polUS" ${st.pser === 'polUS' ? 'selected' : ''}>US policy rate</option></select><span class="lbl">Day 0 = event date</span>`;
+      let src; if (st.pser === 'polUS') { const p = polD.US || (polD.US = await load('bis/pol-US.json')); src = { x: [], y: [] }; for (let d = p.first_day, k = 0; d <= p.last_day; d++) { while (k + 1 < p.changes.length && p.changes[k + 1][0] <= d) k++; src.x.push(d); src.y.push(p.changes[k][1]); } }
+      else { const d = fxD[st.pser] || (fxD[st.pser] = await load('bis/fx-' + st.pser + '.json')); src = { x: d.t.map(t => d.t0 + t), y: d.v }; }
+      const polR = st.pser === 'polUS'; modes = ['abs'];
+      series = P.map((id, i) => { const e = EV.events.find(e => e.id === id), e0 = Math.floor(Date.parse(e.date) / DAY), xs = [], ys = []; let base = null; for (let j = 0; j < src.x.length; j++) { const rel = src.x[j] - e0; if (rel < -60 || rel > 180) continue; if (base == null && rel >= 0) base = src.y[j]; xs.push(rel); ys.push(src.y[j]); }
+        return base == null ? null : { id, name: e.title, unit: polR ? 'pp' : 'idx', color: col(i), dash: dash(i), step: polR, area: dir === 'f' && i === 0, res: [{ step: '1D', label: 'Daily', x: xs, y: ys.map(v => polR ? v - base : v / base * 100) }], source: polR ? 'BIS policy rates' : 'BIS exchange rates', unitLabel: polR ? 'change since event day, pp' : 'index, event day = 100' }; }).filter(Boolean);
+      note = polR ? 'Change in the US policy rate from its level on each event day.' : 'Rebased to 100 on the first trading day on or after each event; above 100 = more ' + st.pser + ' per dollar.'; }
+    if (!modes.includes(st.mode)) st.mode = modes[0];
+    $('ctl').innerHTML = (modes.length > 1 ? `<div class="tabs" id="mode">${[['abs', 'Absolute'], ['pct', '% change'], ['rebased', 'Rebased = 100']].map(([k, l]) => `<button data-mode="${k}" class="${k === st.mode ? 'on' : ''}">${l}</button>`).join('')}</div>` : '') + ctl;
+    $('pick').innerHTML = all.map(([k, l]) => `<button class="chip ${P.includes(k) ? 'on' : ''}" data-p="${k}">${esc(l)}</button>`).join('');
+    const H = N ? 300 : dir === 'e' ? 460 : 420, base = { series, mode: st.mode, label: 'Comparison chart', home, minSpan, xType, extent: ext, xFormat, navigator: xType === 'time' && dir !== 'd', onSettle: dir === 'f' && st.tab === 'fx' ? null : null };
+    if (dir === 'd') {
+      $('body').innerHTML = `<div class="card"><div id="m" style="--h:${H}px"></div>${note ? `<p class="lbl">${esc(note)}</p>` : ''}</div><div class="card" style="margin-top:20px"><h2>Each series on its own <small>same time axis and same scale, so heights compare directly</small></h2><div class="trellis" id="tr"></div></div>`;
+      main = mk($('m'), base); charts.push(main);
+      // shared y scale across the small multiples: one extent for all
+      $('tr').innerHTML = series.map((s, i) => `<div><div class="pane-t">${esc(s.name)}</div><div data-tr="${i}" style="--h:${N ? 90 : 110}px"></div></div>`).join('');
+      series.forEach((s, i) => charts.push(mk(document.querySelector(`[data-tr="${i}"]`), Object.assign({}, base, { series: [Object.assign({}, s, { id: s.id + '-t', color: '#111113', dash: null, res: s.res.map(r => ({ ...r })) }), ...series.filter((q, k) => k !== i).map(q => Object.assign({}, q, { id: q.id + '-g' + i, color: 'rgba(17,17,19,.13)', dash: null, tip: false, res: q.res.map(r => ({ ...r })) }))], navigator: false, meta: false, endLabels: false, tooltip: false, xAxis: i >= series.length - (N ? 2 : 3) }))));
+    } else if (dir === 'e') {
+      $('body').innerHTML = `<div class="lay-e"><div class="card"><div id="m" style="--h:${H}px"></div>${note ? `<p class="lbl">${esc(note)}</p>` : ''}</div><aside class="card"><h2>Values at crosshair <small id="when">move over the chart</small></h2><table class="tbl"><thead><tr><th>Series</th><th>Value</th><th>${st.mode === 'abs' ? 'Δ prev' : 'View'}</th></tr></thead><tbody id="tb"></tbody></table><h2 style="margin-top:12px">Sources</h2>${series.map(s => `<p class="lbl">${esc(s.name)} · ${esc(s.source)} · ${esc(s.unitLabel)}</p>`).join('')}</aside></div>`;
+      main = mk($('m'), base); charts.push(main);
+    } else {
+      // instrument: latest value tiles, then the chart card
+      $('kpis').innerHTML = series.slice(0, 4).map(s => { const r = s.res[0]; let i = r.y.length - 1; while (i > 0 && isNaN(r.y[i])) i--; const f = UNITS[s.unit]?.fmt || (v => v.toFixed(2)); let j = i - 1; while (j > 0 && (isNaN(r.y[j]) || r.x[i] - r.x[j] < 300 * DAY && xType === 'time' && r.step !== '1Y')) j--;
+        const ch = r.y[j] ? (r.y[i] / r.y[j] - 1) * 100 : null; return `<div class="card kpi"><small><span style="color:${s.color}">●</span> ${esc(s.name)}</small><b>${esc(f(r.y[i]))}</b><span class="d">${xType === 'time' ? 'latest · ' + InvChart.fmtDate(r.x[i], r.dateStep || r.step) : 'day +180'}${ch != null && xType === 'time' && s.unit !== 'pct' ? ` · <i class="ab ${ch >= 0 ? 'up' : 'dn'}">${ch >= 0 ? '↑' : '↓'}</i>${Math.abs(ch).toFixed(1)}% vs a year earlier` : ''}</span></div>`; }).join('');
+      $('body').innerHTML = `<div class="card"><h2>${esc(TABS.find(t => t[0] === st.tab)[1])} <small>${esc(note)}</small></h2><div id="m" style="--h:${H}px"></div></div>` + (st.tab === 'fx' ? `<div class="card" style="margin-top:var(--gap)"><h2>All selected currencies <small>rebased: first value in view = 100 · same time axis</small></h2><div id="m2" style="--h:${N ? 200 : 230}px"></div></div>` : '');
+      main = mk($('m'), base); charts.push(main);
+      if (st.tab === 'fx') { const S2 = await Promise.all(P.map((c, i) => fxS(c, i))); S2.forEach(s => s.area = false); charts.push(mk($('m2'), Object.assign({}, base, { series: S2, mode: 'rebased', navigator: false }))); }
+    }
+  }
+  function hov(x, rows) { if (dir !== 'e' || !$('tb')) return; $('when').textContent = st.tab === 'periods' ? (x > 0 ? '+' : '') + Math.round(x) + ' days' : InvChart.fmtDate(x, rows[0]?.r?.dateStep || rows[0]?.r?.step);
+    $('tb').innerHTML = rows.map(r => { const f = UNITS[r.s?.unit]?.fmt || (v => v.toFixed(2)); const prev = r.r && r.i > 0 ? r.r.y[r.i - 1] : null; const d = st.mode === 'abs' ? (prev != null && !isNaN(prev) ? (r.raw - prev >= 0 ? '+' : '') + InvChart.fmtNum(r.raw - prev) : '') : (st.mode === 'pct' ? (r.v > 0 ? '+' : '') + r.v.toFixed(1) + '%' : r.v.toFixed(1));
+      return `<tr><td><i style="background:${r.c}"></i>${esc(r.n)}</td><td>${esc(f(r.raw ?? r.v))}</td><td>${d}</td></tr>`; }).join(''); }
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; st.tab = b.dataset.k; st.mode = st.tab === 'fx' ? 'rebased' : 'abs'; history.replaceState(null, '', '#tab=' + st.tab + '&d=' + dir); render(); });
+  $('ctl').addEventListener('click', e => { const m = e.target.closest('[data-mode]'); if (m) { st.mode = m.dataset.mode; document.querySelectorAll('#mode button').forEach(x => x.classList.toggle('on', x === m)); charts.forEach(c => c.setMode(st.mode)); } const k = e.target.closest('[data-m]'); if (k) { st.metric = k.dataset.m; render(); } });
+  $('ctl').addEventListener('change', e => { if (e.target.id === 'ind') st.ind = e.target.value; if (e.target.id === 'pser') st.pser = e.target.value; render(); });
+  $('pick').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const P = st.picks[st.tab], k = b.dataset.p, i = P.indexOf(k);
+    if (dir === 'f' && st.tab === 'fx' && i < 0) { P.unshift(k); if (P.length > 6) P.pop(); } else if (i >= 0) { if (P.length > 1) P.splice(i, 1); } else if (P.length < 6) P.push(k); render(); });
+  await render();
+  window.__lab = { get main() { return main; }, get charts() { return charts; }, st, render };
+})();
+</script>
+</body>
+</html>

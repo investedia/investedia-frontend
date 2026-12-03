@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Company intelligence · Charts lab v2 (Prototype)</title>
+<link rel="stylesheet" href="v2.css">
+<style>
+  /* matches Companies design B (intelligence dashboard): title + search, main card + feed card, stat cards, wide card */
+  .b-top { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 20px; align-items: end; margin-bottom: 14px; }
+  .b-top .lede { color: var(--t2); margin: 6px 0 0; font-size: 15px; }
+  .co-line { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; margin: 0 0 12px; }
+  .co-line .nm { font-size: 22px; font-weight: 700; letter-spacing: -.02em; } .co-line .tk { color: var(--t3); font-weight: 600; font-size: 12.5px; }
+  [data-dir=e] .co-line .nm { font-size: 16px; }
+  .b-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--gap); }
+  .feed { max-height: 470px; overflow: auto; }
+  .feed .it { display: grid; grid-template-columns: 74px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--ln); cursor: pointer; text-decoration: none; }
+  .feed .it small { color: var(--t3); font-size: 11.5px; } .feed .it b { font-weight: 500; font-size: 13px; line-height: 1.35; display: block; } .feed .it em { font-style: normal; color: var(--or); font-size: 11px; font-weight: 600; }
+  .feed .it.on b { color: var(--or); }
+  [data-dir=e] .feed .it { padding: 4px 0; grid-template-columns: 66px 1fr; } [data-dir=e] .feed .it b { font-size: 12px; }
+  .kpis { margin: var(--gap) 0; }
+  .card-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 12px; } .tbl td, .tbl th { padding: 4px 4px; border-bottom: 1px solid var(--ln); text-align: right; white-space: nowrap; } .tbl th { color: var(--t3); font-weight: 600; } .tbl td:first-child, .tbl th:first-child { text-align: left; } .tbl tr.on td { color: var(--or); }
+  .tblw { overflow-x: auto; }
+  @media (max-width: 760px) { .b-top, .b-grid, .card-row { grid-template-columns: minmax(0, 1fr); } .feed { max-height: 340px; } }
+</style>
+</head>
+<body>
+<main class="main">
+  <div class="b-top"><div><div class="h" style="margin:0"><h1>Company intelligence</h1><span id="tag"></span></div><p class="lede">Results, per-share figures, capital returns, filings and our articles, on one zoomable timeline.</p></div>
+    <label class="search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--t3)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><select id="co" aria-label="Company"></select></label></div>
+  <div class="co-line"><span class="nm" id="nm"></span><span class="tk" id="tk"></span></div>
+  <div class="b-grid">
+    <section class="card"><h2><span>Financial timeline</span><small id="sub"></small></h2>
+      <div class="ctl" style="margin-bottom:6px"><div class="tabs" id="per"><button data-r="">Auto</button><button data-r="1Y">Annual</button><button data-r="1Q">Quarterly</button></div><div class="chips" id="evf"></div></div>
+      <div id="m"></div><ol class="notes" id="notes"></ol></section>
+    <section class="card"><h2><span>Filings and articles</span><small id="fc"></small></h2><div id="detail"></div><div class="feed" id="feed"></div></section>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card-row">
+    <section class="card"><h2><span>Per share</span><small>diluted EPS and dividends per share · US$</small></h2><div id="p2"></div><div id="p3"></div></section>
+    <section class="card"><h2><span>Fiscal years</span><small>latest 10 · SEC EDGAR</small></h2><div class="tblw" id="tbl"></div></section>
+  </div>
+  <div class="gated"><b>Share price history is not shown.</b> Company price history stays gated until licensed data is in place. Every value comes from the company's SEC filings or Investedia's article archive. Factory openings and investments have no verified structured source yet, so they are not shown.</div>
+  <p class="nia">Prototype in the Investedia charts lab (v2), laid out like Companies design B. Financials: SEC EDGAR XBRL, values as most recently reported (restatements and split adjustments included); quarters are three-month periods from 10-Q reports, so the fourth fiscal quarter appears only in the annual figure. Filing events: SEC EDGAR submissions (8-K items 2.02, 2.01, 1.01; 10-K/10-Q). Not investment advice.</p>
+</main>
+<script src="v2.js"></script>
+<script src="../engine/inv-chart.js"></script>
+<script>
+(async function () {
+  const { load, esc, DAY, fd, TYPE } = Lab; const dir = Lab.dir, N = Lab.narrow(), YEAR = InvChart.YEAR, $ = id => document.getElementById(id);
+  $('tag').innerHTML = Lab.tag();
+  const [SEC, ART] = await Promise.all([load('sec.json'), load('archive/companies.json')]);
+  const st = { co: (location.hash.match(/co=([a-z-]+)/) || [])[1] || 'apple', res: '', ev: new Set(['results', 'acquisition', 'agreement', 'article']), sel: null };
+  $('co').innerHTML = Object.entries(SEC.companies).map(([k, c]) => `<option value="${k}" ${k === st.co ? 'selected' : ''}>${esc(c.name)} · ${c.ticker}</option>`).join('');
+  const usd = v => '$' + InvChart.fmtBig(v), ps = v => '$' + v.toFixed(2);
+  const UNITS = { usd: { name: 'US$', axis: v => '$' + InvChart.fmtBig(v), fmt: usd }, usdps: { name: 'US$ per share', axis: v => '$' + v.toFixed(2), fmt: ps } };
+  const EVK = { results: 'Earnings releases', acquisition: 'Acquisitions & disposals', agreement: 'Material agreements', report: '10-K / 10-Q', article: 'Investedia articles' };
+  const SH = { results: 'Results', acquisition: 'Acquisition / disposal', agreement: 'Agreement', report: 'Report', leadership: 'Leadership' };
+  let charts = [], main;
+  const mk = (el, o) => InvChart.create(el, Object.assign({ theme: Object.assign(Lab.theme(), dir === 'e' ? { flagMinP: .8 } : {}), group: 'co2', units: UNITS, zero: true, onEvent: showEvent, onPlaced: notes, padX: .01 }, o));
+  function S(c, k, kind, name, unit, color, x) { x = x || {}; const A = c.annual.filter(p => p[k] != null), Q = c.quarterly.filter(p => p[k] != null), res = [];
+    if (Q.length > 4 && !x.annualOnly) res.push({ step: '1Q', label: 'Quarterly (fiscal)', dateStep: 'FQ', slot: 91.3 * DAY, x: Q.map(p => Date.parse(p.end)), y: Q.map(p => p[k]) });
+    res.push({ step: '1Y', label: 'Annual (fiscal years)', dateStep: 'FY', slot: YEAR, x: A.map(p => Date.parse(p.end)), y: A.map(p => p[k]) });
+    return Object.assign({ id: k, name, kind, unit, color, res, source: 'SEC EDGAR XBRL', unitLabel: unit === 'usd' ? 'US$' : 'US$ per share', currency: 'USD', retrieved: SEC.retrieved.slice(0, 10), force: st.res || null, onBar: (i, r) => period(r, i) }, x); }
+  function events(c, forFeed) { const out = [];
+    for (const f of c.filings) { if (!st.ev.has(f.k)) continue; out.push({ id: f.url + f.k, x: Date.parse(f.d), label: `${EVK[f.k] || f.k} · ${f.form}${f.item ? ' item ' + f.item : ''} · filed ${f.d}`, short: SH[f.k] || f.k, p: f.k === 'acquisition' ? .95 : f.k === 'agreement' ? .85 : f.k === 'results' ? .72 : .3, k: f.k, f }); }
+    if (st.ev.has('article')) for (const a of ART[c.ticker] || []) { if (a[4] < (forFeed ? 2 : 3)) continue; out.push({ id: 'a' + a[1], x: Date.parse(a[0]) + 432e5, label: a[2], short: a[2].length > 30 ? a[2].slice(0, 28) + '…' : a[2], p: a[4] >= 3 ? .6 : .35, k: 'article', a }); }
+    return out.sort((p, q) => q.x - p.x); }
+  function build() {
+    charts.forEach(ch => ch.destroy()); charts = []; const c = SEC.companies[st.co];
+    $('nm').textContent = c.name; $('tk').textContent = c.ticker + ' · CIK ' + c.cik + ' · fiscal year ends ' + c.fy_end.slice(0, 2) + '/' + c.fy_end.slice(2) + ' · USD';
+    document.querySelectorAll('#per button').forEach(b => b.classList.toggle('on', b.dataset.r === st.res));
+    const cnt = k => k === 'article' ? (ART[c.ticker] || []).filter(a => a[4] >= 2).length : c.filings.filter(f => f.k === k).length;
+    $('evf').innerHTML = Object.entries(EVK).map(([k, l]) => `<button class="chip ${st.ev.has(k) ? 'on' : ''}" data-k="${k}">${l}<small>${cnt(k)}</small></button>`).join('');
+    const ev = events(c), home = [Date.parse(c.annual[Math.max(0, c.annual.length - 9)].end) - YEAR, Date.now() + 60 * DAY];
+    // chart form per direction: D ink lines · E dense grouped bars + flags · F revenue area with pins and net-income bars
+    const series = dir === 'd' ? [S(c, 'rev', 'line', 'Revenue', 'usd', '#111113'), S(c, 'ni', 'line', 'Net income', 'usd', '#FF7A1A')]
+      : dir === 'e' ? [S(c, 'rev', 'bar', 'Revenue', 'usd', '#8a8a93', { group: [0, 2] }), S(c, 'ni', 'bar', 'Net income', 'usd', '#FF7A1A', { group: [1, 2] })]
+      : [S(c, 'rev', 'line', 'Revenue', 'usd', '#f4f4f2', { area: true }), S(c, 'ni', 'bar', 'Net income', 'usd', 'rgba(255,122,26,.85)', { group: [0, 1] })];
+    $('sub').textContent = dir === 'd' ? 'revenue (ink) and net income (orange), US$' : dir === 'e' ? 'revenue (grey) and net income (orange) per fiscal period, US$' : 'revenue (area) and net income (bars), US$';
+    $('m').style.setProperty('--h', (N ? 300 : dir === 'e' ? 360 : 380) + 'px');
+    main = mk($('m'), { series, events: ev, home, navigator: dir !== 'd', label: c.name + ' financial timeline', pinSeries: 'rev' }); charts.push(main);
+    $('p2').style.setProperty('--h', (N ? 130 : 150) + 'px'); $('p3').style.setProperty('--h', (N ? 100 : 110) + 'px');
+    charts.push(mk($('p2'), { series: [S(c, 'eps', 'line', 'Diluted EPS', 'usdps', dir === 'd' ? '#111113' : '#f4f4f2', { area: dir === 'f' })], home, meta: false, events: [] }));
+    charts.push(mk($('p3'), { series: [S(c, 'dps', 'bar', 'Dividends per share', 'usdps', dir === 'd' ? '#6b6b72' : dir === 'e' ? '#FF7A1A' : '#9aa0a8', { annualOnly: true })], home, meta: false, events: [] }));
+    const L = c.annual.at(-1), P = c.annual.at(-2), g = (a, b) => a != null && b ? (a / b - 1) * 100 : null;
+    const dd = v => v == null ? '' : `<span class="d"><i class="ab ${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '↑' : '↓'}</i>${Math.abs(v).toFixed(1)}% vs prior year</span>`;
+    $('kpis').innerHTML = [['Revenue', usd(L.rev), dd(g(L.rev, P.rev))], ['Net income', L.ni != null ? usd(L.ni) : '—', dd(g(L.ni, P.ni))], ['Diluted EPS', L.eps != null ? ps(L.eps) : '—', dd(g(L.eps, P.eps))], ['Share buybacks', L.bb != null ? usd(L.bb) : '—', `<span class="d">${L.dps != null ? 'dividends ' + ps(L.dps) + ' per share' : 'no dividend reported'}</span>`]]
+      .map(([k, v, d]) => `<div class="card kpi"><small>${k} · FY ended ${fd(Date.parse(L.end))}</small><b>${v}</b>${d}</div>`).join('');
+    table(c); feed(events(c, true)); $('detail').innerHTML = '';
+  }
+  function table(c, on) { const A = c.annual.slice(-10).reverse(); $('tbl').innerHTML = `<table class="tbl"><thead><tr><th>FY end</th><th>Revenue</th><th>Net income</th><th>Margin</th><th>EPS</th>${N ? '' : '<th>DPS</th><th>Buybacks</th>'}</tr></thead><tbody>${A.map(p => `<tr class="${p.end === on ? 'on' : ''}"><td>${p.end}</td><td>${p.rev != null ? usd(p.rev) : '—'}</td><td>${p.ni != null ? usd(p.ni) : '—'}</td><td>${p.ni != null && p.rev ? (p.ni / p.rev * 100).toFixed(1) + '%' : '—'}</td><td>${p.eps != null ? ps(p.eps) : '—'}</td>${N ? '' : `<td>${p.dps != null ? ps(p.dps) : '—'}</td><td>${p.bb != null ? usd(p.bb) : '—'}</td>`}</tr>`).join('')}</tbody></table>`; }
+  function feed(ev) { const L = ev.filter(e => e.k !== 'report').slice(0, 80); $('fc').textContent = L.length + ' items · newest first';
+    $('feed').innerHTML = L.map(e => `<a class="it${e.id === st.sel ? ' on' : ''}" data-id="${esc(e.id)}"><small>${fd(e.x)}</small><span><em>${e.k === 'article' ? 'Article' : esc(EVK[e.k])}</em><b>${esc(e.k === 'article' ? e.label : e.f.form + (e.f.item ? ' item ' + e.f.item : '') + ' filed with the SEC')}</b></span></a>`).join('') || '<p class="empty">No filings or articles for these filters.</p>'; $('feed')._ev = L; }
+  function notes(list) { if (dir !== 'd') { $('notes').innerHTML = ''; return; } $('notes').innerHTML = list.slice(0, 16).map(n => `<li class="${n.e.p >= .7 ? 'hi' : ''}" data-id="${esc(n.e.id)}"><i>${n.n}</i><span>${esc(n.e.k === 'article' ? n.e.label : n.e.label.split(' · filed')[0])}${n.more ? ` <small>+${n.more} nearby</small>` : ''}<br><small>${fd(n.e.x)}</small></span></li>`).join(''); }
+  function showEvent(e) { if (!e) return; st.sel = e.id; document.querySelectorAll('#feed .it').forEach(a => a.classList.toggle('on', a.dataset.id === e.id));
+    const el = document.querySelector(`#feed .it[data-id="${CSS.escape(e.id)}"]`); if (el) el.scrollIntoView({ block: 'nearest' });
+    $('detail').innerHTML = e.k === 'article' ? `<div class="detail"><small class="lbl">${fd(e.x)} · Investedia article · ${esc(TYPE[e.a[3]] || e.a[3])}</small><h4>${esc(e.label)}</h4><div class="links"><a href="/story?id=${encodeURIComponent(e.a[1])}">Read article</a></div></div>`
+      : `<div class="detail"><small class="lbl">Filed ${fd(e.x)} · SEC EDGAR</small><h4>${esc(EVK[e.k] || e.k)}</h4><div class="kv"><span>Form</span><b>${e.f.form}${e.f.item ? ' · item ' + e.f.item : ''}</b>${e.f.period ? `<span>Period</span><b>${e.f.period}</b>` : ''}</div><div class="links" style="margin-top:6px"><a href="${esc(e.f.url)}" target="_blank" rel="noopener">Open filing on SEC.gov</a></div></div>`; }
+  function period(r, i) { const c = SEC.companies[st.co], end = new Date(r.x[i]).toISOString().slice(0, 10), L = (r.step === '1Q' ? c.quarterly : c.annual).find(p => p.end === end); if (!L) return;
+    $('detail').innerHTML = `<div class="detail"><small class="lbl">${r.step === '1Q' ? 'Quarter' : 'Fiscal year'} ended ${fd(Date.parse(end))} · filed ${L.filed}</small><h4>${usd(L.rev)} revenue</h4><div class="kv"><span>Net income</span><b>${L.ni != null ? usd(L.ni) : '—'}</b><span>Net margin</span><b>${L.ni != null && L.rev ? (L.ni / L.rev * 100).toFixed(1) + '%' : '—'}</b><span>Diluted EPS</span><b>${L.eps != null ? ps(L.eps) : '—'}</b></div></div>`; if (r.step !== '1Q') table(c, end); }
+  document.addEventListener('click', e => { const it = e.target.closest('#feed .it, #notes li'); if (!it) return; e.preventDefault(); const ev = events(SEC.companies[st.co], true).find(q => q.id === it.dataset.id); if (!ev) return; const sp = main.view[1] - main.view[0]; if (ev.x < main.view[0] || ev.x > main.view[1]) main.setView(ev.x - sp / 2, ev.x + sp / 2); main.select(ev.id); showEvent(ev); });
+  $('co').addEventListener('change', e => { st.co = e.target.value; history.replaceState(null, '', '#co=' + st.co + '&d=' + dir); build(); });
+  $('per').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; st.res = b.dataset.r; charts.forEach(ch => ch.setRes(null, st.res || null)); document.querySelectorAll('#per button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('evf').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; st.ev.has(b.dataset.k) ? st.ev.delete(b.dataset.k) : st.ev.add(b.dataset.k); b.classList.toggle('on'); const ev = events(SEC.companies[st.co]); main.setEvents(ev); feed(events(SEC.companies[st.co], true)); });
+  build();
+  window.__lab = { get main() { return main; }, get charts() { return charts; }, st, build, events: () => events(SEC.companies[st.co]) };
+})();
+</script>
+</body>
+</html>

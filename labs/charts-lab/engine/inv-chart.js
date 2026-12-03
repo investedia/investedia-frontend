@@ -185,7 +185,7 @@
         for (let v = Math.ceil(R[0] / st) * st, g = 0; v <= R[1] && g < 50; v += st, g++) { const y = Math.round(Y(v, axR)) + .5; const isZero = Math.abs(v) < st / 1e6;
           ctx.strokeStyle = isZero && (effMode() !== 'abs' || R[0] < 0) ? T.zero : T.grid; ctx.lineWidth = 1; if (T.gridDash && !isZero) ctx.setLineDash(T.gridDash); ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(W - P.r, y); ctx.stroke(); ctx.setLineDash([]);
           ctx.fillStyle = T.axis; const side = T.axisSide || 'right';
-          if (side === 'right') ctx.fillText(fm(v, st), W - P.r + 7, y); else if (side === 'left') { ctx.textAlign = 'right'; ctx.fillText(fm(v, st), P.l - 7, y); ctx.textAlign = 'left'; } else if (y - 8 > P.t) ctx.fillText(fm(v, st), P.l + 2, y - 7); }
+          if (side === 'right') ctx.fillText(fm(v, st), W - P.r + 7, y); else if (side === 'left') { ctx.textAlign = 'right'; ctx.fillText(fm(v, st), P.l - 7, y); ctx.textAlign = 'left'; } else if (y - 8 > P.t && y < H - P.b - 6) ctx.fillText(fm(v, st), P.l + 2, y - 7); }
         if (effMode() === 'rebased') { const y = Y(100, 'R'); if (y > P.t && y < P.t + PH) { ctx.strokeStyle = T.zero; ctx.beginPath(); ctx.moveTo(P.l, Math.round(y) + .5); ctx.lineTo(W - P.r, Math.round(y) + .5); ctx.stroke(); } }
       }
       if (S.ys.L) { const L = S.ys.L, st = niceStep(L[1] - L[0], Math.max(2, Math.floor(PH / 52))), fm = axisFmt('L'); ctx.textAlign = 'right';
@@ -220,7 +220,7 @@
       if (s.kind === 'bar') { // grouped bars: offset within slot
         const slot = r.slot || (n > 1 ? (xs[n - 1] - xs[0]) / (n - 1) : YEAR); const wpx = slot / (S.x1 - S.x0) * pw(); const g = s.group || [0, 1]; const bw = Math.max(1, wpx * .72 / g[1]); const y0 = Y(0, ax);
         for (let i = i0; i <= i1; i++) { const v = ys[i]; if (isNaN(v)) continue; const cx = X(xs[i]) - wpx * .86 + bw * g[0]; const y = Y(tv(s, r, v, bv), ax); // a bar fills its period: [end − slot, end]
-          const hi = S.sel && s.hl && s.hl(i, r); ctx.fillStyle = v < 0 ? (s.neg || '#e5484d') : hi ? T.accent : (typeof s.color === 'function' ? s.color(i, r) : s.color); const top = Math.min(y, y0), h = Math.max(1, Math.abs(y - y0));
+          const hi = S.sel && s.hl && s.hl(i, r); ctx.fillStyle = v < 0 && s.neg ? s.neg : hi ? T.accent : (typeof s.color === 'function' ? s.color(i, r) : s.color); const top = Math.min(y, y0), h = Math.max(1, Math.abs(y - y0));
           if (bw > 6 && ctx.roundRect) { ctx.beginPath(); ctx.roundRect(cx, top, bw - (bw > 8 ? 1.5 : .5), h, v >= 0 ? [2, 2, 0, 0] : [0, 0, 2, 2]); ctx.fill(); } else ctx.fillRect(cx, top, bw - .5, h); }
         ctx.globalAlpha = 1; return; }
       if (r.kind === 'candle') { // range candles: body open→close, wick low→high; rising = hollow, falling = filled (no green/red)
@@ -277,7 +277,7 @@
     function drawEvents() {
       const vis = events.filter(e => (!S.efilter || S.efilter(e))); const pts = []; for (const e of vis) { const px = X(e.x); if (px >= P.l - 2 && px <= W - P.r + 2) pts.push({ e, px }); }
       pts.sort((a, b) => a.px - b.px); const G = []; const cpx = o.clusterPx || (T.marker === 'footnote' ? 20 : T.marker === 'flag' ? 10 : 14);
-      for (const q of pts) { const g = G[G.length - 1]; if (g && q.px - g.px1 < cpx) { g.items.push(q); g.px1 = q.px; } else G.push({ items: [q], px0: q.px, px1: q.px }); }
+      for (const q of pts) { const g = G[G.length - 1]; if (g && q.px - g.px1 < cpx && q.px - g.px0 < cpx * 3) { g.items.push(q); g.px1 = q.px; } else G.push({ items: [q], px0: q.px, px1: q.px }); } /* capped span: dense markers never chain into one giant cluster */
       for (const g of G) { g.rep = g.items.reduce((a, b) => ((b.e.p || 0) > (a.e.p || 0) ? b : a)).e; g.cx = (g.px0 + g.px1) / 2; g.sel = g.items.some(q => q.e.id === S.sel); g.hot = S.hoverEv && S.hoverEv.rep === g.rep; }
       const M = T.marker || 'dot'; S.G = G;
       if (M === 'footnote') { // numbered markers on the top rule; the page lists the numbers under the chart
@@ -289,7 +289,8 @@
         const key = G.map(g => g.rep.id + ':' + g.items.length).join('|'); if (key !== S.notesKey) { S.notesKey = key; o.onPlaced && setTimeout(() => o.onPlaced(G.map(g => ({ n: g.n, e: g.rep, more: g.items.length - 1, items: g.items.map(q => q.e) }))), 0); }
       } else if (M === 'flag') { // full-height rules with the label written up the rule; labels skip when rules are too close
         let lastLab = -1e9; ctx.font = `600 ${T.fs - .5}px ${T.font}`; ctx.textBaseline = 'middle';
-        [...G].sort((a, b) => a.cx - b.cx).forEach(g => { const on = g.sel || g.hot, hi = g.rep.p >= .7; ctx.strokeStyle = on ? T.accent : hi ? hexA(T.accent, .55) : T.guide; ctx.lineWidth = on ? 1.5 : 1; if (!hi && !on) ctx.setLineDash([2, 3]);
+        [...G].sort((a, b) => a.cx - b.cx).forEach(g => { const on = g.sel || g.hot, hi = g.rep.p >= .7;
+          if (!on && T.flagMinP && g.rep.p < T.flagMinP) { ctx.strokeStyle = T.guide; ctx.beginPath(); ctx.moveTo(Math.round(g.cx) + .5, P.t); ctx.lineTo(Math.round(g.cx) + .5, P.t + 9); ctx.stroke(); g.pt = [g.cx, P.t + 5, 6, 12]; return; } /* routine events: short tick only */ ctx.strokeStyle = on ? T.accent : hi ? hexA(T.accent, .55) : T.guide; ctx.lineWidth = on ? 1.5 : 1; if (!hi && !on) ctx.setLineDash([2, 3]);
           ctx.beginPath(); ctx.moveTo(Math.round(g.cx) + .5, P.t); ctx.lineTo(Math.round(g.cx) + .5, H - P.b); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
           const t = (g.rep.short || g.rep.label) + (g.items.length > 1 ? '  +' + (g.items.length - 1) : ''); const w = Math.min(ph() * .55, ctx.measureText(t).width + 4); g.pt = [g.cx, P.t + w / 2, 8, w];
           if ((g.cx - lastLab > 15 || on) && (hi || on || g.rep.p >= .4)) { lastLab = g.cx; ctx.save(); ctx.translate(g.cx + 4, P.t + 4); ctx.rotate(Math.PI / 2); ctx.fillStyle = on ? T.accent : hi ? (T.labelHi || '#f4f4f2') : T.axis; ctx.textAlign = 'left'; ctx.fillText(fit(t, w), 0, -2 - 4); ctx.restore(); } });
@@ -300,7 +301,7 @@
           else if (ps) { const r = S.cur[ps.id] || pickRes(ps); let k = lb(r.x, g.rep.x); if (k >= r.x.length) k = r.x.length - 1; if (k > 0 && (ps.step === true ? r.x[k] > g.rep.x : Math.abs(r.x[k - 1] - g.rep.x) < Math.abs(r.x[k] - g.rep.x))) k--; const v = r.y[k]; if (!isNaN(v)) py = Y(tv(ps, r, v, baseVal(ps, r)), ps.ax); }
           py = Math.max(P.t + 4, Math.min(H - P.b - 4, py)); g.pt = [g.cx, py, 10]; const on = g.sel || g.hot;
           const t = (g.rep.short || g.rep.label) + (g.items.length > 1 ? ' +' + (g.items.length - 1) : ''), w = Math.min(170, ctx.measureText(t).width + 14); let placed = false;
-          for (let L = 0; L < 2 && !placed; L++) { const ly = Math.max(P.t + 2, py - 26 - L * 20), lx = Math.max(P.l, Math.min(W - P.r - w, g.cx - w / 2)); if (lanes[L].every(([a, b, y0]) => lx + w + 6 < a || lx > b + 6 || Math.abs(y0 - ly) > 18)) { lanes[L].push([lx, lx + w, ly]); g.lab = [lx, ly, w, t]; placed = true; } }
+          for (let L = 0; L < 2 && !placed; L++) { const ly = Math.max(P.t + 2, py - 26 - L * 20), lx = Math.max(P.l, Math.min(W - P.r - w, g.cx - w / 2)); if (lanes.flat().every(([a, b, y0]) => lx + w + 6 < a || lx > b + 6 || Math.abs(y0 - ly) > 20)) { lanes[L].push([lx, lx + w, ly]); g.lab = [lx, ly, w, t]; placed = true; } }
           if (!placed && !on) g.lab = null; });
         for (const g of G) { const on = g.sel || g.hot, [x, y] = g.pt; if (g.lab) { const [lx, ly, w, t] = g.lab; ctx.strokeStyle = on ? T.accent : T.guide; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, y - 5); ctx.lineTo(Math.round(x) + .5, ly + 8); ctx.stroke();
             ctx.fillStyle = on ? T.accent : (T.pillBg || 'rgba(255,255,255,.1)'); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly - 9, w, 18, 9) : ctx.rect(lx, ly - 9, w, 18); ctx.fill(); ctx.fillStyle = on ? (T.noteInk || '#0a0a0b') : (g.rep.p >= .7 ? (T.labelHi || '#f4f4f2') : T.axisStrong); ctx.fillText(fit(t, w - 12), lx + 7, ly + .5); g.labRect = [lx, ly - 9, w, 18]; } else g.labRect = null;
@@ -346,12 +347,12 @@
         else if (i > 0 && (Math.abs(xs[i - 1] - x) < Math.abs(xs[i] - x) || s.step === true && xs[i] > x)) i--;
         if (s.step === true && xs[i] > x) continue; const v0 = r.y[i]; if (isNaN(v0) || (s.step !== true && xs[i] < S.x0 - (S.x1 - S.x0) * .02) || xs[i] > S.x1) continue;
         const bv = baseVal(s, r), v = tv(s, r, v0, bv); const px2 = s.step === true ? x : s.kind === 'bar' ? xs[i] - (r.slot || YEAR) / 2 : xs[i]; if (hx == null) { hx = px2; step = r.step; }
-        const ohlc = r.kind === 'candle' ? { o: r.o[i], h: r.h[i], l: r.l[i] } : null; rows.push({ id: s.id, n: s.name, c: s.color, x: px2, v, raw: v0, py: Y(v, ax), r, i, s, ohlc }); }
+        const ohlc = r.kind === 'candle' ? { o: r.o[i], h: r.h[i], l: r.l[i] } : null; rows.push({ id: s.id, n: s.name, c: s.color, x: px2, v, raw: v0, py: s.kind === 'bar' && s.group ? null : Y(v, ax), r, i, s, ohlc }); }
       if (hx == null) { clearHover(true); return; }
       if (xSync != null && !rows.length) { clearHover(true); return; }
       S.hover = { x: hx, rows, step, py: fromSync ? null : rows.length === 1 ? rows[0].py : null }; S.odirty = true; kick();
       if (!fromSync) { syncHover(hx); o.onHover && o.onHover(hx, rows); }
-      const evNear = (S.G || []).filter(g => Math.abs(g.cx - X(hx)) < 8).flatMap(g => g.items.map(q => q.e)).slice(0, 3);
+      const evNear = (S.G || []).filter(g => Math.abs(g.cx - X(hx)) < 8).flatMap(g => g.items.map(q => q.e)).slice(0, W < 520 ? 1 : 3);
       const it = items.list && S.itemsShown ? nearItem(X(hx), S.hy) : null;
       if (o.tooltip === false || fromSync && o.syncTip !== true || performance.now() - (S.wheelT || 0) < 160) { tip.hidden = true; return; } // no tooltip churn while zooming
       const head = isT ? (rows[0] && rows[0].bin ? binLabel(rows[0].bin, step) : fmtDate(rows[0] && rows[0].s && rows[0].s.kind === 'bar' ? rows[0].r.x[rows[0].i] : hx, rows[0] && rows[0].r && rows[0].r.dateStep || step)) : (o.xFormat || String)(hx);

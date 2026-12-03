@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Charts lab v2 (Prototype)</title>
+<link rel="stylesheet" href="v2.css">
+</head>
+<body>
+<main class="main">
+  <div class="h"><h1>Charts lab, round 2</h1><span id="tag"></span><span class="sub">Three new visual directions after the first round (A/B/C) was rejected. Same fluid engine: scroll or pinch to zoom, drag to pan, crosshair, automatic level of detail.</span></div>
+  <div class="idx" id="dirs"></div>
+  <h2 style="font-size:14px;margin:26px 0 8px">Pages in this direction</h2>
+  <div class="idx" id="pages"></div>
+  <p class="nia">Real data only: SEC EDGAR, World Bank (CC BY 4.0), BIS, and Investedia's own article archive. No share prices (gated). Add ?fps=1 for a live frame-rate readout. Not investment advice.</p>
+</main>
+<script src="v2.js"></script>
+<script>
+  document.getElementById('tag').innerHTML = Lab.tag();
+  const D = { d: ['D · Ink', 'Light editorial print: ink lines and step outlines, dotted grid, left axis, numbered footnote events with a list below, small multiples on one scale.'], e: ['E · Heat', 'Black and dense: heat rows on an orange ramp, full-height event flags with labels up the rule, grouped bars, value tables at the crosshair.'], f: ['F · Instrument', 'Graphite cards: range candles for currencies, area charts, axis labels inside the plot, event pins sitting on the data, stat tiles.'] };
+  document.getElementById('dirs').innerHTML = Object.entries(D).map(([k, [t, p]]) => `<a href="index.html?d=${k}#d=${k}" class="${k === Lab.dir ? 'on' : ''}"><h2>${t}</h2><p>${p}</p></a>`).join('');
+  document.getElementById('pages').innerHTML = [['explorer', 'Historical Explorer', 'Decades to single articles; events labelled on the timeline; filters by country, sector, company and event type.'], ['compare', 'Compare', 'Countries, policy rates, currencies, companies and historical periods; absolute, % or rebased; separate axes for different units.'], ['company', 'Company intelligence', 'Companies B dashboard layout: financial timeline, filings and articles feed, stat cards, per-share charts.']].map(([p, t, d]) => `<a href="${p}.html?d=${Lab.dir}#d=${Lab.dir}"><h2>${t}</h2><p>${d}</p></a>`).join('');
+</script>
+</body>
+</html>
