@@ -1,0 +1,42 @@
+{
+ "count": 2688,
+ "days": 973,
+ "failed_checks": {
+  "len": 8,
+  "no-mojibake": 4,
+  "month-or-annual": 25,
+  "body": 19
+ },
+ "by_attribution": {
+  "World Bank Projects & Operations (CC BY 4.0)": 1212,
+  "Asian Development Bank, IATI data (CC BY)": 543,
+  "Source: BIS (BIS Data Portal)": 408,
+  "African Development Bank, IATI data (CC BY)": 269,
+  "World Bank Commodity Price Data (CC BY 4.0)": 92,
+  "US Government (public domain)": 86,
+  "British International Investment, IATI data (CC BY)": 78
+ },
+ "by_year": {
+  "2016": 452,
+  "2017": 495,
+  "2018": 529,
+  "2019": 529,
+  "2020": 683
+ },
+ "by_region": {
+  "asia": 1055,
+  "af": 874,
+  "eu": 268,
+  "latam": 258,
+  "na": 125,
+  "me": 56,
+  "oc": 52
+ },
+ "countries": 163,
+ "linked": {
+  "companies": 11,
+  "projects": 1,
+  "assets": 331
+ },
+ "articles_sha256": "41a93a9b0d2f4b9be2d73d66f39dff77b41c9de43b822e56a610c055fc32ef33"
+}
