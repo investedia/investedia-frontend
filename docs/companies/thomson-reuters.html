@@ -3,10 +3,93 @@
 <head>
 <base href="/">
 <meta charset="utf-8">
-<script>try{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script><style>html{background:#0a0a0b}html[data-theme=light]{background:#fff}</style>
-<script src="assets/fetch-share.js?v=b3d9288988"></script>
-<link rel="stylesheet" href="assets/consent.css?v=b3d9288988">
-<script src="assets/consent.js?v=b3d9288988"></script>
+<script>try{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script><style>html{background:#0a0a0b}html[data-theme=light]{background:#fff}</style><style>#ldSplash{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:2147483646;display:grid;place-items:center;background:#000;color:#f4f4f5;transition:opacity .36s cubic-bezier(.22,.61,.36,1)}
+html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
+#ldSplash.lds-out{opacity:0;pointer-events:none}
+#ldSplash .lds-in{position:relative;transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+#ldSplash.lds-out .lds-in{transform:translateY(-6px)}
+#ldSplash .lds-wm{display:flex;font:600 clamp(36px,5.2vw,60px)/1 Inter,system-ui,sans-serif;letter-spacing:-.035em;white-space:nowrap}
+#ldSplash .lds-wm span{opacity:0;transform:translateY(.12em)}
+#ldSplash .lds-mk{position:absolute;overflow:visible;opacity:0}
+#ldSplash .lds-mk polyline{fill:none;stroke:currentColor;stroke-width:58;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1}
+#ldSplash .lds-dot{position:absolute;display:block;border-radius:50%;background:#FF7A1A;opacity:0;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}
+/* 1 line draws (0-.55s)  2 dot appears as the line reaches it (.58s)  3 line gives way, letters rise, dot glides onto the i (.75-1.35s) */
+#ldSplash.lds-go .lds-mk{animation:lds-mk 1.05s cubic-bezier(.4,0,.2,1) both}
+#ldSplash.lds-go .lds-mk polyline{animation:lds-draw .55s cubic-bezier(.55,0,.2,1) .05s both}
+#ldSplash.lds-go .lds-dot{animation:lds-pop .22s cubic-bezier(.3,1.3,.5,1) .58s both,lds-glide .6s cubic-bezier(.45,0,.2,1) .84s forwards}
+#ldSplash.lds-go .lds-wm span{animation:lds-rise .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(.74s + var(--k,0) * 26ms)}
+#ldSplash .lds-wm span:nth-child(2){--k:1}#ldSplash .lds-wm span:nth-child(3){--k:2}#ldSplash .lds-wm span:nth-child(4){--k:3}#ldSplash .lds-wm span:nth-child(5){--k:4}
+#ldSplash .lds-wm span:nth-child(6){--k:5}#ldSplash .lds-wm span:nth-child(7){--k:6}#ldSplash .lds-wm span:nth-child(8){--k:7}#ldSplash .lds-wm span:nth-child(9){--k:8}#ldSplash .lds-wm span:nth-child(10){--k:9}
+@keyframes lds-mk{0%{opacity:1}62%{opacity:1}82%{opacity:0}100%{opacity:0}}
+@keyframes lds-draw{to{stroke-dashoffset:0}}
+@keyframes lds-pop{from{opacity:0;transform:translate(var(--fx),var(--fy)) scale(calc(var(--fs) * .4))}to{opacity:1;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}}
+@keyframes lds-glide{from{opacity:1;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}to{opacity:1;transform:none}}
+@keyframes lds-rise{to{opacity:1;transform:none}}
+/* final state (reduced motion, or after the animation) */
+#ldSplash.lds-end .lds-wm span{opacity:1;transform:none}
+#ldSplash.lds-end .lds-dot{opacity:1;transform:none}</style><script>/* Investedia loading screen (owner 2 Dec 2026): clean, logo only. Inlined into <head> by build.py so it is on the very
+   first frame. First page of a browser session only.
+   Sequence: the chart line (the header's "dash" mark) draws, its orange dot appears at the end of the line, then the
+   line gives way to the wordmark and the dot glides onto the i and stays there. Dot: 0.17em (Inter's own dot size at this scale), place follows the owner's
+   header rule (28 Nov 2026): 0.2em, centred on the stem's ink, a 0.05em gap above the x-height so the dot's top is level with the tall letters.
+   Leaves as soon as the page is ready and the animation has finished; never stays longer than 3 s. */
+(function () {
+  try {
+    if (window.top !== window || sessionStorage.getItem('inv-ld-seen')) return;
+    sessionStorage.setItem('inv-ld-seen', '1');
+  } catch (e) { return; }
+  var D = document, root = D.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = performance.now(), ANIM = reduced ? 0 : 1500, CAP = 3000;
+  var el = D.createElement('div'); el.id = 'ldSplash'; el.setAttribute('role', 'progressbar'); el.setAttribute('aria-label', 'Loading Investedia');
+  el.innerHTML = '<div class="lds-in"><svg class="lds-mk" viewBox="100 280 860 460" aria-hidden="true"><polyline points="138,688 343,540 505,644 735,414" pathLength="1"/></svg>'
+    + '<div class="lds-wm" aria-hidden="true"><span>I</span><span>n</span><span>v</span><span>e</span><span>s</span><span>t</span><span>e</span><span>d</span><span class="lds-i">ı</span><span>a</span></div><i class="lds-dot"></i></div>';
+  root.appendChild(el);
+  // Stay above dialogs: the sign-in window opens in the browser's top layer, which ignores z-index. Join that layer
+  // and move back to its top whenever another dialog or popover opens while the logo plays.
+  var top = function () { try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch (e) {} };
+  if (el.showPopover) { el.setAttribute('popover', 'manual'); top();
+    var mo = new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t !== el && (t.open || (t.matches && t.matches(':popover-open')))) { top(); break; } } });
+    mo.observe(D, { subtree: true, attributes: true, attributeFilter: ['open', 'popover'] });
+    D.addEventListener('toggle', function (e) { if (e.target !== el && e.newState === 'open') top(); }, true);
+  }
+
+  function layout() {
+    var wm = el.querySelector('.lds-wm'), wi = el.querySelector('.lds-i'), dot = el.querySelector('.lds-dot'), mk = el.querySelector('.lds-mk'), box = el.querySelector('.lds-in');
+    var cs = getComputedStyle(wi), fs = parseFloat(cs.fontSize), d = Math.max(5, fs * .17); /* close to Inter's own dot at this size */
+    var cx = D.createElement('canvas').getContext('2d'); cx.font = cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+    var m = cx.measureText('ı'), xh = m.actualBoundingBoxAscent || fs * .55, ink = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) || fs * .1;
+    wi.style.transform = 'none'; var B = box.getBoundingClientRect(), W = wi.getBoundingClientRect(); wi.style.transform = '';  // the i at rest (letters start 0.12em lower)
+    // baseline from the font's own metrics (line-height 1: half-leading split evenly), matches the rendered pixels
+    var fa = m.fontBoundingBoxAscent || fs * .96875, fd = m.fontBoundingBoxDescent || fs * .2421875;
+    var base = (W.top - B.top) + (fs - (fa + fd)) / 2 + fa;
+    var ix = W.left - B.left + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, iy = base - xh - fs * .05 - d / 2;  /* 0.05em gap: dot top level with the tall letters, as in Inter's own i */  // final dot centre
+    // the mark, centred on the wordmark, about two cap heights tall
+    var mh = fs * 1.3, mw = mh * 860 / 460, mx = (B.width - mw) / 2, my = (base - fs * .36) - mh / 2;
+    mk.style.cssText = 'left:' + mx + 'px;top:' + my + 'px;width:' + mw + 'px;height:' + mh + 'px';
+    var sx = mx + mw * 750 / 860, sy = my + mh * 40 / 460, sd = mw * 166 / 860;  // dot of the mark
+    dot.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (ix - d / 2) + 'px;top:' + (iy - d / 2) + 'px;'
+      + '--fx:' + (sx - ix) + 'px;--fy:' + (sy - iy) + 'px;--fs:' + (sd / d);
+    el.classList.add(reduced ? 'lds-end' : 'lds-go');
+  }
+  // Measure only with Inter itself (a fallback font has a different x-height and stem). If Inter is late (>450 ms),
+  // start anyway and measure again the moment it arrives, so the dot always ends centred on the i.
+  var started = false, fontOK = false;
+  function start() { if (started) return; started = true; try { layout(); } catch (e) { el.classList.add('lds-end'); } }
+  function fontReady() { fontOK = true; if (started) { try { layout(); } catch (e) {} } else start(); }
+  if (D.fonts && D.fonts.load) { D.fonts.load('600 48px Inter').then(function () { return D.fonts.ready; }).then(fontReady, start); setTimeout(start, 450); } else setTimeout(start, 0);
+
+  var gone = false;
+  function leave() {
+    if (gone) return; gone = true;
+    var wait = Math.max(0, ANIM - (performance.now() - t0));
+    setTimeout(function () { el.classList.add('lds-out'); setTimeout(function () { if (typeof mo !== "undefined") mo.disconnect(); el.remove(); }, 380); }, wait);
+  }
+  if (D.readyState === 'complete' || D.readyState === 'interactive') leave(); else D.addEventListener('DOMContentLoaded', leave);
+  setTimeout(function () { gone = false; leave(); }, CAP);
+})();</script>
+<script src="assets/fetch-share.js?v=6cd683b51f"></script>
+<link rel="stylesheet" href="assets/consent.css?v=ae13b3cd3c">
+<script src="assets/consent.js?v=fe7d333639"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Thomson Reuters: company profile · Investedia</title>
 <meta name="description" content="A company profile on Investedia: overview, its stocks, latest news, market implications and related companies.">
@@ -27,11 +110,11 @@
 <meta name="twitter:image" content="https://www.investedia.com/assets/og-default.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.investedia.com/#org","name":"Investedia","url":"https://www.investedia.com/","logo":"https://www.investedia.com/assets/app/icon-512.png","sameAs":["https://www.linkedin.com/company/investedia/","https://x.com/investedia","https://www.youtube.com/@investedia","https://www.instagram.com/investedia/"]},{"@type":"WebSite","@id":"https://www.investedia.com/#site","name":"Investedia","alternateName":"Investedia.com","url":"https://www.investedia.com/","publisher":{"@id":"https://www.investedia.com/#org"}}]}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/app.css?v=b3d9288988">
-<link rel="stylesheet" href="assets/skin.css?v=b3d9288988">
-<link rel="stylesheet" href="assets/header-v2.css?v=b3d9288988">
-<link rel="stylesheet" href="assets/loading/loading.css?v=b3d9288988">
-<script src="assets/loading/loading.js?v=b3d9288988" defer></script>
+<link rel="stylesheet" href="assets/app.css?v=8924c1e5cb">
+<link rel="stylesheet" href="assets/skin.css?v=76798ccde3">
+<link rel="stylesheet" href="assets/header-v2.css?v=613e4a2b14">
+<link rel="stylesheet" href="assets/loading/loading.css?v=37796232ce">
+<script src="assets/loading/loading.js?v=169f568ce5" defer></script>
 <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -54,24 +137,24 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <script src="assets/quotes.js"></script>
 <script src="assets/news.js"></script>
-<script src="assets/mock.js?v=b3d9288988"></script>
-<link rel="stylesheet" href="assets/news-menu.css?v=b3d9288988">
-<script src="assets/runtime-config.js?v=b3d9288988"></script>
-<script src="assets/live-config.js?v=b3d9288988"></script>
-<script src="assets/live-data.js?v=b3d9288988" defer></script>
-<script src="assets/news-source.js?v=b3d9288988"></script>
-<script src="assets/prefs.js?v=b3d9288988"></script>
-<script src="assets/peek.js?v=b3d9288988"></script>
-<script src="assets/sectors.js?v=b3d9288988"></script>
-<script src="assets/news-menu.js?v=b3d9288988"></script>
-<script src="assets/locale.js?v=b3d9288988"></script>
-<script src="assets/ui.js?v=b3d9288988"></script>
-<script src="assets/push-alerts.js?v=b3d9288988" defer></script>
-<script src="assets/news-alerts.js?v=b3d9288988" defer></script>
-<script src="assets/company-globe.js?v=b3d9288988"></script>
-<script src="assets/companies.js?v=b3d9288988"></script>
-<script src="assets/ichart.js?v=b3d9288988"></script>
-<script src="assets/company-history.js?v=b3d9288988"></script>
+<script src="assets/mock.js?v=22cc71ba25"></script>
+<link rel="stylesheet" href="assets/news-menu.css?v=eb990f71c8">
+<script src="assets/runtime-config.js?v=104089537c"></script>
+<script src="assets/live-config.js?v=45affd5b78"></script>
+<script src="assets/live-data.js?v=f69ba54f1f" defer></script>
+<script src="assets/news-source.js?v=1d1a41ad1e"></script>
+<script src="assets/prefs.js?v=98aa8538ca"></script>
+<script src="assets/peek.js?v=fae1340390"></script>
+<script src="assets/sectors.js?v=2eff63e27b"></script>
+<script src="assets/news-menu.js?v=9caf812664"></script>
+<script src="assets/locale.js?v=cfb4c0c3eb"></script>
+<script src="assets/ui.js?v=2d3cdb0edd"></script>
+<script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
+<script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
+<script src="assets/company-globe.js?v=f64992bdb6"></script>
+<script src="assets/companies.js?v=3f11ba72ae"></script>
+<script src="assets/ichart.js?v=206cb9b099"></script>
+<script src="assets/company-history.js?v=633cec6200"></script>
 <main class="wrap" id="main-content" tabindex="-1">
 <link rel="stylesheet" href="assets/companies.css">
 <div id="co" data-view="page"><div class="page-head"><h1>Company</h1></div></div>
