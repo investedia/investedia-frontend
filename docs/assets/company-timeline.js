@@ -9,9 +9,20 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fd = d => new Date(Date.parse(d + 'T00:00:00Z')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const FAM = { earnings: 'Results', acquisition: 'Acquisition', ipo: 'IPO', bankruptcy: 'Bankruptcy', restructuring: 'Restructuring', expansion: 'Expansion' };
+  // Release 2 (3 Dec 2026): published timeline from the public history bundle (assets/history, ledger-published batches only).
+  const PFAM = { earnings: 'earnings', annual_results: 'earnings', quarterly_results: 'earnings', acquisition: 'acquisition', ipo: 'ipo', listing: 'ipo', bankruptcy: 'bankruptcy', restructuring: 'restructuring' };
+  const pub = s => fetch('assets/history/index.json').then(r => r.ok ? r.json() : null).then(ix => {
+    const c = ix && ix.companies; if (!c || !c.pages) return null;
+    return fetch('assets/history/' + c.pages).then(r => r.json()).then(pages => {
+      const id = pages[s]; if (!id) return null;
+      return crypto.subtle.digest('SHA-1', new TextEncoder().encode(id)).then(h => {
+        const k = (new Uint8Array(h)[0] >> 4).toString(16), f = c.buckets[k]; if (!f) return null;
+        return fetch('assets/history/' + f).then(r => r.json()).then(b => { const t = b[id]; if (!t || !t.events.length) return null;
+          return { pub: true, events: t.events.map(([d, i, title, et]) => ({ d, id: i, t: title, f: PFAM[et] || et, v: true })) }; }); }); });
+  }).catch(() => null);
   const big = (v, u) => { const a = Math.abs(v), s = v < 0 ? '−' : '', sym = { USD: '$', BRL: 'R$', EUR: '€', GBP: '£', JPY: '¥', CNY: 'CN¥' }[u] || (u + ' ');
     return a >= 1e12 ? `${s}${sym}${(a / 1e12).toFixed(2)}tn` : a >= 1e9 ? `${s}${sym}${(a / 1e9).toFixed(1)}bn` : `${s}${sym}${(a / 1e6).toFixed(0)}m`; };
-  ((/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?fetch('assets/research/private/corp/' + slug + '.json').then(r => r.ok ? r.json() : null).catch(() => null):Promise.resolve(null)).then(d => {
+  ((/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?fetch('assets/research/private/corp/' + slug + '.json').then(r => r.ok ? r.json() : null).catch(() => null):Promise.resolve(null)).then(d => d || pub(slug)).then(d => {
     if (!d || !(d.events || []).length) return;
     if (!document.querySelector('link[href^="assets/research.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/research.css'; document.head.append(l); }
     const ev = d.events.slice().sort((a, b) => b.d.localeCompare(a.d));
@@ -33,9 +44,9 @@
     const place = () => {
       if (document.getElementById('co-timeline')) return;
       const s = document.createElement('section'); s.id = 'co-timeline'; s.className = 'sec co2-sec rs co-tl'; s.setAttribute('aria-label', 'Corporate history');
-      s.innerHTML = `<div class="sec-head"><div><h2>Corporate history</h2><p>${ev.length} dated events from company filings. <span class="warn">Internal preview · unpublished drafts</span></p></div></div>${chart}
-        <ol class="tl">${ev.map(e => `<li class="tl-${esc(e.f)}"><span class="tl-dot"></span><div><small>${esc(fd(e.d))} · <em>${esc(FAM[e.f] || e.f)}</em>${e.v ? '' : ' · <span class="warn">review</span>'}</small><a href="research.html#event/${encodeURIComponent(e.id)}">${esc(e.t)}</a></div></li>`).join('')}</ol>
-        <p class="note">Sources: company filings with the SEC (US) and CVM (Brazil); each event links to its Historical Explorer draft with the filing. Not investment advice.</p>`;
+      s.innerHTML = `<div class="sec-head"><div><h2>Corporate history</h2><p>${ev.length} dated events${d.pub ? ' from published historical articles.' : ' from company filings. <span class="warn">Internal preview · unpublished drafts</span>'}</p></div></div>${chart}
+        <ol class="tl">${ev.map(e => `<li class="tl-${esc(e.f)}"><span class="tl-dot"></span><div><small>${esc(fd(e.d))} · <em>${esc(FAM[e.f] || e.f)}</em>${e.v ? '' : ' · <span class="warn">review</span>'}</small><a href="${d.pub ? 'history?id=' : 'research.html#event/'}${encodeURIComponent(e.id)}">${esc(e.t)}</a></div></li>`).join('')}</ol>
+        <p class="note">${d.pub ? 'Each event links to its historical article with sources and credit line.' : 'Sources: company filings with the SEC (US) and CVM (Brazil); each event links to its Historical Explorer draft with the filing.'} Not investment advice.</p>`;
       (document.getElementById('co-hist') || document.getElementById('co-hist-ev'))?.after(s) || host.append(s);
     };
     if (host.children.length > 1) place(); else { const mo = new MutationObserver(() => { if (host.children.length > 1) { mo.disconnect(); place(); } }); mo.observe(host, { childList: true }); setTimeout(() => { mo.disconnect(); place(); }, 8000); }
