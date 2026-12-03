@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { onRequestGet as story } from '../functions/story.js';
 import { onRequestGet as company } from '../functions/company.js';
+import { onRequestGet as lesson } from '../functions/lesson.js';
+import { onRequestGet as education } from '../functions/education.js';
 
 const article = {
   id: 'public-article', headline: 'Rates & markets', summary: 'A source-backed Investedia summary.',
@@ -128,4 +130,35 @@ test('legacy company links redirect only to existing canonical paths', async () 
   for (const path of ['/company?c=missing', '/company?c=..%2Fadmin', '/company?c=apple&c=admin']) {
     assert.equal((await company(context(path, {}))).status, 404);
   }
+});
+
+
+test('expanded companies render source-backed content without per-company HTML files', async t => {
+  const events = rewriter(t);
+  const record = {name:'Example Company',description:'Source-backed descriptive text.',sources:[{name:'Fixture',url:'https://example.test/record'}]};
+  const ctx = context('/company?c=example-company',{
+    '/assets/seo-companies/e.json':{'example-company':{path:'/company?c=example-company',label:'Example Company'}},
+    '/data/companies-more/e.json':{'example-company':record},
+  });
+  const response = await company(ctx);
+  assert.equal(response.status,200);
+  assert.equal(events['link[rel="canonical"]'].href,'https://www.investedia.com/company?c=example-company');
+  assert.match(events['#co'].inner, /Source-backed descriptive text/);
+  assert.match(events.head.append, /Organization/);
+  const hidden = await company(context('/company?c=example-company',{
+    '/data/companies-more/e.json':{'example-company':{...record,private:true}},
+  }));
+  assert.equal(hidden.status,404);
+});
+
+test('interactive lesson and glossary URLs retain their interfaces with reading-page canonicals', async t => {
+  const events = rewriter(t);
+  const manifest={modules:{'rates':{path:'/education/lessons/rates',title:'Reading rates',description:'A completed lesson.'}},
+    terms:{inflation:{path:'/education/glossary/i#inflation',label:'Inflation',description:'A sustained increase in the general price level.'}}};
+  const entries={'/assets/seo-education.json':manifest};
+  assert.equal((await lesson(context('/lesson?module=rates',entries))).status,200);
+  assert.equal(events['link[rel="canonical"]'].href,'https://www.investedia.com/education/lessons/rates');
+  assert.equal((await education(context('/education?term=inflation',entries))).status,200);
+  assert.equal(events['link[rel="canonical"]'].href,'https://www.investedia.com/education/glossary/i');
+  assert.equal((await education(context('/education?term=private',entries))).headers.get('X-Robots-Tag'),'noindex');
 });

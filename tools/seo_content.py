@@ -138,7 +138,13 @@ def expanded_companies(site, country_names):
         if cc in country_names:
             manifest[slug]['country'] = {'path': '/countries/' + cc, 'label': country_names[cc] + ' economic indicators'}
         result.append((path, full['name']))
-    seo.write(site / 'assets/seo-companies.json', json.dumps(manifest, ensure_ascii=False, separators=(',', ':')))
+    shards = defaultdict(dict)
+    for slug, entry in manifest.items():
+        key = slug[0] if slug[0].isalpha() else '_'
+        shards[key][slug] = entry
+    for key, entries in shards.items():
+        seo.write(site / f'assets/seo-companies/{key}.json', json.dumps(entries, ensure_ascii=False, separators=(',', ':')))
+    seo.write(site / 'assets/seo-companies.json', json.dumps({'shards': sorted(shards), 'count': len(manifest)}))
     if result:
         # Bounded collection pages prevent a 7,000-link directory and avoid per-company HTML files.
         pages = []

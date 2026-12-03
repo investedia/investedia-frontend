@@ -59,6 +59,9 @@ jobs:
           test "$files" -le 20000
           test "$big" -eq 0
 
+      - name: Validate collected SEO URLs and canonical metadata
+        run: python3 tools/seo_validate.py site
+
       - name: Write the public live settings (live news, prices, login)
         env:
           INV_API_BASE_URL: https://api.investedia.com

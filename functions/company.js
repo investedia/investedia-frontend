@@ -20,7 +20,7 @@ export async function onRequestGet(context) {
     if (response.status !== 404) return unavailable(503);
     const key = /^[a-z]/.test(slug) ? slug[0] : '_';
     const [manifest, bucket] = await Promise.all([
-      assetJson(context.env, url, '/assets/seo-companies.json'),
+      assetJson(context.env, url, '/assets/seo-companies/' + key + '.json'),
       assetJson(context.env, url, '/data/companies-more/' + key + '.json'),
     ]);
     const company = bucket?.[slug];

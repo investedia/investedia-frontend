@@ -58,7 +58,7 @@ class SeoReleaseTest(unittest.TestCase):
         for directory in ("companies", "data", "assets", "assets/globe"):
             (cls.site / directory).mkdir(exist_ok=True)
         for rel in ("data/companies.json", "assets/learn.js", "assets/globe/economy.json",
-                    "assets/globe/iso.json", "_redirects", "robots.txt"):
+                    "assets/globe/iso.json", "assets/globe/projects-invest.json", "_redirects", "robots.txt"):
             shutil.copyfile(root / rel, cls.site / rel)
         globe = Path("assets/globe")
         inputs = [globe / "briefs/index.json", globe / "library-days/ids.json"]
