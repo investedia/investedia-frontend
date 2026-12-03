@@ -455,10 +455,18 @@ def generate(site):
     for cc, related in country_projects.items():
         file = site / f"countries/{cc}.html"
         write(file, add_content(read(file), directory("Source-backed projects", related)))
-    for path, related in company_projects.items():
-        if path.startswith("/companies/") and "directory-" not in path:
+    eligible_company_paths = {path for path, _ in company_profiles}
+    for company in json.loads(read(site / "data/companies.json"))["companies"]:
+        path = "/companies/" + company["slug"]
+        if path not in eligible_company_paths:
+            continue
+        related = list(company_projects.get(path, []))
+        cc = (company.get("cc") or "").lower()
+        if cc in country_names:
+            related.insert(0, ("/countries/" + cc, country_names[cc] + " economic indicators"))
+        if related:
             file = site / (path.lstrip('/') + ".html")
-            write(file, add_content(read(file), directory("Source-backed projects", related)))
+            write(file, add_content(read(file), directory("Related context", related)))
     write(site / "assets/seo-education.json", json.dumps({"modules": module_routes, "legacy": legacy_routes, "terms": terms}, ensure_ascii=False, separators=(",", ":")))
     article_urls = [(story_path(a), a["headline"]) for a in articles]
     lookup = {}

@@ -46,11 +46,10 @@ export async function onRequestGet(context) {
     for (const source of company.sources || []) {
       if (/^https?:\/\//.test(source.url || '')) body += '<p>Source: <a href="' + escape(source.url) + '">' + escape(source.name) + '</a></p>';
     }
-    if (/^\/countries\/[a-z]{2}$/.test(entry.country?.path || '')) {
-      body += '<p><a href="' + entry.country.path + '">' + escape(entry.country.label) + '</a></p>';
-    }
+    const after = /^\/countries\/[a-z]{2}$/.test(entry.country?.path || '')
+      ? '<p><a href="' + entry.country.path + '">' + escape(entry.country.label) + '</a></p>' : '';
     body += '<p><a href="/companies">All companies</a> · Not investment advice.</p>';
-    return renderPage(page,url,{path,title,description,selector:'#co',body,
+    return renderPage(page,url,{path,title,description,selector:'#co',body,after,
       schema:{'@type':'Organization','@id':'https://www.investedia.com' + path + '#company',
         name:company.name,description:company.description,url:'https://www.investedia.com' + path}});
   } catch { return unavailable(503); }

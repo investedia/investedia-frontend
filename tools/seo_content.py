@@ -186,11 +186,11 @@ def projects(site, template, country_names, companies):
     rows, by_country, by_company = [], defaultdict(list), defaultdict(list)
     for project in data.get('projects', []):
         source = project.get('source') or {}
-        exposures = [e for e in project.get('exposures', []) if e.get('verification', {}).get('verified_at')
-                     and e.get('verification', {}).get('link')]
+        exposures = [e for e in project.get('exposures', []) if seo.public_record(e) and e.get('verification', {}).get('verified_at')
+                     and e.get('verification', {}).get('link') and not e.get('verification', {}).get('internal_only')]
         project_id = project.get('id', '')
         if (not seo.public_record(project) or not project.get('name') or not exposures
-                or not source.get('name') or not seo.absolute_http(source.get('url'))
+                or not seo.public_record(source) or not source.get('name') or not seo.absolute_http(source.get('url'))
                 or not re.fullmatch(r'[A-Za-z0-9:_-]+', project_id)):
             continue
         slug = re.sub(r'[^a-z0-9]+', '-', project_id.lower()).strip('-')
@@ -212,7 +212,7 @@ def projects(site, template, country_names, companies):
             name = exposure.get('listed_name') or identity.get('legal_name') or ''
             body += '<h3>' + seo.esc(name) + '</h3><p>Connection checked ' + seo.esc(verification['verified_at']) + '.</p>'
             for item in verification['link']:
-                if not seo.absolute_http(item.get('url')) or not item.get('proves') or item['proves'] in evidence:
+                if not seo.public_record(item) or not seo.absolute_http(item.get('url')) or not item.get('proves') or item['proves'] in evidence:
                     continue
                 evidence.add(item['proves'])
                 body += '<p>' + seo.esc(item['proves']) + ' ' + seo.link(item['url'], item.get('publisher') or 'Source') + '</p>'

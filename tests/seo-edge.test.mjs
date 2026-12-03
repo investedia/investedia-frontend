@@ -137,13 +137,14 @@ test('expanded companies render source-backed content without per-company HTML f
   const events = rewriter(t);
   const record = {name:'Example Company',description:'Source-backed descriptive text.',sources:[{name:'Fixture',url:'https://example.test/record'}]};
   const ctx = context('/company?c=example-company',{
-    '/assets/seo-companies/e.json':{'example-company':{path:'/company?c=example-company',label:'Example Company',record}},
+    '/assets/seo-companies/e.json':{'example-company':{path:'/company?c=example-company',label:'Example Company',record,country:{path:'/countries/be',label:'Belgium economic indicators'}}},
     '/data/companies-more/e.json':{'example-company':record},
   });
   const response = await company(ctx);
   assert.equal(response.status,200);
   assert.equal(events['link[rel="canonical"]'].href,'https://www.investedia.com/company?c=example-company');
   assert.match(events['#co'].inner, /Source-backed descriptive text/);
+  assert.match(events['#co'].after, /href="\/countries\/be"/);
   assert.match(events.head.append, /Organization/);
   const hidden = await company(context('/company?c=example-company',{
     '/data/companies-more/e.json':{'example-company':{...record,private:true}},
