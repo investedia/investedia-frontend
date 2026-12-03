@@ -1,0 +1,15 @@
+{
+ "schema": "investedia.facilities-bundle/v1",
+ "note": "Only batches the release ledger marks published. Locations as reported by each source.",
+ "kinds": [
+  "power",
+  "factory",
+  "airport",
+  "mine",
+  "other"
+ ],
+ "sources": [],
+ "points": 0,
+ "clusters": {},
+ "tiles": {}
+}

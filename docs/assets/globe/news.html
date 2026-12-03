@@ -4681,6 +4681,42 @@ vec4 c=t<.35?mix(c0,c1,t/.35):mix(c1,c2,(t-.35)/.65);float a=c.a*va;gl_FragColor
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);  // back to the Earth program
     return true;
   };
+  /* Release 2b facilities layer (off by default; ?layer=facilities or E.facilities(true)). WebGL points, one draw call;
+     precomputed clusters from assets/facilities (8 / 2 / 0.5 degree grids by zoom), loaded only when switched on. */
+  const G3 = (() => { try {
+    const vs = `attribute vec4 c;uniform vec2 view;uniform vec3 g;uniform vec2 rot;uniform float dpr;varying float vk;varying float va;
+void main(){float ph=c.x,l2=c.y,cp=cos(ph);float d=l2-rot.x;float z=sin(rot.y)*sin(ph)+cos(rot.y)*cp*cos(d);
+if(z<.05){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}va=min(1.,z*4.);vk=c.w;
+float x=g.x+g.z*cp*sin(d),y=g.y-g.z*(cos(rot.y)*sin(ph)-sin(rot.y)*cp*cos(d));gl_Position=vec4(x/view.x*2.-1.,1.-y/view.y*2.,0.,1.);gl_PointSize=c.z*dpr;}`;
+    const fs = `precision mediump float;varying float vk;varying float va;
+void main(){float t=length(gl_PointCoord-.5)*2.;if(t>1.)discard;vec3 col=vk<.5?vec3(1.,.48,.1):vk<1.5?vec3(.35,.75,1.):vk<2.5?vec3(.85,.85,.9):vk<3.5?vec3(.95,.75,.3):vec3(.6,.9,.6);
+float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
+    const p3 = gl.createProgram(); gl.attachShader(p3, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p3, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p3);
+    if (!gl.getProgramParameter(p3, gl.LINK_STATUS)) return null;
+    const L = n => gl.getUniformLocation(p3, n);
+    return { p: p3, a: gl.getAttribLocation(p3, 'c'), buf: gl.createBuffer(), n: 0, z: -1, lv: {}, idx: null, maxPt: gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64,
+      u: { view: L('view'), g: L('g'), rot: L('rot'), dpr: L('dpr') } };
+  } catch (e) { return null; } })();
+  const FAC_BASE = location.pathname.includes('/assets/globe/') ? '../facilities/' : 'assets/facilities/';
+  E.facilities = on => { E.fac = !!on; if (on && G3 && !G3.idx) G3.idx = fetch(FAC_BASE + 'index.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    let cr = document.getElementById('fac-credit'); if (!on) { if (cr) cr.remove(); return; }
+    if (G3 && G3.idx) G3.idx.then(i => { if (!i || !i.sources || !i.sources.length || !E.fac || document.getElementById('fac-credit')) return; cr = document.createElement('div'); cr.id = 'fac-credit';
+      cr.style.cssText = 'position:fixed;left:12px;bottom:8px;z-index:5;max-width:60vw;font:11px/1.4 system-ui,sans-serif;color:rgba(232,232,234,.7);pointer-events:none';
+      cr.textContent = 'Facilities (' + i.points.toLocaleString('en-US') + '): ' + i.sources.map(x => x.attribution).join(' · ') + '. Locations as reported by each source.'; document.body.append(cr); }); };
+  try { const q = new URLSearchParams(location.search).get('layer') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('layer') : null); if (q && q.split(',').includes('facilities')) E.facilities(true); } catch (e) {}
+  const facGL = (W, H, cx, cy, R, lon0, lat0, dpr) => {
+    if (!G3 || !G3.idx) return; const z = R < 700 ? 0 : R < 2600 ? 1 : 2;
+    if (!G3.lv[z]) { G3.lv[z] = 'loading'; G3.idx.then(i => i && i.clusters && i.clusters[z] ? fetch(FAC_BASE + i.clusters[z]).then(r => r.json()) : null).then(d => {
+      if (!d) return; const r = Math.PI / 180, a = new Float32Array(d.rows.length * 4); let j = 0, mx = 1; for (const x of d.rows) mx = Math.max(mx, x[2]);
+      for (const [la, lo, n, k] of d.rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = Math.min(G3.maxPt / 3, 3 + 9 * Math.sqrt(n / mx) + (n > 1 ? 1.5 : 0)); a[j++] = k; }
+      G3.lv[z] = a; }).catch(() => { G3.lv[z] = null; }); }
+    const a = G3.lv[z]; if (!(a instanceof Float32Array)) return;
+    if (G3.z !== z) { G3.z = z; gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = a.length / 4; }
+    gl.useProgram(G3.p); gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.enableVertexAttribArray(G3.a); gl.vertexAttribPointer(G3.a, 4, gl.FLOAT, false, 0, 0);
+    gl.uniform2f(G3.u.view, W, H); gl.uniform3f(G3.u.g, cx, cy, R); gl.uniform2f(G3.u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(G3.u.dpr, dpr);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, G3.n); gl.disable(gl.BLEND);
+    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
+  };
   const HOT = new Float32Array(72);
   /* Quality decision for one frame (pure apart from E's own state; E.quality is also used by tests). Returns the satellite render density. */
   E.setMode = m => { if (!['high', 'balanced', 'performance'].includes(m)) return; E.mode = m; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; try { localStorage.setItem('inv-globe-quality', m); } catch (e) {} };
@@ -4731,7 +4767,7 @@ vec4 c=t<.35?mix(c0,c1,t/.35):mix(c1,c2,(t-.35)/.65);float a=c.a*va;gl_FragColor
     try { E.show(true);  // no copy: the layer itself is on screen
       if (E.snapT) { const k = (performance.now() - E.snapT) / 260; if (k < 1 && E.detail.cam === E.snapCam) { ctx.save(); ctx.globalAlpha = 1 - k * k * (3 - 2 * k); ctx.drawImage(E.snapCv, 0, 0, W, H); ctx.restore(); } else E.snapT = 0; }
     } catch (e) { return false; } { const nw = performance.now(), st = Math.min(1, (nw - (E.gkT || nw)) / 220); E.gkT = nw; E.gk = E.gk ?? 1; E.gk += Math.max(-st, Math.min(st, (E.extras ? 1 : 0) - E.gk));  // city glow never pops: it fades out and back in (Performance mode only)
-      if (E.gk > .01) { const k = E.gk * .3 * (1 - E.detail.want * .85 * (E.detail.gk || 0)); if (!glowGL(W, H, cx, cy, R, lon0, lat0, sp, k, dpr)) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); } } labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
+      if (E.gk > .01) { const k = E.gk * .3 * (1 - E.detail.want * .85 * (E.detail.gk || 0)); if (!glowGL(W, H, cx, cy, R, lon0, lat0, sp, k, dpr)) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); } } if (E.fac) facGL(W, H, cx, cy, R, lon0, lat0, dpr); labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
   };
 })();
 
