@@ -65,7 +65,7 @@ def _records(node):
 
 def site_errors(ledger, site):
     errors = []
-    files = [os.path.join(d, f) for d, _, fs in os.walk(site) for f in fs]
+    files = [os.path.normpath(os.path.join(d, f)) for d, _, fs in os.walk(site) for f in fs]
     budget = ledger.get('file_budget', 19000)
     if len(files) > budget:
         errors.append(f'site has {len(files)} files, budget {budget} (Cloudflare limit 20,000)')
@@ -74,7 +74,7 @@ def site_errors(ledger, site):
             errors.append(f'raw data folder must not be deployed: {raw}')
     live = {b['id'] for b in ledger['batches'] if b.get('status') == 'published'}
     for name, ds in ledger.get('datasets', {}).items():
-        folder = os.path.join(site, ds['public_path'])
+        folder = os.path.normpath(os.path.join(site, *ds['public_path'].split('/')))
         if not os.path.isdir(folder):
             continue
         mine = [p for p in files if p.startswith(folder + os.sep)]
