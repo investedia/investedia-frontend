@@ -333,6 +333,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
   <div class="lays" id="korient"><button class="lay" data-o="v" aria-pressed="true" aria-label="Vertical toolkit" style="width:auto;padding:0 12px;font-size:12px">Vertical</button><button class="lay" data-o="h" aria-pressed="false" aria-label="Horizontal toolkit" style="width:auto;padding:0 12px;font-size:12px">Horizontal</button></div>
   <h6>GLOBE</h6>
   <div class="mi gq-h" id="gqLabel" style="cursor:default"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16"/></svg>Graphics quality<small id="gqNote"></small></div>
+  <button class="mi" id="facBtn" role="menuitemcheckbox" aria-checked="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M6 20V10l4 3V9l4 3V6l4 3v11"/></svg>Infrastructure<small id="facSub">power plants, airports, mines</small><i class="tg" id="facTg"></i></button>
   <div class="lays gq" id="gq" role="radiogroup" aria-labelledby="gqLabel">
     <button class="lay" role="radio" data-q="high" aria-checked="false" aria-pressed="false" title="High: maximum visual fidelity">High</button>
     <button class="lay" role="radio" data-q="balanced" aria-checked="true" aria-pressed="true" title="Balanced: sharp visuals with intelligent performance adjustments">Balanced</button>
@@ -993,6 +994,17 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
 
 })();
 
+/* Infrastructure layer in the Globe app (Globe session 3 Dec 2026): the same published facilities as the /globe page menu, applied to every globe
+   screen and to screens opened later; shown only when the bundle has points. Session-only, like the other layers. */
+(() => { const b = document.getElementById('facBtn'); if (!b) return; let on = new URLSearchParams(location.search).get('layer')?.split(',').includes('facilities') || false;
+  const apply = () => { b.setAttribute('aria-checked', String(on)); document.getElementById('facTg')?.classList.toggle('on', on);
+    document.querySelectorAll('#screens iframe').forEach(f => { try { const E = f.contentWindow.EarthGL; if (E && E.facilities && !!E.fac !== on) E.facilities(on); } catch (e) {} }); };
+  fetch('../facilities/index.json').then(r => r.ok ? r.json() : null).then(i => { if (!i || !i.points) return; b.hidden = false;
+    document.getElementById('facSub').textContent = i.points.toLocaleString('en-US') + ' sites'; apply(); }).catch(() => {});
+  b.addEventListener('click', e => { e.stopPropagation(); on = !on; apply(); });
+  new MutationObserver(() => { if (on) document.querySelectorAll('#screens iframe').forEach(f => f.addEventListener('load', () => setTimeout(apply, 300), { once: true })); })
+    .observe(document.getElementById('screens') || document.body, { childList: true, subtree: true });
+})();
 /* Graphics quality (owner 2 Dec 2026): High / Balanced (default) / Performance, remembered on this device (localStorage
    inv-globe-quality, the same key the globe reads), applied to every globe screen at once. Arrow keys move between options. */
 (() => { const box = document.getElementById('gq'); if (!box) return; const opts = [...box.querySelectorAll('[data-q]')];

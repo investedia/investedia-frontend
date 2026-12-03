@@ -2213,6 +2213,7 @@ function hideHover() { delete $('hover').dataset.edge; $('hover').classList.remo
 let tapEdge = null;
 function tap(x, y, touch) {
   if (PROJ.on) return projTap(x, y);
+  if (window.EarthGL && EarthGL.facTap && EarthGL.facTap(x, y)) return;  // Infrastructure layer: a click on a facility opens its card
   if (window.InvCompanies && InvCompanies.tap(x, y)) return;  // Companies tab: a click on a company pin
   if (MARKET.on) return marketTap(x,y);
   if (pinned) hideHover(); else if (touch) hideHover();
@@ -4704,7 +4705,7 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
   E.facilities = on => { E.fac = !!on; if (on && G3 && !G3.idx) G3.idx = fetch(FAC_BASE + 'index.json').then(r => r.ok ? r.json() : null).catch(() => null);
     let cr = document.getElementById('fac-credit'); if (!on) { if (cr) cr.remove(); return; }
     if (G3 && G3.idx) G3.idx.then(i => { if (!i || !i.sources || !i.sources.length || !E.fac || document.getElementById('fac-credit')) return; cr = document.createElement('div'); cr.id = 'fac-credit';
-      cr.style.cssText = 'position:fixed;left:12px;bottom:8px;z-index:5;max-width:60vw;font:11px/1.4 system-ui,sans-serif;color:rgba(232,232,234,.7);pointer-events:none';
+      cr.style.cssText = 'position:fixed;left:12px;bottom:8px;z-index:30;max-width:min(330px,calc(100vw - 24px));padding:5px 9px;border-radius:9px;background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:10.5px/1.4 Inter,system-ui,sans-serif;color:rgba(232,232,234,.78);pointer-events:none';
       cr.textContent = 'Facilities (' + i.points.toLocaleString('en-US') + '): ' + i.sources.map(x => x.attribution).join(' · ') + '. Locations as reported by each source.'; document.body.append(cr); }); };
   try { const q = new URLSearchParams(location.search).get('layer') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('layer') : null); if (q && q.split(',').includes('facilities')) E.facilities(true); } catch (e) {}
   // Layers menu switch (Release 2b): shown only when published facilities exist; same look as the other switches
@@ -4732,8 +4733,34 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
       for (const k of ready) { a.set(facTiles[k].a, n); n += facTiles[k].a.length; } gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = n / 4; }
     return ready.length > 0 && ready.length >= keys.length * .5;  // until half the view is in, the clusters keep showing (no empty globe)
   };
+  /* Globe session 3 Dec 2026: click a facility (zoomed in, real positions) -> small card with name, type, details and source,
+     read from the detail tile that holds it */
+  const FAC_KIND = ['Power plant', 'Factory', 'Airport', 'Mine', 'Site'];
+  E.facTap = (x, y) => {
+    if (!E.fac || !G3 || G3.z !== 'p' || !G3.view || !G3.info) return false; const [W, H, cx, cy, R, lon0, lat0] = G3.view, r = Math.PI / 180, ry = lat0 * r, rx = lon0 * r;
+    let best = null, bd = 14 * 14;
+    for (const k in facTiles) { const a = facTiles[k].a; if (!a) continue;
+      for (let i = 0; i < a.length; i += 4) { const ph = a[i], d = a[i + 1] - rx, cp = Math.cos(ph), z = Math.sin(ry) * Math.sin(ph) + Math.cos(ry) * cp * Math.cos(d); if (z < .05) continue;
+        const px = cx + R * cp * Math.sin(d), py = cy - R * (Math.cos(ry) * Math.sin(ph) - Math.sin(ry) * cp * Math.cos(d)), q = (px - x) ** 2 + (py - y) ** 2;
+        if (q < bd) { bd = q; best = { la: ph / r, lo: a[i + 1] / r, k: a[i + 3], px, py }; } } }
+    if (!best) return false;
+    const key = Math.floor((best.la + 90) / 15) + '_' + Math.floor((best.lo + 180) / 15), files = G3.info.tiles[key] || [];
+    let card = document.getElementById('fac-card'); if (!card) { card = document.createElement('div'); card.id = 'fac-card'; card.setAttribute('role', 'dialog'); document.body.append(card);
+      card.style.cssText = 'position:fixed;z-index:40;max-width:260px;padding:10px 12px;border-radius:12px;background:rgba(14,14,16,.92);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:12px/1.45 Inter,system-ui,sans-serif;color:#e8e8ea;box-shadow:0 8px 28px rgba(0,0,0,.45)';
+      addEventListener('pointerdown', e => { if (!card.contains(e.target)) card.hidden = true; }, true); }
+    const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const place = () => { card.hidden = false; const w = card.offsetWidth, h = card.offsetHeight; card.style.left = Math.max(8, Math.min(innerWidth - w - 8, best.px + 14)) + 'px'; card.style.top = Math.max(8, Math.min(innerHeight - h - 8, best.py - h / 2)) + 'px'; };
+    card.innerHTML = `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Loading…</div>`; place();
+    Promise.all(files.map(f => fetch(FAC_BASE + f).then(q => q.ok ? q.json() : {}).catch(() => ({})))).then(parts => { let hit = null, hd = 1e-6;
+      for (const d of parts) { for (const g of d.groups || []) for (const x of g.rows) { const q = (x[3] - best.la) ** 2 + (x[4] - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x[1], k: x[2], c: x[5], i: x[6], s: x[7] }; } }
+        for (const x of d.rows || []) { const q = (x.la - best.la) ** 2 + (x.lo - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x.n, k: x.k, c: x.c, i: x.i, s: x.s }; } } }
+      if (card.hidden) return; const src = hit && G3.info.sources && G3.info.sources[hit.s];
+      card.innerHTML = hit ? `<b style="font-weight:600">${esc(hit.n || FAC_KIND[hit.k])}</b><div style="color:rgba(232,232,234,.7)">${esc(FAC_KIND[hit.k] || 'Site')}${hit.c ? ' · ' + esc(hit.c) : ''}</div>${hit.i ? `<div>${esc(hit.i)}</div>` : ''}<div style="margin-top:6px;font-size:10.5px;color:rgba(232,232,234,.55)">${esc(src ? src.attribution : '')}. Location as reported by the source.</div>`
+        : `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Details unavailable</div>`; place(); });
+    return true;
+  };
   const facGL = (W, H, cx, cy, R, lon0, lat0, dpr) => {
-    if (!G3 || !G3.idx) return; let z = R < 700 ? 0 : 1;
+    if (!G3 || !G3.idx) return; G3.view = [W, H, cx, cy, R, lon0, lat0]; let z = R < 700 ? 0 : 1;
     if (R >= FAC_PTS_R * Math.min(W, H) && G3.info && G3.info.tiles && facPoints(G3.info, W, H, R, lon0, lat0)) z = 'p';
     if (!G3.info) G3.idx.then(i => { G3.info = i; });
     if (z !== 'p') {

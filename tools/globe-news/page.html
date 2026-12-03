@@ -2147,6 +2147,7 @@ function hideHover() { delete $('hover').dataset.edge; $('hover').classList.remo
 let tapEdge = null;
 function tap(x, y, touch) {
   if (PROJ.on) return projTap(x, y);
+  if (window.EarthGL && EarthGL.facTap && EarthGL.facTap(x, y)) return;  // Infrastructure layer: a click on a facility opens its card
   if (window.InvCompanies && InvCompanies.tap(x, y)) return;  // Companies tab: a click on a company pin
   if (MARKET.on) return marketTap(x,y);
   if (pinned) hideHover(); else if (touch) hideHover();
