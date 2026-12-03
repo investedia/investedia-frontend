@@ -211,3 +211,29 @@ test('unknown, repeated and unpublished historical IDs cannot render an article'
     assert.equal(response.headers.get('x-robots-tag'), 'noindex');
   }
 });
+
+test('registered company IDs serve source-backed profiles and consolidate verified aliases', async t => {
+  const events = rewriter(t);
+  const id = 'lei:5493005KY5ANOTGMLS28';
+  const page = '/company?id=' + encodeURIComponent(id);
+  const identity = {id, name: 'Westmoreland Coal', country: 'United States', published: true, batch: 'company/release-test'};
+  const byte = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(id)))[0];
+  const key = (byte >> 1).toString(16).padStart(2, '0');
+  const bucket = 'b/' + key + '-a123456789.json';
+  const assets = {
+    '/assets/companies-intel/index.json': {
+      schema: 'investedia.companies-intel-bundle/v1', buckets: {[key]: bucket},
+      batches: [{id: identity.batch}],
+    },
+    ['/assets/companies-intel/' + bucket]: {[id]: identity},
+    '/assets/seo-registry.json': {[id]: {canonical: '/companies/westmoreland-coal'}},
+  };
+  const response = await company(context(page, assets));
+  assert.equal(response.status, 200);
+  assert.equal(events['link[rel="canonical"]'].href, 'https://www.investedia.com/companies/westmoreland-coal');
+  assert.match(events['#co'].inner, /Westmoreland Coal/);
+  assert.match(events['#co'].inner, /https:\/\/search.gleif.org\/#\/record\/5493005KY5ANOTGMLS28/);
+  assert.equal((await company(context(page + '&c=westmoreland-coal', assets))).status, 404);
+  const preview = await company(context(page, assets, 'https://registry.example.pages.dev'));
+  assert.equal(preview.headers.get('x-robots-tag'), 'noindex');
+});
