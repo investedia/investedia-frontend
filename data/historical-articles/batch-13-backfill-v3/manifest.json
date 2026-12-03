@@ -57,8 +57,12 @@
   "claude_written_machine_checked": 4929,
   "rule_built": 2047
  },
- "label_required": "AI-written articles (ai_written=true) must carry the AI-assisted label; facts are limited to the cited evidence",
- "articles_sha256": "3b5461be7df2ef6e3740f204ea1022d373b2a90b9e4f3aba312372011ca7431e",
+ "disclosure": {
+  "text": "Prepared with AI assistance using cited source data.",
+  "applies_to": "ai_written == true",
+  "review_basis": "automated checks only; no human editorial review yet"
+ },
+ "articles_sha256": "0a1e92f73fe838440732b25cd8dc3098b36e458820c5ec42e9ede5e640de0a88",
  "crosslinked": false,
  "source": "backend claude/intelligent-maxwell-olydby data/historical/v3 (75 packets)"
 }
