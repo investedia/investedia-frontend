@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, readFile, rm, rmdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { serveConnections } from '../tools/january-hosted/functions/v1/connections.js';
 
 const origin = 'https://preview-globe.investedia.pages.dev';
@@ -9,6 +14,35 @@ const fixture = {schema:'investedia.connections.v1', generated_at:'2026-12-02T23
   connections:[{id:'fixture'}], meta:{window:'48h'}};
 const api = dataset => Response.json(dataset);
 const request = (query = '', options) => new Request(origin + '/v1/connections' + query, options);
+
+test('stage overlay supports a preview branch and fails closed for account credentials', async () => {
+  const tmp = await mkdtemp(join(tmpdir(), 'investedia-overlay-test-'));
+  const out = join(tmp, 'overlay');
+  const command = fileURLToPath(new URL('../tools/january-hosted/build-stage-config.mjs', import.meta.url));
+  const env = {
+    INV_STAGE_PUBLIC_ORIGIN:'https://qa.investedia-january-staging.pages.dev',
+    INV_STAGE_ACCOUNT_UI:'on', INV_STAGE_ACCESS_CONFIRMED:'yes',
+    INV_STAGE_APPROVED_ORIGIN:'https://lfjyoeusblhfpmgwbrhj.supabase.co',
+    INV_STAGE_PUBLIC_KEY:'sb_publishable_fake'
+  };
+  const run = overrides => spawnSync(process.execPath,[command,out],{env:{...env,...overrides}});
+  try {
+    assert.notEqual(run({}).status,0);
+    assert.notEqual(run({INV_STAGE_APPROVED_ORIGIN:'https://stagingref.supabase.co',
+      INV_STAGE_ACCESS_CONFIRMED:''}).status,0);
+    assert.equal(run({INV_STAGE_ACCOUNT_UI:''}).status,0);
+    const config = await readFile(join(out,'assets','runtime-config.js'),'utf8');
+    assert.match(config, /"accountsEnabled":false/);
+    assert.doesNotMatch(config, /sb_publishable|supabase\.co/);
+    assert.notEqual(run({INV_STAGE_ACCOUNT_UI:''}).status,0);
+  } finally {
+    await rm(join(out,'assets','runtime-config.js'),{force:true});
+    await rm(join(out,'_routes.json'),{force:true});
+    for (const dir of [join(out,'assets'),out,tmp]) {
+      await rmdir(dir).catch(error => { if (error.code !== 'ENOENT') throw error; });
+    }
+  }
+});
 
 test('only staging can use the fixed first-party GET routes', async () => {
   const calls = [];

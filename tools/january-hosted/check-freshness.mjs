@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 const origin = new URL(process.env.INV_STAGE_PUBLIC_ORIGIN || 'https://invalid.example');
 assert.ok(origin.protocol === 'https:' && origin.pathname === '/' && !origin.username &&
   !origin.password && !origin.search && !origin.hash &&
-  /^(?:preview-globe\.investedia|[a-z0-9-]+-staging)\.pages\.dev$/.test(origin.hostname),
+  /^(?:preview-globe\.investedia|(?:[a-z0-9-]+\.)?[a-z0-9-]+-staging)\.pages\.dev$/.test(origin.hostname),
   'Set the exact isolated Pages staging origin');
 const accessId = process.env.INV_STAGE_ACCESS_ID;
 const accessSecret = process.env.INV_STAGE_ACCESS_SECRET;

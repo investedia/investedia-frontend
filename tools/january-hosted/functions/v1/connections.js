@@ -29,7 +29,7 @@ async function boundedBody(result) {
 
 export async function serveConnections(request, env, fetchUpstream = fetch, now = Date.now) {
   const url = new URL(request.url);
-  const stagingHost = /^(?:preview-globe\.investedia|[a-z0-9-]+-staging)\.pages\.dev$/;
+  const stagingHost = /^(?:preview-globe\.investedia|(?:[a-z0-9-]+\.)?[a-z0-9-]+-staging)\.pages\.dev$/;
   if (env.INV_STAGE_PROXY !== 'on' || url.protocol !== 'https:' ||
       !stagingHost.test(url.hostname) || url.origin !== env.INV_STAGE_PUBLIC_ORIGIN ||
       url.pathname !== '/v1/connections') return response(404, { error: 'Route unavailable' });
