@@ -53,9 +53,13 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
 search = json.load(open(SRC / "integration/search.json"))["rows"] if live else []
 seo = json.load(open(SRC / "integration/seo.json")) if live else {"rows": []}
 sy, ey = collections.defaultdict(list), collections.defaultdict(list)
+ART = {a["id"]: a for y in by_year for a in by_year[y]}  # only published articles are indexed; dates follow the article
+for y in by_year:  # drop links to articles that are not in this bundle
+    by_year[y] = [dict(a, related=[x for x in a.get("related") or [] if x.get("id") in ART]) for a in by_year[y]]
 for r in search:
     bid = f"historical/{r['batch']}"
-    if bid in live: sy[r["date"][:4]].append(dict(r, batch=bid, published=True, editorial_status="published"))
+    if bid in live and r.get("id") in ART:
+        d = ART[r["id"]]["date"]; sy[d[:4]].append(dict(r, date=d, batch=bid, published=True, editorial_status="published"))
 for y in sorted(by_year):
     shard("articles", y, by_year[y]); shard("search", y, sy[y])
     ey[y] = [{"id": a["id"], "batch": a["batch"], "published": True, "date": a["date"], "headline": a["headline"], "category": a["category"], "event_type": a["event_type"],

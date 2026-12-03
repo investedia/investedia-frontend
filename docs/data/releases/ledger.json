@@ -167,9 +167,11 @@
       "dataset": "company-registry",
       "count": 258,
       "licence": "SEC EDGAR filer facts (public domain, US Government); identifiers from Wikidata CC0",
-      "status": "pending_review",
-      "note": "13,457 minus 288 provisional (backend#154)",
-      "source_manifest": "investedia-backend claude/great-hypatia-wxxa57 data/company-intel/package/ (US 150, non-US 108; deduped against data/registry.json CIKs)"
+      "status": "published",
+      "note": "258 SEC registrants verified with GLEIF (US 150, non-US 108); deduped against data/registry.json CIKs",
+      "source_manifest": "investedia-backend claude/great-hypatia-wxxa57 data/company-intel/package/ (US 150, non-US 108; deduped against data/registry.json CIKs)",
+      "approved_by": "owner (3 Dec 2026, Release 2a)",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "company/registry-provisional",
