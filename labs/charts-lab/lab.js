@@ -7,7 +7,7 @@
   const THEMES = {
     a: { bg: '#0a0a0b', grid: 'rgba(255,255,255,.05)', gridX: 'rgba(255,255,255,.03)', lw: 1.3, fs: 11, lane: 2, laneH: 16, marker: 'dot', markerR: 3, area: false, chip: '#26262b' },
     b: { bg: '#131417', grid: 'rgba(255,255,255,.075)', gridX: 'rgba(255,255,255,.04)', lw: 1.15, fs: 10.5, lane: 1, laneH: 14, marker: 'diamond', markerR: 3, area: false, gridGap: 34, chip: '#2a2b30', guide: 'rgba(255,255,255,.12)' },
-    c: { bg: '#0d0d0f', grid: 'rgba(255,255,255,.04)', gridX: 'rgba(255,255,255,.0)', lw: 2, fs: 12, lane: 2, laneH: 19, marker: 'dot', markerR: 4, area: true, areaA: .2, gridGap: 64, crossH: false, chip: 'rgba(255,255,255,.14)' }
+    c: { bg: '#0d0d0f', grid: 'rgba(255,255,255,.045)', gridX: 'rgba(255,255,255,0)', lw: 2, fs: 12, lane: 2, laneH: 22, marker: 'dot', markerR: 4, area: true, areaA: .2, gridGap: 64, crossH: false, chip: 'rgba(255,255,255,.14)', pill: true, pillBg: 'rgba(255,255,255,.07)', histGrad: true, histRound: true }
   };
   // black, graphite and white first; orange is the selective accent. Extra hues only when several series must be told apart.
   const PAL = ['#F4F4F2', '#FF7A1A', '#8FA3BF', '#C9B38C', '#8E8E96', '#B39DDB'];

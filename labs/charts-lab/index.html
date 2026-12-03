@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Charts lab (Prototype)</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<main class="lab-main">
+  <div class="lab-h"><h1>Charts lab</h1><span class="sub">Three visual directions for Investedia's charts. One engine, verified data only. Pick a direction with the switch at the top right.</span></div>
+  <div class="idx-cards" id="dirs"></div>
+  <h3 style="margin:26px 0 8px;font-size:13px;color:var(--tx2)">Pages in this direction</h3>
+  <div class="idx-cards" id="pages"></div>
+  <h3 style="margin:26px 0 8px;font-size:13px;color:var(--tx2)">Data used</h3>
+  <ul style="color:var(--tx2);line-height:1.7;margin:0;padding-left:18px">
+    <li>Investedia article archive, 2016 to Nov 2026: daily counts by country, event type and sector, plus headlines (our own summaries).</li>
+    <li>SEC EDGAR XBRL company facts and filing index for Apple, Microsoft, NVIDIA, Exxon Mobil and Coca-Cola (public domain).</li>
+    <li>World Bank WDI annual indicators for 10 countries (CC BY 4.0).</li>
+    <li>BIS central bank policy rates (daily, monthly) and US dollar exchange rates (daily, monthly). Free reuse with attribution.</li>
+    <li>Not used: company share prices (gated until licensed), Brazil CVM and HKEX data (held).</li>
+  </ul>
+  <p class="nia">Prototype. Add ?fps=1 to any page for a live frame-rate readout. Not investment advice.</p>
+</main>
+<script src="lab.js"></script>
+<script>
+  const D = { a: ['A · Precision', 'Hairline grids, one calm chart with a navigator, orange only for what you selected. Linear-like exactness.'], b: ['B · Density', 'Stacked panes with synchronised crosshairs, small multiples and value tables. Terminal-like density in Investedia’s own style.'], c: ['C · Fluid', 'Large soft areas, a headline value that follows your finger, glass tooltips and roomy spacing. Apple-like calm.'] };
+  document.getElementById('dirs').innerHTML = Object.entries(D).map(([k, [t, p]]) => `<a href="index.html?d=${k}" style="${k === Lab.dir ? 'border-color:#FF7A1A' : ''}"><h2>${t}</h2><p>${p}</p></a>`).join('');
+  document.getElementById('pages').innerHTML = [['explorer', 'Historical Explorer', 'Zoom from ten years of activity to single articles; event labels above the timeline; filters; Globe hand-off.'], ['compare', 'Compare', 'Countries, policy rates, currencies, companies and historical periods; absolute, % or rebased; separate axes for different units.'], ['company', 'Company intelligence', 'Revenue, profit, EPS, dividends and buybacks with earnings, acquisitions, filings and articles selectable on the chart.']].map(([p, t, d]) => `<a href="${p}.html?d=${Lab.dir}"><h2>${t}</h2><p>${d}</p></a>`).join('');
+</script>
+</body>
+</html>

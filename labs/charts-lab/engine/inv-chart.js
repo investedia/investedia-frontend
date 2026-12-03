@@ -130,7 +130,7 @@
     function targetY(snap) {
       const lo = {}, hi = {}; const a = S.tx0, b = S.tx1;
       for (const s of series) { if (s.visible === false) continue; const ax = s.ax || 'R';
-        if (s.kind === 'hist') { const r = s.res[0]; const B = binsFor(r.x, r.cum, a, b, pw() || 600); let m = 0; for (const q of B.bins) if (q[2] > m) m = q[2]; lo[ax] = 0; hi[ax] = Math.max(hi[ax] || 0, m); continue; }
+        if (s.kind === 'hist') { const r = s.res[0]; const B = binsFor(r.x, r.cum, a, b, pw() || 600); let m = 0; for (const q of B.bins) if (q[2] > m) m = q[2]; lo[ax] = 0; hi[ax] = Math.max(hi[ax] || 0, hv(m)); continue; }
         const r = pickRes(s), bv = baseVal(s, r); let i = Math.max(0, lb(r.x, a) - 1), j = Math.min(r.x.length, lb(r.x, b) + 1);
         for (let k = i; k < j; k++) { const v0 = r.y[k]; if (isNaN(v0)) continue; const v = tv(s, r, v0, bv); if (!(ax in lo) || v < lo[ax]) lo[ax] = v; if (!(ax in hi) || v > hi[ax]) hi[ax] = v; }
         if (s.kind === 'bar' || o.zero) { lo[ax] = Math.min(lo[ax] ?? 0, 0); hi[ax] = Math.max(hi[ax] ?? 0, 0); } }
@@ -171,7 +171,7 @@
       for (const b of bands) { const a = Math.max(P.l, X(b.x0)), c = Math.min(W - P.r, X(b.x1)); if (c <= a) continue; ctx.fillStyle = b.fill || 'rgba(255,122,26,.06)'; ctx.fillRect(a, P.t, c - a, PH); }
       // y grid + right axis
       const R = S.ys.R || S.ys.hist; const axR = S.ys.R ? 'R' : 'hist';
-      if (R && o.axis !== false) { const st = niceStep(R[1] - R[0], Math.max(2, Math.floor(PH / (T.gridGap || 52)))); ctx.textAlign = 'left';
+      if (R && o.axis !== false) { const st = axR === 'hist' && S.hlog ? (R[1] - R[0] > 2.5 ? 1 : .5) : niceStep(R[1] - R[0], Math.max(2, Math.floor(PH / (T.gridGap || 52)))); ctx.textAlign = 'left';
         const fm = axisFmt('R');
         for (let v = Math.ceil(R[0] / st) * st, g = 0; v <= R[1] && g < 50; v += st, g++) { const y = Math.round(Y(v, axR)) + .5; const isZero = Math.abs(v) < st / 1e6;
           ctx.strokeStyle = isZero && (effMode() !== 'abs' || R[0] < 0) ? T.zero : T.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(W - P.r, y); ctx.stroke();
@@ -199,14 +199,14 @@
       if (o.endLabels !== false) endLabels();
     }
     function axisFmt(ax) { const m = effMode(); if (m === 'pct') return (v, st) => (v > 0 ? '+' : '') + fmtNum(v, st) + '%'; if (m === 'rebased') return (v, st) => fmtNum(v, st);
-      if (ax === 'hist' || (ax === 'R' && !S.ys.R)) return v => fmtBig(v);
+      if (ax === 'hist' || (ax === 'R' && !S.ys.R)) return v => S.hlog ? (v < .05 ? '0' : fmtBig(Math.round(Math.pow(10, v) - 1))) : fmtBig(v);
       const u = S.units[ax === 'L' ? 1 : 0]; const U = o.units && o.units[u]; return U && U.axis ? U.axis : (v, st) => fmtNum(v, st); }
     function drawSeries(s, r, a) {
       const xs = r.x, ys = r.y, n = xs.length; if (!n) return; const ax = s.ax; const bv = baseVal(s, r);
       let i0 = Math.max(0, lb(xs, S.x0) - 1), i1 = Math.min(n - 1, lb(xs, S.x1)); ctx.globalAlpha = a;
       if (s.kind === 'bar') { // grouped bars: offset within slot
         const slot = r.slot || (n > 1 ? (xs[n - 1] - xs[0]) / (n - 1) : YEAR); const wpx = slot / (S.x1 - S.x0) * pw(); const g = s.group || [0, 1]; const bw = Math.max(1, wpx * .72 / g[1]); const y0 = Y(0, ax);
-        for (let i = i0; i <= i1; i++) { const v = ys[i]; if (isNaN(v)) continue; const cx = X(xs[i]) - wpx * .36 + bw * g[0] + (r.offset ? r.offset / (S.x1 - S.x0) * pw() : 0) - wpx * 0; const y = Y(tv(s, r, v, bv), ax);
+        for (let i = i0; i <= i1; i++) { const v = ys[i]; if (isNaN(v)) continue; const cx = X(xs[i]) - wpx * .86 + bw * g[0]; const y = Y(tv(s, r, v, bv), ax); // a bar fills its period: [end − slot, end]
           const hi = S.sel && s.hl && s.hl(i, r); ctx.fillStyle = v < 0 ? (s.neg || '#e5484d') : hi ? T.accent : (typeof s.color === 'function' ? s.color(i, r) : s.color); const top = Math.min(y, y0), h = Math.max(1, Math.abs(y - y0));
           if (bw > 6 && ctx.roundRect) { ctx.beginPath(); ctx.roundRect(cx, top, bw - (bw > 8 ? 1.5 : .5), h, v >= 0 ? [2, 2, 0, 0] : [0, 0, 2, 2]); ctx.fill(); } else ctx.fillRect(cx, top, bw - .5, h); }
         ctx.globalAlpha = 1; return; }
@@ -234,11 +234,14 @@
       ctx.strokeStyle = s.color; ctx.lineWidth = s.width || T.lw; ctx.lineJoin = 'round'; ctx.stroke(); }
     function hexA(c, a) { if (c[0] !== '#') return c; const n = parseInt(c.slice(1, 7), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
     function drawHist(s, a) { const r = s.res[0]; const B = binsFor(r.x, r.cum, S.x0, S.x1, pw()); S.binStep = B.step; S.bins = B; s._bins = B;
-      ctx.globalAlpha = a; ctx.fillStyle = s.color; const y0 = Y(0, 'hist'); const gap = B.bins.length && (X(B.bins[0][1]) - X(B.bins[0][0])) > 4 ? 1 : 0;
-      ctx.beginPath(); for (const [b0, b1, n] of B.bins) { if (!n) continue; const x0 = X(b0), x1 = X(b1), y = Y(n, 'hist'); ctx.rect(x0 + gap * .5, y, Math.max(.6, x1 - x0 - gap), y0 - y); } ctx.fill(); ctx.globalAlpha = 1; }
+      ctx.globalAlpha = a; const y0 = Y(0, 'hist'); const bwpx = B.bins.length ? X(B.bins[0][1]) - X(B.bins[0][0]) : 0, gap = bwpx > 4 ? Math.min(3, bwpx * .18) : 0;
+      if (T.histGrad) { const g = ctx.createLinearGradient(0, P.t, 0, H - P.b); g.addColorStop(0, s.color); g.addColorStop(1, s.colorLow || 'rgba(255,255,255,.04)'); ctx.fillStyle = g; } else ctx.fillStyle = s.color;
+      const round = T.histRound && bwpx > 5 && ctx.roundRect;
+      ctx.beginPath(); for (const [b0, b1, n] of B.bins) { if (!n) continue; const x0 = X(b0), x1 = X(b1), y = Y(hv(n), 'hist'); if (round) ctx.roundRect(x0 + gap * .5, y, Math.max(.6, x1 - x0 - gap), y0 - y, [Math.min(4, bwpx / 3), Math.min(4, bwpx / 3), 0, 0]); else ctx.rect(x0 + gap * .5, y, Math.max(.6, x1 - x0 - gap), y0 - y); } ctx.fill(); ctx.globalAlpha = 1; }
+    function hv(n) { return S.hlog ? Math.log10(1 + n) : n; }
     function drawItems() { const a = lb(items.x, S.x0), b = lb(items.x, S.x1); const n = b - a; S.itemsShown = n > 0 && n <= (o.maxItems || 900);
       if (!S.itemsShown) return; const yb = H - P.b - 4; const rows = T.itemRows || 3;
-      for (let i = a; i < b; i++) { const it = items.list[i]; const x = X(it.x), y = yb - (it.row % rows) * 5 - 2; ctx.fillStyle = it.id === S.sel ? T.accent : (it.color || 'rgba(255,255,255,.55)'); ctx.beginPath(); ctx.arc(x, y, it.id === S.sel ? 3.2 : 1.9, 0, 7); ctx.fill(); } }
+      for (let i = a; i < b; i++) { const it = items.list[i]; const x = X(it.x), y = yb - (it.row % rows) * 6 - 2; ctx.fillStyle = it.id === S.sel ? T.accent : (it.color || 'rgba(255,255,255,.55)'); ctx.beginPath(); ctx.arc(x, y, it.id === S.sel ? 3.2 : 1.9, 0, 7); ctx.fill(); } }
     // event lane: clusters + labels packed by priority; labels change with zoom because collisions change
     function drawEvents() {
       const vis = events.filter(e => (!S.efilter || S.efilter(e))); const pts = []; for (const e of vis) { const px = X(e.x); if (px >= P.l - 2 && px <= W - P.r + 2) pts.push({ e, px }); }
@@ -247,13 +250,15 @@
       for (const g of G) { g.rep = g.items.reduce((a, b) => ((b.e.p || 0) > (a.e.p || 0) ? b : a)).e; g.cx = (g.px0 + g.px1) / 2; g.sel = g.items.some(q => q.e.id === S.sel); }
       const lanes = Array.from({ length: S.laneN }, () => []); ctx.font = `600 ${T.fs - .5}px ${T.font}`;
       [...G].sort((a, b) => (b.sel - a.sel) || ((b.rep.p || 0) - (a.rep.p || 0))).forEach(g => { g.lane = -1; const t = g.rep.short || g.rep.label; const w = Math.min(170, ctx.measureText(t).width + 4);
-        const x0 = Math.max(P.l, Math.min(W - P.r - w, g.cx - w / 2)); for (let L = 0; L < lanes.length; L++) { if (lanes[L].every(([a, b]) => x0 + w + 10 < a || x0 > b + 10)) { lanes[L].push([x0, x0 + w]); g.lane = L; g.lx = x0; g.lt = t; g.lw = w; break; } } });
+        const x0 = Math.max(P.l, Math.min(W - P.r - w, g.cx - w / 2)); for (let L = 0; L < lanes.length; L++) { if (lanes[L].every(([a, b]) => x0 + w + (T.pill ? 22 : 10) < a || x0 > b + (T.pill ? 22 : 10))) { lanes[L].push([x0, x0 + w]); g.lane = L; g.lx = x0; g.lt = t; g.lw = w; break; } } });
       const mY = P.t - 9; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
       for (const g of G) { const multi = g.items.length > 1, c = g.sel ? T.accent : (g.rep.color || (g.rep.p >= .7 ? T.accentSoft || T.accent : T.axisStrong));
         if (g.sel || g.rep.p >= .7 || (S.hoverEv && S.hoverEv === g)) { ctx.strokeStyle = g.sel ? hexA(T.accent, .6) : T.guide; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(Math.round(g.cx) + .5, mY + 4); ctx.lineTo(Math.round(g.cx) + .5, H - P.b); ctx.stroke(); ctx.setLineDash([]); }
         ctx.fillStyle = c; if (multi) { ctx.beginPath(); ctx.arc(g.cx, mY, T.markerR + 2.5, 0, 7); ctx.fill(); ctx.fillStyle = T.bg; ctx.font = `700 9px ${T.font}`; ctx.textAlign = 'center'; ctx.fillText(String(g.items.length), g.cx, mY + .5); ctx.textAlign = 'left'; ctx.font = `600 ${T.fs - .5}px ${T.font}`; }
         else { ctx.beginPath(); if (T.marker === 'diamond') { const r = T.markerR + .5; ctx.moveTo(g.cx, mY - r); ctx.lineTo(g.cx + r, mY); ctx.lineTo(g.cx, mY + r); ctx.lineTo(g.cx - r, mY); ctx.closePath(); } else ctx.arc(g.cx, mY, T.markerR, 0, 7); ctx.fill(); }
-        if (g.lane >= 0) { const ly = mY - 12 - g.lane * T.laneH; ctx.fillStyle = g.sel ? T.accent : g.rep.p >= .7 ? T.labelHi || '#ececf0' : T.axis; ctx.fillText(fit(g.lt, g.lw), g.lx, ly);
+        if (g.lane >= 0) { const ly = mY - 12 - g.lane * T.laneH;
+          if (T.pill) { ctx.fillStyle = g.sel ? hexA(T.accent, .18) : T.pillBg || 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(g.lx - 6, ly - 8, g.lw + 12, 16, 8) : ctx.rect(g.lx - 6, ly - 8, g.lw + 12, 16); ctx.fill(); }
+          ctx.fillStyle = g.sel ? T.accent : g.rep.p >= .7 ? T.labelHi || '#ececf0' : T.axis; ctx.fillText(fit(g.lt, g.lw), g.lx, ly);
           if (g.lane > 0 || Math.abs(g.lx + g.lw / 2 - g.cx) > 4) { ctx.strokeStyle = T.gridX; ctx.beginPath(); ctx.moveTo(g.cx + .5, ly + 6); ctx.lineTo(g.cx + .5, mY - T.markerR - 1); ctx.stroke(); } } }
       S.G = G; ctx.font = `500 ${T.fs}px ${T.font}`;
     }
@@ -273,9 +278,11 @@
     function hoverNow(px, fromSync, xSync) { S.hpx = null; const x = xSync != null ? xSync : XI(px); const rows = []; let hx = null, step = '';
       for (const s of series) { if (s.visible === false || s.tip === false) continue; const ax = s.ax;
         if (s.kind === 'hist') { const B = s._bins; if (!B) continue; const q = B.bins.find(b => b[0] <= x && x < b[1]); if (!q) continue; if (hx == null) { hx = (q[0] + q[1]) / 2; step = B.step; } rows.push({ id: s.id, n: s.name, c: s.color, x: (q[0] + q[1]) / 2, v: q[2], txt: q[2].toLocaleString('en-US') + ' articles', bin: q, py: null }); continue; }
-        const r = S.cur[s.id] || pickRes(s), xs = r.x; if (!xs.length) continue; let i = lb(xs, x); if (i >= xs.length) i = xs.length - 1; if (i > 0 && (Math.abs(xs[i - 1] - x) < Math.abs(xs[i] - x) || s.step === true && xs[i] > x)) i--;
-        if (s.step === true && xs[i] > x) continue; const v0 = r.y[i]; if (isNaN(v0) || xs[i] < S.x0 - (S.x1 - S.x0) * .02 || xs[i] > S.x1) continue;
-        const bv = baseVal(s, r), v = tv(s, r, v0, bv); const px2 = s.step === true ? x : xs[i]; if (hx == null) { hx = px2; step = r.step; }
+        const r = S.cur[s.id] || pickRes(s), xs = r.x; if (!xs.length) continue; let i = lb(xs, x); if (i >= xs.length) i = xs.length - 1;
+        if (s.kind === 'bar') { const slot = r.slot || YEAR; if (xs[i] - slot > x) continue; }
+        else if (i > 0 && (Math.abs(xs[i - 1] - x) < Math.abs(xs[i] - x) || s.step === true && xs[i] > x)) i--;
+        if (s.step === true && xs[i] > x) continue; const v0 = r.y[i]; if (isNaN(v0) || (s.step !== true && xs[i] < S.x0 - (S.x1 - S.x0) * .02) || xs[i] > S.x1) continue;
+        const bv = baseVal(s, r), v = tv(s, r, v0, bv); const px2 = s.step === true ? x : s.kind === 'bar' ? xs[i] - (r.slot || YEAR) / 2 : xs[i]; if (hx == null) { hx = px2; step = r.step; }
         rows.push({ id: s.id, n: s.name, c: s.color, x: px2, v, raw: v0, py: Y(v, ax), r, i, s }); }
       if (hx == null) { clearHover(true); return; }
       if (xSync != null && !rows.length) { clearHover(true); return; }
@@ -284,7 +291,7 @@
       const evNear = (S.G || []).filter(g => Math.abs(g.cx - X(hx)) < 8).flatMap(g => g.items.map(q => q.e)).slice(0, 3);
       const it = items.list && S.itemsShown ? nearItem(X(hx), S.hy) : null;
       if (o.tooltip === false || fromSync && o.syncTip === false) { tip.hidden = true; return; }
-      const head = isT ? (rows[0] && rows[0].bin ? binLabel(rows[0].bin, step) : fmtDate(hx, rows[0] && rows[0].r && rows[0].r.dateStep || step)) : (o.xFormat || String)(hx);
+      const head = isT ? (rows[0] && rows[0].bin ? binLabel(rows[0].bin, step) : fmtDate(rows[0] && rows[0].s && rows[0].s.kind === 'bar' ? rows[0].r.x[rows[0].i] : hx, rows[0] && rows[0].r && rows[0].r.dateStep || step)) : (o.xFormat || String)(hx);
       const m = effMode();
       tip.innerHTML = `<div class="ivc-th">${head}</div>` + rows.map(r => `<div class="ivc-tr"><i style="background:${r.c}"></i><span>${esc(r.n)}</span><b>${r.txt || valTxt(r.s, r.v, r.raw, m)}</b></div>`).join('')
         + (it ? `<div class="ivc-ti">${esc(it.label)}</div>` : '') + evNear.map(e => `<div class="ivc-te">${esc(e.label)}</div>`).join('');
@@ -294,7 +301,7 @@
     function binLabel(q, step) { const a = new Date(q[0]); if (step === '1D') return fmtDate(q[0]); if (step === '1W') return 'Week of ' + fmtDate(q[0]); if (step === '1M') return MON[a.getUTCMonth()] + ' ' + a.getUTCFullYear(); if (step === '1Q') return 'Q' + (Math.floor(a.getUTCMonth() / 3) + 1) + ' ' + a.getUTCFullYear(); return String(a.getUTCFullYear()); }
     function valTxt(s, v, raw, m) { const f = s.fmt || (o.units && o.units[s.unit] && o.units[s.unit].fmt) || (x => fmtNum(x)); if (m === 'abs' || s.kind === 'hist') return f(v); const t = m === 'pct' ? (v > 0 ? '+' : '') + fmtNum(v) + '%' : fmtNum(v); return `${t} <small>${f(raw)}</small>`; }
     const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    function clearHover(local) { S.hover = null; S.hpx = null; tip.hidden = true; S.odirty = true; kick(); if (!local) syncHover(null); }
+    function clearHover(local) { const had = !!S.hover; S.hover = null; S.hpx = null; tip.hidden = true; S.odirty = true; kick(); if (!local) syncHover(null); if (had && o.onHover) o.onHover(null, []); }
     function nearItem(px, py) { if (!items.list) return null; const a = lb(items.x, XI(px - 6)), b = lb(items.x, XI(px + 6)); let best = null, bd = 1e9; for (let i = a; i < b; i++) { const d = Math.abs(X(items.list[i].x) - px); if (d < bd) { bd = d; best = items.list[i]; } } return py != null && py < H - P.b - 22 ? null : best; }
 
     // ---------- sync ----------
@@ -356,7 +363,7 @@
 
     function zoom(f) { const c = (S.tx0 + S.tx1) / 2, s = (S.tx1 - S.tx0) * f; setView(c - s / 2, c + s / 2); }
     function reset() { const h = o.home || E; setView(h[0], h[1]); }
-    Object.assign(api, {
+    Object.defineProperties(api, Object.getOwnPropertyDescriptors({ // keeps view/extent/series/mode as live getters
       setView: (a, b, imm) => setView(a, b, imm), zoom, reset, get view() { return [S.tx0, S.tx1]; }, get extent() { return E.slice(); },
       setSeries: (l, keep) => setSeries(l, keep), get series() { return series; },
       setVisible(id, v) { const s = series.find(s => s.id === id); if (!s) return; s.visible = v; layoutAxes(); targetY(); S.dirty = true; meta(); kick(); },
@@ -364,12 +371,12 @@
       setRes(id, step) { for (const s of series) if (!id || s.id === id) s.force = step || null; targetY(); S.dirty = true; kick(); },
       setEvents(ev) { events = ev || []; layoutAxes(); S.dirty = true; kick(); drawNav(); }, setEventFilter(f) { S.efilter = f; S.dirty = true; kick(); },
       setItems(list) { list = (list || []).slice().sort((a, b) => a.x - b.x); items = { list, x: Float64Array.from(list.map(i => i.x)), length: list.length }; S.dirty = true; kick(); },
-      setBands(b) { bands = b || []; S.dirty = true; kick(); }, select: (id, k) => select(id, k || 'event'), clearSelection() { S.sel = null; S.dirty = true; kick(); },
+      setHistLog(b) { S.hlog = !!b; targetY(true); S.dirty = true; kick(); }, setBands(b) { bands = b || []; S.dirty = true; kick(); }, select: (id, k) => select(id, k || 'event'), clearSelection() { S.sel = null; S.dirty = true; kick(); },
       setState(kind, msg) { if (!kind) { stEl.hidden = true; return; } stEl.hidden = false; stEl.className = 'ivc-state ' + kind; stEl.innerHTML = msg; },
       hoverAt(px) { S.hpx = px; kick(); }, clearHover: () => clearHover(), stepEvent, redraw() { S.dirty = true; kick(); }, resize,
       _hoverX(x) { if (x == null) { clearHover(true); return; } hoverNow(null, true, x); }, _syncView: o.syncView !== false, _view(a, b) { setView(a, b, true, true); },
       destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); if (gname) groups.get(gname).delete(api); root.innerHTML = ''; }
-    });
+    }));
     if (items && Array.isArray(items)) api.setItems(items);
     if (gname) groups.get(gname).add(api);
     setSeries(o.series || []);
