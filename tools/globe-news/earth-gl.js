@@ -397,6 +397,12 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
       cr.style.cssText = 'position:fixed;left:12px;bottom:8px;z-index:5;max-width:60vw;font:11px/1.4 system-ui,sans-serif;color:rgba(232,232,234,.7);pointer-events:none';
       cr.textContent = 'Facilities (' + i.points.toLocaleString('en-US') + '): ' + i.sources.map(x => x.attribution).join(' · ') + '. Locations as reported by each source.'; document.body.append(cr); }); };
   try { const q = new URLSearchParams(location.search).get('layer') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('layer') : null); if (q && q.split(',').includes('facilities')) E.facilities(true); } catch (e) {}
+  // Layers menu switch (Release 2b): shown only when published facilities exist; same look as the other switches
+  const facSwitch = () => { const sw = document.getElementById('sw-fac'); if (!sw || sw.dataset.ready) return; sw.dataset.ready = '1';
+    fetch(FAC_BASE + 'index.json').then(r => r.ok ? r.json() : null).then(i => { if (!i || !i.points) return; sw.hidden = false; sw.setAttribute('aria-checked', String(!!E.fac));
+      const sub = document.getElementById('fac-sub'); if (sub) sub.textContent = i.points.toLocaleString('en-US') + ' power plants, factories, airports and mines'; }).catch(() => {});
+    sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(on)); E.facilities(on); }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', facSwitch); else facSwitch();
   const facGL = (W, H, cx, cy, R, lon0, lat0, dpr) => {
     if (!G3 || !G3.idx) return; const z = R < 700 ? 0 : R < 2600 ? 1 : 2;
     if (!G3.lv[z]) { G3.lv[z] = 'loading'; G3.idx.then(i => i && i.clusters && i.clusters[z] ? fetch(FAC_BASE + i.clusters[z]).then(r => r.json()) : null).then(d => {
