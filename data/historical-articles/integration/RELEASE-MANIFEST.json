@@ -1,0 +1,169 @@
+{
+ "schema": "investedia.historical-release-manifest/v1",
+ "generated": "2026-12-03",
+ "total": 27134,
+ "published": 0,
+ "publish_rule": "publish only when envelope and record both have published:true, after owner approval",
+ "corporate_ledger_id": "historical/batch-5-sec-corporate",
+ "sec_source_commit": "be40671 (investedia-investedia-docs, claude/cool-fermi-h41r67)",
+ "restricted": "Brazilian CVM records are in no batch (private docs only, pending owner ODbL decision)",
+ "dedup": "0 duplicate ids/draft ids/headlines across batches; 0 overlap with shared/dedup-registry-azure.json; 3 name-only listing pairs flagged in review_flags, not removed",
+ "batches": [
+  {
+   "batch": "batch-1-core",
+   "articles": 2688,
+   "published": 0,
+   "tiers": {
+    "A": 2280,
+    "B": 408,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "fa01ab755afcb8e2ea7dd59d78f2c11828aafa1128271299f40a04bffe54c67b",
+   "path": "data/historical-articles/batch-1-core/articles.json"
+  },
+  {
+   "batch": "batch-10-iati-2000-2025",
+   "articles": 7252,
+   "published": 0,
+   "tiers": {
+    "A": 7252,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "42dd40ad07d4bc7dd485e21779d20bd58571d7dbcf9391712a6d30672f7a1aa4",
+   "path": "data/historical-articles/batch-10-iati-2000-2025/articles.json"
+  },
+  {
+   "batch": "batch-11-us-trade-remedies",
+   "articles": 122,
+   "published": 0,
+   "tiers": {
+    "A": 122,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "0bbf77e7b68ee849f266e590add28fe80182b285209c7f3ca59a545c0494f714",
+   "path": "data/historical-articles/batch-11-us-trade-remedies/articles.json"
+  },
+  {
+   "batch": "batch-12-wto-disputes",
+   "articles": 49,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 49,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "b2851733a5b985635d1a0c704966eca466c904639b12503689428589a64f5dc1",
+   "path": "data/historical-articles/batch-12-wto-disputes/articles.json"
+  },
+  {
+   "batch": "batch-2-wto",
+   "articles": 132,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 132,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "d9011307a621f969da47fac58ee7f4afd3fef736541dd7c08f5261fec275479e",
+   "path": "data/historical-articles/batch-2-wto/articles.json"
+  },
+  {
+   "batch": "batch-3-wikidata",
+   "articles": 3643,
+   "published": 0,
+   "tiers": {
+    "A": 3643,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "b057007958abd4d702624b12c984511335d34e00da504a41e7f50f31a50a0c49",
+   "path": "data/historical-articles/batch-3-wikidata/articles.json"
+  },
+  {
+   "batch": "batch-4-elections",
+   "articles": 53,
+   "published": 0,
+   "tiers": {
+    "A": 53,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "a1697a50dc080be1bf22ad3c7fc0e66804410d69f5142227f6d4ad8086c501cb",
+   "path": "data/historical-articles/batch-4-elections/articles.json"
+  },
+  {
+   "batch": "batch-5-sec-corporate",
+   "articles": 4154,
+   "published": 0,
+   "tiers": {
+    "A": 4154,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "d04048cb078b1452f580261820680be5ace8b030025b5e15c56576700694ce0f",
+   "path": "data/historical-articles/batch-5-sec-corporate/articles.json"
+  },
+  {
+   "batch": "batch-6-worldbank-2000-2025",
+   "articles": 5205,
+   "published": 0,
+   "tiers": {
+    "A": 5205,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "99f11927a40c952760f48dc91b51925d0b8150f2b1c27c3cda42d49d023e2f92",
+   "path": "data/historical-articles/batch-6-worldbank-2000-2025/articles.json"
+  },
+  {
+   "batch": "batch-7-rates-bis",
+   "articles": 2355,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 2355,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "ff24b7c9b9249c63a6d77a0974b22bdffa37348f4544fa00693901212f0e57f0",
+   "path": "data/historical-articles/batch-7-rates-bis/articles.json"
+  },
+  {
+   "batch": "batch-8-fx-bis",
+   "articles": 881,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 881,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "25c4c27abc7ebf18a00822964f226babb2a60b094d8fe28835736849bddab226",
+   "path": "data/historical-articles/batch-8-fx-bis/articles.json"
+  },
+  {
+   "batch": "batch-9-commodities",
+   "articles": 600,
+   "published": 0,
+   "tiers": {
+    "A": 600,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "sha256": "61dab8a03f084041d188fc36ee66d16bbd7a6c2cfda9260acd34f5aa8ead6a22",
+   "path": "data/historical-articles/batch-9-commodities/articles.json"
+  }
+ ]
+}
