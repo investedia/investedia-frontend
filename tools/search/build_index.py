@@ -101,6 +101,14 @@ def collect():
         if r.get('published') is True and r.get('status', 'published') == 'published' and r['category'] in {'events', 'resources', 'courses', 'lessons', 'glossary'}:
             add(r['id'], r['category'], r['title'], r['url'], r.get('summary', ''), r.get('aliases', []), r.get('date', ''), r.get('topic', ''))
             rows[r['id']].update({k:r[k] for k in ['catalogue','anchor','source'] if k in r})
+    # Release 2b: published company profiles (assets/companies-intel, ledger-published batches only); names already
+    # covered by the curated company pages above are skipped, so each company appears once.
+    cidx = read('assets/companies-intel/index.json', {}) or {}
+    for f in cidx.get('names', []):
+        for cid, name, country, ind in (read('assets/companies-intel/' + f, {}) or {}).get('rows', []):
+            if not name or normalize(name) in known_names or cid.split(':', 1)[-1] in known_qids: continue
+            known_names.add(normalize(name))
+            add('intel:' + cid, 'companies', name, 'company.html?id=' + quote(cid, safe=''), ' · '.join(filter(None, [ind, country])), [country] if country else [])
     # Release 2 (owner, 3 Dec 2026): historical articles from the PUBLIC history bundle only (assets/history, built by
     # tools/bundle_history.py from ledger-published batches). Rows not marked published are skipped.
     hidx = read('assets/history/index.json', {}) or {}

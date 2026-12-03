@@ -87,6 +87,7 @@ const coStart = () => {
 
   function page(d, m, all) {
     const c = d.companies.find(x => x.slug === slug);
+    const iid = new URLSearchParams(location.search).get('id'); if (!c && iid && window.InvCompanyIntel) return window.InvCompanyIntel(root, iid);
     if (!c) { root.innerHTML = `<div class="page-head"><h1>Company not found</h1><p class="lede"><a href="companies">Browse all companies</a></p></div>`; return; }
     document.title = `${c.name}: company profile · Investedia`;
     /* owner 21 Nov 2026: cleaner company page. Price up top, only facts we have, no empty sections, articles back to 2022 */
