@@ -50,6 +50,9 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
         a = dict(a, batch=bid, published=True, editorial_status="published")
         by_year[a["date"][:4]].append(a); n += 1
     counts[bid] = n
+_bundled = {a["id"] for y in by_year for a in by_year[y]}
+for y in by_year:  # drop related links to articles that are not in this bundle (held or dropped ones)
+    by_year[y] = [dict(a, related=[x for x in a.get("related") or [] if x.get("id") in _bundled]) for a in by_year[y]]
 search = json.load(open(SRC / "integration/search.json"))["rows"] if live else []
 seo = json.load(open(SRC / "integration/seo.json")) if live else {"rows": []}
 sy, ey = collections.defaultdict(list), collections.defaultdict(list)
