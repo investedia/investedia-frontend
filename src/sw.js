@@ -31,6 +31,8 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.origin === location.origin) {
+    // Search uses content-hashed files and the HTTP cache; keep its large shards out of offline precaching.
+    if (/\/assets\/search\//.test(u.pathname)) return;
     if (req.mode === 'navigate') return e.respondWith(networkFirst(req, '/'));
     if (isData(u)) return e.respondWith(networkFirst(req));
     return e.respondWith(staleWhileRevalidate(req));

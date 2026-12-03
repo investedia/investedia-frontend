@@ -11,3 +11,7 @@ qa/
 
 .local/
 .wrangler/
+
+# Search artifacts are regenerated deterministically by build.py.
+/assets/search/
+/docs/assets/search/

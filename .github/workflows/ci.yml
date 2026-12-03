@@ -17,9 +17,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python build.py
-      - run: python -m unittest discover -s tests -p 'test_*.py'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/article-r2-reader.test.mjs tests/article-index-r2-reader.test.mjs tests/data-snapshot-r2-reader.test.mjs tests/calendar-live-reader.test.mjs
+      - run: python build.py
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: node --test tests/search-core.test.mjs tests/search-worker.test.mjs tests/article-r2-reader.test.mjs tests/article-index-r2-reader.test.mjs tests/data-snapshot-r2-reader.test.mjs tests/calendar-live-reader.test.mjs
+
+      - name: Search relevance and index-size benchmark
+        run: node tools/search/benchmark.mjs

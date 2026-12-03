@@ -1,0 +1,877 @@
+[
+  {
+    "query": "Nvidia",
+    "id": "company:nvidia",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "NVDA",
+    "id": "company:nvidia",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Apple",
+    "id": "company:apple",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "AAPL",
+    "id": "company:apple",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Microsoft",
+    "id": "company:microsoft",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "MSFT",
+    "id": "company:microsoft",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Tesla",
+    "id": "company:tesla",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "TSLA",
+    "id": "company:tesla",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Amazon",
+    "id": "company:amazon-com",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "AMZN",
+    "id": "company:amazon-com",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "ASML",
+    "id": "company:asml",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "HSBC",
+    "id": "company:hsbc",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Safaricom",
+    "id": "company:safaricom",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Petrobras",
+    "id": "company:petrobras",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Toyota",
+    "id": "company:toyota-motor",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Samsung",
+    "id": "company:samsung-electronics",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Nestle",
+    "id": "company:nestle",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Unilever",
+    "id": "company:unilever",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Shell",
+    "id": "company:shell",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Siemens",
+    "id": "company:siemens",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Nvida",
+    "id": "company:nvidia",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Microsfot",
+    "id": "company:microsoft",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Appl",
+    "id": "company:apple",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "NVIDA companies",
+    "id": "company:nvidia",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "ASML.AS",
+    "id": "company:asml",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    },
+    "coverageGap": "No source-qualified matching project / exact exchange listing in the current published catalogue"
+  },
+  {
+    "query": "JPM",
+    "id": "company:jpmorgan-chase",
+    "category": "companies",
+    "options": {
+      "category": "companies"
+    }
+  },
+  {
+    "query": "Nigeria",
+    "title": "^Nigeria$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Belgium",
+    "title": "^Belgium$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "United States",
+    "title": "^United States( of America)?$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "United Kingdom",
+    "title": "^United Kingdom$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "China",
+    "title": "^China$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Japan",
+    "title": "^Japan$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "India",
+    "title": "^India$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Brazil",
+    "title": "^Brazil$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "South Africa",
+    "title": "^South Africa$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Kenya",
+    "title": "^Kenya$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Germany",
+    "title": "^Germany$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "France",
+    "title": "^France$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Saudi Arabia",
+    "title": "^Saudi Arabia$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Singapore",
+    "title": "^Singapore$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Canada",
+    "title": "^Canada$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Australia",
+    "title": "^Australia$",
+    "category": "countries",
+    "options": {
+      "category": "countries"
+    }
+  },
+  {
+    "query": "Lagos",
+    "title": "^Lagos$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "London",
+    "title": "^London$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "New York",
+    "title": "^New York$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "Tokyo",
+    "title": "^Tokyo$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "Mumbai",
+    "title": "^Mumbai$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "Nairobi",
+    "title": "^Nairobi$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "Paris",
+    "title": "^Paris$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "Sao Paulo",
+    "title": "^Sao Paulo$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "Brussels",
+    "title": "^Brussels$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "Singapre",
+    "title": "^Singapore$",
+    "category": "cities",
+    "options": {
+      "category": "cities"
+    }
+  },
+  {
+    "query": "Nvidia earnings",
+    "title": "nvidia",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "NVDA earnings",
+    "title": "nvidia",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Apple earnings",
+    "title": "apple",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Tesla deliveries",
+    "title": "tesla",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Microsoft cloud",
+    "title": "microsoft",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Amazon revenue",
+    "title": "amazon",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Nigeria oil",
+    "title": "Nigeria|oil",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Nigeria inflation",
+    "title": "Nigeria|inflation",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Kenya interest rates",
+    "title": "Kenya|rates",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "China property",
+    "title": "China|property",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Japan yen",
+    "title": "Japan|yen",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Fed rate cut",
+    "title": "Fed|rate",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "ECB inflation",
+    "title": "ECB|inflation",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "OPEC oil",
+    "title": "OPEC|oil",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "gold prices",
+    "title": "gold",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "bitcoin ETF",
+    "title": "bitcoin",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "2020 market crash",
+    "title": "crash|market",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    },
+    "year": "2020"
+  },
+  {
+    "query": "2022 inflation",
+    "title": "inflation",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    },
+    "year": "2022"
+  },
+  {
+    "query": "2023 bank collapse",
+    "title": "bank|collapse",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    },
+    "year": "2023"
+  },
+  {
+    "query": "2025 tariffs",
+    "title": "tariff",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    },
+    "year": "2025"
+  },
+  {
+    "query": "Nvidia DeepSeek",
+    "title": "nvidia|deepseek",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "South Africa rand",
+    "title": "rand|Africa",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Brazil interest rates",
+    "title": "Brazil|rates",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "India GDP",
+    "title": "India|GDP",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "UK inflation",
+    "title": "inflation",
+    "category": "articles",
+    "options": {
+      "category": "articles"
+    }
+  },
+  {
+    "query": "Nigeria energy projects",
+    "category": "projects",
+    "options": {
+      "category": "projects"
+    },
+    "coverageGap": "No source-qualified matching project / exact exchange listing in the current published catalogue"
+  },
+  {
+    "query": "United States energy projects",
+    "category": "projects",
+    "options": {
+      "category": "projects"
+    }
+  },
+  {
+    "query": "solar projects",
+    "category": "projects",
+    "options": {
+      "category": "projects"
+    }
+  },
+  {
+    "query": "wind projects",
+    "category": "projects",
+    "options": {
+      "category": "projects"
+    }
+  },
+  {
+    "query": "Hammond projects",
+    "category": "projects",
+    "options": {
+      "category": "projects"
+    }
+  },
+  {
+    "query": "nuclear projects",
+    "category": "projects",
+    "options": {
+      "category": "projects"
+    },
+    "coverageGap": "No source-qualified matching project / exact exchange listing in the current published catalogue"
+  },
+  {
+    "query": "ETF",
+    "title": "^ETF$",
+    "category": "glossary",
+    "options": {
+      "category": "glossary"
+    }
+  },
+  {
+    "query": "Dividend",
+    "title": "^Dividend$",
+    "category": "glossary",
+    "options": {
+      "category": "glossary"
+    }
+  },
+  {
+    "query": "Yield",
+    "title": "^Yield$",
+    "category": "glossary",
+    "options": {
+      "category": "glossary"
+    }
+  },
+  {
+    "query": "Volatility",
+    "title": "^Volatility$",
+    "category": "glossary",
+    "options": {
+      "category": "glossary"
+    }
+  },
+  {
+    "query": "Diversification",
+    "title": "^Diversification$",
+    "category": "glossary",
+    "options": {
+      "category": "glossary"
+    }
+  },
+  {
+    "query": "Inflation",
+    "title": "^Inflation$",
+    "category": "glossary",
+    "options": {
+      "category": "glossary"
+    }
+  },
+  {
+    "query": "Market cap",
+    "title": "Market cap",
+    "category": "glossary",
+    "options": {
+      "category": "glossary"
+    }
+  },
+  {
+    "query": "Compound interest",
+    "title": "Compound interest",
+    "category": "glossary",
+    "options": {
+      "category": "glossary"
+    }
+  },
+  {
+    "query": "investing from zero",
+    "title": "Investing from zero",
+    "options": {
+      "category": "courses"
+    }
+  },
+  {
+    "query": "compound growth",
+    "title": "compound growth",
+    "options": {
+      "category": "lessons"
+    }
+  },
+  {
+    "query": "saving investing",
+    "title": "Saving vs",
+    "options": {
+      "category": "lessons"
+    }
+  },
+  {
+    "query": "what investing",
+    "title": "investing",
+    "options": {
+      "category": "lessons"
+    }
+  },
+  {
+    "query": "buy first ETF",
+    "title": "ETF",
+    "category": "resources",
+    "options": {
+      "category": "resources"
+    }
+  },
+  {
+    "query": "brokerage account",
+    "title": "brokerage",
+    "category": "resources",
+    "options": {
+      "category": "resources"
+    }
+  },
+  {
+    "query": "monthly investing",
+    "title": "monthly",
+    "category": "resources",
+    "options": {
+      "category": "resources"
+    }
+  },
+  {
+    "query": "mortgage",
+    "title": "mortgage",
+    "category": "resources",
+    "options": {
+      "category": "resources"
+    }
+  },
+  {
+    "query": "qzxvbnmzzzz",
+    "empty": true
+  },
+  {
+    "query": "zzzzzzzz earnings",
+    "empty": true
+  },
+  {
+    "query": "unobtainiumquantumcoin",
+    "empty": true
+  },
+  {
+    "query": "Nvidia earnings",
+    "category": "articles",
+    "title": "nvidia",
+    "year": "2024",
+    "options": {
+      "category": "articles",
+      "from": "2024-01-01",
+      "to": "2024-12-31"
+    }
+  },
+  {
+    "query": "oil",
+    "empty": true,
+    "options": {
+      "category": "articles",
+      "from": "1900-01-01",
+      "to": "1900-12-31"
+    }
+  },
+  {
+    "query": "NVDA",
+    "id": "company:nvidia"
+  },
+  {
+    "query": "AAPL",
+    "id": "company:apple"
+  },
+  {
+    "query": "MSFT",
+    "id": "company:microsoft"
+  },
+  {
+    "query": "AMZN",
+    "id": "company:amazon-com"
+  },
+  {
+    "query": "TSLA",
+    "id": "company:tesla"
+  },
+  {
+    "query": "JPM",
+    "id": "company:jpmorgan-chase"
+  },
+  {
+    "query": "London",
+    "category": "cities",
+    "title": "^London$"
+  },
+  {
+    "query": "Lagos",
+    "category": "cities",
+    "title": "^Lagos$"
+  },
+  {
+    "query": "United States",
+    "category": "countries",
+    "title": "^United States"
+  },
+  {
+    "query": "Nvidia earnings",
+    "category": "articles",
+    "title": "Nvidia"
+  },
+  {
+    "query": "2020 market crash",
+    "category": "articles",
+    "title": "Market Crash"
+  },
+  {
+    "query": "compound interest",
+    "category": "glossary",
+    "title": "Compound interest"
+  }
+]

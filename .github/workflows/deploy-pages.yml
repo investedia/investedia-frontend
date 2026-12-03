@@ -31,12 +31,19 @@ jobs:
         with:
           fetch-depth: 1
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build current pages and the content-hashed search index
+        run: python3 build.py
+
       - name: Collect the public site (no source, tests, tools or GitHub Pages copy)
         run: |
           mkdir -p site
           tar -cf - \
             --exclude='./.git' --exclude='./.github' --exclude='./site' \
-            --exclude='./docs' --exclude='./tests' --exclude='./tools' --exclude='./src' \
+            --exclude='./.local' --exclude='./docs' --exclude='./tests' --exclude='./tools' --exclude='./src' \
             --exclude='./scripts' --exclude='./config' --exclude='./graphify-out' --exclude='./functions' \
             --exclude='*.md' --exclude='*.py' --exclude='./package.json' \
             --exclude='./.gitignore' --exclude='./.nojekyll' . | tar -xf - -C site
