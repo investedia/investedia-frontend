@@ -29,6 +29,11 @@ def collect(catalogue=None, include_drafts=False):
     for c in companies:
         names = [c['name'], c.get('legal_name', '')]
         syms = [l['s'] for l in c.get('listings', [])]
+        names.extend(n for key in ('aliases', 'alternative_names', 'local_names') for n in (c.get(key) or []) if isinstance(n, str))
+        # Search identifiers for the Euronext Amsterdam ordinary share, distinct from NASDAQ.
+        # https://live.euronext.com/en/product/equities/NL0010273215-XAMS
+        if c['slug'] == 'asml' and 'ASML' in syms:
+            syms.extend(['ASML.AS', 'XAMS:ASML', 'NL0010273215'])
         for sym in syms:
             # Exact exchange-qualified listing only; do not strip suffixes or conflate ticker collisions.
             aliases[normalize(sym)].add(normalize(c['name']))
@@ -128,7 +133,10 @@ def build(output=None, catalogue=None, include_drafts=False):
                 'missingSources': ['Historical event catalogue: use reviewed published data/search-resources.json', 'Additional courses/glossary from open PRs remain outside main index']}
     manifest['version'] = hashlib.sha256(encode(manifest)).hexdigest()[:16]
     out.mkdir(parents=True, exist_ok=True)
-    for name, data in files.items(): (out/descriptors[name]).write_bytes(data)
+    for name, data in files.items():
+        target = out/descriptors[name]
+        if not target.exists():
+            target.write_bytes(data)
     (out/'manifest.json').write_bytes(encode(manifest))
     # Remove stale generated search shards only after the new manifest and shards exist.
     for p in out.glob('*.json'):
