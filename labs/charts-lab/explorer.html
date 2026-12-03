@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Historical Explorer · Charts lab (Prototype)</title>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<main class="lab-main">
+  <div class="lab-h"><h1>Historical Explorer</h1><span id="tag"></span><span class="sub">Ten years of our article archive on one zoomable timeline. Scroll or pinch to zoom from decades to single days; drag to pan.</span></div>
+  <div class="bar">
+    <div class="seg" id="per"></div>
+    <select class="sel" id="country" aria-label="Country"><option value="">All countries</option></select>
+    <select class="sel" id="sector" aria-label="Sector"><option value="">All sectors</option></select>
+    <select class="sel" id="company" aria-label="Company"><option value="">Any company</option></select>
+    <select class="sel" id="cmp" aria-label="Compare with"><option value="">Compare with…</option></select>
+    <label class="lbl hide-m"><input type="checkbox" id="rate" checked> Policy rate</label>
+  </div>
+  <div class="chips" id="types" style="margin-bottom:10px"></div>
+  <div class="grid">
+    <div class="card" id="charts"></div>
+    <aside class="side"><div id="detail"></div><h3 id="listH">In view</h3><div class="list" id="list"></div></aside>
+  </div>
+  <p class="nia">Prototype in the Investedia charts lab. Article counts and headlines come from Investedia's own archive (our summaries, with the original source linked on each article page). Activity labels are computed from that archive; curated event names come from the Historical Explorer. Policy rates: BIS. Not investment advice.</p>
+</main>
+<script src="lab.js"></script>
+<script src="engine/inv-chart.js"></script>
+<script>
+(async function () {
+  const { load, dms, esc, fd, TYPE, DAY } = Lab; const dir = Lab.dir, N = Lab.narrow();
+  document.getElementById('tag').innerHTML = Lab.tag();
+  const [A, EV, BIS, CO] = await Promise.all([load('archive/days.json'), load('events.json'), load('bis/index.json'), load('archive/companies.json')]);
+  const X = A.d.map(d => dms(A.d0 + d)), LAST = X[X.length - 1], FIRST = X[0];
+  const POLMAP = { 'United States of America': 'US', 'United Kingdom': 'GB', 'Japan': 'JP', 'Switzerland': 'CH', 'Brazil': 'BR', 'India': 'IN', 'China': 'CN', 'Germany': 'XM', 'France': 'XM', 'Italy': 'XM', 'Spain': 'XM', 'Netherlands': 'XM', 'Ireland': 'XM', 'Belgium': 'XM', 'Austria': 'XM', 'Portugal': 'XM', 'Greece': 'XM', 'Finland': 'XM' };
+  const SHORT = { 'ukraine-invasion-2022': 'Ukraine war', 'fed-first-hike-2022': 'Fed hikes begin', 'fed-75bp-2022': 'Fed +0.75', 'chatgpt-launch-2022': 'ChatGPT', 'svb-collapse-2023': 'SVB collapse', 'hamas-attack-2023': '7 Oct attack', 'yen-carry-unwind-2024': 'Yen carry unwind', 'fed-first-cut-2024': 'Fed cuts 0.5', 'us-election-2024': 'US election', 'deepseek-r1-2025': 'DeepSeek R1', 'liberation-day-tariffs-2025': '“Liberation Day” tariffs', 'china-100pct-tariff-threat-2025': '100% China tariff threat' };
+  const st = { country: '', types: new Set(), sector: '', company: '', cmp: '', rate: true, sel: null };
+  // ---- controls
+  const sel = (id, opts) => { const el = document.getElementById(id); el.insertAdjacentHTML('beforeend', opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')); return el; };
+  sel('country', A.countries.map(c => [c, c === 'United States of America' ? 'United States' : c]));
+  sel('cmp', A.countries.map(c => [c, c === 'United States of America' ? 'United States' : c]));
+  sel('sector', A.categories.map(c => [c, c[0].toUpperCase() + c.slice(1)]));
+  const CON = { AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'NVIDIA', XOM: 'Exxon Mobil', KO: 'Coca-Cola' };
+  sel('company', Object.keys(CO).map(t => [t, CON[t] + ' (' + CO[t].length + ' articles)']));
+  const tot = A.types.map((t, i) => [t, A.byType[i].reduce((a, b) => a + b, 0)]);
+  document.getElementById('types').innerHTML = tot.filter(([t]) => t !== 'other').map(([t, n]) => `<button class="chip" data-t="${t}">${TYPE[t] || t}<small>${(n / 1000).toFixed(1)}k</small></button>`).join('');
+  const PER = [['All', 0], ['10Y', 10], ['5Y', 5], ['1Y', 1], ['3M', .25], ['1M', 1 / 12]];
+  document.getElementById('per').innerHTML = PER.map(([l]) => `<button data-p="${l}">${l}</button>`).join('');
+  // ---- series builders (exact daily counts; bins are sums of those days)
+  const hist = (id, name, y, color, extra) => Object.assign({ id, name, kind: 'hist', color, res: [{ step: '1D', x: X, y, cum: true }], source: 'Investedia article archive', unitLabel: 'articles per period (sum of daily counts)' }, extra || {});
+  const zeros = () => new Float64Array(X.length);
+  function filtered(country) {
+    if (st.company) { const y = zeros(), idx = new Map(A.d.map((d, i) => [dms(A.d0 + d), i])); for (const [d] of CO[st.company]) { const i = idx.get(Date.parse(d)); if (i != null) y[i]++; } return [y, CON[st.company] + ' articles']; }
+    if (country) { const i = A.countries.indexOf(country); return [A.byCountry[i], (country === 'United States of America' ? 'United States' : country) + ' articles']; }
+    if (st.sector) { const i = A.categories.indexOf(st.sector); return [A.byCategory[i], st.sector[0].toUpperCase() + st.sector.slice(1) + ' articles']; }
+    if (st.types.size) { const y = zeros(); for (const t of st.types) { const r = A.byType[A.types.indexOf(t)]; for (let i = 0; i < y.length; i++) y[i] += r[i]; } return [y, [...st.types].map(t => TYPE[t]).join(' + ') + ' articles']; }
+    return null;
+  }
+  async function polSeries(code, color) {
+    const p = await load('bis/pol-' + code + '.json'); const m = BIS.policy[code];
+    // change points are the daily series without repeats: each value holds until the next change (step line)
+    return { id: 'pol-' + code, name: m.name + ' policy rate', unit: 'pct', step: true, extendLast: true, color, width: 1.4, dots: false,
+      res: [{ step: '1D', label: 'Daily (as published)', x: p.changes.map(c => dms(c[0])).concat([dms(p.last_day)]), y: p.changes.map(c => c[1]).concat([p.changes[p.changes.length - 1][1]]) }],
+      source: 'BIS central bank policy rates', unitLabel: '% per year', retrieved: BIS.retrieved.slice(0, 10), fmt: v => v.toFixed(2) + '%' };
+  }
+  const units = { pct: { name: 'policy rate (%)', axis: v => v.toFixed(v % 1 ? 1 : 0) + '%', fmt: v => v.toFixed(2) + '%' } };
+  // ---- events: curated (Historical Explorer) + activity peaks computed from the archive for the current zoom
+  const curated = EV.events.map(e => ({ id: e.id, x: Date.parse(e.date), label: e.title, short: SHORT[e.id] || e.title, p: 1, kind: 'curated', e, countries: (e.countries || []).map(c => c[0]) }));
+  function peaks(y, x0, x1, pxW) {
+    const B = InvChart.binsFor(X, cumOf(y), x0, x1, pxW); const vals = B.bins.map(b => b[2]).filter(n => n > 0).sort((a, b) => a - b); if (vals.length < 6) return [];
+    const med = vals[vals.length >> 1] || 1, K = N ? 3 : 7; const cand = B.bins.map((b, i) => ({ b, i, r: b[2] / med })).filter(c => c.r >= 1.8).sort((a, b) => b.r - a.r).slice(0, K);
+    return cand.map(({ b, r }) => { const i0 = InvChart.lb(X, b[0]), i1 = InvChart.lb(X, b[1]); const dom = (rows, names, skip) => { let best = -1, bn = 0; rows.forEach((row, k) => { if (skip && skip(names[k])) return; let s = 0; for (let i = i0; i < i1; i++) s += row[i]; if (s > bn) { bn = s; best = k; } }); return best < 0 ? '' : names[best]; };
+      const c = st.country ? '' : dom(A.byCountry, A.countries, n => n === 'United States of America' && false); const t = dom(A.byType, A.types, n => n === 'other');
+      const cn = c === 'United States of America' ? 'US' : c; const lab = [cn, TYPE[t] || ''].filter(Boolean).join(' · ') || 'Activity peak';
+      return { id: 'pk-' + b[0], x: (b[0] + b[1]) / 2, label: `Activity peak: ${lab} (${b[2].toLocaleString('en-US')} articles, ${r.toFixed(1)}× typical)`, short: lab, p: .45 + Math.min(.2, r / 40), kind: 'peak', bin: b }; });
+  }
+  const cumCache = new WeakMap(); function cumOf(y) { if (!cumCache.has(y)) { const c = new Float64Array(y.length + 1); for (let i = 0; i < y.length; i++) c[i + 1] = c[i] + y[i]; cumCache.set(y, c); } return cumCache.get(y); }
+  // ---- charts per direction
+  const host = document.getElementById('charts'); let charts = [], main, ratePane, cmpPane;
+  const H = (h) => `style="--h:${h}px"`;
+  function mk(el, o) { return InvChart.create(el, Object.assign({ theme: Lab.theme(), group: 'exp', units, minSpan: 7 * DAY, extent: [FIRST - 20 * DAY, LAST + 20 * DAY] }, o)); }
+  async function build() {
+    charts.forEach(c => c.destroy()); charts = []; host.innerHTML = '';
+    const f = filtered(st.country), base = hist('all', 'All articles', A.n, f ? 'rgba(255,255,255,.16)' : (dir === 'c' ? 'rgba(255,255,255,.34)' : 'rgba(255,255,255,.28)'));
+    const S = [base]; if (f) S.push(hist('flt', f[1], f[0], '#FF7A1A'));
+    const code = POLMAP[st.country] || (st.country ? null : 'US');
+    const pol = st.rate && code ? await polSeries(code, dir === 'a' ? '#F4F4F2' : '#8FA3BF') : null;
+    const view = main ? main.view : [LAST - 6 * 365.25 * DAY, LAST + 10 * DAY];
+    const hMain = N ? (dir === 'c' ? 320 : 280) : (dir === 'c' ? 460 : dir === 'b' ? 300 : 400);
+    if (dir === 'a') { // one precise chart: activity bars + policy rate as a separate right axis, said explicitly
+      host.innerHTML = `<div id="m" ${H(hMain)}></div>`;
+      main = mk(host.querySelector('#m'), { series: pol ? S.concat(pol) : S, events: curated, navigator: true, home: view, label: 'Article activity timeline', note: true,
+        metaExtra: pol ? 'Bars: number of articles (scale in tooltip, no axis). Line: policy rate on the right axis.' : '' });
+      charts.push(main);
+    } else { // B and C: one pane per measure, crosshairs and zoom synchronised (no shared axis between different units)
+      const panes = [`<div class="pane-t">Article activity <em>${f ? esc(f[1]) + ' vs all' : 'all articles'}</em></div><div id="m" ${H(hMain)}></div>`];
+      if (st.cmp) panes.push(`<div class="pane-t">Compared with <em>${esc(st.cmp === 'United States of America' ? 'United States' : st.cmp)}</em></div><div id="c2" ${H(N ? 150 : dir === 'b' ? 150 : 200)}></div>`);
+      if (pol) panes.push(`<div class="pane-t">${esc(pol.name)} <em>% per year · BIS · daily as published</em></div><div id="r" ${H(N ? 130 : dir === 'b' ? 130 : 170)}></div>`);
+      host.innerHTML = panes.join('');
+      main = mk(host.querySelector('#m'), { series: S, events: curated, navigator: dir === 'b' || !N, home: view, label: 'Article activity timeline', meta: dir === 'c' ? false : true });
+      charts.push(main);
+      if (st.cmp) { const i = A.countries.indexOf(st.cmp); cmpPane = mk(host.querySelector('#c2'), { series: [hist('cmp', st.cmp + ' articles', A.byCountry[i], '#8FA3BF')], home: view, events: [], meta: false }); charts.push(cmpPane); }
+      if (pol) { ratePane = mk(host.querySelector('#r'), { series: [pol], home: view, events: [], endLabels: true }); charts.push(ratePane); }
+    }
+    if (dir === 'a' && st.cmp) { host.insertAdjacentHTML('beforeend', `<div class="pane-t">Compared with <em>${esc(st.cmp)}</em> · same time axis, own scale</div><div id="c2" ${H(N ? 140 : 160)}></div>`); const i = A.countries.indexOf(st.cmp); cmpPane = mk(host.querySelector('#c2'), { series: [hist('cmp', st.cmp + ' articles', A.byCountry[i], '#8FA3BF')], home: view, events: [], meta: false }); charts.push(cmpPane); }
+    main.setEventFilter(e => e.kind !== 'curated' || !st.country || e.countries.includes(st.country === 'United States of America' ? 'United States of America' : st.country) || e.countries.includes(st.country));
+    onSettle();
+  }
+  function debounce(f, ms) { let t; return () => { clearTimeout(t); t = setTimeout(f, ms); }; }
+  let lastV = ''; const settled = debounce(() => { if (!main) return; const v = main.view.join(); if (v !== lastV) { lastV = v; onSettle(); } }, 120);
+  // ---- zoom-dependent detail: peaks relabel with zoom; individual articles lazy-load below ~5 months
+  let loadedYears = new Map();
+  async function onSettle() {
+    lastV = main.view.join(); const [a, b] = main.view, span = b - a, f = filtered(st.country), y = f ? f[0] : A.n;
+    const pk = peaks(y, a, b, (host.clientWidth || 900) - 70); main.setEvents(curated.concat(pk));
+    const list = document.getElementById('list'), lh = document.getElementById('listH');
+    if (span <= 160 * DAY) {
+      const ys = []; for (let yv = new Date(a).getUTCFullYear(); yv <= new Date(b).getUTCFullYear(); yv++) ys.push(yv);
+      lh.textContent = 'Loading articles…';
+      const shards = await Promise.all(ys.filter(v => v >= 2016 && v <= 2026).map(v => loadedYears.get(v) || (loadedYears.set(v, load('archive/' + v + '.json')), loadedYears.get(v))));
+      let arts = shards.flat().map(r => ({ d: r[0], id: r[1], h: r[2], t: r[3], c: r[4], imp: r[5], k: r[6] }));
+      if (st.company) { const ids = new Set(CO[st.company].map(r => r[1])); arts = CO[st.company].map(r => ({ d: r[0], id: r[1], h: r[2], t: r[3], c: '', imp: r[4], k: '' })); }
+      arts = arts.filter(r => (!st.country || r.c === st.country) && (!st.types.size || st.types.has(r.t)) && (!st.sector || r.k === st.sector));
+      const perDay = new Map(); const items = arts.map(r => { const k = (perDay.get(r.d) || 0) + 1; perDay.set(r.d, k); return { x: Date.parse(r.d) + 12 * 3600e3, id: r.id, label: r.h, row: k - 1, color: r.imp >= 3 ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.45)', r }; });
+      main.setItems(items);
+      const inView = items.filter(i => i.x >= a && i.x <= b).sort((p, q) => (q.r.imp - p.r.imp) || (q.x - p.x)).slice(0, 80);
+      lh.textContent = `${inView.length ? inView.length : 'No'} articles in view${inView.length === 80 ? ' (top 80 by importance)' : ''}`;
+      list.innerHTML = inView.map(i => `<a class="li${i.id === st.sel ? ' on' : ''}" data-a="${i.id}"><small>${fd(i.x)} · ${esc(i.r.c || '—')} · ${esc(TYPE[i.r.t] || i.r.t)}</small><b>${esc(i.label)}</b></a>`).join('') || '<p class="empty">No archived articles match these filters in this period. Nothing is filled in.</p>';
+      list._items = items;
+    } else {
+      main.setItems([]);
+      const evs = curated.filter(e => e.x >= a && e.x <= b).concat(pk).sort((p, q) => q.p - p.p);
+      lh.textContent = 'Events and activity peaks in view';
+      list.innerHTML = evs.map(e => `<a class="li" data-e="${e.id}"><small>${fd(e.x)} · ${e.kind === 'curated' ? 'Historical Explorer event' : 'Computed from article counts'}</small><b>${esc(e.kind === 'curated' ? e.label : e.short)}</b></a>`).join('') + `<p class="empty">Zoom in below about five months to see individual articles.</p>`;
+    }
+  }
+  // ---- selection details (+ Globe hand-off)
+  const det = document.getElementById('detail');
+  function showArticle(it) { st.sel = it.id; const r = it.r; const gl = `/globe?story=${encodeURIComponent(it.id)}${r.c ? '&country=' + encodeURIComponent(r.c) : ''}`;
+    det.innerHTML = `<div class="detail"><small class="lbl">${fd(it.x)} · ${esc(TYPE[r.t] || r.t)}${r.c ? ' · ' + esc(r.c) : ''}</small><h4>${esc(it.label)}</h4><div class="links"><a href="/story?id=${encodeURIComponent(it.id)}">Read article</a><a href="${gl}">Open on Globe</a></div></div>`; main.select(it.id, 'item'); }
+  function showEvent(e) { if (!e) return; st.sel = e.id; const gl = e.countries && e.countries[0] ? `/globe?country=${encodeURIComponent(e.countries[0])}` : '/globe';
+    det.innerHTML = `<div class="detail"><small class="lbl">${fd(e.x)} · ${e.kind === 'curated' ? 'Historical Explorer' : 'Activity peak (computed)'}</small><h4>${esc(e.kind === 'curated' ? e.label : e.short)}</h4><p>${esc(e.kind === 'curated' ? e.e.desc : e.label)}</p>${e.kind === 'curated' ? `<div class="kv"><span>Articles</span><b>${e.e.n_articles}</b><span>Countries</span><b>${esc((e.countries || []).slice(0, 4).join(', '))}</b></div>` : ''}<div class="links" style="margin-top:8px"><a href="#" data-zoom="${e.id}">Zoom to dates</a><a href="${gl}">Open on Globe</a></div></div>`; }
+  det.addEventListener('click', ev => { const z = ev.target.closest('[data-zoom]'); if (!z) return; ev.preventDefault(); const e = main_events().find(e => e.id === z.dataset.zoom); if (e) main.setView(e.x - 21 * DAY, e.x + 35 * DAY); });
+  const main_events = () => curated.concat(peaks(filtered(st.country)?.[0] || A.n, ...main.view, 900));
+  document.getElementById('list').addEventListener('click', ev => { const a = ev.target.closest('.li'); if (!a) return; ev.preventDefault();
+    if (a.dataset.a) { const it = (document.getElementById('list')._items || []).find(i => i.id === a.dataset.a); if (it) showArticle(it); }
+    if (a.dataset.e) { const e = main_events().find(e => e.id === a.dataset.e) || curated.find(e => e.id === a.dataset.e); if (e) { showEvent(e); main.select(e.id); if (e.kind === 'curated') main.setView(e.x - 21 * DAY, e.x + 35 * DAY); else main.setView(e.bin[0] - (e.bin[1] - e.bin[0]) * 2, e.bin[1] + (e.bin[1] - e.bin[0]) * 2); } } });
+  // engine callbacks are passed at creation; patch via a light wrapper
+  const _mk = mk; mk = function (el, o) { return _mk(el, Object.assign({ onEvent: showEvent, onItem: showArticle, onSettle: settled }, o)); };
+  // ---- wire controls
+  const on = (id, ev, f) => document.getElementById(id).addEventListener(ev, f);
+  on('country', 'change', e => { st.country = e.target.value; st.company = ''; document.getElementById('company').value = ''; build(); });
+  on('cmp', 'change', e => { st.cmp = e.target.value; build(); });
+  on('sector', 'change', e => { st.sector = e.target.value; build(); });
+  on('company', 'change', e => { st.company = e.target.value; build(); });
+  on('rate', 'change', e => { st.rate = e.target.checked; build(); });
+  on('types', 'click', e => { const b = e.target.closest('[data-t]'); if (!b) return; st.types.has(b.dataset.t) ? st.types.delete(b.dataset.t) : st.types.add(b.dataset.t); b.classList.toggle('on'); build(); });
+  on('per', 'click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const y = PER.find(p => p[0] === b.dataset.p)[1]; document.querySelectorAll('#per button').forEach(x => x.classList.toggle('on', x === b)); if (!y) main.setView(FIRST, LAST); else main.setView(LAST - y * 365.25 * DAY, LAST + DAY * 2); });
+  await build();
+  // deep links for screenshots / recordings: #focus=ukraine
+  if (location.hash.includes('focus=ukraine')) { main.setView(Date.parse('2022-01-20'), Date.parse('2022-04-10'), true); }
+  window.__lab = { get main() { return main; }, get charts() { return charts; }, st, build };
+})();
+</script>
+</body>
+</html>
