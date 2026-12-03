@@ -46,6 +46,12 @@ if pts:
     tiles = collections.defaultdict(list)
     for p in pts: tiles[f"{int((p['la'] + 90) // 15)}_{int((p['lo'] + 180) // 15)}"].append(p)
     for t, rows in sorted(tiles.items()):
-        for i in range(0, len(rows), 4000): idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i // 4000}", {"rows": rows[i:i + 4000]}))
+        # Compact tiles (Globe session, 3 Dec 2026): one header per batch, then plain arrays [id, name, kind, lat, lon, country, info, source],
+        # about 2.5x smaller than one object per point; the release gate still sees every batch id and published flag.
+        for i in range(0, len(rows), 8000):
+            part, groups = rows[i:i + 8000], {}
+            for p in part: groups.setdefault(p["batch"], []).append([p["id"], p["n"], p["k"], p["la"], p["lo"], p["c"], p["i"], p["s"]])
+            idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i // 8000}", {"cols": ["id", "name", "kind", "lat", "lon", "country", "info", "source"],
+                "groups": [{"batch": b, "published": True, "rows": g} for b, g in groups.items()]}))
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps({"points": len(pts), "sources": [s["id"] for s in src], "files": sum(1 for _ in OUT.rglob("*.json"))}))

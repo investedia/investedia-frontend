@@ -4711,14 +4711,37 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
       const sub = document.getElementById('fac-sub'); if (sub) sub.textContent = i.points.toLocaleString('en-US') + ' power plants, factories, airports and mines'; }).catch(() => {});
     sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(on)); E.facilities(on); }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', facSwitch); else facSwitch();
+  /* Globe session 3 Dec 2026: close in, real facility positions from the 15-degree point tiles (only tiles in view, at most 6 fetches
+     at a time, kept for the tab) instead of the 0.5-degree cluster grid, which looked like a dot matrix. Clusters stay for the world view. */
+  const FAC_PTS_R = 2.2, facTiles = {}, facPend = { n: 0 };
+  const facTile = (i, key) => { const T = facTiles[key] = { st: 'loading', a: null }; facPend.n++;
+    Promise.all((i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
+      const rows = []; for (const d of parts) { for (const x of d.rows || []) rows.push([x.la, x.lo, x.k]); for (const g of d.groups || []) for (const x of g.rows) rows.push([x[3], x[4], x[2]]); }
+      const r = Math.PI / 180, a = new Float32Array(rows.length * 4); let j = 0; for (const [la, lo, k] of rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = 4; a[j++] = k; } T.a = a; T.st = 'ok'; G3.sig = ''; })
+      .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; }); };
+  const facPoints = (i, W, H, R, lon0, lat0) => {  // which 15-degree tiles the view covers; returns the merged buffer once they are in
+    const ang = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) / Math.PI * 180 + 2, dl = ang / Math.max(.15, Math.cos(Math.min(75, Math.abs(lat0) + ang * .4) * Math.PI / 180));
+    const r0 = Math.max(0, Math.floor((lat0 - ang + 90) / 15)), r1 = Math.min(11, Math.floor((lat0 + ang + 90) / 15)), keys = [];
+    for (let rr = r0; rr <= r1; rr++) for (let lo = lon0 - Math.min(180, dl); lo <= lon0 + Math.min(180, dl) + 14.99; lo += 15) {
+      const cc = ((Math.floor((lo + 180) / 15) % 24) + 24) % 24, k = rr + '_' + cc; if (i.tiles[k] && !keys.includes(k)) keys.push(k); }
+    for (const k of keys) if (!facTiles[k] && facPend.n < 6) facTile(i, k);
+    const ready = keys.filter(k => facTiles[k] && facTiles[k].st === 'ok'), sig = ready.sort().join(',');
+    if (sig !== G3.sig || G3.z !== 'p') { G3.sig = sig; G3.z = 'p'; let n = 0; for (const k of ready) n += facTiles[k].a.length; const a = new Float32Array(n); n = 0;
+      for (const k of ready) { a.set(facTiles[k].a, n); n += facTiles[k].a.length; } gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = n / 4; }
+    return ready.length > 0 && ready.length >= keys.length * .5;  // until half the view is in, the clusters keep showing (no empty globe)
+  };
   const facGL = (W, H, cx, cy, R, lon0, lat0, dpr) => {
-    if (!G3 || !G3.idx) return; const z = R < 700 ? 0 : R < 2600 ? 1 : 2;
-    if (!G3.lv[z]) { G3.lv[z] = 'loading'; G3.idx.then(i => i && i.clusters && i.clusters[z] ? fetch(FAC_BASE + i.clusters[z]).then(r => r.json()) : null).then(d => {
-      if (!d) return; const r = Math.PI / 180, a = new Float32Array(d.rows.length * 4); let j = 0, mx = 1; for (const x of d.rows) mx = Math.max(mx, x[2]);
-      for (const [la, lo, n, k] of d.rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = Math.min(G3.maxPt / 3, 3 + 9 * Math.sqrt(n / mx) + (n > 1 ? 1.5 : 0)); a[j++] = k; }
-      G3.lv[z] = a; }).catch(() => { G3.lv[z] = null; }); }
-    const a = G3.lv[z]; if (!(a instanceof Float32Array)) return;
-    if (G3.z !== z) { G3.z = z; gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = a.length / 4; }
+    if (!G3 || !G3.idx) return; let z = R < 700 ? 0 : 1;
+    if (R >= FAC_PTS_R * Math.min(W, H) && G3.info && G3.info.tiles && facPoints(G3.info, W, H, R, lon0, lat0)) z = 'p';
+    if (!G3.info) G3.idx.then(i => { G3.info = i; });
+    if (z !== 'p') {
+      if (!G3.lv[z]) { G3.lv[z] = 'loading'; G3.idx.then(i => i && i.clusters && i.clusters[z] ? fetch(FAC_BASE + i.clusters[z]).then(r => r.json()) : null).then(d => {
+        if (!d) return; const r = Math.PI / 180, a = new Float32Array(d.rows.length * 4); let j = 0, mx = 1; for (const x of d.rows) mx = Math.max(mx, x[2]);
+        for (const [la, lo, n, k] of d.rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = Math.min(G3.maxPt / 3, 3 + 9 * Math.sqrt(n / mx) + (n > 1 ? 1.5 : 0)); a[j++] = k; }
+        G3.lv[z] = a; }).catch(() => { G3.lv[z] = null; }); }
+      const a = G3.lv[z]; if (!(a instanceof Float32Array)) return;
+      if (G3.z !== z) { G3.z = z; gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = a.length / 4; }
+    }
     gl.useProgram(G3.p); gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.enableVertexAttribArray(G3.a); gl.vertexAttribPointer(G3.a, 4, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G3.u.view, W, H); gl.uniform3f(G3.u.g, cx, cy, R); gl.uniform2f(G3.u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(G3.u.dpr, dpr);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, G3.n); gl.disable(gl.BLEND);
