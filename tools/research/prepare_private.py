@@ -6,7 +6,7 @@ Reads, never regenerates:
   * the market-reaction studies (Yahoo Finance closes, unlicensed) kept in the docs repo
     (design/historical-evidence/explorer-private/reaction.json)
 
-Usage: python3 tools/research/prepare_private.py /path/to/investedia-investedia-docs
+Usage: python3 tools/research/prepare_private.py /path/to/investedia-investedia-docs [/path/to/phase3/corp/drafts.json]
 Writes: assets/research/private/{drafts.json, drafts/<year>.json, reaction.json, manifest.json}
 """
 import gzip, hashlib, html, json, pathlib, re, sys
@@ -121,6 +121,30 @@ def main(docs):
                    'reuse': (r.get('rights') or {}).get('reuse') or ('licence: ' + r['license'] if r.get('license') else 'not recorded'),
                    'basis': (r.get('rights') or {}).get('basis') or ''} for r in a.get('source_refs', []) if str(r.get('url', '')).startswith('https://')],
             'oh': o.get('original_headline'), 'data': series.get(event_id) or []}
+    # Phase 3 corporate history (SEC, CVM): results, acquisitions, IPOs, bankruptcies/restructurings, expansions. 'held' drafts stay out.
+    corp_f = pathlib.Path(CORP) if CORP else acq / 'phase3' / 'corp' / 'drafts.json'
+    per_co = {}
+    if corp_f.exists():
+        for a in json.loads(corp_f.read_text(encoding='utf-8')):
+            v = a['verification']
+            if v['status'] == 'held': continue
+            co = a['company']; slug = co.get('slug') if co.get('page') else None
+            index.append({'id': a['event_id'], 'a': 'h' + hashlib.sha1(a['event_id'].encode()).hexdigest()[:10], 't': a['headline'], 'd': a['date'], 'ty': 'companies', 'f': a['family'], 's': a.get('sector'),
+                          'c': a.get('countries') or [], 'co': [{'name': co.get('name') or a['headline'].split(' ')[0], 'slug': slug, 'how': 'Verified identifier (' + ', '.join(k.upper() for k in ('cik', 'cnpj', 'lei') if a['ids'].get(k)) + ')'}],
+                          'loc': {**(a.get('loc') or {}), 'country': (a.get('countries') or [''])[0], 'region': a.get('region')} if a.get('loc') else None, 'lk': a.get('loc_kind'), 'r': 1 if v['status'] == 'verified' else 0})
+            text.setdefault(a['date'][:4], {})[a['event_id']] = {
+                'p': a['paragraphs'], 'oh': None, 'data': [],
+                's': [{'n': r['source'], 'u': r['url'], 'reuse': (r.get('rights') or {}).get('reuse', ''), 'basis': (r.get('rights') or {}).get('basis', '')} for r in a['source_refs'] if str(r.get('url', '')).startswith('https://')],
+                'dates': {k: x for k, x in (a.get('dates') or {}).items() if x}, 'ids': {k: x for k, x in a['ids'].items() if x and k in ('cik', 'cnpj', 'lei', 'ticker', 'registry_id')},
+                'v': {'label': v['label'], 'note': '; '.join(r.replace('_', ' ') for r in v['reasons'])}}
+            if slug:
+                e = {'id': a['event_id'], 'd': a['date'], 'f': a['family'], 't': a['headline'], 'v': v['status'] == 'verified'}
+                if a.get('fig'): e['fig'] = a['fig']
+                per_co.setdefault(slug, []).append(e)
+    (OUT / 'corp').mkdir(parents=True, exist_ok=True)
+    sf = corp_f.parent / 'series.json'; series = json.loads(sf.read_text(encoding='utf-8')) if sf.exists() else {}
+    for slug, evs in per_co.items():
+        (OUT / 'corp' / f'{slug}.json').write_text(json.dumps({'slug': slug, 'status': 'unpublished drafts', 'events': evs, 'series': series.get(slug)}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     index.sort(key=lambda x: (x['d'], x['id']))
     (OUT / 'drafts').mkdir(parents=True, exist_ok=True)
     (OUT / 'drafts.json').write_text(json.dumps({'status': 'unpublished drafts awaiting owner approval', 'events': index}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
@@ -132,12 +156,13 @@ def main(docs):
         (OUT / 'reaction.json').write_bytes(reaction.read_bytes())
     manifest = {'drafts': len(index), 'ready': sum(x['r'] for x in index), 'needs_review': sum(1 - x['r'] for x in index), 'phase2': qa is not None, 'with_verified_data': sum(1 for i in series if any(x['id'] == i for x in index)), 'unpolished': unpolished, 'years': sorted(text),
                 'with_company_page': sum(1 for x in index if any(c['slug'] for c in x['co'])),
-                'with_country': sum(1 for x in index if x['c']), 'reaction': has_reaction}
+                'with_country': sum(1 for x in index if x['c']), 'reaction': has_reaction, 'corporate': sum(1 for x in index if x['id'].startswith(('sec-', 'cvm-'))), 'company_timelines': len(per_co)}
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1), encoding='utf-8')
     print(json.dumps(manifest))
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
+    CORP = sys.argv[2] if len(sys.argv) == 3 else None  # optional: phase-3 corporate drafts.json from another checkout
     main(sys.argv[1])

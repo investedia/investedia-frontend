@@ -23,7 +23,9 @@
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'assets/research.css'; document.head.appendChild(css);
   json('assets/research/companies.json').then(map => {
     const sym = map[slug]; if (!sym) return;
-    Promise.all([json('assets/hist/' + encodeURIComponent(sym) + '.json'), json('assets/research/events.json'), json('assets/research/private/reaction.json').catch(() => null)]).then(([h, E, R]) => {
+    Promise.all([json('assets/hist/' + encodeURIComponent(sym) + '.json'), json('assets/research/events.json'), json('assets/research/private/reaction.json').catch(() => null), json('assets/research/private/corp/' + slug + '.json').catch(() => null)]).then(([h, E, R, CORP]) => {
+      // internal preview: corporate events from unpublished drafts become plain markers that open the draft (no price reaction claimed)
+      const corp = ((CORP && CORP.events) || []).filter(c => c.f !== 'earnings' || c.v);
       // event returns live only in the private (never deployed) file; without it the chart shows prices and no event moves
       E.events.forEach(e => { e.reaction = (R && R.events && R.events[e.id] && R.events[e.id].reaction) || []; });
       const w = (h.weekly || []).filter(x => x[4] != null).map(x => [friday(utcDay(x[0])), x[4]]), d = (h.daily || []).filter(x => x[4] != null).map(x => [utcDay(x[0]), x[4]]);
@@ -45,9 +47,9 @@
         anchor.after(sec);
         const ch = IChart(sec.querySelector('#ch-chart'), {
           label: `${sym} price history`, series: [{ id: sym, name: sym, color: '#EDEDEF', width: 1.5, area: 'rgba(255,255,255,.06)', res: [{ step: '1D', label: 'Daily closes', pts: d, maxSpan: 420 * DAY }, { step: '1W', label: 'Weekly closes', pts: w }] }],
-          events: evs.map(e => ({ x: Date.parse(e.date), id: e.id, label: e.title })), yFormat: v => v === 0 ? '0' : v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(v < 10 ? 2 : 0), endFormat: v => v.toFixed(2), tipFormat: v => v.toFixed(2),
+          events: [...evs.map(e => ({ x: Date.parse(e.date), id: e.id, label: e.title })), ...corp.map(c => ({ x: Date.parse(c.d), id: c.id, label: c.t }))], yFormat: v => v === 0 ? '0' : v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v.toFixed(v < 10 ? 2 : 0), endFormat: v => v.toFixed(2), tipFormat: v => v.toFixed(2),
           padR: innerWidth < 760 ? 50 : 60, onView: (a, b) => { sec.querySelector('#ch-d0').textContent = fd(a); sec.querySelector('#ch-d1').textContent = fd(b); },
-          onEvent: x => { const e = evs.find(e => e.id === x.id), r = e.reaction.find(r => r.s === sym), box = sec.querySelector('#ch-det'); box.firstElementChild.innerHTML = `<div class="evd"><div><div class="rs-k"><span class="dot"></span>${fd(e.date)}</div><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p></div><div><div class="kv"><div><small>${esc(sym)}, event week</small>${mv((r.pts.find(p => p[0] === 0) || [])[2])}</div><div><small>4 weeks later</small>${mv((r.pts.find(p => p[0] === 4) || [])[2])}</div><div><small>Measured from</small>Close ${fd(r.base)}</div><div><small>vs typical week</small>${Math.abs(r.z)}×</div></div><div class="links"><a href="research#event/${e.id}">Open the event in Research<small>→</small></a></div></div></div>`; box.classList.add('open'); }
+          onEvent: x => { if (!evs.some(e => e.id === x.id)) { const c = corp.find(c => c.id === x.id); if (c) location.href = 'research.html#event/' + encodeURIComponent(c.id); return; } const e = evs.find(e => e.id === x.id), r = e.reaction.find(r => r.s === sym), box = sec.querySelector('#ch-det'); box.firstElementChild.innerHTML = `<div class="evd"><div><div class="rs-k"><span class="dot"></span>${fd(e.date)}</div><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p></div><div><div class="kv"><div><small>${esc(sym)}, event week</small>${mv((r.pts.find(p => p[0] === 0) || [])[2])}</div><div><small>4 weeks later</small>${mv((r.pts.find(p => p[0] === 4) || [])[2])}</div><div><small>Measured from</small>Close ${fd(r.base)}</div><div><small>vs typical week</small>${Math.abs(r.z)}×</div></div><div class="links"><a href="research#event/${e.id}">Open the event in Research<small>→</small></a></div></div></div>`; box.classList.add('open'); }
         });
         const last = w[w.length - 1][0], set = k => ch.setView(k === 'all' ? w[0][0] : last - (k === '1y' ? 365 : 1095) * DAY, last);
         const rg = sec.querySelector('#ch-rg'), th = rg.querySelector('.thumb'), mvT = () => { const b = rg.querySelector('.on'); th.style.width = b.offsetWidth + 'px'; th.style.transform = `translateX(${b.offsetLeft - 2}px)`; };

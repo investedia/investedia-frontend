@@ -32,11 +32,13 @@
   const NAME = { ...MARKETS, ...COMPANIES };
   const PAL = [{ c: '#FF7A1A', w: 2, g: 'rgba(255,122,26,.35)' }, { c: '#F2F2F3', w: 1.4 }, { c: '#A1A1A8', w: 1.4 }, { c: '#A1A1A8', w: 1.4, d: [5, 4] }, { c: '#62626A', w: 1.4, d: [2, 3] }];
   const swatch = i => PAL[i].d ? `repeating-linear-gradient(90deg,${PAL[i].c} 0 4px,transparent 4px 7px)` : PAL[i].c;
-  let IDX, EV, byId = {}, chart = null, filt = null, gen = 0, INTERNAL = false, opts = { drafts: true, readyOnly: true, country: '', withCo: false, q: '' };
+  let IDX, EV, byId = {}, chart = null, filt = null, gen = 0, INTERNAL = false, opts = { drafts: true, readyOnly: true, country: '', withCo: false, q: '', family: '', sector: '' };
+  { const u = new URLSearchParams(location.search); if (u.get('family')) opts.family = u.get('family'); if (u.get('sector')) opts.sector = u.get('sector'); if (u.get('co') === '1') opts.withCo = true; if (u.get('country')) opts.country = u.get('country').toUpperCase(); }
+  const FAM = { earnings: 'Annual results', acquisition: 'Acquisitions and mergers', ipo: 'IPOs and listings', bankruptcy: 'Bankruptcies', restructuring: 'Restructurings', expansion: 'International expansions' };
   const DRAFT_TXT = new Map(), CN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
   const cname = c => (CN && CN.of(c)) || c;
   // every filter in one place: categories, drafts on/off, country, company link, text
-  const pass = e => (!filt || filt.has(e.type)) && (opts.drafts || !e.draft) && (!opts.readyOnly || !e.draft || e.ready) && (!opts.country || (e.countries || []).includes(opts.country)) && (!opts.withCo || (e.companyLinks || []).some(c => c.slug) || (e.companies || []).length > 0) && (!opts.q || e.title.toLowerCase().includes(opts.q));
+  const pass = e => (!filt || filt.has(e.type)) && (opts.drafts || !e.draft) && (!opts.readyOnly || !e.draft || e.ready) && (!opts.country || (e.countries || []).includes(opts.country)) && (!opts.withCo || (e.companyLinks || []).some(c => c.slug) || (e.companies || []).length > 0) && (!opts.family || e.family === opts.family) && (!opts.sector || e.sector === opts.sector) && (!opts.q || e.title.toLowerCase().includes(opts.q));
   const shown = () => EV.filter(pass);
   const live = g => g === gen; // newer navigation wins: stale async results are dropped
   const TERM = new Map(), PX = new Map();
@@ -108,6 +110,9 @@
     const sw = (k, label, val, n) => `<div class="fi" role="switch" tabindex="0" aria-checked="${val}" data-o="${k}"><span class="sw${val ? ' on' : ''}"></span>${esc(label)}<small>${n ?? ''}</small></div>`;
     const p = pop(btn, `<h4>Event categories</h4>` + cats.map(c => `<div class="fi" role="switch" tabindex="0" aria-checked="${on(c)}" data-c="${c}"><span class="sw${on(c) ? ' on' : ''}"></span>${esc(TYPE[c] || c)}<small>${EV.filter(e => e.type === c).length.toLocaleString('en-US')}</small></div>`).join('')
       + `<h4>Connections</h4><label class="fi" style="cursor:default">Country <select id="fco" aria-label="Country" style="margin-left:auto;max-width:150px"><option value="">All countries</option>${ctry.map(([k, l]) => `<option value="${k}"${opts.country === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`
+      + (() => { const fams = [...new Set(EV.map(e => e.family).filter(f => FAM[f]))], secs = [...new Set(EV.map(e => e.sector).filter(Boolean))].sort();
+          return (fams.length ? `<label class="fi" style="cursor:default">Event type <select id="ffa" aria-label="Event type" style="margin-left:auto;max-width:170px"><option value="">All types</option>${fams.map(f => `<option value="${f}"${opts.family === f ? ' selected' : ''}>${esc(FAM[f])} (${EV.filter(e => e.family === f).length.toLocaleString('en-US')})</option>`).join('')}</select></label>` : '')
+            + (secs.length ? `<label class="fi" style="cursor:default">Sector <select id="fse" aria-label="Sector" style="margin-left:auto;max-width:170px"><option value="">All sectors</option>${secs.map(x => `<option value="${esc(x)}"${opts.sector === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>` : ''); })()
       + sw('withCo', 'Linked to a company', opts.withCo, EV.filter(e => (e.companyLinks || []).some(c => c.slug) || (e.companies || []).length).length)
       + (EV.some(e => e.draft) ? `<h4>Internal preview</h4>` + sw('drafts', 'Unpublished drafts', opts.drafts, EV.filter(e => e.draft).length.toLocaleString('en-US')) + sw('readyOnly', 'Ready for review only', opts.readyOnly, EV.filter(e => e.draft && e.ready).length.toLocaleString('en-US')) : '')
       + `<p class="t-sm" style="padding:8px 6px 2px;margin:0">Most significant events get labels first. Nearby events group into a count; select it to zoom in.</p>`, 300);
@@ -118,6 +123,7 @@
       refilter();
     };
     p.querySelector('#fco').onchange = ev => { opts.country = ev.target.value; refilter(); };
+    const ffa = p.querySelector('#ffa'), fse = p.querySelector('#fse'); if (ffa) ffa.onchange = ev => { opts.family = ev.target.value; refilter(); }; if (fse) fse.onchange = ev => { opts.sector = ev.target.value; refilter(); };
     p.onclick = e => { const f = e.target.closest('.fi[role="switch"]'); if (f) flip(f); }; p.onkeydown = e => { const f = e.target.closest('.fi[role="switch"]'); if (f && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flip(f); } };
   }
   function menu(anchor, groups, isOn, onPick, placeholder) {
@@ -187,7 +193,13 @@
     if (!t) { box.innerHTML = '<p class="warn">Unpublished draft · awaiting owner approval · not on the public site</p><p class="t-sm">The draft text is not available in this build.</p>'; return; }
     const LK = { venue: 'Event location', institution: 'Headquarters of the acting institution, not the event site', country: 'Country-level marker, not the exact event site' };
     const where = e.loc && e.loc.place ? `<p class="t-sm rs-where"><b>${esc(e.loc.place)}</b>${e.locKind && LK[e.locKind] ? ' · ' + esc(LK[e.locKind]) : ''}</p>` : '<p class="t-sm rs-where">No map location</p>';
-    box.innerHTML = `<p class="warn">Unpublished draft · awaiting owner approval · not on the public site${e.ready ? '' : ' · flagged for editorial review'}</p>${where}<article class="rs-draft-body">${t.p.map(x => `<p>${esc(x)}</p>`).join('')}</article>`
+    const DL = { announcement: 'Results announced', period_end: 'Fiscal year ended', filing: 'Filed with regulator', agreement: 'Agreement signed', completion: 'Completed', pricing: 'IPO priced', first_trading: 'First trading day', petition: 'Petition filed', confirmation: 'Plan confirmed', first_listed: 'First listed in annual report' };
+    const kd = t.dates ? Object.entries(t.dates).filter(([k, v]) => v && DL[k]) : [];
+    box.innerHTML = `<p class="warn">Unpublished draft · awaiting owner approval · not on the public site${e.ready ? '' : ' · flagged for editorial review'}</p>${where}`
+      + (t.v ? `<p class="t-sm rs-ver"><b>${esc(t.v.label)}</b>${t.v.note ? ' · ' + esc(t.v.note) : ''}</p>` : '')
+      + `<article class="rs-draft-body">${t.p.map(x => `<p>${esc(x)}</p>`).join('')}</article>`
+      + (kd.length ? `<h2 class="sh" style="margin-top:22px">Key dates</h2><div class="kv">${kd.map(([k, v]) => `<div><small>${esc(DL[k])}</small>${esc(fd(v))}</div>`).join('')}</div>` : '')
+      + (t.ids ? `<p class="t-sm">Company identifiers: ${Object.entries(t.ids).filter(([, v]) => v).map(([k, v]) => `${esc(k.toUpperCase())} ${esc(v)}`).join(' · ')}</p>` : '')
       + (t.oh && t.oh !== e.title ? `<p class="t-sm">Original headline: ${esc(t.oh)}</p>` : '')
       + '<div class="rs-x">' + ((t.data || []).length ? `<h2 class="sh" style="margin-top:22px">Verified data</h2>` + t.data.map(s => { s = { ...s, q: String(s.q).replace(/^usd-per-/i, 'US$ per ').replace(/-per-/g, ' per ').replace(/-/g, ' ') }; const ks = Object.keys(s.v).sort(), annual = ks.every(k => /^\d{4}(-01-01)?$/.test(k)), a = s.v[ks[0]], b = s.v[ks[ks.length - 1]], ch = a ? (b / a - 1) * 100 : NaN;
           return `<div class="tw"><table class="rt t-num"><thead><tr><th>${esc(s.m)}</th>${ks.map(k => `<th>${esc(annual ? k.slice(0, 4) + ' average' : fd(k))}</th>`).join('')}<th>Change in ${esc(s.q)}</th></tr></thead><tbody><tr><td>${esc(s.q)}</td>${ks.map(k => `<td>${Number(s.v[k]).toLocaleString('en-US', { maximumFractionDigits: 3 })}</td>`).join('')}<td>${Number.isFinite(ch) ? (ch > 0 ? '+' : '') + ch.toFixed(1) + '%' : '–'}</td></tr></tbody></table></div><p class="t-sm" style="margin:6px 0 0">Source: <a href="${esc(s.u)}" rel="noopener">${esc(s.src)}</a>${s.basis ? ' · ' + esc(s.basis) : ''}</p>`; }).join('') : '')
@@ -362,7 +374,7 @@
         companyLinks:Array.isArray(event.company_links) ? event.company_links.filter(company =>
           /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company?.slug ?? '')) : []}));
     // unpublished historical drafts (internal preview only; text loads per year on demand)
-    const draft = ((drafts && drafts.events) || []).filter(d => !known.has(d.id) && /^\d{4}-\d{2}-\d{2}$/.test(d.d)).map(d => ({ id: d.id, title: d.t, date: d.d, type: d.ty, family: d.f,
+    const draft = ((drafts && drafts.events) || []).filter(d => !known.has(d.id) && /^\d{4}-\d{2}-\d{2}$/.test(d.d)).map(d => ({ id: d.id, title: d.t, date: d.d, type: d.ty, family: d.f, sector: d.s || null,
       desc: '', sources: [], reaction: [], evidenceOnly: true, draft: true, ready: d.r !== 0, loc: d.loc || null, locKind: d.lk || null, countries: d.c || [],
       companyLinks: (d.co || []).map(c => ({ name: c.name, slug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.slug || '') ? c.slug : null, relationship: c.how })) }));
     EV = [...e.events, ...evidence, ...draft];
