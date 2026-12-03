@@ -106,7 +106,7 @@
       for (const {id,score} of selected) {
         const shard = Math.floor(id/manifest.documentShardSize);
         const raw=docShards.get(shard)[id%manifest.documentShardSize];
-        const doc=manifest.documentFormat==='tuple-v1'?{id:raw[0],title:raw[1],url:raw[2],summary:raw[3],date:raw[4],category:manifest.categoryKeys[raw[5]],topic:manifest.topicKeys[raw[6]],status:raw[7],catalogue:raw[8],anchor:raw[9],source:raw[10]}:raw;
+        const doc=manifest.documentFormat==='tuple-v1'?{id:raw[0],title:raw[1],url:raw[2],summary:raw[3],date:raw[4],category:manifest.categoryKeys[raw[5]],topic:manifest.topicKeys[raw[6]],status:raw[7],catalogue:raw[8],anchor:raw[9],source:raw[10],icon:raw[11]}:raw;
         total++;
         const title=normalize(doc.title), phrase=parts.join(' ');
         let boost=title===phrase?100:title.includes(phrase)?25:0;

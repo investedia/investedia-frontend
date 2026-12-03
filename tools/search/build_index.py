@@ -39,6 +39,9 @@ def collect(catalogue=None, include_drafts=False):
             aliases[normalize(sym)].add(normalize(c['name']))
         add('company:' + c['slug'], 'companies', c['name'], 'companies/' + c['slug'],
             ' · '.join(filter(None, [c.get('sector'), c.get('country'), c.get('hq')])), names + syms)
+        logo = c.get('logo') or ''
+        if re.fullmatch(r'assets/logos/[A-Za-z0-9_./-]+', logo) and '..' not in logo:
+            rows['company:' + c['slug']]['icon'] = logo
     for a in read('assets/globe/markets.json', {}).get('assets', []):
         category = a.get('t', '')
         if category == 'stocks':
@@ -49,6 +52,7 @@ def collect(catalogue=None, include_drafts=False):
         add('asset:' + a['s'], category, a['n'], 'asset.html?s=' + quote(a['s']), a.get('g', ''), [a['s']])
     for country, iso in read('assets/globe/iso.json', {}).items():
         add('country:' + iso, 'countries', country, 'assets/globe/news.html?country=' + quote(country), aliases=[iso, country.removesuffix(' of America')])
+        if re.fullmatch('[a-zA-Z]{2}', iso): rows['country:' + iso]['icon'] = 'assets/globe/flags/' + iso.lower() + '.svg'
     for name, lat, lon, *_ in read('assets/globe/earth/cities.json', []):
         add(f'city:{name}:{lat}:{lon}', 'cities', name, 'news?q=' + quote(name) + '#all', 'City')
     meta = read('assets/globe/library-index/meta.json', {})
@@ -116,7 +120,7 @@ def build(output=None, catalogue=None, include_drafts=False):
         shards[bucket][t] = base64.b64encode(packed).decode('ascii')
     files = {f'p-{k}.json': encode(v) for k, v in shards.items()}
     for start in range(0, len(docs), 64):
-        files[f'd-{start//64}.json'] = encode([[r['id'],r['title'],r['url'],r['summary'],r['date'],category_keys.index(r['category']),topic_keys.index(r['topic']),r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source','')] for r in docs[start:start+64]])
+        files[f'd-{start//64}.json'] = encode([[r['id'],r['title'],r['url'],r['summary'],r['date'],category_keys.index(r['category']),topic_keys.index(r['topic']),r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source',''),r.get('icon','')] for r in docs[start:start+64]])
     descriptors = {}
     for name, data in files.items():
         digest = hashlib.sha256(data).hexdigest()[:16]

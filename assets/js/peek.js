@@ -193,7 +193,7 @@
           const result=await api.search(q,{category:F==='all'?'':F==='stocks'?'companies':F,from:dateInputs[0].value,to:dateInputs[1].value,limit:40});
           if(request!==generation || !l.isConnected)return;
           // Keep the engine's cross-category relevance order. Category filters use the same engine.
-          SEC=[{key:F,title:'Results',items:result.results,html:x=>lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,'',x.title,[x.catalogue||titles[x.category],x.status==='draft'?'Draft · awaiting approval':'',x.date?.slice(0,10),x.summary].filter(Boolean).join(' · '))}];
+          SEC=[{key:F,title:'Results',items:result.results,html:x=>lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,x.icon?'<img loading="lazy" alt="" src="'+esc(ROOT+x.icon)+'">':'',x.title,[x.catalogue||titles[x.category],x.status==='draft'?'Draft · awaiting approval':'',x.date?.slice(0,10),x.summary].filter(Boolean).join(' · '))}];
           fl.innerHTML=FILTERS.map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}</button>`).join('');
           h=result.results.map(SEC[0].html).join('');
         }else{
