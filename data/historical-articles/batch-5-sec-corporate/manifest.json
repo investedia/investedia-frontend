@@ -1,52 +1,52 @@
 {
- "count": 2797,
- "days": 1237,
+ "count": 3453,
+ "days": 1339,
  "failed_checks": {
-  "region": 28,
-  "len": 16,
-  "loc": 19
+  "region": 39,
+  "len": 17,
+  "loc": 20
  },
  "by_attribution": {
-  "US SEC EDGAR filings (public domain); Wikidata (CC0)": 2797
+  "US SEC EDGAR filings (public domain); Wikidata (CC0)": 3453
  },
  "by_year": {
   "2015": 1,
-  "2016": 94,
-  "2017": 153,
-  "2018": 265,
-  "2019": 312,
-  "2020": 343,
-  "2021": 457,
-  "2022": 329,
-  "2023": 306,
-  "2024": 298,
-  "2025": 228,
+  "2016": 141,
+  "2017": 212,
+  "2018": 327,
+  "2019": 383,
+  "2020": 404,
+  "2021": 508,
+  "2022": 416,
+  "2023": 384,
+  "2024": 365,
+  "2025": 301,
   "2026": 11
  },
  "by_region": {
-  "na": 1251,
-  "asia": 590,
-  "eu": 551,
-  "latam": 224,
-  "me": 124,
-  "af": 30,
-  "oc": 27
+  "na": 1683,
+  "eu": 687,
+  "asia": 654,
+  "latam": 243,
+  "me": 128,
+  "oc": 34,
+  "af": 24
  },
  "countries": 49,
  "context": {
-  "event_specific": 1113,
+  "event_specific": 1070,
   "background": 0,
   "education": 0,
-  "related": 2781,
-  "charts": 1828,
-  "macro_charts": 2727
+  "related": 3434,
+  "charts": 1751,
+  "macro_charts": 3376
  },
  "linked": {
-  "companies": 2797,
-  "registry_entities": 1330,
+  "companies": 3453,
+  "registry_entities": 1793,
   "projects": 0,
   "assets": 0
  },
- "articles_sha256": "9055a7f463284c4726c120faece3487c99a32b0535f5118f6376a1eedeaa5376",
+ "articles_sha256": "fd80642ff65c30ecfa102f32e933a67f0567d11c55410d78f40026f3bf4c7ba7",
  "crosslinked": true
 }
