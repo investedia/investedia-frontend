@@ -173,6 +173,15 @@
       <a href="globe?from=${e.window[0]}&to=${e.window[1]}">${I.globe}See the ${e.n_articles} articles on the globe<small>${e.n_countries} countries</small></a></div>
       ${current ? `<section class="sec"><h2>Evidence from the archive</h2>${e.articles.slice(0, 8).map(a => `<a class="ev-art" href="story?id=${encodeURIComponent(a.id)}"><small>${esc(a.n || '')} · ${fd(a.d)} · ${esc(a.s)}</small><b>${esc(a.h)}</b></a>`).join('')}</section>` : ''}`;
   }
+  // related: same country within 180 days; comparable: same kind of event in other countries within a year. Shown only on shared fields, no inferred links.
+  function related(e) {
+    const day = d => Date.parse(d + 'T00:00:00Z'), t0 = day(e.date), cs = new Set(e.countries || []), fam = e.family;
+    const pool = EV.filter(x => x.id !== e.id && (!x.draft || x.ready !== false));
+    const near = pool.filter(x => (x.countries || []).some(c => cs.has(c)) && Math.abs(day(x.date) - t0) <= 180 * 864e5).sort((a, b) => Math.abs(day(a.date) - t0) - Math.abs(day(b.date) - t0)).slice(0, 5);
+    const comp = fam ? pool.filter(x => x.family === fam && !(x.countries || []).some(c => cs.has(c)) && Math.abs(day(x.date) - t0) <= 365 * 864e5 && !near.includes(x)).sort((a, b) => Math.abs(day(a.date) - t0) - Math.abs(day(b.date) - t0)).slice(0, 5) : [];
+    const list = (h, l, why) => l.length ? `<h2 class="sh" style="margin-top:22px">${h}</h2>` + l.map(x => `<a class="ev-art" href="${href('event', x.id)}"><small>${fd(x.date)} · ${esc(why(x))}</small><b>${esc(x.title)}</b></a>`).join('') : '';
+    return list('Related events', near, x => 'Same country') + list('Comparable events', comp, x => (x.countries || []).join(', ') || 'International');
+  }
   async function fillDraft(e) {
     const box = root.querySelector(`[data-draft="${CSS.escape(e.id)}"]`); if (!box) return; const t = await draftText(e); if (!box.isConnected) return;
     if (!t) { box.innerHTML = '<p class="warn">Unpublished draft · awaiting owner approval · not on the public site</p><p class="t-sm">The draft text is not available in this build.</p>'; return; }
@@ -180,6 +189,9 @@
     const where = e.loc && e.loc.place ? `<p class="t-sm rs-where"><b>${esc(e.loc.place)}</b>${e.locKind && LK[e.locKind] ? ' · ' + esc(LK[e.locKind]) : ''}</p>` : '<p class="t-sm rs-where">No map location</p>';
     box.innerHTML = `<p class="warn">Unpublished draft · awaiting owner approval · not on the public site${e.ready ? '' : ' · flagged for editorial review'}</p>${where}<article class="rs-draft-body">${t.p.map(x => `<p>${esc(x)}</p>`).join('')}</article>`
       + (t.oh && t.oh !== e.title ? `<p class="t-sm">Original headline: ${esc(t.oh)}</p>` : '')
+      + '<div class="rs-x">' + ((t.data || []).length ? `<h2 class="sh" style="margin-top:22px">Verified data</h2>` + t.data.map(s => { s = { ...s, q: String(s.q).replace(/^usd-per-/i, 'US$ per ').replace(/-per-/g, ' per ').replace(/-/g, ' ') }; const ks = Object.keys(s.v).sort(), annual = ks.every(k => /^\d{4}(-01-01)?$/.test(k)), a = s.v[ks[0]], b = s.v[ks[ks.length - 1]], ch = a ? (b / a - 1) * 100 : NaN;
+          return `<div class="tw"><table class="rt t-num"><thead><tr><th>${esc(s.m)}</th>${ks.map(k => `<th>${esc(annual ? k.slice(0, 4) + ' average' : fd(k))}</th>`).join('')}<th>Change in ${esc(s.q)}</th></tr></thead><tbody><tr><td>${esc(s.q)}</td>${ks.map(k => `<td>${Number(s.v[k]).toLocaleString('en-US', { maximumFractionDigits: 3 })}</td>`).join('')}<td>${Number.isFinite(ch) ? (ch > 0 ? '+' : '') + ch.toFixed(1) + '%' : '–'}</td></tr></tbody></table></div><p class="t-sm" style="margin:6px 0 0">Source: <a href="${esc(s.u)}" rel="noopener">${esc(s.src)}</a>${s.basis ? ' · ' + esc(s.basis) : ''}</p>`; }).join('') : '')
+      + related(e) + '</div>'
       + (t.s.length ? `<div class="links">${t.s.map(x => `<a href="${esc(x.u)}" rel="noopener">${esc(x.n || new URL(x.u).hostname)}<small>${esc(x.reuse ? 'Reuse: ' + x.reuse : 'Source')}</small></a>${x.basis ? `<p class="t-sm" style="margin:0 0 6px">${esc(x.basis)}</p>` : ''}`).join('')}</div>` : '');
   }
   function panel(e, current) {

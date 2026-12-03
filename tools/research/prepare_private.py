@@ -70,6 +70,24 @@ def main(docs):
     for i, h in ((heads or {}).get('headlines') or {}).items():
         if i in overlay: overlay[i] = {**overlay[i], 'headline': h['headline'], 'original_headline': overlay[i].get('original_headline') or h['original']}
     kinds = (kinds or {}).get('kinds') or {}
+    # licensed figures behind currency and commodity drafts (BIS exchange rates, World Bank Pink Sheet; reuse approved with attribution)
+    series = {}
+    for rel in ('fx/packet-fx.json', 'commodities/packet-cmo.json'):
+        f = acq / rel
+        if not f.exists(): continue
+        def walk(x):
+            if isinstance(x, list):
+                for y in x: walk(y)
+            elif isinstance(x, dict):
+                if x.get('event_id') and x.get('series'):
+                    ok = [{'m': s.get('measure', ''), 'q': s.get('quote') or s.get('unit', ''), 'v': s['values'], 'src': s.get('source', ''), 'u': s.get('url', ''),
+                           'basis': (s.get('rights') or {}).get('basis', '')} for s in x['series']
+                          if isinstance(s, dict) and (s.get('rights') or {}).get('reuse') == 'approved' and s.get('values') and str(s.get('url', '')).startswith('https://')]
+                    if ok: series[x['event_id']] = ok
+                else:
+                    for v in x.values():
+                        if isinstance(v, (list, dict)): walk(v)
+        walk(json.loads(f.read_text(encoding='utf-8')))
     review = set()
     if qa:
         d = qa['details']
@@ -102,7 +120,7 @@ def main(docs):
             's': [{'n': r.get('source') or r.get('publisher') or '', 'u': r['url'],
                    'reuse': (r.get('rights') or {}).get('reuse') or ('licence: ' + r['license'] if r.get('license') else 'not recorded'),
                    'basis': (r.get('rights') or {}).get('basis') or ''} for r in a.get('source_refs', []) if str(r.get('url', '')).startswith('https://')],
-            'oh': o.get('original_headline')}
+            'oh': o.get('original_headline'), 'data': series.get(event_id) or []}
     index.sort(key=lambda x: (x['d'], x['id']))
     (OUT / 'drafts').mkdir(parents=True, exist_ok=True)
     (OUT / 'drafts.json').write_text(json.dumps({'status': 'unpublished drafts awaiting owner approval', 'events': index}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
@@ -112,7 +130,7 @@ def main(docs):
     has_reaction = reaction.exists()
     if has_reaction:
         (OUT / 'reaction.json').write_bytes(reaction.read_bytes())
-    manifest = {'drafts': len(index), 'ready': sum(x['r'] for x in index), 'needs_review': sum(1 - x['r'] for x in index), 'phase2': qa is not None, 'unpolished': unpolished, 'years': sorted(text),
+    manifest = {'drafts': len(index), 'ready': sum(x['r'] for x in index), 'needs_review': sum(1 - x['r'] for x in index), 'phase2': qa is not None, 'with_verified_data': sum(1 for i in series if any(x['id'] == i for x in index)), 'unpolished': unpolished, 'years': sorted(text),
                 'with_company_page': sum(1 for x in index if any(c['slug'] for c in x['co'])),
                 'with_country': sum(1 for x in index if x['c']), 'reaction': has_reaction}
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1), encoding='utf-8')
