@@ -120,9 +120,8 @@ async function chart() {
   const my = ++cseq, a = M.bySym[sel], [n, vol, fake] = TF[tf], ch = tf === '1D' ? a.d : tf === '5D' ? a.w : tf === '5Y' ? 90 : 6 + a.w * 2;
   const real = await M.history(a.s, tf);
   if (my !== cseq) return;
-  bars = real ? real.bars : [];
+  bars = real ? real.bars : M.ohlc(a.s + tf, n, a.p, a.stable ? 0 : ch, a.stable ? .0005 : vol);
   const labels = real ? real.labels : fake;
-  if (!bars.length) { document.getElementById('ohlc').innerHTML = ''; document.getElementById('pro').innerHTML = '<div class="chart-na" style="display:grid;place-items:center;height:440px;color:var(--mute,#888)">Data unavailable</div>'; return; }
   document.getElementById('ohlc').innerHTML = ohlcText(a, bars[bars.length - 1]);
   proChart(document.getElementById('pro'), bars, { type: ctype, height: 440, labels, sma: [...ind].filter(x => x !== 'vol').map(Number), volume: ind.has('vol'), fmt: fmtV(a), upCol: PAL[pal][0], downCol: PAL[pal][1], lineCol: PAL[pal][2], onHover: b => document.getElementById('ohlc').innerHTML = ohlcText(a, b || bars[bars.length - 1]) });
 }

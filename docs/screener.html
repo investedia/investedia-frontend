@@ -1,1 +1,285 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page moved — Investedia</title><link rel="canonical" href="https://www.investedia.com/companies"><meta http-equiv="refresh" content="0;url=companies.html"></head><body><main><p>This page has moved. <a href="companies.html">Continue to Companies</a>.</p><script>location.replace("companies.html")</script></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<script>try{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script><style>html{background:#0a0a0b}html[data-theme=light]{background:#fff}</style><style>#ldSplash{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:2147483646;display:grid;place-items:center;background:#000;color:#f4f4f5;transition:opacity .36s cubic-bezier(.22,.61,.36,1)}
+html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
+#ldSplash.lds-out{opacity:0;pointer-events:none}
+#ldSplash .lds-in{position:relative;transition:transform .5s cubic-bezier(.22,.61,.36,1)}
+#ldSplash.lds-out .lds-in{transform:translateY(-6px)}
+#ldSplash .lds-wm{display:flex;font:600 clamp(36px,5.2vw,60px)/1 Inter,system-ui,sans-serif;letter-spacing:-.035em;white-space:nowrap}
+#ldSplash .lds-wm span{opacity:0;transform:translateY(.12em)}
+#ldSplash .lds-mk{position:absolute;overflow:visible;opacity:0}
+#ldSplash .lds-mk polyline{fill:none;stroke:currentColor;stroke-width:58;stroke-linejoin:miter;stroke-dasharray:1;stroke-dashoffset:1}
+#ldSplash .lds-dot{position:absolute;display:block;border-radius:50%;background:#FF7A1A;opacity:0;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}
+/* 1 line draws (0-.55s)  2 dot appears as the line reaches it (.58s)  3 line gives way, letters rise, dot glides onto the i (.75-1.35s) */
+#ldSplash.lds-go .lds-mk{animation:lds-mk 1.05s cubic-bezier(.4,0,.2,1) both}
+#ldSplash.lds-go .lds-mk polyline{animation:lds-draw .55s cubic-bezier(.55,0,.2,1) .05s both}
+#ldSplash.lds-go .lds-dot{animation:lds-pop .22s cubic-bezier(.3,1.3,.5,1) .58s both,lds-glide .6s cubic-bezier(.45,0,.2,1) .84s forwards}
+#ldSplash.lds-go .lds-wm span{animation:lds-rise .5s cubic-bezier(.22,.61,.36,1) both;animation-delay:calc(.74s + var(--k,0) * 26ms)}
+#ldSplash .lds-wm span:nth-child(2){--k:1}#ldSplash .lds-wm span:nth-child(3){--k:2}#ldSplash .lds-wm span:nth-child(4){--k:3}#ldSplash .lds-wm span:nth-child(5){--k:4}
+#ldSplash .lds-wm span:nth-child(6){--k:5}#ldSplash .lds-wm span:nth-child(7){--k:6}#ldSplash .lds-wm span:nth-child(8){--k:7}#ldSplash .lds-wm span:nth-child(9){--k:8}#ldSplash .lds-wm span:nth-child(10){--k:9}
+@keyframes lds-mk{0%{opacity:1}62%{opacity:1}82%{opacity:0}100%{opacity:0}}
+@keyframes lds-draw{to{stroke-dashoffset:0}}
+@keyframes lds-pop{from{opacity:0;transform:translate(var(--fx),var(--fy)) scale(calc(var(--fs) * .4))}to{opacity:1;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}}
+@keyframes lds-glide{from{opacity:1;transform:translate(var(--fx),var(--fy)) scale(var(--fs))}to{opacity:1;transform:none}}
+@keyframes lds-rise{to{opacity:1;transform:none}}
+/* final state (reduced motion, or after the animation) */
+#ldSplash.lds-end .lds-wm span{opacity:1;transform:none}
+#ldSplash.lds-end .lds-dot{opacity:1;transform:none}</style><script>/* Investedia loading screen (owner 2 Dec 2026): clean, logo only. Inlined into <head> by build.py so it is on the very
+   first frame. First page of a browser session only.
+   Sequence: the chart line (the header's "dash" mark) draws, its orange dot appears at the end of the line, then the
+   line gives way to the wordmark and the dot glides onto the i and stays there. Dot: 0.17em (Inter's own dot size at this scale), place follows the owner's
+   header rule (28 Nov 2026): 0.2em, centred on the stem's ink, a 0.05em gap above the x-height so the dot's top is level with the tall letters.
+   Leaves as soon as the page is ready and the animation has finished; never stays longer than 3 s. */
+(function () {
+  try {
+    // Owner 3 Dec 2026: the logo plays on the first visit only. A visit ends after 30 minutes without any page view,
+    // so new tabs and quick returns never replay it. (sessionStorage alone replayed it in every new tab.)
+    if (window.top !== window) return;
+    var now = Date.now(), last = +localStorage.getItem('inv-ld-last') || 0;
+    localStorage.setItem('inv-ld-last', String(now));
+    if (sessionStorage.getItem('inv-ld-seen') || now - last < 30 * 60 * 1000) return;
+    sessionStorage.setItem('inv-ld-seen', '1');
+  } catch (e) { return; }
+  var D = document, root = D.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var t0 = performance.now(), ANIM = reduced ? 0 : 1500, CAP = 3000;
+  var el = D.createElement('div'); el.id = 'ldSplash'; el.setAttribute('role', 'progressbar'); el.setAttribute('aria-label', 'Loading Investedia');
+  el.innerHTML = '<div class="lds-in"><svg class="lds-mk" viewBox="100 280 860 460" aria-hidden="true"><polyline points="138,688 343,540 505,644 735,414" pathLength="1"/></svg>'
+    + '<div class="lds-wm" aria-hidden="true"><span>I</span><span>n</span><span>v</span><span>e</span><span>s</span><span>t</span><span>e</span><span>d</span><span class="lds-i">ı</span><span>a</span></div><i class="lds-dot"></i></div>';
+  root.appendChild(el);
+  // Stay above dialogs: the sign-in window opens in the browser's top layer, which ignores z-index. Join that layer
+  // and move back to its top whenever another dialog or popover opens while the logo plays.
+  var top = function () { try { if (el.matches(':popover-open')) el.hidePopover(); el.showPopover(); } catch (e) {} };
+  if (el.showPopover) { el.setAttribute('popover', 'manual'); top();
+    var mo = new MutationObserver(function (ms) { for (var i = 0; i < ms.length; i++) { var t = ms[i].target; if (t !== el && (t.open || (t.matches && t.matches(':popover-open')))) { top(); break; } } });
+    mo.observe(D, { subtree: true, attributes: true, attributeFilter: ['open', 'popover'] });
+    D.addEventListener('toggle', function (e) { if (e.target !== el && e.newState === 'open') top(); }, true);
+  }
+
+  function layout() {
+    var wm = el.querySelector('.lds-wm'), wi = el.querySelector('.lds-i'), dot = el.querySelector('.lds-dot'), mk = el.querySelector('.lds-mk'), box = el.querySelector('.lds-in');
+    var cs = getComputedStyle(wi), fs = parseFloat(cs.fontSize), d = Math.max(5, fs * .17); /* close to Inter's own dot at this size */
+    var cx = D.createElement('canvas').getContext('2d'); cx.font = cs.fontWeight + ' ' + fs + 'px ' + cs.fontFamily;
+    var m = cx.measureText('ı'), xh = m.actualBoundingBoxAscent || fs * .55, ink = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) || fs * .1;
+    wi.style.transform = 'none'; var B = box.getBoundingClientRect(), W = wi.getBoundingClientRect(); wi.style.transform = '';  // the i at rest (letters start 0.12em lower)
+    // baseline from the font's own metrics (line-height 1: half-leading split evenly), matches the rendered pixels
+    var fa = m.fontBoundingBoxAscent || fs * .96875, fd = m.fontBoundingBoxDescent || fs * .2421875;
+    var base = (W.top - B.top) + (fs - (fa + fd)) / 2 + fa;
+    var ix = W.left - B.left + (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, iy = base - xh - fs * .05 - d / 2;  /* 0.05em gap: dot top level with the tall letters, as in Inter's own i */  // final dot centre
+    // the mark, centred on the wordmark, about two cap heights tall
+    var mh = fs * 1.3, mw = mh * 860 / 460, mx = (B.width - mw) / 2, my = (base - fs * .36) - mh / 2;
+    mk.style.cssText = 'left:' + mx + 'px;top:' + my + 'px;width:' + mw + 'px;height:' + mh + 'px';
+    var sx = mx + mw * 750 / 860, sy = my + mh * 40 / 460, sd = mw * 166 / 860;  // dot of the mark
+    dot.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (ix - d / 2) + 'px;top:' + (iy - d / 2) + 'px;'
+      + '--fx:' + (sx - ix) + 'px;--fy:' + (sy - iy) + 'px;--fs:' + (sd / d);
+    el.classList.add(reduced ? 'lds-end' : 'lds-go');
+  }
+  // Measure only with Inter itself (a fallback font has a different x-height and stem). If Inter is late (>450 ms),
+  // start anyway and measure again the moment it arrives, so the dot always ends centred on the i.
+  var started = false, fontOK = false;
+  function start() { if (started) return; started = true; try { layout(); } catch (e) { el.classList.add('lds-end'); } }
+  function fontReady() { fontOK = true; if (started) { try { layout(); } catch (e) {} } else start(); }
+  if (D.fonts && D.fonts.load) { D.fonts.load('600 48px Inter').then(function () { return D.fonts.ready; }).then(fontReady, start); setTimeout(start, 450); } else setTimeout(start, 0);
+
+  var gone = false;
+  function leave() {
+    if (gone) return; gone = true;
+    var wait = Math.max(0, ANIM - (performance.now() - t0));
+    setTimeout(function () { el.classList.add('lds-out'); setTimeout(function () { if (typeof mo !== "undefined") mo.disconnect(); el.remove(); }, 380); }, wait);
+  }
+  if (D.readyState === 'complete' || D.readyState === 'interactive') leave(); else D.addEventListener('DOMContentLoaded', leave);
+  setTimeout(function () { gone = false; leave(); }, CAP);
+})();</script>
+<script src="assets/fetch-share.js?v=6cd683b51f"></script>
+<link rel="stylesheet" href="assets/consent.css?v=ae13b3cd3c">
+<script src="assets/consent.js?v=26c80bd978"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Investedia Stock screener</title>
+<meta name="description" content="Filter stocks by region, country, sector, market cap, price, P/E, revenue growth and dividend yield.">
+<meta property="og:title" content="Investedia Stock screener">
+<meta property="og:description" content="Filter stocks by region, country, sector, market cap, price, P/E, revenue growth and dividend yield.">
+<meta name="theme-color" content="#0A0A0B">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Investedia">
+<meta property="og:url" content="https://www.investedia.com/screener">
+<link rel="canonical" href="https://www.investedia.com/screener">
+<meta property="og:image" content="https://www.investedia.com/assets/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Investedia: invest with clarity, see the world move">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Investedia Stock screener">
+<meta name="twitter:description" content="Filter stocks by region, country, sector, market cap, price, P/E, revenue growth and dividend yield.">
+<meta name="twitter:image" content="https://www.investedia.com/assets/og-default.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.investedia.com/#org","name":"Investedia","url":"https://www.investedia.com/","logo":"https://www.investedia.com/assets/app/icon-512.png","sameAs":["https://www.linkedin.com/company/investedia/","https://x.com/investedia","https://www.youtube.com/@investedia","https://www.instagram.com/investedia/"]},{"@type":"WebSite","@id":"https://www.investedia.com/#site","name":"Investedia","alternateName":"Investedia.com","url":"https://www.investedia.com/","publisher":{"@id":"https://www.investedia.com/#org"}}]}</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/app.css?v=91be8e2da0">
+<link rel="stylesheet" href="assets/skin.css?v=76798ccde3">
+<link rel="stylesheet" href="assets/header-v2.css?v=613e4a2b14">
+<link rel="stylesheet" href="assets/loading/loading.css?v=37796232ce">
+<script src="assets/loading/loading.js?v=ad778aee97" defer></script>
+<link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Investedia">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/app/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/app/splash-1290x2796.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/app/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/app/splash-1179x2556.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/app/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/app/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/app/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="assets/app/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/app/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/app/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="screen and (device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="assets/app/splash-640x1136.png">
+</head>
+<body data-page="screener">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<script src="assets/quotes.js"></script>
+<script src="assets/news.js"></script>
+<script src="assets/mock.js?v=45d55324a4"></script>
+<link rel="stylesheet" href="assets/news-menu.css?v=b9a132b9d5">
+<script src="assets/runtime-config.js?v=104089537c"></script>
+<script src="assets/live-config.js?v=45affd5b78"></script>
+<script src="assets/live-data.js?v=f69ba54f1f" defer></script>
+<script src="assets/news-source.js?v=1d1a41ad1e"></script>
+<script src="assets/prefs.js?v=98aa8538ca"></script>
+<script src="assets/peek.js?v=e2fc06ff03"></script>
+<script src="assets/sectors.js?v=2eff63e27b"></script>
+<script src="assets/news-menu.js?v=3bdcf81b8a"></script>
+<script src="assets/locale.js?v=cfb4c0c3eb"></script>
+<script src="assets/ui.js?v=dc36eb4d02"></script>
+<script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
+<script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
+<main class="wrap" id="main-content" tabindex="-1">
+<div class="page-head">
+  <div class="crumbs"><a href="index.html">Home</a><span>/</span><span>Tools</span><span>/</span><span>Stock screener</span></div>
+  <div class="sec-head" style="margin:0"><div><h1>Stock screener</h1><p class="lede">Narrow thousands of stocks down to the few worth a closer look.</p></div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="demo" data-asof>Delayed data</span><button class="btn btn-ghost" type="button" id="save">Save screen</button></div></div>
+</div>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+  <div class="ask" style="flex:1 1 320px;padding:2px 6px 2px 14px;border-radius:10px"><span class="dim" data-icon="search"></span><input id="q" placeholder="Search by company or ticker…" aria-label="Search stocks" style="height:38px;font-size:14px"></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap" id="presets"></div>
+</div>
+
+<div class="screener" id="layout">
+  <aside class="card" id="filters">
+    <div class="card-head"><h3>Filters <span class="tag acc" id="fcount" hidden></span></h3><button class="link" type="button" style="background:none;border:0" id="reset">Clear filters</button></div>
+    <div class="card-pad" style="display:grid;gap:18px">
+      <div class="field"><label for="f-region">Region</label><select class="select" id="f-region"><option value="">All regions</option></select></div>
+      <div class="field"><label for="f-country">Country</label><select class="select" id="f-country"><option value="">All countries</option></select></div>
+      <div class="field"><label for="f-sector">Sector</label><select class="select" id="f-sector"><option value="">All sectors</option></select></div>
+      <div class="field"><label>Market cap</label><div class="seg" id="f-cap"><button type="button" data-v="0" class="on">Any</button><button type="button" data-v="200">Mega</button><button type="button" data-v="10">Large+</button><button type="button" data-v="2">Mid+</button></div></div>
+      <div class="field"><label>Price ($)</label><div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center"><input class="input num" id="f-pmin" type="number" placeholder="Min" min="0"><span class="dim">–</span><input class="input num" id="f-pmax" type="number" placeholder="Max" min="0"></div></div>
+      <div class="field"><label>Change today</label><div class="seg" id="f-mv"><button type="button" data-v="any" class="on">Any</button><button type="button" data-v="up">Up</button><button type="button" data-v="down">Down</button><button type="button" data-v="big">±3%+</button></div></div>
+      <div class="field"><label for="f-pe">Max P/E · <span class="num" id="pe-v">Any</span></label><input type="range" id="f-pe" min="5" max="100" value="100"></div>
+      <div class="field"><label for="f-g">Min revenue growth · <span class="num" id="g-v">Any</span></label><input type="range" id="f-g" min="-30" max="40" value="-30"></div>
+      <div class="field"><label for="f-div">Min dividend yield · <span class="num" id="div-v">Any</span></label><input type="range" id="f-div" min="0" max="6" step="0.5" value="0"></div>
+    </div>
+  </aside>
+  <div class="card" style="min-width:0">
+    <div class="card-head" style="flex-wrap:wrap"><div class="tabs" id="views"><button class="tab" data-tab="overview" aria-selected="true">Overview</button><button class="tab" data-tab="perf">Performance</button><button class="tab" data-tab="val">Valuation</button><button class="tab" data-tab="div">Dividends</button></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="meta" id="count"></span><select class="select" id="sort" style="height:32px;width:auto;font-size:13px" aria-label="Sort by"><option value="m">Sort: Market cap</option><option value="d">Sort: Change today</option><option value="p">Sort: Price</option><option value="pe">Sort: P/E</option><option value="g">Sort: Revenue growth</option><option value="div">Sort: Dividend yield</option></select></div></div>
+    <div class="tbl-wrap"><table class="tbl"><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+    <div class="pager"><span class="dim" id="range-l"></span><div style="display:flex;gap:4px" id="pages"></div></div>
+  </div>
+</div>
+<section class="sec" style="margin-top:44px" data-newsletter></section>
+<script>
+const { icon, fmtP, fmtC, cls, cap, logo, href, spark, colorFor, tabs } = UI, M = MOCK;
+const base = M.assets.filter(a => a.c === 'stocks').map(a => ({ ...a, ytd: +(a.w * 4.3 + a.d * 3 + 6).toFixed(1), y1: +(a.w * 6 + 12).toFixed(1), ps: +(a.pe ? a.pe / 3.4 : 6).toFixed(1), hi: a.w > 3, lo: a.w < -3 }));
+const countries = { US: 'United States', CA: 'Canada', BR: 'Brazil', AR: 'Argentina', UK: 'United Kingdom', FR: 'France', DE: 'Germany', NL: 'Netherlands', DK: 'Denmark', JP: 'Japan', CN: 'China', TW: 'Taiwan', CH: 'Switzerland', ES: 'Spain', IT: 'Italy', KR: 'South Korea', IN: 'India', SG: 'Singapore', MX: 'Mexico', AU: 'Australia', NZ: 'New Zealand', ZA: 'South Africa', EG: 'Egypt', SA: 'Saudi Arabia', QA: 'Qatar', AE: 'United Arab Emirates', IL: 'Israel' };
+M.REGIONS.filter(r => base.some(a => a.region === r)).forEach(r => document.getElementById('f-region').add(new Option(r, r)));
+const fillCountries = () => { const sel = document.getElementById('f-country'), cur = sel.value; sel.length = 1; [...new Set(base.filter(a => !st.region || a.region === st.region).map(a => a.country))].sort((x, y) => (countries[x] || x).localeCompare(countries[y] || y)).forEach(c => sel.add(new Option(countries[c] || c, c))); sel.value = [...sel.options].some(o => o.value === cur) ? cur : ''; st.country = sel.value; };
+[...new Set(base.map(a => a.sector))].sort().forEach(s => document.getElementById('f-sector').add(new Option(s, s)));
+const PRE = { all: ['All stocks', {}], undervalued: ['Undervalued', { pe: 18 }], overvalued: ['Overvalued', { peMin: 50 }], highs: ['52-week highs', { flag: 'hi' }], lows: ['52-week lows', { flag: 'lo' }], banks: ['Top bank stocks', { sector: 'Finance' }], renewable: ['Renewable energy', { sector: 'Utilities' }], dividend: ['Dividend payers', { div: 2 }] };
+const st = { q: '', region: '', country: '', sector: '', cap: 0, pmin: null, pmax: null, mv: 'any', pe: 100, g: -30, div: 0, peMin: 0, flag: '', view: 'overview', sort: 'm', dir: -1, page: 1, preset: 'all' };
+const PER = 10;
+const V = {
+  overview: [['p', 'Price'], ['d', 'Change'], ['m', 'Market cap'], ['vol', 'Volume'], ['sector', 'Sector'], ['country', 'Country'], ['spark', '1 month']],
+  perf: [['d', '1D'], ['w', '1W'], ['ytd', 'YTD'], ['y1', '1Y'], ['spark', '1 month']],
+  val: [['p', 'Price'], ['pe', 'P/E'], ['ps', 'P/S'], ['g', 'Revenue growth'], ['m', 'Market cap']],
+  div: [['p', 'Price'], ['div', 'Dividend yield'], ['pe', 'P/E'], ['m', 'Market cap']],
+};
+function cell(a, k) {
+  if (k === 'p') return `<td class="num" data-lp="${a.s}">${fmtP(a)}</td>`;
+  if (k === 'd') return `<td><span class="pill ${cls(a.d)}">${fmtC(a.d)}</span></td>`;
+  if (['w', 'ytd', 'y1', 'g'].includes(k)) return `<td class="num ${cls(a[k])}">${fmtC(a[k])}</td>`;
+  if (k === 'm') return `<td class="num">${cap(a.m)}</td>`;
+  if (k === 'pe' || k === 'ps') return `<td class="num muted">${a[k] ? a[k].toFixed(1) : '—'}</td>`;
+  if (k === 'div') return `<td class="num ${a.div ? '' : 'dim'}">${a.div ? a.div.toFixed(1) + '%' : '—'}</td>`;
+  if (k === 'spark') return `<td>${spark(a.spark, colorFor(a.w))}</td>`;
+  if (k === 'country') return `<td class="muted">${a.country}</td>`;
+  return `<td class="muted">${a[k] ?? '—'}</td>`;
+}
+function filtered() {
+  const q = st.q.toLowerCase();
+  return base.filter(a => (!q || a.s.toLowerCase().includes(q) || a.n.toLowerCase().includes(q)) && (!st.region || a.region === st.region) && (!st.country || a.country === st.country) && (!st.sector || a.sector === st.sector) && a.m >= st.cap && (st.pmin == null || a.p >= st.pmin) && (st.pmax == null || a.p <= st.pmax)
+    && (st.mv === 'any' || (st.mv === 'up' ? a.d > 0 : st.mv === 'down' ? a.d < 0 : Math.abs(a.d) >= 3)) && (st.pe >= 100 || (a.pe && a.pe <= st.pe)) && (!st.peMin || (a.pe && a.pe >= st.peMin)) && a.g >= st.g && (a.div || 0) >= st.div && (!st.flag || a[st.flag]));
+}
+function render() {
+  const rows = filtered(), k = st.sort;
+  rows.sort((x, y) => (typeof x[k] === 'string' ? x[k].localeCompare(y[k]) : (x[k] ?? -1e9) - (y[k] ?? -1e9)) * st.dir);
+  const pages = Math.max(1, Math.ceil(rows.length / PER)); st.page = Math.min(st.page, pages);
+  const slice = rows.slice((st.page - 1) * PER, st.page * PER);
+  document.getElementById('th').innerHTML = `<tr><th class="sortable" data-k="s">Company</th>${V[st.view].map(([c, t]) => `<th class="${c === 'spark' ? '' : 'sortable'}" data-k="${c}" ${st.sort === c ? `aria-sort="${st.dir > 0 ? 'ascending' : 'descending'}"` : ''}>${t}${st.sort === c ? icon(st.dir > 0 ? 'up' : 'down') : ''}</th>`).join('')}<th style="width:40px"></th></tr>`;
+  document.getElementById('tb').innerHTML = slice.length ? slice.map(a => `<tr data-href="${href(a)}"><td><a class="ident" href="${href(a)}">${logo(a)}<span><b>${a.s}</b><small>${a.n}</small></span></a></td>${V[st.view].map(([c]) => cell(a, c)).join('')}<td><button class="star" type="button" aria-label="Watch ${a.s}">${icon('star')}</button></td></tr>`).join('') : `<tr><td colspan="9" class="l muted" style="padding:48px;text-align:center;white-space:normal">No stocks match these filters.<br><button class="btn btn-ghost btn-sm" type="button" style="margin-top:12px" onclick="document.getElementById('reset').click()">Clear filters</button></td></tr>`;
+  document.getElementById('count').textContent = `${rows.length} of ${base.length} stocks`;
+  document.getElementById('range-l').textContent = rows.length ? `Showing ${(st.page - 1) * PER + 1}–${Math.min(st.page * PER, rows.length)} of ${rows.length}` : 'No results';
+  document.getElementById('pages').innerHTML = `<button type="button" data-p="${st.page - 1}" ${st.page === 1 ? 'disabled' : ''} aria-label="Previous page">‹</button>` + Array.from({ length: pages }, (_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - st.page) <= 1).map((n, i, arr) => (i && n - arr[i - 1] > 1 ? '<span class="dim" style="padding:0 4px;align-self:center">…</span>' : '') + `<button type="button" data-p="${n}" ${n === st.page ? 'aria-current="page"' : ''}>${n}</button>`).join('') + `<button type="button" data-p="${st.page + 1}" ${st.page === pages ? 'disabled' : ''} aria-label="Next page">›</button>`;
+  document.querySelectorAll('#pages button').forEach(b => b.onclick = () => { st.page = +b.dataset.p; render(); });
+  document.querySelectorAll('#th .sortable').forEach(th => th.onclick = () => { st.dir = st.sort === th.dataset.k ? -st.dir : -1; st.sort = th.dataset.k; document.getElementById('sort').value = st.sort; render(); });
+  const n = ['region', 'country', 'sector', 'flag'].filter(k => st[k]).length + (st.cap ? 1 : 0) + (st.pmin != null || st.pmax != null ? 1 : 0) + (st.mv !== 'any') + (st.pe < 100) + (st.g > -30) + (st.div > 0) + (st.peMin > 0);
+  const fc = document.getElementById('fcount'); fc.hidden = !n; fc.textContent = n;
+}
+const set = (k, v) => { st[k] = v; st.page = 1; render(); };
+document.getElementById('q').oninput = e => set('q', e.target.value.trim());
+document.getElementById('f-region').onchange = e => { st.region = e.target.value; fillCountries(); set('region', st.region); };
+document.getElementById('f-country').onchange = e => set('country', e.target.value);
+document.getElementById('f-sector').onchange = e => set('sector', e.target.value);
+document.getElementById('f-pmin').oninput = e => set('pmin', e.target.value === '' ? null : +e.target.value);
+document.getElementById('f-pmax').oninput = e => set('pmax', e.target.value === '' ? null : +e.target.value);
+const rng = (id, k, lab, fmt, any) => document.getElementById(id).oninput = e => { const v = +e.target.value; document.getElementById(lab).textContent = v === any ? 'Any' : fmt(v); set(k, v); };
+rng('f-pe', 'pe', 'pe-v', v => v + '×', 100); rng('f-g', 'g', 'g-v', v => (v > 0 ? '+' : '') + v + '%', -30); rng('f-div', 'div', 'div-v', v => v + '%', 0);
+const seg = (id, k, num) => document.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { document.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); set(k, num ? +b.dataset.v : b.dataset.v); });
+seg('f-cap', 'cap', true); seg('f-mv', 'mv');
+document.getElementById('sort').onchange = e => { st.sort = e.target.value; st.dir = -1; render(); };
+function reset(noRender) {
+  Object.assign(st, { q: '', region: '', country: '', sector: '', cap: 0, pmin: null, pmax: null, mv: 'any', pe: 100, g: -30, div: 0, peMin: 0, flag: '', page: 1, preset: 'all' });
+  ['q', 'f-pmin', 'f-pmax'].forEach(id => document.getElementById(id).value = ''); ['f-region', 'f-country', 'f-sector'].forEach(id => document.getElementById(id).value = ''); fillCountries();
+  document.getElementById('f-pe').value = 100; document.getElementById('f-g').value = -30; document.getElementById('f-div').value = 0;
+  ['pe-v', 'g-v', 'div-v'].forEach(id => document.getElementById(id).textContent = 'Any');
+  ['f-cap', 'f-mv'].forEach(id => document.querySelectorAll(`#${id} button`).forEach((x, i) => x.classList.toggle('on', i === 0)));
+  document.querySelectorAll('#presets .chip').forEach(x => x.classList.toggle('on', x.dataset.p === 'all'));
+  if (!noRender) render();
+}
+document.getElementById('reset').onclick = () => reset();
+function preset(p) {
+  reset(true); const cfg = PRE[p][1]; st.preset = p;
+  if (cfg.pe) { st.pe = cfg.pe; document.getElementById('f-pe').value = cfg.pe; document.getElementById('pe-v').textContent = cfg.pe + '×'; }
+  if (cfg.sector) { st.sector = cfg.sector; document.getElementById('f-sector').value = cfg.sector; }
+  if (cfg.div) { st.div = cfg.div; document.getElementById('f-div').value = cfg.div; document.getElementById('div-v').textContent = cfg.div + '%'; st.view = 'div'; document.querySelector('#views [data-tab=div]').click(); }
+  st.peMin = cfg.peMin || 0; st.flag = cfg.flag || '';
+  document.querySelectorAll('#presets .chip').forEach(x => x.classList.toggle('on', x.dataset.p === p));
+  render();
+}
+document.getElementById('presets').innerHTML = Object.entries(PRE).map(([k, [t]]) => `<button class="chip ${k === 'all' ? 'on' : ''}" type="button" data-p="${k}">${t}</button>`).join('');
+document.querySelectorAll('#presets .chip').forEach(b => b.onclick = () => preset(b.dataset.p));
+tabs(document.getElementById('views'), v => { st.view = v; render(); });
+document.getElementById('save').onclick = e => e.currentTarget.textContent = 'Saved ✓';
+
+fillCountries();
+const qp = new URLSearchParams(location.search).get('preset');
+const qr = (new URLSearchParams(location.search).get('region') || '').toLowerCase(), qreg = M.REGIONS.find(r => r.toLowerCase().replace(/\s+/g, '-') === qr);
+if (qreg) { document.getElementById('f-region').value = qreg; st.region = qreg; fillCountries(); }
+if (qp && PRE[qp]) { preset(qp); if (qreg) { document.getElementById('f-region').value = qreg; st.region = qreg; fillCountries(); render(); } } else render();
+</script>
+</main>
+</body>
+</html>

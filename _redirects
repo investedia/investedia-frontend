@@ -15,31 +15,6 @@
 /globe/ /globe 301
 /globe /assets/globe/app 302
 
-# Markets hidden for the December release (owner, 3 Dec 2026): no licensed stock prices yet. Temporary (302);
-# the pages are kept and can be restored from branch claude/markets-page-archive-2026-12.
-/markets /globe?mode=markets 302
-/markets.html /globe?mode=markets 302
-/indices /globe?mode=markets 302
-/indices.html /globe?mode=markets 302
-/crypto /globe?mode=markets 302
-/crypto.html /globe?mode=markets 302
-/currencies /globe?mode=markets 302
-/currencies.html /globe?mode=markets 302
-/commodities /globe?mode=markets 302
-/commodities.html /globe?mode=markets 302
-/bonds /globe?mode=markets 302
-/bonds.html /globe?mode=markets 302
-/stocks /companies 302
-/stocks.html /companies 302
-/funds /companies 302
-/funds.html /companies 302
-/screener /companies 302
-/screener.html /companies 302
-/compare /companies 302
-/compare.html /companies 302
-/real-estate /calculator 302
-/real-estate.html /calculator 302
-
 # Standalone Projects page removed for Release 1 (owner, 3 Dec 2026); Projects stay on the Globe. Temporary (302).
 /projects /globe?mode=projects 302
 /projects.html /globe?mode=projects 302

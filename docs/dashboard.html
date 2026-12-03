@@ -142,7 +142,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <script src="assets/quotes.js"></script>
 <script src="assets/news.js"></script>
-<script src="assets/mock.js?v=f52246d83f"></script>
+<script src="assets/mock.js?v=45d55324a4"></script>
 <link rel="stylesheet" href="assets/news-menu.css?v=b9a132b9d5">
 <script src="assets/runtime-config.js?v=104089537c"></script>
 <script src="assets/live-config.js?v=45affd5b78"></script>
@@ -153,7 +153,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <script src="assets/sectors.js?v=2eff63e27b"></script>
 <script src="assets/news-menu.js?v=3bdcf81b8a"></script>
 <script src="assets/locale.js?v=cfb4c0c3eb"></script>
-<script src="assets/ui.js?v=703eafb21d"></script>
+<script src="assets/ui.js?v=dc36eb4d02"></script>
 <script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
 <script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
 <main class="wrap" id="main-content" tabindex="-1">
@@ -278,9 +278,8 @@ async function chart() {
   const my = ++cseq, a = M.bySym[sel], [n, vol, fake] = TF[tf], ch = tf === '1D' ? a.d : tf === '5D' ? a.w : tf === '5Y' ? 90 : 6 + a.w * 2;
   const real = await M.history(a.s, tf);
   if (my !== cseq) return;
-  bars = real ? real.bars : [];
+  bars = real ? real.bars : M.ohlc(a.s + tf, n, a.p, a.stable ? 0 : ch, a.stable ? .0005 : vol);
   const labels = real ? real.labels : fake;
-  if (!bars.length) { document.getElementById('ohlc').innerHTML = ''; document.getElementById('pro').innerHTML = '<div class="chart-na" style="display:grid;place-items:center;height:440px;color:var(--mute,#888)">Data unavailable</div>'; return; }
   document.getElementById('ohlc').innerHTML = ohlcText(a, bars[bars.length - 1]);
   proChart(document.getElementById('pro'), bars, { type: ctype, height: 440, labels, sma: [...ind].filter(x => x !== 'vol').map(Number), volume: ind.has('vol'), fmt: fmtV(a), upCol: PAL[pal][0], downCol: PAL[pal][1], lineCol: PAL[pal][2], onHover: b => document.getElementById('ohlc').innerHTML = ohlcText(a, b || bars[bars.length - 1]) });
 }
