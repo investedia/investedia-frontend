@@ -1,13 +1,14 @@
 {
  "for": "Release 2 coordinator: replace the historical/* batch rows (CVM and HKEX rows unchanged: held)",
  "generated": "2026-12-03",
- "total": 27664,
+ "total": 29289,
  "changes": [
   "batch-1 -2, batch-5 -2, batch-7 -28: 32 duplicate accounts of events already in the site news archive excluded (phase7/archive-decisions.json)",
   "11 complementary articles carry news_links to the archive item instead of a review flag",
   "batch-10 +21: all-capital IATI titles restored where the lender's own record gives the mixed-case name; FONPLATA added (CC BY), GCF removed (0 records)",
   "licence strings are now the exact per-article attribution lines with counts; SEC rows also credit Wikidata CC0 for identifiers",
-  "batch-5 +207: corporate add-only international delta (docs 94d465c; Israel, Argentina, Brazil, Colombia, Costa Rica, Singapore, South Africa); 2 held (INNEOVA name unconfirmed), 0 new archive overlaps"
+  "batch-5 +207: corporate add-only international delta (docs 94d465c; Israel, Argentina, Brazil, Colombia, Costa Rica, Singapore, South Africa); 2 held (INNEOVA name unconfirmed), 0 new archive overlaps",
+  "batch-5 delistings delta (corp 3cf8b42): +1,638 verified Form 25 delistings, 3 same-deal delistings removed, 3 &amp; headlines fixed; 9 held for capitalised names; Skechers delisting excluded as same event as archive acquisition item; batch-5 = 5984"
  ],
  "batches": [
   {
@@ -47,11 +48,11 @@
   {
    "id": "historical/batch-5-sec-corporate",
    "dataset": "historical-articles",
-   "count": 4359,
-   "licence": "Facts from company filings on SEC EDGAR (free reuse; no filing text reproduced); Wikidata (CC0) [4359]",
+   "count": 5984,
+   "licence": "Facts from company filings on SEC EDGAR (free reuse; no filing text reproduced); Wikidata (CC0) [5984]",
    "status": "pending_review",
    "source_manifest": "claude/loving-allen-bys9s2 RELEASE-MANIFEST.json v3",
-   "correction": "count 4154 -> 4359",
+   "correction": "count 4154 -> 5984",
    "news_links": 7
   },
   {

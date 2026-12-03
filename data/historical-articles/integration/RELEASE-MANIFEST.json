@@ -1,7 +1,7 @@
 {
  "schema": "investedia.historical-release-manifest/v1",
  "generated": "2026-12-03",
- "total": 27664,
+ "total": 29289,
  "published": 0,
  "publish_rule": "publish only when envelope and record both have published:true, after owner approval",
  "corporate_ledger_id": "historical/batch-5-sec-corporate",
@@ -19,7 +19,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "41afa6d123d32814e33c541ebd12396c6f8847d5457374e8ceaac1144dcfce13",
+   "sha256": "7f3ce19804fa49c08480ead0a939344304165553ca063aa51249f135b7acd5ce",
    "path": "data/historical-articles/batch-1-core/articles.json"
   },
   {
@@ -33,7 +33,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "8cb0b10cd9410bca83cad420e76e5eaf4fa821eb2cee17730168f29b30db9921",
+   "sha256": "c4df99cf84e95cdf48f011b3c0db276be9e1b702c51702d732b2b7b863d91de1",
    "path": "data/historical-articles/batch-10-iati-2000-2025/articles.json"
   },
   {
@@ -47,7 +47,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "0bbf77e7b68ee849f266e590add28fe80182b285209c7f3ca59a545c0494f714",
+   "sha256": "a13a8db11be789f6dc86d805d061a358fea1e6d7707e81a04d543b72941d1194",
    "path": "data/historical-articles/batch-11-us-trade-remedies/articles.json"
   },
   {
@@ -61,7 +61,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "d3703bd81656958dbafca824318031b3cf07d8769874033027b5d4f8764ec531",
+   "sha256": "2e1bb58d7b0b1a377000597cb288e97d363bbf88674268f7efc29d84ff498eb7",
    "path": "data/historical-articles/batch-12-wto-disputes/articles.json"
   },
   {
@@ -75,7 +75,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "7b9d5d605617779b978cfcf7c9d8375e645ffb1a193a3522abaa59648d4570fb",
+   "sha256": "853ae0be5f7f9c1abda53327e5b32fd89bdf2986af128b3e0d519e9592005d2c",
    "path": "data/historical-articles/batch-2-wto/articles.json"
   },
   {
@@ -89,7 +89,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "f1e46e25bfdfed60bfd979bdca702045eb46b9d56ce626a4b6b31fdad26ab187",
+   "sha256": "5cbfe3392b106d220d11c418adc47ca76b952d550139a61061977739b583af4f",
    "path": "data/historical-articles/batch-3-wikidata/articles.json"
   },
   {
@@ -108,16 +108,16 @@
   },
   {
    "batch": "batch-5-sec-corporate",
-   "articles": 4359,
+   "articles": 5984,
    "published": 0,
    "tiers": {
-    "A": 4359,
+    "A": 5984,
     "B": 0,
     "C": 0,
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "4beb38c04b7397ed88bc1f5a86bbe66e4da7f87e4458dd470dbe2ba83eca23d1",
+   "sha256": "467402c1a57e81b1f9dfdcd7a611a88c7331ab72bfffccb9bfffa51e535252dc",
    "path": "data/historical-articles/batch-5-sec-corporate/articles.json"
   },
   {
