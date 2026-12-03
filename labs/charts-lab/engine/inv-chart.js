@@ -85,7 +85,8 @@
 
     function ext() { if (o.extent) return o.extent.slice(); let a = Infinity, b = -Infinity; for (const s of series) for (const r of s.res) if (r.x.length) { a = Math.min(a, r.x[0]); b = Math.max(b, r.x[r.x.length - 1]); } if (!isFinite(a)) return [0, 1]; const pad = (b - a) * (o.padX ?? .02); return [a - pad, b + pad]; }
     function setSeries(list, keepView) {
-      series = list.map(s => { s.res = s.res.map(makeRes); if (!(s.id in S.alpha)) S.alpha[s.id] = s.visible === false ? 0 : 1; return s; });
+      series = list.map(s => { if (s.kind === 'heat') { s.x = s.x instanceof Float64Array ? s.x : Float64Array.from(s.x); s.rows.forEach(r => { if (!r.cum) { const c = new Float64Array(r.y.length + 1); for (let i = 0; i < r.y.length; i++) c[i + 1] = c[i] + (r.y[i] || 0); r.cum = c; } }); s.res = s.res || [{ step: '1D', x: s.x, y: s.rows[0].y }]; }
+        s.res = s.res.map(makeRes); if (!(s.id in S.alpha)) S.alpha[s.id] = s.visible === false ? 0 : 1; return s; });
       E = ext(); if (!keepView) { const h = o.home || E; S.x0 = S.tx0 = h[0]; S.x1 = S.tx1 = h[1]; }
       else { setView(S.tx0, S.tx1, true); }
       S.cur = {}; layoutAxes(); targetY(true); S.dirty = true; meta(); kick(); drawNav();
@@ -100,12 +101,12 @@
     // ---------- resolution / mode ----------
     function pickRes(s) {
       if (s.force) { const f = s.res.find(r => r.step === s.force); if (f) return f; }
-      const span = S.tx1 - S.tx0, minPx = s.kind === 'bar' ? 7 : (o.minPx || 1.2);
+      const span = S.tx1 - S.tx0, minPx0 = s.kind === 'bar' ? 7 : (o.minPx || 1.2);
       let best = s.res[s.res.length - 1];
       for (const r of s.res) { // finest first
         if (!r.x.length) continue; const i = lb(r.x, S.tx0), j = lb(r.x, S.tx1), n = Math.max(1, j - i);
         const covers = r.x[0] <= S.tx1 && r.x[r.x.length - 1] >= S.tx0;
-        if (covers && pw() / n >= minPx || covers && n <= 2) { best = r; break; }
+        const minPx = r.minPx || (r.kind === 'candle' ? 5 : minPx0); if (covers && pw() / n >= minPx || covers && n <= 2) { best = r; break; }
       }
       return best;
     }
@@ -121,10 +122,12 @@
       S.units = units; noteEl.textContent = o.note === false ? '' : note;
       for (const s of series) s.ax = s.kind === 'hist' ? 'hist' : effMode() !== 'abs' ? 'R' : (units.indexOf(s.unit || '') === 1 ? 'L' : 'R');
       const leftUsed = series.some(s => s.ax === 'L' && s.visible !== false);
-      const narrow = W < 520;
-      P.r = o.axis === false ? 6 : (narrow ? 44 : 56); P.l = leftUsed ? (narrow ? 44 : 56) : (o.padL ?? 8);
-      const laneN = events.length ? (W < 520 ? Math.min(T.lane, 1) : T.lane) : 0;
-      P.t = (o.padT ?? 10) + (events.length ? laneN * T.laneH + 14 : 0); P.b = o.xAxis === false ? 6 : 22;
+      const narrow = W < 520, side = T.axisSide || 'right', heat = series.some(s => s.kind === 'heat' && s.visible !== false);
+      P.r = o.axis === false ? 6 : side === 'right' ? (narrow ? 44 : 56) : (o.padR ?? 10); P.l = leftUsed || side === 'left' ? (narrow ? 44 : 56) : (o.padL ?? 8);
+      if (heat) { P.l = o.heatLabelW || (narrow ? 86 : 132); if (!series.some(s => s.kind !== 'heat' && s.visible !== false)) P.r = 10; }
+      const laned = !T.marker || T.marker === 'dot' || T.marker === 'diamond';
+      const laneN = events.length && laned ? (W < 520 ? Math.min(T.lane, 1) : T.lane) : 0;
+      P.t = (o.padT ?? 10) + (events.length ? (laned ? laneN * T.laneH + 14 : T.marker === 'footnote' ? 20 : T.marker === 'flag' ? 4 : 8) : 0); P.b = o.xAxis === false ? 6 : 22;
       S.laneN = laneN;
     }
     function unitName(u) { return (o.units && o.units[u] && o.units[u].name) || u || 'value'; }
@@ -135,8 +138,9 @@
       const lo = {}, hi = {}; const a = S.tx0, b = S.tx1;
       for (const s of series) { if (s.visible === false) continue; const ax = s.ax || 'R';
         if (s.kind === 'hist') { const r = s.res[0]; const B = binsFor(r.x, r.cum, a, b, pw() || 600); let m = 0; for (const q of B.bins) if (q[2] > m) m = q[2]; lo[ax] = 0; hi[ax] = Math.max(hi[ax] || 0, hv(m)); continue; }
-        const r = pickRes(s), bv = baseVal(s, r); let i = Math.max(0, lb(r.x, a) - 1), j = Math.min(r.x.length, lb(r.x, b) + 1);
-        for (let k = i; k < j; k++) { const v0 = r.y[k]; if (isNaN(v0)) continue; const v = tv(s, r, v0, bv); if (!(ax in lo) || v < lo[ax]) lo[ax] = v; if (!(ax in hi) || v > hi[ax]) hi[ax] = v; }
+        if (s.kind === 'heat') continue;
+        const r = pickRes(s), bv = baseVal(s, r); let i = Math.max(0, lb(r.x, a) - 1), j = Math.min(r.x.length, lb(r.x, b) + 1); const cdl = r.kind === 'candle';
+        for (let k = i; k < j; k++) { const v0 = r.y[k]; if (isNaN(v0)) continue; const vl = tv(s, r, cdl ? r.l[k] : v0, bv), vh = tv(s, r, cdl ? r.h[k] : v0, bv); if (!(ax in lo) || vl < lo[ax]) lo[ax] = vl; if (!(ax in hi) || vh > hi[ax]) hi[ax] = vh; }
         if (s.kind === 'bar' || o.zero) { lo[ax] = Math.min(lo[ax] ?? 0, 0); hi[ax] = Math.max(hi[ax] ?? 0, 0); } }
       for (const ax of Object.keys(lo)) { let l = lo[ax], h = hi[ax]; if (!isFinite(l) || !isFinite(h)) continue; const d = (h - l) || Math.abs(h) || 1; const z = ax === 'hist';
         S.tys[ax] = [z || (l >= 0 && (series.find(s => s.ax === ax && s.kind === 'bar'))) ? Math.min(0, l) : l - d * .08, h + d * (z ? .08 : .1)]; if (snap || !S.ys[ax] || RM) S.ys[ax] = S.tys[ax].slice(); }
@@ -179,8 +183,9 @@
       if (R && o.axis !== false) { const st = axR === 'hist' && S.hlog ? (R[1] - R[0] > 2.5 ? 1 : .5) : niceStep(R[1] - R[0], Math.max(2, Math.floor(PH / (T.gridGap || 52)))); ctx.textAlign = 'left';
         const fm = axisFmt('R');
         for (let v = Math.ceil(R[0] / st) * st, g = 0; v <= R[1] && g < 50; v += st, g++) { const y = Math.round(Y(v, axR)) + .5; const isZero = Math.abs(v) < st / 1e6;
-          ctx.strokeStyle = isZero && (effMode() !== 'abs' || R[0] < 0) ? T.zero : T.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(W - P.r, y); ctx.stroke();
-          ctx.fillStyle = T.axis; ctx.fillText(fm(v, st), W - P.r + 7, y); }
+          ctx.strokeStyle = isZero && (effMode() !== 'abs' || R[0] < 0) ? T.zero : T.grid; ctx.lineWidth = 1; if (T.gridDash && !isZero) ctx.setLineDash(T.gridDash); ctx.beginPath(); ctx.moveTo(P.l, y); ctx.lineTo(W - P.r, y); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = T.axis; const side = T.axisSide || 'right';
+          if (side === 'right') ctx.fillText(fm(v, st), W - P.r + 7, y); else if (side === 'left') { ctx.textAlign = 'right'; ctx.fillText(fm(v, st), P.l - 7, y); ctx.textAlign = 'left'; } else if (y - 8 > P.t) ctx.fillText(fm(v, st), P.l + 2, y - 7); }
         if (effMode() === 'rebased') { const y = Y(100, 'R'); if (y > P.t && y < P.t + PH) { ctx.strokeStyle = T.zero; ctx.beginPath(); ctx.moveTo(P.l, Math.round(y) + .5); ctx.lineTo(W - P.r, Math.round(y) + .5); ctx.stroke(); } }
       }
       if (S.ys.L) { const L = S.ys.L, st = niceStep(L[1] - L[0], Math.max(2, Math.floor(PH / 52))), fm = axisFmt('L'); ctx.textAlign = 'right';
@@ -188,11 +193,14 @@
       // x ticks
       if (o.xAxis !== false) { ctx.textAlign = 'center';
         const tk = isT ? timeTicks(S.x0, S.x1, PW).ticks : (() => { const s = niceStep(S.x1 - S.x0, Math.floor(PW / 70)) || 1, a = []; for (let v = Math.ceil(S.x0 / s) * s, g = 0; v <= S.x1 && g < 60; v += s, g++) a.push([v, (o.xFormat || String)(v), v === 0]); return a; })();
-        for (const [x, l, strong] of tk) { const px = X(x); if (px < P.l + 10 || px > W - P.r - 10) continue; ctx.fillStyle = strong ? T.axisStrong : T.axis; ctx.fillText(l, px, H - P.b + 12); ctx.strokeStyle = strong ? T.grid : T.gridX; ctx.beginPath(); ctx.moveTo(Math.round(px) + .5, P.t); ctx.lineTo(Math.round(px) + .5, H - P.b); ctx.stroke(); } }
+        if (T.baseline) { ctx.strokeStyle = T.baseline; ctx.beginPath(); ctx.moveTo(P.l, H - P.b + .5); ctx.lineTo(W - P.r, H - P.b + .5); ctx.stroke(); }
+        for (const [x, l, strong] of tk) { const px = X(x); if (px < P.l + 10 || px > W - P.r - 10) continue; ctx.fillStyle = strong ? T.axisStrong : T.axis; ctx.fillText(l, px, H - P.b + 12); ctx.strokeStyle = strong ? T.grid : T.gridX;
+          ctx.beginPath(); if (T.xTicks === 'tick') { ctx.moveTo(Math.round(px) + .5, H - P.b); ctx.lineTo(Math.round(px) + .5, H - P.b + 4); ctx.strokeStyle = T.baseline || T.axis; } else if (T.xTicks !== 'none') { ctx.moveTo(Math.round(px) + .5, P.t); ctx.lineTo(Math.round(px) + .5, H - P.b); } ctx.stroke(); } }
       // series
       ctx.save(); ctx.beginPath(); ctx.rect(P.l, P.t - 2, PW, PH + 4); ctx.clip();
       for (const s of series) { const a = S.alpha[s.id]; if (!(a > 0)) continue;
         if (s.kind === 'hist') { drawHist(s, a); continue; }
+        if (s.kind === 'heat') { drawHeat(s, a); continue; }
         const r = pickRes(s), prev = S.cur[s.id];
         if (prev && prev !== r) { S.fade.set(s.id, { r: prev, a: 1 }); } S.cur[s.id] = r;
         const f = S.fade.get(s.id); if (f && f.r !== r) { const k = Math.max(0, f.a); drawSeries(s, f.r, a * k); drawSeries(s, r, a * (1 - k)); } else drawSeries(s, r, a);
@@ -214,6 +222,13 @@
         for (let i = i0; i <= i1; i++) { const v = ys[i]; if (isNaN(v)) continue; const cx = X(xs[i]) - wpx * .86 + bw * g[0]; const y = Y(tv(s, r, v, bv), ax); // a bar fills its period: [end − slot, end]
           const hi = S.sel && s.hl && s.hl(i, r); ctx.fillStyle = v < 0 ? (s.neg || '#e5484d') : hi ? T.accent : (typeof s.color === 'function' ? s.color(i, r) : s.color); const top = Math.min(y, y0), h = Math.max(1, Math.abs(y - y0));
           if (bw > 6 && ctx.roundRect) { ctx.beginPath(); ctx.roundRect(cx, top, bw - (bw > 8 ? 1.5 : .5), h, v >= 0 ? [2, 2, 0, 0] : [0, 0, 2, 2]); ctx.fill(); } else ctx.fillRect(cx, top, bw - .5, h); }
+        ctx.globalAlpha = 1; return; }
+      if (r.kind === 'candle') { // range candles: body open→close, wick low→high; rising = hollow, falling = filled (no green/red)
+        const slot = r.slot || 30 * DAY, wpx = slot / (S.x1 - S.x0) * pw(), bw = Math.max(1, Math.min(18, wpx * .62));
+        ctx.lineWidth = 1; for (let i = i0; i <= i1; i++) { if (isNaN(ys[i])) continue; const x = Math.round(X(xs[i])) + .5, yo = Y(tv(s, r, r.o[i], bv), ax), yc = Y(tv(s, r, ys[i], bv), ax), yh = Y(tv(s, r, r.h[i], bv), ax), yl = Y(tv(s, r, r.l[i], bv), ax), up = ys[i] >= r.o[i];
+          ctx.strokeStyle = up ? (s.upColor || s.color) : (s.dnColor || T.accent); ctx.beginPath(); ctx.moveTo(x, yh); ctx.lineTo(x, Math.min(yo, yc)); ctx.moveTo(x, Math.max(yo, yc)); ctx.lineTo(x, yl); ctx.stroke();
+          const top = Math.min(yo, yc), h = Math.max(1, Math.abs(yc - yo)); if (up) { ctx.strokeRect(Math.round(x - bw / 2) + .5, Math.round(top) + .5, Math.max(1, Math.round(bw) - 1), Math.max(1, Math.round(h))); } else { ctx.fillStyle = s.dnColor || T.accent; ctx.fillRect(Math.round(x - bw / 2), Math.round(top), Math.max(1, Math.round(bw)), Math.max(1, Math.round(h))); } }
+        if (o.endLabels !== false) { let j = Math.min(i1, n - 1); while (j > 0 && (xs[j] > S.x1 || isNaN(ys[j]))) j--; const v = tv(s, r, ys[j], bv); s._end = xs[j] >= S.x0 ? [Y(v, ax), v, ax] : null; }
         ctx.globalAlpha = 1; return; }
       const dec = (i1 - i0) > pw() * 1.5; const step = s.step === true;
       ctx.beginPath(); let started = false, col = -1e9, lo = 0, hi = 0, lastY = 0, fx = 0, lx = 0;
@@ -240,19 +255,57 @@
     function hexA(c, a) { if (c[0] !== '#') return c; const n = parseInt(c.slice(1, 7), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
     function drawHist(s, a) { const r = s.res[0]; const B = binsFor(r.x, r.cum, S.x0, S.x1, pw()); S.binStep = B.step; S.bins = B; s._bins = B;
       ctx.globalAlpha = a; const y0 = Y(0, 'hist'); const bwpx = B.bins.length ? X(B.bins[0][1]) - X(B.bins[0][0]) : 0, gap = bwpx > 4 ? Math.min(3, bwpx * .18) : 0;
+      if (T.histLine) { ctx.beginPath(); let st = false; const yb = Y(0, 'hist'); for (const [b0, b1, n] of B.bins) { const y = Y(hv(n), 'hist'); if (!st) { ctx.moveTo(X(b0), yb); st = true; } ctx.lineTo(X(b0), y); ctx.lineTo(X(b1), y); } if (st) { ctx.lineTo(X(B.bins[B.bins.length - 1][1]), yb); ctx.closePath(); ctx.fillStyle = s.fill || hexA(s.color[0] === '#' ? s.color : '#888888', .12); ctx.fill(); ctx.strokeStyle = s.color; ctx.lineWidth = T.lw; ctx.stroke(); } ctx.globalAlpha = 1; return; }
       if (T.histGrad) { const g = ctx.createLinearGradient(0, P.t, 0, H - P.b); g.addColorStop(0, s.color); g.addColorStop(1, s.colorLow || 'rgba(255,255,255,.04)'); ctx.fillStyle = g; } else ctx.fillStyle = s.color;
       const round = T.histRound && bwpx > 5 && ctx.roundRect;
       ctx.beginPath(); for (const [b0, b1, n] of B.bins) { if (!n) continue; const x0 = X(b0), x1 = X(b1), y = Y(hv(n), 'hist'); if (round) ctx.roundRect(x0 + gap * .5, y, Math.max(.6, x1 - x0 - gap), y0 - y, [Math.min(4, bwpx / 3), Math.min(4, bwpx / 3), 0, 0]); else ctx.rect(x0 + gap * .5, y, Math.max(.6, x1 - x0 - gap), y0 - y); } ctx.fill(); ctx.globalAlpha = 1; }
     function hv(n) { return S.hlog ? Math.log10(1 + n) : n; }
+    // heat rows: one row per category, cells = exact counts per bin, intensity per row (or across rows) on an orange ramp
+    function drawHeat(s, a) { const R0 = s.rows; if (!R0.length) return; const B = binsFor(s.x, R0[0].cum, S.x0, S.x1, pw()); S.binStep = B.step; s._bins = B;
+      const PH = ph(), rh = PH / R0.length, gap = rh > 8 ? 1.5 : .5, lo = T.heatLo || [26, 26, 30], hiC = T.heatHi || [255, 122, 26]; let gmax = 1; const cnt = R0.map(r => B.bins.map(q => { const n = r.cum[lb(s.x, q[1])] - r.cum[lb(s.x, q[0])]; return n; }));
+      if (s.norm !== 'row') for (const row of cnt) for (const n of row) if (n > gmax) gmax = n; s._cnt = cnt; ctx.globalAlpha = a;
+      cnt.forEach((row, k) => { let m = gmax; if (s.norm === 'row') { m = 1; for (const n of row) if (n > m) m = n; } const y = P.t + k * rh;
+        B.bins.forEach((q, j) => { const n = row[j]; if (!n) return; const t = Math.sqrt(n / m); ctx.fillStyle = `rgb(${lo.map((c, i) => Math.round(c + (hiC[i] - c) * t)).join(',')})`; const x0 = X(q[0]), x1 = X(q[1]); ctx.fillRect(x0, y + gap / 2, Math.max(.6, x1 - x0 - (x1 - x0 > 4 ? 1 : 0)), rh - gap); }); });
+      ctx.restore(); ctx.save(); ctx.font = `500 ${T.fs}px ${T.font}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; const sel = S.heatRow;
+      R0.forEach((r, k) => { if (rh < 9 && k % 2) return; ctx.fillStyle = k === sel ? (T.labelHi || '#f4f4f2') : T.axis; ctx.fillText(fitW(r.name, P.l - 12), P.l - 8, P.t + (k + .5) * rh); });
+      ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(P.l, P.t - 2, pw(), PH + 4); ctx.clip(); ctx.globalAlpha = 1; }
+    function fitW(t, w) { if (ctx.measureText(t).width <= w) return t; while (t.length > 2 && ctx.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
     function drawItems() { const a = lb(items.x, S.x0), b = lb(items.x, S.x1); const n = b - a; S.itemsShown = n > 0 && n <= (o.maxItems || 900);
       if (!S.itemsShown) return; const yb = H - P.b - 4; const rows = T.itemRows || 3;
       for (let i = a; i < b; i++) { const it = items.list[i]; const x = X(it.x), y = yb - (it.row % rows) * 6 - 2; ctx.fillStyle = it.id === S.sel ? T.accent : (it.color || 'rgba(255,255,255,.55)'); ctx.beginPath(); ctx.arc(x, y, it.id === S.sel ? 3.2 : 1.9, 0, 7); ctx.fill(); } }
     // event lane: clusters + labels packed by priority; labels change with zoom because collisions change
     function drawEvents() {
       const vis = events.filter(e => (!S.efilter || S.efilter(e))); const pts = []; for (const e of vis) { const px = X(e.x); if (px >= P.l - 2 && px <= W - P.r + 2) pts.push({ e, px }); }
-      pts.sort((a, b) => a.px - b.px); const G = []; const cpx = o.clusterPx || 14;
+      pts.sort((a, b) => a.px - b.px); const G = []; const cpx = o.clusterPx || (T.marker === 'footnote' ? 20 : T.marker === 'flag' ? 10 : 14);
       for (const q of pts) { const g = G[G.length - 1]; if (g && q.px - g.px1 < cpx) { g.items.push(q); g.px1 = q.px; } else G.push({ items: [q], px0: q.px, px1: q.px }); }
-      for (const g of G) { g.rep = g.items.reduce((a, b) => ((b.e.p || 0) > (a.e.p || 0) ? b : a)).e; g.cx = (g.px0 + g.px1) / 2; g.sel = g.items.some(q => q.e.id === S.sel); }
+      for (const g of G) { g.rep = g.items.reduce((a, b) => ((b.e.p || 0) > (a.e.p || 0) ? b : a)).e; g.cx = (g.px0 + g.px1) / 2; g.sel = g.items.some(q => q.e.id === S.sel); g.hot = S.hoverEv && S.hoverEv.rep === g.rep; }
+      const M = T.marker || 'dot'; S.G = G;
+      if (M === 'footnote') { // numbered markers on the top rule; the page lists the numbers under the chart
+        const y = P.t - 11; ctx.font = `700 ${T.fs - 1.5}px ${T.font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        G.forEach((g, k) => { g.n = k + 1; const r = 7.5; g.pt = [g.cx, y, 10]; const on = g.sel || g.hot;
+          if (on || g.rep.p >= .7) { ctx.strokeStyle = on ? hexA(T.accent, .7) : T.guide; ctx.setLineDash([1, 3]); ctx.beginPath(); ctx.moveTo(Math.round(g.cx) + .5, y + r); ctx.lineTo(Math.round(g.cx) + .5, H - P.b); ctx.stroke(); ctx.setLineDash([]); }
+          ctx.beginPath(); ctx.arc(g.cx, y, r, 0, 7); ctx.fillStyle = on ? T.accent : g.rep.p >= .7 ? (T.noteHi || T.labelHi || '#111') : T.bg; ctx.fill(); ctx.strokeStyle = on ? T.accent : (T.noteRing || T.axis); ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = on || g.rep.p >= .7 ? (T.noteInk || T.bg) : T.axisStrong; ctx.fillText(String(g.n), g.cx, y + .5); });
+        const key = G.map(g => g.rep.id + ':' + g.items.length).join('|'); if (key !== S.notesKey) { S.notesKey = key; o.onPlaced && setTimeout(() => o.onPlaced(G.map(g => ({ n: g.n, e: g.rep, more: g.items.length - 1, items: g.items.map(q => q.e) }))), 0); }
+      } else if (M === 'flag') { // full-height rules with the label written up the rule; labels skip when rules are too close
+        let lastLab = -1e9; ctx.font = `600 ${T.fs - .5}px ${T.font}`; ctx.textBaseline = 'middle';
+        [...G].sort((a, b) => a.cx - b.cx).forEach(g => { const on = g.sel || g.hot, hi = g.rep.p >= .7; ctx.strokeStyle = on ? T.accent : hi ? hexA(T.accent, .55) : T.guide; ctx.lineWidth = on ? 1.5 : 1; if (!hi && !on) ctx.setLineDash([2, 3]);
+          ctx.beginPath(); ctx.moveTo(Math.round(g.cx) + .5, P.t); ctx.lineTo(Math.round(g.cx) + .5, H - P.b); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+          const t = (g.rep.short || g.rep.label) + (g.items.length > 1 ? '  +' + (g.items.length - 1) : ''); const w = Math.min(ph() * .55, ctx.measureText(t).width + 4); g.pt = [g.cx, P.t + w / 2, 8, w];
+          if ((g.cx - lastLab > 15 || on) && (hi || on || g.rep.p >= .4)) { lastLab = g.cx; ctx.save(); ctx.translate(g.cx + 4, P.t + 4); ctx.rotate(Math.PI / 2); ctx.fillStyle = on ? T.accent : hi ? (T.labelHi || '#f4f4f2') : T.axis; ctx.textAlign = 'left'; ctx.fillText(fit(t, w), 0, -2 - 4); ctx.restore(); } });
+      } else if (M === 'pin') { // markers sit on the data: the pin is drawn at the series value on that date
+        const ps = series.find(s => s.id === o.pinSeries) || series.find(s => s.visible !== false && s.kind !== 'hist' && s.kind !== 'heat'); const lanes = [[], []]; ctx.font = `600 ${T.fs - .5}px ${T.font}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+        [...G].sort((a, b) => (b.sel - a.sel) || ((b.rep.p || 0) - (a.rep.p || 0))).forEach(g => { let py = P.t + 14;
+          if (ps && ps.kind === 'hist' && ps._bins) { const q = ps._bins.bins.find(b => b[0] <= g.rep.x && g.rep.x < b[1]); if (q) py = Y(hv(q[2]), 'hist'); }
+          else if (ps) { const r = S.cur[ps.id] || pickRes(ps); let k = lb(r.x, g.rep.x); if (k >= r.x.length) k = r.x.length - 1; if (k > 0 && (ps.step === true ? r.x[k] > g.rep.x : Math.abs(r.x[k - 1] - g.rep.x) < Math.abs(r.x[k] - g.rep.x))) k--; const v = r.y[k]; if (!isNaN(v)) py = Y(tv(ps, r, v, baseVal(ps, r)), ps.ax); }
+          py = Math.max(P.t + 4, Math.min(H - P.b - 4, py)); g.pt = [g.cx, py, 10]; const on = g.sel || g.hot;
+          const t = (g.rep.short || g.rep.label) + (g.items.length > 1 ? ' +' + (g.items.length - 1) : ''), w = Math.min(170, ctx.measureText(t).width + 14); let placed = false;
+          for (let L = 0; L < 2 && !placed; L++) { const ly = Math.max(P.t + 2, py - 26 - L * 20), lx = Math.max(P.l, Math.min(W - P.r - w, g.cx - w / 2)); if (lanes[L].every(([a, b, y0]) => lx + w + 6 < a || lx > b + 6 || Math.abs(y0 - ly) > 18)) { lanes[L].push([lx, lx + w, ly]); g.lab = [lx, ly, w, t]; placed = true; } }
+          if (!placed && !on) g.lab = null; });
+        for (const g of G) { const on = g.sel || g.hot, [x, y] = g.pt; if (g.lab) { const [lx, ly, w, t] = g.lab; ctx.strokeStyle = on ? T.accent : T.guide; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, y - 5); ctx.lineTo(Math.round(x) + .5, ly + 8); ctx.stroke();
+            ctx.fillStyle = on ? T.accent : (T.pillBg || 'rgba(255,255,255,.1)'); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly - 9, w, 18, 9) : ctx.rect(lx, ly - 9, w, 18); ctx.fill(); ctx.fillStyle = on ? (T.noteInk || '#0a0a0b') : (g.rep.p >= .7 ? (T.labelHi || '#f4f4f2') : T.axisStrong); ctx.fillText(fit(t, w - 12), lx + 7, ly + .5); g.labRect = [lx, ly - 9, w, 18]; } else g.labRect = null;
+          ctx.beginPath(); ctx.arc(x, y, on ? 5.5 : 4, 0, 7); ctx.fillStyle = on || g.rep.p >= .7 ? T.accent : (T.labelHi || '#f4f4f2'); ctx.fill(); ctx.strokeStyle = T.bg; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; }
+      } else {
       const lanes = Array.from({ length: S.laneN }, () => []); ctx.font = `600 ${T.fs - .5}px ${T.font}`;
       [...G].sort((a, b) => (b.sel - a.sel) || ((b.rep.p || 0) - (a.rep.p || 0))).forEach(g => { g.lane = -1; const t = g.rep.short || g.rep.label; const w = Math.min(170, ctx.measureText(t).width + 4);
         const x0 = Math.max(P.l, Math.min(W - P.r - w, g.cx - w / 2)); for (let L = 0; L < lanes.length; L++) { if (lanes[L].every(([a, b]) => x0 + w + (T.pill ? 22 : 10) < a || x0 > b + (T.pill ? 22 : 10))) { lanes[L].push([x0, x0 + w]); g.lane = L; g.lx = x0; g.lt = t; g.lw = w; break; } } });
@@ -266,11 +319,13 @@
           ctx.fillStyle = g.sel ? T.accent : g.rep.p >= .7 ? T.labelHi || '#ececf0' : T.axis; ctx.fillText(fit(g.lt, g.lw), g.lx, ly);
           if (g.lane > 0 || Math.abs(g.lx + g.lw / 2 - g.cx) > 4) { ctx.strokeStyle = T.gridX; ctx.beginPath(); ctx.moveTo(g.cx + .5, ly + 6); ctx.lineTo(g.cx + .5, mY - T.markerR - 1); ctx.stroke(); } } }
       S.G = G; ctx.font = `500 ${T.fs}px ${T.font}`;
+      }
     }
     function fit(t, w) { if (ctx.measureText(t).width <= w) return t; while (t.length > 3 && ctx.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
     function endLabels() { const L = series.filter(s => s.visible !== false && s._end && s.kind !== 'hist' && s.kind !== 'bar' && s.ax === 'R').map(s => ({ s, y: s._end[0], v: s._end[1] })).sort((a, b) => a.y - b.y);
       for (let i = 1; i < L.length; i++) if (L[i].y - L[i - 1].y < 17) L[i].y = L[i - 1].y + 17; const fm = axisFmt('R'); ctx.font = `600 ${T.fs - .5}px ${T.font}`;
-      for (const l of L) { const t = fm(l.v), w = ctx.measureText(t).width + 10; ctx.fillStyle = T.bg; ctx.fillRect(W - P.r + 1, l.y - 9, P.r - 1, 18); ctx.globalAlpha = S.alpha[l.s.id]; ctx.fillStyle = l.s.color; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W - P.r + 3, l.y - 8, Math.min(w, P.r - 4), 16, 4) : ctx.rect(W - P.r + 3, l.y - 8, w, 16); ctx.fill(); ctx.fillStyle = l.s.ink || '#0a0a0b'; ctx.textAlign = 'left'; ctx.fillText(t, W - P.r + 7, l.y + .5); ctx.globalAlpha = 1; }
+      const rs = (T.axisSide || 'right') === 'right';
+      for (const l of L) { const t = fm(l.v), w = ctx.measureText(t).width + 10, x0 = rs ? W - P.r + 3 : W - P.r - w - 2; if (rs) { ctx.fillStyle = T.bg; ctx.fillRect(W - P.r + 1, l.y - 9, P.r - 1, 18); } ctx.globalAlpha = S.alpha[l.s.id]; ctx.fillStyle = l.s.color; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x0, l.y - 8, rs ? Math.min(w, P.r - 4) : w, 16, 4) : ctx.rect(x0, l.y - 8, w, 16); ctx.fill(); ctx.fillStyle = l.s.ink || T.endInk || '#0a0a0b'; ctx.textAlign = 'left'; ctx.fillText(t, x0 + 4, l.y + .5); ctx.globalAlpha = 1; }
       ctx.font = `500 ${T.fs}px ${T.font}`; }
 
     // ---------- overlay (crosshair) ----------
@@ -283,13 +338,15 @@
     }
     function hoverNow(px, fromSync, xSync) { S.hpx = null; const x = xSync != null ? xSync : XI(px); const rows = []; let hx = null, step = '';
       for (const s of series) { if (s.visible === false || s.tip === false) continue; const ax = s.ax;
+        if (s.kind === 'heat') { const B = s._bins; if (!B || !s._cnt) continue; const j = B.bins.findIndex(b => b[0] <= x && x < b[1]); if (j < 0) continue; const rh = ph() / s.rows.length; let k = Math.floor(((S.hy ?? P.t) - P.t) / rh); k = Math.max(0, Math.min(s.rows.length - 1, k)); if (fromSync) k = S.heatRow ?? k; S.heatRow = k; const q = B.bins[j];
+          if (hx == null) { hx = (q[0] + q[1]) / 2; step = B.step; } rows.push({ id: s.id, n: s.rows[k].name, c: T.accent, x: hx, v: s._cnt[k][j], txt: s._cnt[k][j].toLocaleString('en-US') + ' articles', bin: q, py: null }); S.dirty = true; continue; }
         if (s.kind === 'hist') { const B = s._bins; if (!B) continue; const q = B.bins.find(b => b[0] <= x && x < b[1]); if (!q) continue; if (hx == null) { hx = (q[0] + q[1]) / 2; step = B.step; } rows.push({ id: s.id, n: s.name, c: s.color, x: (q[0] + q[1]) / 2, v: q[2], txt: q[2].toLocaleString('en-US') + ' articles', bin: q, py: null }); continue; }
         const r = S.cur[s.id] || pickRes(s), xs = r.x; if (!xs.length) continue; let i = lb(xs, x); if (i >= xs.length) i = xs.length - 1;
         if (s.kind === 'bar') { const slot = r.slot || YEAR; if (xs[i] - slot > x) continue; }
         else if (i > 0 && (Math.abs(xs[i - 1] - x) < Math.abs(xs[i] - x) || s.step === true && xs[i] > x)) i--;
         if (s.step === true && xs[i] > x) continue; const v0 = r.y[i]; if (isNaN(v0) || (s.step !== true && xs[i] < S.x0 - (S.x1 - S.x0) * .02) || xs[i] > S.x1) continue;
         const bv = baseVal(s, r), v = tv(s, r, v0, bv); const px2 = s.step === true ? x : s.kind === 'bar' ? xs[i] - (r.slot || YEAR) / 2 : xs[i]; if (hx == null) { hx = px2; step = r.step; }
-        rows.push({ id: s.id, n: s.name, c: s.color, x: px2, v, raw: v0, py: Y(v, ax), r, i, s }); }
+        const ohlc = r.kind === 'candle' ? { o: r.o[i], h: r.h[i], l: r.l[i] } : null; rows.push({ id: s.id, n: s.name, c: s.color, x: px2, v, raw: v0, py: Y(v, ax), r, i, s, ohlc }); }
       if (hx == null) { clearHover(true); return; }
       if (xSync != null && !rows.length) { clearHover(true); return; }
       S.hover = { x: hx, rows, step, py: fromSync ? null : rows.length === 1 ? rows[0].py : null }; S.odirty = true; kick();
@@ -299,7 +356,7 @@
       if (o.tooltip === false || fromSync && o.syncTip !== true || performance.now() - (S.wheelT || 0) < 160) { tip.hidden = true; return; } // no tooltip churn while zooming
       const head = isT ? (rows[0] && rows[0].bin ? binLabel(rows[0].bin, step) : fmtDate(rows[0] && rows[0].s && rows[0].s.kind === 'bar' ? rows[0].r.x[rows[0].i] : hx, rows[0] && rows[0].r && rows[0].r.dateStep || step)) : (o.xFormat || String)(hx);
       const m = effMode();
-      const html = `<div class="ivc-th">${head}</div>` + rows.map(r => `<div class="ivc-tr"><i style="background:${r.c}"></i><span>${esc(r.n)}</span><b>${r.txt || valTxt(r.s, r.v, r.raw, m)}</b></div>`).join('')
+      const html = `<div class="ivc-th">${head}</div>` + rows.map(r => `<div class="ivc-tr"><i style="background:${r.c}"></i><span>${esc(r.n)}</span><b>${r.txt || valTxt(r.s, r.v, r.raw, m)}</b></div>${r.ohlc ? `<div class="ivc-ohlc">O ${fmtNum(r.ohlc.o, .0001)} · H ${fmtNum(r.ohlc.h, .0001)} · L ${fmtNum(r.ohlc.l, .0001)} · C ${fmtNum(r.raw, .0001)}</div>` : ''}`).join('')
         + (it ? `<div class="ivc-ti">${esc(it.label)}</div>` : '') + evNear.map(e => `<div class="ivc-te">${esc(e.label)}</div>`).join('');
       tip.hidden = false; if (html !== S.tipHtml) { tip.innerHTML = html; S.tipHtml = html; S.tw = tip.offsetWidth; S.th = tip.offsetHeight; } const tw = S.tw, th = S.th, X0 = X(hx); let left = X0 + 14; if (left + tw > W - 4) left = X0 - 14 - tw; if (left < 4) left = 4;
       const ys = rows.filter(r => r.py != null).map(r => r.py); const top = Math.max(4, Math.min(H - P.b - th, (ys.length ? Math.min(...ys) : P.t + 20) - th / 2)); tip.style.transform = `translate(${left | 0}px,${top | 0}px)`;
@@ -337,7 +394,11 @@
       const c = XI(e.clientX - r.left), f = Math.exp(dy * (e.ctrlKey ? .012 : .0022)), a = c - (c - S.tx0) * f, b = c + (S.tx1 - c) * f; setView(a, b, false); S.hpx = e.clientX - r.left; }, { passive: false });
     plot.addEventListener('dblclick', () => reset());
     plot.addEventListener('keydown', e => { const sp = S.tx1 - S.tx0; const k = { ArrowLeft: () => setView(S.tx0 - sp * .15, S.tx1 - sp * .15), ArrowRight: () => setView(S.tx0 + sp * .15, S.tx1 + sp * .15), '+': () => zoom(.7), '=': () => zoom(.7), '-': () => zoom(1 / .7), '0': () => reset(), Escape: () => clearHover(), ']': () => stepEvent(1), '[': () => stepEvent(-1) }[e.key]; if (k) { e.preventDefault(); k(); } });
-    function laneHit(px, py) { if (!S.G || py > P.t) return null; let best = null, bd = 12; for (const g of S.G) { let d = Math.abs(g.cx - px); if (g.lane >= 0) { const ly = P.t - 9 - 12 - g.lane * T.laneH; if (py > ly - 8 && py < ly + 8 && px >= g.lx - 2 && px <= g.lx + g.lw + 2) d = 0; } if (d < bd) { bd = d; best = g; } } return best; }
+    function laneHit(px, py) { if (!S.G) return null; const M = T.marker || 'dot';
+      if (M === 'footnote' || M === 'flag' || M === 'pin') { let best = null, bd = 1e9; for (const g of S.G) { if (!g.pt) continue; const [x, y, r, len] = g.pt; let d;
+          if (M === 'flag') d = Math.abs(px - x) <= 6 && py >= P.t && py <= P.t + (len || 80) ? Math.abs(px - x) : 1e9; else d = Math.hypot(px - x, py - y) <= r + 2 ? Math.hypot(px - x, py - y) : 1e9;
+          if (g.labRect) { const [lx, ly, w, h] = g.labRect; if (px >= lx && px <= lx + w && py >= ly && py <= ly + h) d = 0; } if (d < bd) { bd = d; best = g; } } return best; }
+      if (py > P.t) return null; let best = null, bd = 12; for (const g of S.G) { let d = Math.abs(g.cx - px); if (g.lane >= 0) { const ly = P.t - 9 - 12 - g.lane * T.laneH; if (py > ly - 8 && py < ly + 8 && px >= g.lx - 2 && px <= g.lx + g.lw + 2) d = 0; } if (d < bd) { bd = d; best = g; } } return best; }
     function hoverLane(px, py) { const g = laneHit(px, py); if (g !== S.hoverEv) { S.hoverEv = g; S.dirty = true; kick(); plot.style.cursor = g ? 'pointer' : ''; } }
     function click(px, py) { const g = laneHit(px, py); if (g) { if (g.items.length > 1) { const a = g.items[0].e.x, c = g.items[g.items.length - 1].e.x, pad = Math.max((c - a) * .8, (S.tx1 - S.tx0) * .03); setView(a - pad, c + pad); } else select(g.items[0].e.id, 'event'); return true; }
       if (S.itemsShown && py > H - P.b - 24) { const it = nearItem(px, py); if (it) { select(it.id, 'item'); return true; } }
