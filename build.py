@@ -127,6 +127,8 @@ def build(release=False, publish=False):
     values = legal_check.config()
     pages = page_sources()
     publish_assets(update=publish)
+    from tools.search.build_index import build as build_search
+    build_search()
     ver = code_version(pages)
     for p in pages:
         first, body = p.read_text().split("\n", 1)
