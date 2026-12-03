@@ -121,6 +121,28 @@ if live:
     pages = {slug: v["id"] for slug, v in cp.items() if v.get("id") in tl}
     idx["companies"]["pages"] = write("companies/pages", pages)[0]
     idx["companies"]["entities"] = len(tl); idx["companies"]["slugs"] = len(pages)
+# Release 2b: News article library rows (articles.html / news.html), same compact shape as library-index/all-*.json
+# {id, h, c, t, s, n, g, la, lo} plus hist: 1. Original publication dates; never merged into the live feed.
+# Region (g) follows the news library's own country -> region assignment (library-index), else none.
+if live:
+    REGN = collections.defaultdict(collections.Counter)
+    for f in sorted((ROOT / "assets/globe/library-index").glob("all-*.json")):
+        try:
+            for r in json.load(open(f)):
+                if r.get("n") and r.get("g"): REGN[r["n"]][r["g"]] += 1
+        except Exception: pass
+    reg = {k: v.most_common(1)[0][0] for k, v in REGN.items()}
+    lib = []
+    for y in sorted(by_year, reverse=True):
+        for a in sorted(by_year[y], key=lambda a: a["date"], reverse=True):
+            L = a.get("location") or {}; cn = L.get("country")
+            lib.append({"id": a["id"], "h": a["headline"], "c": a["category"], "t": a["date"] + "T12:00:00Z", "s": a.get("attribution") or "",
+                        "n": cn, "g": reg.get(cn), "la": L.get("lat"), "lo": L.get("lon"), "p": L.get("place"), "hist": 1})
+    idx["library"] = []
+    for i in range(0, len(lib), 3000):
+        name, sz = write(f"library/all-{i // 3000}", lib[i:i + 3000]); assert sz <= MAX, (name, sz); idx["library"].append({"file": name, "rows": len(lib[i:i + 3000])})
+    cats = collections.Counter(r["c"] for r in lib); regs = collections.Counter(r["g"] for r in lib if r["g"])
+    idx["library_meta"] = {"total": len(lib), "categories": dict(cats), "regions": dict(regs), "first": lib[-1]["t"] if lib else None}
 idx["batches"] = [{"id": k, "articles": v} for k, v in sorted(counts.items())]
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1)); files.append("index.json")
 assert len(files) <= BUDGET, f"{len(files)} files exceeds the {BUDGET}-file budget"
