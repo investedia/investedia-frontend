@@ -141,9 +141,25 @@
   "7e": "b/7e-fd5969ddca.json",
   "7f": "b/7f-1dabfe1459.json"
  },
- "names": [
-  "names-0-72b8f0735c.json",
-  "names-8000-9125ec590a.json"
- ],
+ "directory": {
+  "cols": [
+   "id",
+   "slug",
+   "name",
+   "cc",
+   "country",
+   "sector",
+   "industry",
+   "hq",
+   "symbol",
+   "timeline"
+  ],
+  "files": [
+   "directory-0-7e8c8bb824.json",
+   "directory-1-5ab1e7eb4f.json",
+   "directory-2-a2fe78cc8e.json",
+   "directory-3-84303a2200.json"
+  ]
+ },
  "companies": 15119
 }

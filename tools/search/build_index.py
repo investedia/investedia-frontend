@@ -104,8 +104,8 @@ def collect():
     # Release 2b: published company profiles (assets/companies-intel, ledger-published batches only); names already
     # covered by the curated company pages above are skipped, so each company appears once.
     cidx = read('assets/companies-intel/index.json', {}) or {}
-    for f in cidx.get('names', []):
-        for cid, name, country, ind in (read('assets/companies-intel/' + f, {}) or {}).get('rows', []):
+    for f in (cidx.get('directory') or {}).get('files', []):
+        for cid, _slug, name, country, _cn, _sec, ind, *_ in (read('assets/companies-intel/' + f, {}) or {}).get('rows', []):
             if not name or normalize(name) in known_names or cid.split(':', 1)[-1] in known_qids: continue
             known_names.add(normalize(name))
             add('intel:' + cid, 'companies', name, 'company.html?id=' + quote(cid, safe=''), ' · '.join(filter(None, [ind, country])), [country] if country else [])

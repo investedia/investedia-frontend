@@ -76,7 +76,7 @@ const coStart = () => {
        existing card style until the directory redesign lands. Names load only when someone searches, picks a country or opens the list. */
     let REG = null, regOpen = false, regN = 48; const CN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
     const regNames = () => REG || (REG = fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null)
-      .then(i => i && i.names ? Promise.all(i.names.map(f => fetch('assets/companies-intel/' + f).then(r => r.json()))).then(l => l.flatMap(x => x.rows)) : []).catch(() => []));
+      .then(i => i && i.directory ? Promise.all(i.directory.files.map(f => fetch('assets/companies-intel/' + f).then(r => r.json()))).then(l => l.flatMap(x => x.rows.map(r => [r[0], r[2], r[3], r[6] || r[5]]))) : []).catch(() => []));
     const known = new Set(cos.map(c => c.name.toLowerCase()));
     root.querySelector('#co-grid').closest('section').insertAdjacentHTML('afterend', '<section class="sec" id="co-reg" hidden><div class="sec-head"><div><h2>Company registry</h2><p id="co-reg-p"></p></div></div><div class="co-grid" id="co-reg-grid"></div><div class="co-more"><button class="btn" id="co-reg-more" hidden>Show more</button></div></section><div class="co-more"><button class="btn" id="co-reg-open" hidden>Browse the company registry</button></div>');
     fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null).then(i => { if (!i || !i.companies) return; const b = root.querySelector('#co-reg-open'); b.hidden = false; b.textContent = `Browse the company registry (${i.companies.toLocaleString('en-US')} verified profiles)`; }).catch(() => {});
