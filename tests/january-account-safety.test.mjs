@@ -92,3 +92,50 @@ test('a late read from the previous account cannot paint or save the new account
   await watch.login(null);
   assert.equal(watch.all().length, 0);
 });
+
+test('one auth client handles switch, refresh failure and sign-out events', async () => {
+  const observed = [];
+  let onState;
+  let assets = 0;
+  const client = { auth: { onAuthStateChange: handler => { onState = handler; } } };
+  const context = {
+    window: { supabase: { createClient: () => client } }, authOn: true,
+    SB_URL: 'https://staging.example.test', SB_KEY: 'synthetic-public-key',
+    paintUser: user => observed.push(user?.id ?? null),
+    document: { createElement: () => ({}), head: { append: script => { assets++; script.onload(); } } }
+  };
+  runInNewContext(slice('  let sb = null, sbPending;', '  // ---------- optional first-party usage events'), context);
+  assert.strictEqual(await context.window.invSB(), client);
+  assert.strictEqual(await context.window.invSB(), client);
+  assert.equal(assets, 1);
+  onState('INITIAL_SESSION', {user:{id:'fixture-a'}});
+  onState('SIGNED_IN', {user:{id:'fixture-b'}});
+  onState('SIGNED_OUT', null);
+  assert.deepEqual(observed, ['fixture-a','fixture-b',null]);
+});
+
+test('a provider sign-out error preserves the page and allows retry', async () => {
+  let handler;
+  let error = new Error('unavailable');
+  const notices = [], users = [];
+  const button = {};
+  const location = {href:'profile.html'};
+  runInNewContext(slice("    document.addEventListener('click', async e => {\n      const button = e.target.closest('[data-logout]');",
+    '    const callback = new URL(location.href);'), {
+    document: { addEventListener: (_, listener) => { handler = listener; } },
+    sbLoad: async () => ({ auth: { signOut: async options => {
+      assert.equal(options.scope, 'local'); return {error};
+    } } }),
+    localStorage: {removeItem() {}}, paintUser: user => users.push(user),
+    accountNotice: value => notices.push(value), location
+  });
+  const event = {target:{closest:() => button},preventDefault() {}};
+  await handler(event);
+  assert.match(notices[0], /could not complete/);
+  assert.equal(button.disabled,false);
+  assert.equal(location.href,'profile.html');
+  error = null;
+  await handler(event);
+  assert.deepEqual(users,[null]);
+  assert.equal(location.href,'index.html');
+});
