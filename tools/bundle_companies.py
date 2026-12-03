@@ -28,8 +28,22 @@ def put(stem, obj):
     name = f"{stem}-{hashlib.sha256(b).hexdigest()[:10]}.json"; (OUT / name).parent.mkdir(parents=True, exist_ok=True); (OUT / name).write_bytes(b); return name
 idx["buckets"] = {k: put(f"b/{k}", B[k]) for k in sorted(B)}
 ind = lambda v: v if isinstance(v, str) else ", ".join(x for x in v if isinstance(x, str))[:80] if isinstance(v, list) else (v or {}).get("name") if isinstance(v, dict) else None
-names = [[r["id"], r.get("name") or r.get("legal_name"), r.get("iso2") or r.get("country"), ind(r.get("industry"))] for r in ALL]
-idx["names"] = [put(f"names-{i}", {"cols": ["id", "name", "country", "industry"], "rows": names[i:i + 8000]}) for i in range(0, len(names), 8000)]
+# Directory index (Release 2b, for the directory redesign and search): one row per company, lazily loaded in shards.
+# Timeline counts and page slugs come from the published history bundle (assets/history companies buckets + pages).
+TL, SLUG = {}, {}
+try:
+    hi = json.load(open(ROOT / "assets/history/index.json")).get("companies") or {}
+    for f in (hi.get("buckets") or {}).values():
+        for e, t in json.load(open(ROOT / "assets/history" / f)).items(): TL[e] = len(t.get("events") or [])
+    if hi.get("pages"): SLUG = {v: k for k, v in json.load(open(ROOT / "assets/history" / hi["pages"])).items()}
+except Exception: pass
+def drow(r):
+    hq = r.get("hq") or {}; L = r.get("listings") or []; l0 = L[0] if L and isinstance(L[0], dict) else {}
+    return [r["id"], SLUG.get(r["id"]), r.get("name") or r.get("legal_name"), r.get("iso2"), r.get("country"), r.get("sector") if isinstance(r.get("sector"), str) else ind(r.get("sector")),
+            ind(r.get("industry")), [hq.get("lat"), hq.get("lon"), hq.get("city")] if hq.get("lat") is not None else None, l0.get("ticker") or l0.get("s"), TL.get(r["id"], 0)]
+rows_d = [drow(r) for r in ALL]
+idx["directory"] = {"cols": ["id", "slug", "name", "cc", "country", "sector", "industry", "hq", "symbol", "timeline"],
+                    "files": [put(f"directory-{i // 5000}", {"rows": rows_d[i:i + 5000]}) for i in range(0, len(rows_d), 5000)]}
 idx["companies"] = len(ALL)
 (OUT / "index.json").write_text(json.dumps(idx, indent=1), encoding="utf-8")
 print(json.dumps(idx["batches"]))
