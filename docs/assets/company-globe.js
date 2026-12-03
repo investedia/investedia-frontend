@@ -60,7 +60,10 @@ window.InvCoMap = (() => {
   const shapes = () => SHAPES || (SHAPES = fetch(new URL('globe/countries-50m.json', BASE)).then(r => r.json()).then(rows => rows.map(r => {
     const rings = r.slice(3).map(f => { const a = []; let x = 0, y = 0; for (let i = 0; i < f.length; i += 2) { x += f[i]; y += f[i + 1]; a.push([x / 50, y / 50]); } return a; });
     const b = [180, 90, -180, -90]; for (const g of rings) for (const [x, y] of g) { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); }
-    return { name: r[0], rings, b };
+    // rings that run across the date line (eastern Russia, Fiji) come as one ring from -180 to 180: make them continuous (0..360+)
+    if (r[0] !== 'Antarctica') rings.forEach((g, n) => { let a = 180, z = -180; for (const [lo] of g) { a = Math.min(a, lo); z = Math.max(z, lo); } if (z - a > 270) rings[n] = g.map(([lo, la]) => [lo < 0 ? lo + 360 : lo, la]); });
+    const rb = rings.map(g => { let a = 180, z = -180; for (const [lo] of g) { a = Math.min(a, lo); z = Math.max(z, lo); } return [a, z]; });  // per-ring longitude range
+    return { name: r[0], rings, b, rb };
   })).catch(() => []));
   const inside = (pt, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [xi, yi] = ring[i], [xj, yj] = ring[j];
     if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
@@ -76,9 +79,19 @@ window.InvCoMap = (() => {
     const P = (la, lo) => { let d = lo - lon; if (d > 180) d -= 360; if (d < -180) d += 360; return [W / 2 + d * k(), H / 2 - (la - lat) * k() / cl()]; };
     const draw = () => { raf = 0; if (!W) return; x.clearRect(0, 0, W, H); x.fillStyle = '#0d0d10'; x.fillRect(0, 0, W, H);
       const half = span / 2 + 5;
-      for (const c of land) { if (c.b[0] > lon + half || c.b[2] < lon - half) continue;
-        x.beginPath(); for (const g of c.rings) { g.forEach(([lo, la], i) => { const px = W / 2 + (lo - lon) * k(), py = H / 2 - (la - lat) * k() / cl(); i ? x.lineTo(px, py) : x.moveTo(px, py); });  /* outlines are already split at the date line: no wrapping per point */ x.closePath(); }
-        x.fillStyle = c === hq ? '#22201d' : '#18181c'; x.fill('evenodd'); x.strokeStyle = c === hq ? 'rgba(255,122,26,.45)' : 'rgba(255,255,255,.09)'; x.lineWidth = 1; x.stroke(); }
+      /* Date line (3 Dec 2026): each ring is drawn at the copy (-360 / 0 / +360) that falls in view, so Alaska, Russia and Fiji
+         show on both sides of 180°. The straight cut along ±180° in the source outlines is filled but never stroked. */
+      lon = ((lon + 540) % 360) - 180;
+      const seam = (a, b) => Math.abs(a) > 179.9 && Math.abs(b) > 179.9;
+      for (const c of land) {
+        const fill = new Path2D(), line = new Path2D(); let any = false;
+        c.rings.forEach((g, n) => { const [a, z] = c.rb[n];
+          for (const off of [-360, 0, 360]) { if (a + off > lon + half || z + off < lon - half) continue; any = true;
+            let q = null; for (const [lo, la] of g) { const px = W / 2 + (lo + off - lon) * k(), py = H / 2 - (la - lat) * k() / cl();
+              if (!q) { fill.moveTo(px, py); line.moveTo(px, py); } else { fill.lineTo(px, py); seam(q, lo) ? line.moveTo(px, py) : line.lineTo(px, py); } q = lo; }
+            fill.closePath(); } });
+        if (!any) continue;
+        x.fillStyle = c === hq ? '#22201d' : '#18181c'; x.fill(fill, 'evenodd'); x.strokeStyle = c === hq ? 'rgba(255,122,26,.45)' : 'rgba(255,255,255,.09)'; x.lineWidth = 1; x.stroke(line); }
       vis = [];
       for (const c of peers) { const [px, py] = P(c.lat, c.lon); if (px < -10 || py < -10 || px > W + 10 || py > H + 10) continue; vis.push([c, px, py]);
         x.fillStyle = c === hov ? '#ececee' : 'rgba(236,236,238,.38)'; x.beginPath(); x.arc(px, py, c === hov ? 4 : 2.6, 0, 7); x.fill(); }
@@ -120,12 +133,16 @@ window.InvCoMap = (() => {
       if (z === 0) { lon = me.lon; lat = me.lat; span = home; redraw(); } else { if (z > 0) { lon += (me.lon - lon) * .5; lat += (me.lat - lat) * .5; } zoom(z > 0 ? 1.6 : 1 / 1.6); } });  /* + moves towards the head office as it zooms */
     new ResizeObserver(size).observe(box);
     shapes().then(L => { land = L; hq = L.find(c => c.b[0] <= me.lon && c.b[2] >= me.lon && c.b[1] <= me.lat && c.b[3] >= me.lat && c.rings.some(g => inside([me.lon, me.lat], g))) || null;
-      const ring = hq && hq.rings.find(g => inside([me.lon, me.lat], g));  // the land mass of the head office (mainland US, not Alaska)
-      if (ring) { const b = [180, 90, -180, -90]; for (const [a, c] of ring) { b[0] = Math.min(b[0], a); b[1] = Math.min(b[1], c); b[2] = Math.max(b[2], a); b[3] = Math.max(b[3], c); }
+      if (!hq) { let best = 4; for (const c of L) for (const g of c.rings) for (const [lo, la] of g) { const d = Math.hypot(lo - me.lon, la - me.lat); if (d < best) { best = d; hq = c; } } }  // coastal head office (harbour at this outline scale): nearest country
+      const near = g => { let m = 1e9; for (const [lo, la] of g) m = Math.min(m, Math.hypot(lo - me.lon, la - me.lat)); return m; };
+      const ring = hq && (hq.rings.find(g => inside([me.lon, me.lat], g)) || hq.rings.slice().sort((a, b) => near(a) - near(b))[0]);  // the land mass of the head office (mainland US, not Alaska)
+      const near12 = hq ? hq.rings.filter(g => g === ring || near(g) < 12) : [];  /* the country around the head office, without far islands (Chatham, Alaska, Hawaii) */
+      if (ring) { const b = [180, 90, -180, -90]; for (const [a, c] of near12.flat()) { b[0] = Math.min(b[0], a); b[1] = Math.min(b[1], c); b[2] = Math.max(b[2], a); b[3] = Math.max(b[3], c); }
         lon = (me.lon + (b[0] + b[2]) / 2) / 2; lat = (me.lat + (b[1] + b[3]) / 2) / 2;  // between the country's middle and the head office
         const wd = (b[2] - b[0]) + 2 * Math.abs(me.lon - lon), ht = ((b[3] - b[1]) + 2 * Math.abs(me.lat - lat)) / cl();
         home = span = Math.max(6, Math.min(70, Math.max(wd, ht * (W || 1) / (H || 1)) * .9)); }
       redraw(); });
-    return { setItems() {} };
+    const api = { setItems() {}, state: () => ({ lon, lat, span, pin: P(me.lat, me.lon), W, H, ready: !!land.length }) };  // state(): for tests
+    box._comap = api; return api;
   };
 })();
