@@ -403,19 +403,19 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
       const sub = document.getElementById('fac-sub'); if (sub) sub.textContent = i.points.toLocaleString('en-US') + ' power plants, factories, airports and mines'; }).catch(() => {});
     sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(on)); E.facilities(on); }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', facSwitch); else facSwitch();
-  /* Globe session 3 Dec 2026: close in, real facility positions from the 15-degree point tiles (only tiles in view, at most 6 fetches
+  /* Globe session 3 Dec 2026: close in, real facility positions from the position tiles (30 degrees; lat, lon, kind only) (only tiles in view, at most 6 fetches
      at a time, kept for the tab) instead of the 0.5-degree cluster grid, which looked like a dot matrix. Clusters stay for the world view. */
   const FAC_PTS_R = 2.2, facTiles = {}, facPend = { n: 0 };
   const facTile = (i, key) => { const T = facTiles[key] = { st: 'loading', a: null }; facPend.n++;
-    Promise.all((i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
-      const rows = []; for (const d of parts) { for (const x of d.rows || []) rows.push([x.la, x.lo, x.k]); for (const g of d.groups || []) for (const x of g.rows) rows.push([x[3], x[4], x[2]]); }
+    Promise.all((i.pos ? [i.pos[key]] : i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
+      const rows = []; for (const d of parts) { for (const x of d.rows || []) rows.push([x.la, x.lo, x.k]); for (const g of d.groups || []) { if (g.xy) for (let q = 0; q < g.xy.length; q += 3) rows.push([g.xy[q], g.xy[q + 1], g.xy[q + 2]]); else for (const x of g.rows) rows.push([x[3], x[4], x[2]]); } }
       const r = Math.PI / 180, a = new Float32Array(rows.length * 4); let j = 0; for (const [la, lo, k] of rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = 4; a[j++] = k; } T.a = a; T.st = 'ok'; G3.sig = ''; })
       .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; }); };
   const facPoints = (i, W, H, R, lon0, lat0) => {  // which 15-degree tiles the view covers; returns the merged buffer once they are in
     const ang = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) / Math.PI * 180 + 2, dl = ang / Math.max(.15, Math.cos(Math.min(75, Math.abs(lat0) + ang * .4) * Math.PI / 180));
-    const r0 = Math.max(0, Math.floor((lat0 - ang + 90) / 15)), r1 = Math.min(11, Math.floor((lat0 + ang + 90) / 15)), keys = [];
-    for (let rr = r0; rr <= r1; rr++) for (let lo = lon0 - Math.min(180, dl); lo <= lon0 + Math.min(180, dl) + 14.99; lo += 15) {
-      const cc = ((Math.floor((lo + 180) / 15) % 24) + 24) % 24, k = rr + '_' + cc; if (i.tiles[k] && !keys.includes(k)) keys.push(k); }
+    const D = i.pos ? i.pos_deg || 30 : 15, src = i.pos || i.tiles, r0 = Math.max(0, Math.floor((lat0 - ang + 90) / D)), r1 = Math.min(180 / D - 1, Math.floor((lat0 + ang + 90) / D)), keys = [];
+    for (let rr = r0; rr <= r1; rr++) for (let lo = lon0 - Math.min(180, dl); lo <= lon0 + Math.min(180, dl) + D - .01; lo += D) {
+      const cc = ((Math.floor((lo + 180) / D) % (360 / D)) + 360 / D) % (360 / D), k = rr + '_' + cc; if (src[k] && !keys.includes(k)) keys.push(k); }
     for (const k of keys) if (!facTiles[k] && facPend.n < 6) facTile(i, k);
     const ready = keys.filter(k => facTiles[k] && facTiles[k].st === 'ok'), sig = ready.sort().join(',');
     if (sig !== G3.sig || G3.z !== 'p') { G3.sig = sig; G3.z = 'p'; let n = 0; for (const k of ready) n += facTiles[k].a.length; const a = new Float32Array(n); n = 0;
