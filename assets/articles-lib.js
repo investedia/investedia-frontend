@@ -1,5 +1,5 @@
 // All articles library (articles.html). Every filter lives in the URL (?page=2&cat=economy&date=7d&reg=eu&q=oil&sort=old),
-// so each page can be shared, bookmarked and indexed. Unfiltered pages load one small file; filters load the compact index once.
+// so each page can be shared and bookmarked. Unfiltered pages load one small file; filters load the compact index once.
 function initArticles() {
   const $ = id => document.getElementById(id), BASE = 'assets/globe/library-index/';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

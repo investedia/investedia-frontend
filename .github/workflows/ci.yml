@@ -23,4 +23,4 @@ jobs:
           node-version: '22'
       - run: python -m unittest discover -s tests -p 'test_*.py'
       - run: node --test tests/article-r2-reader.test.mjs tests/article-index-r2-reader.test.mjs tests/data-snapshot-r2-reader.test.mjs tests/calendar-live-reader.test.mjs
-      - run: node --test tests/seo-edge.test.mjs
+      - run: node --test tests/seo-edge.test.mjs tests/articles-lib.test.mjs
