@@ -1,34 +1,50 @@
 {
- "count": 455,
- "days": 360,
+ "count": 1425,
+ "days": 1127,
  "failed_checks": {
-  "len": 2
+  "len": 5
  },
  "by_attribution": {
-  "Wikidata (CC0)": 455
+  "Wikidata (CC0)": 1425
  },
  "by_year": {
+  "2011": 138,
+  "2012": 100,
+  "2013": 149,
+  "2014": 155,
+  "2015": 147,
   "2016": 134,
   "2017": 106,
   "2018": 91,
   "2019": 69,
-  "2020": 55
+  "2020": 55,
+  "2021": 74,
+  "2022": 67,
+  "2023": 48,
+  "2024": 43,
+  "2025": 49
  },
  "by_region": {
-  "asia": 187,
-  "eu": 99,
-  "null": 91,
-  "oc": 36,
-  "me": 19,
-  "latam": 8,
-  "na": 8,
-  "af": 7
+  "asia": 668,
+  "null": 266,
+  "eu": 245,
+  "oc": 92,
+  "latam": 72,
+  "me": 52,
+  "na": 19,
+  "af": 11
  },
- "countries": 50,
+ "countries": 69,
+ "context": {
+  "background": 1408,
+  "education": 0,
+  "related": 1159,
+  "charts": 0
+ },
  "linked": {
-  "companies": 160,
+  "companies": 539,
   "projects": 0,
   "assets": 0
  },
- "articles_sha256": "7678796a0560138f41bdace20c8ff9d69adb2fa5d5a98296086325a4d7d6ac4f"
+ "articles_sha256": "b2f4562f919ea843b8fe02c98eee4ade06b485a7cfcd18492de7118276bd1983"
 }
