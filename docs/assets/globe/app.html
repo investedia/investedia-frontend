@@ -372,7 +372,7 @@ const store = (k, v) => { try { if (v === undefined) return localStorage.getItem
 const Q = new URLSearchParams(location.search);
 const FREE_SCREENS = 2;       // free plan: up to 2 screens (owner may change to 3)
 const FREE_DAYS = 30;         // free plan timeline: last 30 days
-const S = { stories: [], byId: {}, prices: {}, mode: 'news', cat: 'all', days: 1, sel: null, win: null, layout: 1 };
+const S = { stories: [], byId: {}, prices: {}, mode: 'news', cat: 'all', days: 2, sel: null, win: null, layout: 1 };
 // Old 'Performance mode' switch (inv-globe-perf) folded into Graphics quality (2 Dec 2026): carry a saved 'on' over once.
 try { if (localStorage.getItem('inv-globe-perf') === '1' && !localStorage.getItem('inv-globe-quality')) localStorage.setItem('inv-globe-quality', 'performance'); localStorage.removeItem('inv-globe-perf'); } catch (e) {}
 const CATS = [['all', 'All'], ['markets', 'Markets'], ['commodities', 'Commodities'], ['economy', 'Economy'], ['companies', 'Companies'], ['crypto', 'Crypto'], ['geopolitics', 'Geopolitics'], ['technology', 'Technology']];
@@ -815,7 +815,7 @@ function paintSync() { $('syncTg').classList.toggle('on', S.sync); $('sync').set
 $('sync').onclick = () => { S.sync = !S.sync; store('inv-sync', S.sync ? '1' : '0'); paintSync(); toast(S.sync ? 'Screens follow the selected story' : 'Screens move on their own'); }; paintSync();
 // ---------- start ----------
 if (store('inv-app-feed') === 'cards') document.querySelector('[data-fs="cards"]').click();
-S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays(); buildScreens(); setDays(1);
+S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays(); buildScreens(); setDays(2);
 Promise.all([window.InvNewsSource.load('news-live.json'), fetch('news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} }))]).then(([n, p]) => {
   S.stories = (n.stories || []).filter(s => s.location && Number.isFinite(s.location.lat)); S.byId = Object.fromEntries(S.stories.map(s => [s.id, s]));
   // only prices from the last 2 days count (the daily file can be stale); fresher moves come from the prices API (delayed, not live)
