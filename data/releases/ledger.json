@@ -1,245 +1,254 @@
 {
-  "version": 1,
-  "about": "Release ledger: the single list of data batches that may appear on the public site. Only 'published' batches may ship. Change a status with tools/release_gate.py (publish / rollback), never by hand. Owner approval is required before publish.",
-  "file_budget": 19000,
-  "raw_paths_never_deployed": [
-    "data/historical-articles",
-    "data/company-intel",
-    "data/releases/private"
-  ],
-  "datasets": {
-    "historical-articles": {
-      "owner": "Claude historical session (investedia-frontend#370)",
-      "public_path": "assets/history",
-      "file_budget": 600
-    },
-    "company-registry": {
-      "owner": "Claude company-intelligence session (investedia-backend#154, frontend#374) with Codex (investedia-backend#153)",
-      "public_path": "assets/companies-intel",
-      "file_budget": 600
-    },
-    "facilities": {
-      "owner": "Claude company-intelligence session (investedia-backend#154)",
-      "public_path": "assets/facilities",
-      "file_budget": 300
-    }
+ "version": 1,
+ "about": "Release ledger: the single list of data batches that may appear on the public site. Only 'published' batches may ship. Change a status with tools/release_gate.py (publish / rollback), never by hand. Owner approval is required before publish.",
+ "file_budget": 19000,
+ "raw_paths_never_deployed": [
+  "data/historical-articles",
+  "data/company-intel",
+  "data/releases/private"
+ ],
+ "datasets": {
+  "historical-articles": {
+   "owner": "Claude historical session (investedia-frontend#370)",
+   "public_path": "assets/history",
+   "file_budget": 600
   },
-  "batches": [
-    {
-      "id": "historical/batch-1-core",
-      "dataset": "historical-articles",
-      "count": 2686,
-      "licence": "World Bank Projects & Operations (CC BY 4.0) [1212]; Asian Development Bank, IATI data (CC BY) [543]; Source: BIS (BIS Data Portal) [406]; African Development Bank, IATI data (CC BY) [269]; World Bank Commodity Price Data (CC BY 4.0) [92]; US Government (public domain) [86]; British International Investment, IATI data (CC BY) [78]",
-      "no_paywall": true,
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "news_links": 1,
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-2-wto",
-      "dataset": "historical-articles",
-      "count": 132,
-      "licence": "World Trade Organization, official documents [132]",
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-3-wikidata",
-      "dataset": "historical-articles",
-      "count": 3643,
-      "licence": "Wikidata (CC0) [3643]",
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-4-elections",
-      "dataset": "historical-articles",
-      "count": 53,
-      "licence": "Wikidata (CC0) [53]",
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-5-sec-corporate",
-      "dataset": "historical-articles",
-      "count": 5979,
-      "licence": "Facts from company filings on SEC EDGAR (free reuse; no filing text reproduced); Wikidata (CC0) [5993]",
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "news_links": 7,
-      "approved_by": "owner",
-      "approved_at": "2026-12-03",
-      "note": "14 unverified SEC articles removed and Cango re-dated (owner, 3 Dec)."
-    },
-    {
-      "id": "historical/batch-6-worldbank-2000-2025",
-      "dataset": "historical-articles",
-      "count": 5205,
-      "licence": "World Bank Projects & Operations (CC BY 4.0) [5205]",
-      "no_paywall": true,
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-7-rates-bis",
-      "dataset": "historical-articles",
-      "count": 2327,
-      "licence": "Source: BIS (BIS Data Portal) [2327]",
-      "no_paywall": true,
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "news_links": 3,
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-8-fx-bis",
-      "dataset": "historical-articles",
-      "count": 881,
-      "licence": "Source: BIS (BIS Data Portal) [881]",
-      "no_paywall": true,
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-9-commodities",
-      "dataset": "historical-articles",
-      "count": 600,
-      "licence": "World Bank Commodity Price Data (CC BY 4.0) [600]",
-      "no_paywall": true,
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-10-iati-2000-2025",
-      "dataset": "historical-articles",
-      "count": 7607,
-      "licence": "European Bank for Reconstruction and Development, IATI data (ODC-BY) [2244]; Asian Development Bank, IATI data (CC BY) [1717]; African Development Bank, IATI data (CC BY) [1425]; Islamic Development Bank, IATI data (CC BY) [1210]; IDB Invest, IATI data (CC BY) [691]; British International Investment, IATI data (CC BY) [315]; US International Development Finance Corporation, IATI data (CC0) [3]; FONPLATA, IATI data (CC BY) [2]",
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-11-us-trade-remedies",
-      "dataset": "historical-articles",
-      "count": 122,
-      "licence": "US Government (public domain) [122]",
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "historical/batch-12-wto-disputes",
-      "dataset": "historical-articles",
-      "count": 49,
-      "licence": "World Trade Organization, official documents [49]",
-      "status": "published",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "approved_by": "owner",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "company/registry-verified",
-      "dataset": "company-registry",
-      "count": 13169,
-      "licence": "GLEIF CC0; Wikidata CC0; SEC public domain; national registries per RIGHTS.md",
-      "status": "pending_review",
-      "note": "13,457 minus 288 provisional (backend#154)"
-    },
-    {
-      "id": "company/release-batch-3-sec",
-      "dataset": "company-registry",
-      "count": 258,
-      "licence": "SEC EDGAR filer facts (public domain, US Government); identifiers from Wikidata CC0",
-      "status": "published",
-      "note": "258 SEC registrants verified with GLEIF (US 150, non-US 108); deduped against data/registry.json CIKs",
-      "source_manifest": "investedia-backend claude/great-hypatia-wxxa57 data/company-intel/package/ (US 150, non-US 108; deduped against data/registry.json CIKs)",
-      "approved_by": "owner (3 Dec 2026, Release 2a)",
-      "approved_at": "2026-12-03"
-    },
-    {
-      "id": "company/registry-provisional",
-      "dataset": "company-registry",
-      "count": 288,
-      "licence": "partly corroborated",
-      "status": "held",
-      "hold": "provisional identity until independently verified"
-    },
-    {
-      "id": "company/descriptions-original",
-      "dataset": "company-registry",
-      "licence": "original Investedia text from CC0/public-domain facts, attributed (owner D4, 3 Dec)",
-      "status": "pending_review",
-      "note": "to be produced; replaces Wikipedia-derived text"
-    },
-    {
-      "id": "company/descriptions-wikipedia",
-      "dataset": "company-registry",
-      "count": 6907,
-      "licence": "CC BY-SA derived (frontend#291)",
-      "status": "held",
-      "hold": "owner D4: use original descriptions instead"
-    },
-    {
-      "id": "facilities/ourairports",
-      "dataset": "facilities",
-      "count": 3269,
-      "licence": "public domain",
-      "status": "pending_review"
-    },
-    {
-      "id": "facilities/usgs-mrds-mines",
-      "dataset": "facilities",
-      "count": 2426,
-      "licence": "US Government public domain",
-      "status": "pending_review",
-      "label": "Historical records, not current operations"
-    },
-    {
-      "id": "facilities/inegi-denue-mexico",
-      "dataset": "facilities",
-      "count": 5718,
-      "licence": "INEGI terms (verify commercial reuse wording)",
-      "status": "pending_review"
-    },
-    {
-      "id": "facilities/wri-power-plants",
-      "dataset": "facilities",
-      "count": 34936,
-      "licence": "WRI Global Power Plant Database CC BY 4.0",
-      "status": "pending_review",
-      "label": "Status reported, not verified"
-    },
-    {
-      "id": "historical/brazil-cvm",
-      "dataset": "historical-articles",
-      "count": 830,
-      "licence": "ODbL share-alike",
-      "status": "held",
-      "hold": "owner: restricted Brazilian data stays on hold"
-    },
-    {
-      "id": "historical/hkex",
-      "dataset": "historical-articles",
-      "licence": "HKEX terms forbid publication",
-      "status": "held",
-      "hold": "excluded"
-    }
-  ]
+  "company-registry": {
+   "owner": "Claude company-intelligence session (investedia-backend#154, frontend#374) with Codex (investedia-backend#153)",
+   "public_path": "assets/companies-intel",
+   "file_budget": 600
+  },
+  "facilities": {
+   "owner": "Claude company-intelligence session (investedia-backend#154)",
+   "public_path": "assets/facilities",
+   "file_budget": 300
+  }
+ },
+ "batches": [
+  {
+   "id": "historical/batch-1-core",
+   "dataset": "historical-articles",
+   "count": 2686,
+   "licence": "World Bank Projects & Operations (CC BY 4.0) [1212]; Asian Development Bank, IATI data (CC BY) [543]; Source: BIS (BIS Data Portal) [406]; African Development Bank, IATI data (CC BY) [269]; World Bank Commodity Price Data (CC BY 4.0) [92]; US Government (public domain) [86]; British International Investment, IATI data (CC BY) [78]",
+   "no_paywall": true,
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "news_links": 1,
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-2-wto",
+   "dataset": "historical-articles",
+   "count": 132,
+   "licence": "World Trade Organization, official documents [132]",
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-3-wikidata",
+   "dataset": "historical-articles",
+   "count": 3643,
+   "licence": "Wikidata (CC0) [3643]",
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-4-elections",
+   "dataset": "historical-articles",
+   "count": 53,
+   "licence": "Wikidata (CC0) [53]",
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-5-sec-corporate",
+   "dataset": "historical-articles",
+   "count": 5979,
+   "licence": "Facts from company filings on SEC EDGAR (free reuse; no filing text reproduced); Wikidata (CC0) [5993]",
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "news_links": 7,
+   "approved_by": "owner",
+   "approved_at": "2026-12-03",
+   "note": "14 unverified SEC articles removed and Cango re-dated (owner, 3 Dec)."
+  },
+  {
+   "id": "historical/batch-6-worldbank-2000-2025",
+   "dataset": "historical-articles",
+   "count": 5205,
+   "licence": "World Bank Projects & Operations (CC BY 4.0) [5205]",
+   "no_paywall": true,
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-7-rates-bis",
+   "dataset": "historical-articles",
+   "count": 2327,
+   "licence": "Source: BIS (BIS Data Portal) [2327]",
+   "no_paywall": true,
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "news_links": 3,
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-8-fx-bis",
+   "dataset": "historical-articles",
+   "count": 881,
+   "licence": "Source: BIS (BIS Data Portal) [881]",
+   "no_paywall": true,
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-9-commodities",
+   "dataset": "historical-articles",
+   "count": 600,
+   "licence": "World Bank Commodity Price Data (CC BY 4.0) [600]",
+   "no_paywall": true,
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-10-iati-2000-2025",
+   "dataset": "historical-articles",
+   "count": 7607,
+   "licence": "European Bank for Reconstruction and Development, IATI data (ODC-BY) [2244]; Asian Development Bank, IATI data (CC BY) [1717]; African Development Bank, IATI data (CC BY) [1425]; Islamic Development Bank, IATI data (CC BY) [1210]; IDB Invest, IATI data (CC BY) [691]; British International Investment, IATI data (CC BY) [315]; US International Development Finance Corporation, IATI data (CC0) [3]; FONPLATA, IATI data (CC BY) [2]",
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-11-us-trade-remedies",
+   "dataset": "historical-articles",
+   "count": 122,
+   "licence": "US Government (public domain) [122]",
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "historical/batch-12-wto-disputes",
+   "dataset": "historical-articles",
+   "count": 49,
+   "licence": "World Trade Organization, official documents [49]",
+   "status": "published",
+   "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+   "approved_by": "owner",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "company/registry-verified",
+   "dataset": "company-registry",
+   "count": 13169,
+   "licence": "GLEIF CC0; Wikidata CC0; SEC public domain; national registries per RIGHTS.md",
+   "status": "pending_review",
+   "note": "13,457 minus 288 provisional (backend#154)"
+  },
+  {
+   "id": "company/release-batch-3-sec",
+   "dataset": "company-registry",
+   "count": 258,
+   "licence": "SEC EDGAR filer facts (public domain, US Government); identifiers from Wikidata CC0",
+   "status": "published",
+   "note": "258 SEC registrants verified with GLEIF (US 150, non-US 108); deduped against data/registry.json CIKs",
+   "source_manifest": "investedia-backend claude/great-hypatia-wxxa57 data/company-intel/package/ (US 150, non-US 108; deduped against data/registry.json CIKs)",
+   "approved_by": "owner (3 Dec 2026, Release 2a)",
+   "approved_at": "2026-12-03"
+  },
+  {
+   "id": "company/registry-provisional",
+   "dataset": "company-registry",
+   "count": 288,
+   "licence": "partly corroborated",
+   "status": "held",
+   "hold": "provisional identity until independently verified"
+  },
+  {
+   "id": "company/descriptions-original",
+   "dataset": "company-registry",
+   "licence": "original Investedia text from CC0/public-domain facts, attributed (owner D4, 3 Dec)",
+   "status": "pending_review",
+   "note": "to be produced; replaces Wikipedia-derived text"
+  },
+  {
+   "id": "company/descriptions-wikipedia",
+   "dataset": "company-registry",
+   "count": 6907,
+   "licence": "CC BY-SA derived (frontend#291)",
+   "status": "held",
+   "hold": "owner D4: use original descriptions instead"
+  },
+  {
+   "id": "facilities/ourairports",
+   "dataset": "facilities",
+   "count": 3269,
+   "licence": "public domain",
+   "status": "pending_review"
+  },
+  {
+   "id": "facilities/usgs-mrds-mines",
+   "dataset": "facilities",
+   "count": 2426,
+   "licence": "US Government public domain",
+   "status": "pending_review",
+   "label": "Historical records, not current operations"
+  },
+  {
+   "id": "facilities/inegi-denue-mexico",
+   "dataset": "facilities",
+   "count": 5718,
+   "licence": "INEGI terms (verify commercial reuse wording)",
+   "status": "pending_review"
+  },
+  {
+   "id": "facilities/wri-power-plants",
+   "dataset": "facilities",
+   "count": 34936,
+   "licence": "WRI Global Power Plant Database CC BY 4.0",
+   "status": "pending_review",
+   "label": "Status reported, not verified"
+  },
+  {
+   "id": "historical/brazil-cvm",
+   "dataset": "historical-articles",
+   "count": 830,
+   "licence": "ODbL share-alike",
+   "status": "held",
+   "hold": "owner: restricted Brazilian data stays on hold"
+  },
+  {
+   "id": "historical/hkex",
+   "dataset": "historical-articles",
+   "licence": "HKEX terms forbid publication",
+   "status": "held",
+   "hold": "excluded"
+  },
+  {
+   "id": "historical/batch-14-backfill-v3",
+   "dataset": "historical-articles",
+   "count": 9768,
+   "licence": "World Bank WDI/GFDD/IDS and Pink Sheet (CC BY 4.0); US EIA (public domain)",
+   "status": "pending_review",
+   "source_manifest": "backend claude/intelligent-maxwell-olydby 85028b82 (112 packets, audit final_articles 9768)",
+   "note": "Owner approved 2026-12-03 for Release 2b, subject to final integration checks; release coordinator publishes."
+  }
+ ]
 }
