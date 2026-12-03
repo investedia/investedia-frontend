@@ -1,7 +1,7 @@
 {
  "schema": "investedia.historical-release-manifest/v1",
  "generated": "2026-12-03",
- "total": 27134,
+ "total": 27468,
  "published": 0,
  "publish_rule": "publish only when envelope and record both have published:true, after owner approval",
  "corporate_ledger_id": "historical/batch-5-sec-corporate",
@@ -19,21 +19,21 @@
     "D": 0
    },
    "archive_overlap_flags": 3,
-   "sha256": "c59fd8ee57787e58c82d3cddc64fd58f82c9ab46f64279a4735099e75be8c729",
+   "sha256": "1e1c934f7858e724ad55b7b01ed2bedf943083303802dec4dff9544b46b59457",
    "path": "data/historical-articles/batch-1-core/articles.json"
   },
   {
    "batch": "batch-10-iati-2000-2025",
-   "articles": 7252,
+   "articles": 7586,
    "published": 0,
    "tiers": {
-    "A": 7252,
+    "A": 7586,
     "B": 0,
     "C": 0,
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "42dd40ad07d4bc7dd485e21779d20bd58571d7dbcf9391712a6d30672f7a1aa4",
+   "sha256": "fc438fc084df69bf751e92d0704d57ba0613c6eca61ae611f3bf8dd3a6f27d04",
    "path": "data/historical-articles/batch-10-iati-2000-2025/articles.json"
   },
   {
@@ -61,7 +61,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "b2851733a5b985635d1a0c704966eca466c904639b12503689428589a64f5dc1",
+   "sha256": "8bf04381e1973701b11499688d1e901a81b4af42aff72ef431e390115336ee5b",
    "path": "data/historical-articles/batch-12-wto-disputes/articles.json"
   },
   {
@@ -75,7 +75,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "d9011307a621f969da47fac58ee7f4afd3fef736541dd7c08f5261fec275479e",
+   "sha256": "3b2368e8e10b18fc06a5d6e736b79efe5a9cdfb3c454b4200e5d9f838ab3438b",
    "path": "data/historical-articles/batch-2-wto/articles.json"
   },
   {
@@ -89,7 +89,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "b057007958abd4d702624b12c984511335d34e00da504a41e7f50f31a50a0c49",
+   "sha256": "9f6a7e7f8eb915e994886f94f1fa92b5f6d30af52ef995bb12ce0c3736e3b310",
    "path": "data/historical-articles/batch-3-wikidata/articles.json"
   },
   {
@@ -103,7 +103,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "a1697a50dc080be1bf22ad3c7fc0e66804410d69f5142227f6d4ad8086c501cb",
+   "sha256": "b7d9d003631f8ea681b9b143aeceba36797a44f9448254e02e28912052d5eb12",
    "path": "data/historical-articles/batch-4-elections/articles.json"
   },
   {
@@ -117,7 +117,7 @@
     "D": 0
    },
    "archive_overlap_flags": 9,
-   "sha256": "3272359f42bf9f917fadd696e56e38f65746caf58618c873632f15101448a952",
+   "sha256": "6d691b4e24e8a27f94e54bfadea6bf9b94c96ed4d8cfe370cfe01c4005ff80de",
    "path": "data/historical-articles/batch-5-sec-corporate/articles.json"
   },
   {
@@ -131,7 +131,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "99f11927a40c952760f48dc91b51925d0b8150f2b1c27c3cda42d49d023e2f92",
+   "sha256": "2a664652a2fd56d8dc7d24313724b92a21f398affeaa0d92dce67e41ef4c206c",
    "path": "data/historical-articles/batch-6-worldbank-2000-2025/articles.json"
   },
   {
@@ -159,7 +159,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "25c4c27abc7ebf18a00822964f226babb2a60b094d8fe28835736849bddab226",
+   "sha256": "3cacbd9b51c68ea1ead38c5ffe936f41a16748d1ead5b8bce79a919045125b32",
    "path": "data/historical-articles/batch-8-fx-bis/articles.json"
   },
   {
