@@ -50,6 +50,16 @@ def collect(catalogue=None, include_drafts=False):
             else: continue
         if category not in {'crypto','idx','cmd','fx','funds'}: continue
         add('asset:' + a['s'], category, a['n'], 'asset.html?s=' + quote(a['s']), a.get('g', ''), [a['s']])
+    countries = {v: k for k, v in read('assets/globe/iso.json', {}).items()}
+    for mic, exchange in read('data/exchanges.json', {}).items():
+        sources = exchange.get('sources', [])
+        if not re.fullmatch('[A-Z0-9]{4}', mic) or not any('iso20022.org/sites/default/files/ISO10383_MIC/' in source for source in sources):
+            continue
+        country = countries.get(exchange.get('country'))
+        if country:
+            add('exchange:' + mic, 'exchanges', exchange['name'],
+                'assets/globe/news.html?mode=markets&country=' + quote(country) + '&exchange=' + mic,
+                ' · '.join(filter(None, [mic, exchange.get('city'), country])), [mic, exchange.get('short')])
     for country, iso in read('assets/globe/iso.json', {}).items():
         add('country:' + iso, 'countries', country, 'assets/globe/news.html?country=' + quote(country), aliases=[iso, country.removesuffix(' of America')])
         if re.fullmatch('[a-zA-Z]{2}', iso): rows['country:' + iso]['icon'] = 'assets/globe/flags/' + iso.lower() + '.svg'
