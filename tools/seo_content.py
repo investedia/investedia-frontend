@@ -39,10 +39,12 @@ def glossary(site, template):
     hub = '/education/glossary'
     urls = [hub]
     navigation = [(f'{hub}/{bucket}', 'Numbers' if bucket == '0' else bucket.upper()) for bucket in sorted(groups)]
+    letter_nav = '<nav class="chips-row" aria-label="Glossary letters">' + ''.join(
+        '<a class="chip" href="' + path + '">' + seo.esc(label) + '</a>' for path, label in navigation) + '</nav>'
     for bucket, rows in sorted(groups.items()):
         path = hub + '/' + bucket
         nodes = []
-        body = '<nav aria-label="Glossary letters">' + seo.links(navigation) + '</nav>'
+        body = letter_nav
         for slug, term in rows:
             body += f'<section id="{slug}"><h2>{seo.esc(term["term"])}</h2><p>{seo.esc(term["plain"])}</p>'
             if term.get('example'):
@@ -61,7 +63,7 @@ def glossary(site, template):
                f'Investing and financial market terms beginning with {label}, with definitions, examples and related terms.',
                body, {'@type': 'DefinedTermSet', 'name': f'Investing glossary — {label}', 'url': seo.canonical(path), 'hasDefinedTerm': nodes})
         urls.append(path)
-    body = '<p>Browse investing and financial market definitions, examples and common mistakes.</p>' + seo.links(navigation)
+    body = '<p>Browse investing and financial market definitions, examples and common mistakes.</p>' + letter_nav
     body += '<p>' + seo.link('/education#glossary', 'Search the glossary in the Investedia Library') + '</p>'
     render(site, template, hub, 'Investing glossary',
            f'Explore {len(terms)} investing and financial terms, with explanations, examples and related concepts.', body,
@@ -195,7 +197,7 @@ def projects(site, template, country_names, companies):
             continue
         slug = re.sub(r'[^a-z0-9]+', '-', project_id.lower()).strip('-')
         path = '/projects/' + slug
-        title = project['name'] + ' project intelligence · ' + project_id
+        title = project['name'] + ' project intelligence'
         cc = (project.get('cc') or '').lower()
         body = '<p>' + seo.esc(', '.join(v for v in [project.get('technology') or project.get('kind'), project.get('country')] if v)) + '</p>'
         # Retain the source's stage qualification and reporting date verbatim.
