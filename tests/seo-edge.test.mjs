@@ -118,6 +118,17 @@ test('malformed, missing and restricted articles are excluded with the correct s
   assert.equal(failed.headers.get('cache-control'), 'no-store');
 });
 
+test('registry profiles (company?id=) render the page without indexing; malformed ids fall back to the directory', async () => {
+  const page = await company(context('/company?id=lei:5493005KY5ANOTGMLS28', {}));
+  assert.equal(page.status, 200);
+  assert.equal(page.headers.get('x-robots-tag'), 'noindex');
+  for (const path of ['/company?id=..%2Fadmin', '/company?id=', '/company?id=lei:']) {
+    const r = await company(context(path, {}));
+    assert.equal(r.status, 301);
+    assert.equal(r.headers.get('location'), 'https://www.investedia.com/companies');
+  }
+});
+
 test('legacy company links redirect only to existing canonical paths', async () => {
   const landing = await company(context('/company', {}));
   assert.equal(landing.status, 301);
