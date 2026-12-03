@@ -25,12 +25,12 @@ COMPANY_CANONICALS = {
 }
 PUBLIC_PAGES = """
 index about accessibility affiliate-disclosure ai-disclosure articles briefings calculator calendar companies
-contact cookies copyright corrections disclaimer education editorial-policy legal legal-notice markets news
+contact cookies copyright corrections disclaimer education editorial-policy legal legal-notice news
 pricing privacy projects sources stocks terms
 """.split()
 SHELLS = """
 404 admin analysis analysis-article article asset briefing call company compare converter dashboard globe
-home-v2 implications lesson markets-preview movers profile screener story studio track-record watchlist
+home-v2 implications lesson markets markets-preview movers profile screener story studio track-record watchlist
 """.split()
 
 
