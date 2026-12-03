@@ -138,9 +138,13 @@ if live:
             L = a.get("location") or {}; cn = L.get("country")
             lib.append({"id": a["id"], "h": a["headline"], "c": a["category"], "t": a["date"] + "T12:00:00Z", "s": a.get("attribution") or "",
                         "n": cn, "g": reg.get(cn), "la": L.get("lat"), "lo": L.get("lon"), "p": L.get("place"), "hist": 1})
+    # 1,000-row shards in date order (newest first) so a page needs one or two small files; plus per-date counts
+    # (days: [[date, rows], ...], newest first) so the All collection can place historical rows among news pages exactly.
     idx["library"] = []
-    for i in range(0, len(lib), 3000):
-        name, sz = write(f"library/all-{i // 3000}", lib[i:i + 3000]); assert sz <= MAX, (name, sz); idx["library"].append({"file": name, "rows": len(lib[i:i + 3000])})
+    for i in range(0, len(lib), 1000):
+        name, sz = write(f"library/all-{i // 1000}", lib[i:i + 1000]); assert sz <= MAX, (name, sz); idx["library"].append({"file": name, "rows": len(lib[i:i + 1000])})
+    dc = collections.Counter(r["t"][:10] for r in lib)
+    idx["library_days"] = write("library/days", sorted(dc.items(), reverse=True))[0]
     cats = collections.Counter(r["c"] for r in lib); regs = collections.Counter(r["g"] for r in lib if r["g"])
     idx["library_meta"] = {"total": len(lib), "categories": dict(cats), "regions": dict(regs), "first": lib[-1]["t"] if lib else None}
 idx["batches"] = [{"id": k, "articles": v} for k, v in sorted(counts.items())]

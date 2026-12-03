@@ -29,6 +29,21 @@ function initArticles() {
   // Release 2b: published historical articles (assets/history, release-ledger batches only), original dates, never in the live feed
   let HIST = null; const histIdx = () => HIST || (HIST = fetch('assets/history/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null));
   const histRows = () => histIdx().then(i => i && i.library ? Promise.all(i.library.map(f => fetch('assets/history/' + f.file).then(r => r.json()))).then(l => l.flat()) : []);
+  // Lazy paging (owner 3 Dec): Historical reads one or two 1,000-row shards per page; All places historical rows among
+  // the news pages exactly, by binary search over news pages and the per-date historical counts (no full catalogue).
+  const SH = new Map(), shardRows = k => SH.get(k) || (SH.set(k, histIdx().then(i => fetch('assets/history/' + i.library[k].file).then(r => { if (!r.ok) throw Error('shard'); return r.json(); })).catch(e => { SH.delete(k); throw e; })), SH.get(k));
+  let DAYS = null; const histDays = () => DAYS || (DAYS = histIdx().then(i => i && i.library_days ? fetch('assets/history/' + i.library_days).then(r => r.json()) : []));
+  const histGt = (days, t) => { let n = 0; for (const [d, c] of days) { if (d + 'T12:00:00Z' > t) n += c; else break; } return n; };
+  async function histSlice(j, n) { const i = await histIdx(), out = []; while (out.length < n) { const at = j + out.length, k = Math.floor(at / 1000); if (!i.library[k]) break;
+    const rows = await shardRows(k); const part = rows.slice(at % 1000, at % 1000 + n - out.length); if (!part.length) break; out.push(...part); } return out; }
+  const newsAt = async a => (await get('page-' + (Math.floor(a / meta.per_page) + 1) + '.json'))[a % meta.per_page];
+  async function allPage(o, n) {
+    const days = await histDays(), N = meta.total; let lo = 0, hi = N;  // smallest news index a whose merged position a + (historical newer than it) >= o
+    while (lo < hi) { const m = (lo + hi) >> 1, r = await newsAt(m); if (!r) throw Error('page'); if (m + histGt(days, r.t) >= o) hi = m; else lo = m + 1; }
+    const nw = []; for (let a = lo; a < Math.min(N, lo + n); a += meta.per_page - (a % meta.per_page)) { const pg = await get('page-' + (Math.floor(a / meta.per_page) + 1) + '.json'); nw.push(...pg.slice(a % meta.per_page, a % meta.per_page + n - nw.length)); }
+    const hs = await histSlice(o - lo, n);
+    return [...nw, ...hs].sort((x, y) => (x.t < y.t ? 1 : x.t > y.t ? -1 : (x.hist ? 1 : 0) - (y.hist ? 1 : 0))).slice(0, n);
+  }
   const isFiltered = s => s.cat || s.date || s.reg || s.q || s.sort !== 'new' || (s.kind && s.kind !== 'news') || s.yr || s.src;
   // unfiltered = the latest-news pages; any filter searches news and historical together unless a collection is chosen
   const kindOf = s => s.kind || (isFiltered(s) ? 'all' : 'news');
@@ -61,6 +76,12 @@ function initArticles() {
     if (!filtered) { const r = await get('page-' + Math.min(s.page, meta.pages) + '.json').catch(() => null);
       if (Array.isArray(r)) return { list: s.page === 1 ? [...live, ...r] : r, total: meta.total + live.length }; }
     // owner 25 Nov 2026: the catalog comes in parts (all-1.json …) so no file passes Cloudflare's 25 MB limit
+    const plain = s.sort === 'new' && !(s.cat || s.date || s.reg || s.q || s.src), PP = meta.per_page, o = (s.page - 1) * PP;
+    if (plain && kindOf(s) === 'hist' && HM) {
+      if (!s.yr) return { list: await histSlice(o, PP), total: HM.total };
+      const days = await histDays(), j0 = histGt(days, s.yr + '-12-31T12:00:00Z'), n = days.filter(([d]) => d.startsWith(s.yr)).reduce((t, [, c]) => t + c, 0);
+      return { list: o < n ? await histSlice(j0 + o, Math.min(PP, n - o)) : [], total: n }; }
+    if (plain && !s.yr && kindOf(s) === 'all' && HM) { try { return { list: await allPage(o, PP), total: meta.total + HM.total }; } catch {} }
     const all = kindOf(s) === 'hist' ? [] : meta.all_parts ? (await Promise.all(Array.from({ length: meta.all_parts }, (_, k) => get('all-' + (k + 1) + '.json')))).flat() : await get('all.json');
     const now = Date.now(), win = { '1d': 864e5, '7d': 7 * 864e5, '30d': 30 * 864e5 }[s.date], q = s.q.toLowerCase();
     const hist = kindOf(s) === 'news' ? [] : await histRows();
