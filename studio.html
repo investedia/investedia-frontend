@@ -94,7 +94,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 })();</script>
 <script src="assets/fetch-share.js?v=6cd683b51f"></script>
 <link rel="stylesheet" href="assets/consent.css?v=ae13b3cd3c">
-<script src="assets/consent.js?v=fe7d333639"></script>
+<script src="assets/consent.js?v=26c80bd978"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Investedia Design studio</title>
 <meta name="description" content="Try different looks for Investedia and pick the one you like.">
@@ -142,7 +142,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <script src="assets/quotes.js"></script>
 <script src="assets/news.js"></script>
-<script src="assets/mock.js?v=22cc71ba25"></script>
+<script src="assets/mock.js?v=f52246d83f"></script>
 <link rel="stylesheet" href="assets/news-menu.css?v=b9a132b9d5">
 <script src="assets/runtime-config.js?v=104089537c"></script>
 <script src="assets/live-config.js?v=45affd5b78"></script>
@@ -153,7 +153,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <script src="assets/sectors.js?v=2eff63e27b"></script>
 <script src="assets/news-menu.js?v=3bdcf81b8a"></script>
 <script src="assets/locale.js?v=cfb4c0c3eb"></script>
-<script src="assets/ui.js?v=c15d114675"></script>
+<script src="assets/ui.js?v=703eafb21d"></script>
 <script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
 <script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
 <main class="wrap" id="main-content" tabindex="-1">
@@ -234,12 +234,12 @@ document.getElementById('st-copy').onclick = async () => {
 
 // Preview built from real assets and prices
 function drawPreview() {
-  const picks = ['NVDA', 'BTC', 'ASML'].map(s => M.bySym[s]);
+  const picks = ['NVDA', 'BTC', 'ASML'].map(s => M.bySym[s]).filter(Boolean);
   document.getElementById('pv-cards').innerHTML = picks.map(a => `<a class="card idx" href="${href(a)}"><div class="idx-top"><span class="ident">${logo(a)}<span><b style="color:var(--fg)">${a.s}</b><small>${a.n}</small></span></span><span class="pill ${cls(a.d)}">${fmtC(a.d)}</span></div><div class="idx-val" data-lp="${a.s}">${fmtP(a)}</div>${spark(a.spark, colorFor(a.d))}</a>`).join('');
   const up = M.assets.filter(a => a.c === 'stocks' && a.d > 0).sort((x, y) => y.d - x.d).slice(0, 4);
   document.getElementById('pv-rows').innerHTML = up.map(a => `<a class="arow" href="${href(a)}" style="grid-template-columns:minmax(0,1fr) auto auto"><span class="ident">${logo(a)}<span><b>${a.s}</b><small>${a.n}</small></span></span><span class="num">${fmtP(a)}</span><span class="num ${cls(a.d)}" style="min-width:64px;text-align:right">${fmtC(a.d)}</span></a>`).join('');
   const spx = M.bySym.SPX; document.getElementById('pv-ident').innerHTML = `${logo(spx)}<span><b>S&amp;P 500</b><small>${fmtP(spx)}</small></span>`;
-  M.history('SPX', '1Y').then(r => areaChart(document.getElementById('pv-chart'), r ? r.vals : M.series('SPXst', 120, spx.p, 14), { height: 200, labels: r ? r.labels : [], fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) }));
+  M.history('SPX', '1Y').then(r => areaChart(document.getElementById('pv-chart'), r ? r.vals : [], { height: 200, labels: r ? r.labels : [], fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) }));
 }
 document.querySelectorAll('#pv-tabs .tab').forEach(b => b.onclick = () => document.querySelectorAll('#pv-tabs .tab').forEach(x => x.setAttribute('aria-pressed', x === b)));
 document.querySelectorAll('#pv-range button').forEach(b => b.onclick = () => document.querySelectorAll('#pv-range button').forEach(x => x.setAttribute('aria-pressed', x === b)));

@@ -2,6 +2,8 @@
 
 Same file format as before: s, src, daily [[unix, open, high, low, close, volume], ... about 1 year],
 weekly [... about 5 years], hi52, lo52, perf {1M, 3M, YTD, 1Y, 5Y} in %. Source: Yahoo Finance (one function, fetch()).
+Licence profile: INVESTEDIA_LICENCE_PROFILE=compliant (default) does not call Yahoo and holds Yahoo history files
+(tools/licensing/apply_profile.py); legacy restores the Yahoo refresh (owner approval required).
 Only symbols that already have a history file are refreshed. A file is replaced only when the new data is complete
 and newer; if fewer than half refresh, nothing is written. Delayed / end-of-day data. Not investment advice.
 """
@@ -76,7 +78,15 @@ def build(name):
     return name, None
 
 
+COMPLIANT = __import__('os').environ.get('INVESTEDIA_LICENCE_PROFILE', 'compliant') != 'legacy'
+
+
 def main():
+    if COMPLIANT:  # owner 3 Dec 2026: no Yahoo history in the compliant profile, and no old Yahoo files left published
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('apply_profile', ROOT / 'tools/licensing/apply_profile.py')
+        m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); m.main(hist_only=True)
+        return
     names = sorted(p.stem for p in DIRS[0].glob('*.json'))
     with cf.ThreadPoolExecutor(8) as ex: res = list(ex.map(build, names))
     ok = [(n, o) for n, o in res if isinstance(o, dict)]; cur = sum(1 for n, o in res if o == 'current')

@@ -93,7 +93,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 })();</script>
 <script src="assets/fetch-share.js?v=6cd683b51f"></script>
 <link rel="stylesheet" href="assets/consent.css?v=ae13b3cd3c">
-<script src="assets/consent.js?v=fe7d333639"></script>
+<script src="assets/consent.js?v=26c80bd978"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Stocks drift lower as inflation data keeps rate-cut bets in check — Investedia</title>
 <meta name="description" content="Treasury yields eased while tech led a quiet session ahead of next week’s earnings wave.">
@@ -141,7 +141,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <script src="assets/quotes.js"></script>
 <script src="assets/news.js"></script>
-<script src="assets/mock.js?v=22cc71ba25"></script>
+<script src="assets/mock.js?v=f52246d83f"></script>
 <link rel="stylesheet" href="assets/news-menu.css?v=b9a132b9d5">
 <script src="assets/runtime-config.js?v=104089537c"></script>
 <script src="assets/live-config.js?v=45affd5b78"></script>
@@ -152,7 +152,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <script src="assets/sectors.js?v=2eff63e27b"></script>
 <script src="assets/news-menu.js?v=3bdcf81b8a"></script>
 <script src="assets/locale.js?v=cfb4c0c3eb"></script>
-<script src="assets/ui.js?v=c15d114675"></script>
+<script src="assets/ui.js?v=703eafb21d"></script>
 <script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
 <script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
 <main class="wrap" id="main-content" tabindex="-1">
@@ -199,9 +199,9 @@ document.getElementById('art-cover').innerHTML = cover('lead1');
 document.getElementById('ai').innerHTML = icon('sparkle') + 'Key points';
 document.getElementById('b-save').innerHTML = icon('star') + 'Save';
 document.getElementById('tldr').innerHTML = ['September inflation came in above forecasts.', 'Odds of a December Fed cut fell to about 38%.', 'Chip stocks fell, healthcare and Eli Lilly led.'].map(t => `<li>${icon('check')}<span>${t}</span></li>`).join('');
-areaChart(document.getElementById('inline-chart'), M.series('SPXday', 78, 7732.5, -0.08, .0025), { height: 180, labels: ['09:30', '12:00', '14:00', '16:00'], fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) });
+M.history('SPX', '1D').then(h => areaChart(document.getElementById('inline-chart'), h ? h.vals : [], { height: 180, labels: h ? h.labels : [], fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) }));
 document.getElementById('tags').innerHTML = ['Federal Reserve', 'Inflation', 'S&P 500', 'Semiconductors', 'Earnings'].map(t => `<span class="chip">${t}</span>`).join('');
-document.getElementById('mentioned').innerHTML = ['SPX', 'NDX', 'US10Y', 'DELL', 'LLY'].map(s => M.bySym[s]).map(r => `<a class="dd-row" style="padding:10px 18px;border-radius:0;border-bottom:1px solid var(--line-soft)" href="${href(r)}"><span class="ident">${logo(r)}<span><b>${r.c === 'indices' ? r.n : r.s}</b><small>${r.c === 'indices' ? 'Index' : r.n}</small></span></span><span class="num">${fmtP(r)}</span><span class="pill ${cls(r.d)}">${fmtC(r.d, r.y)}</span></a>`).join('');
+document.getElementById('mentioned').innerHTML = ['SPX', 'NDX', 'US10Y', 'DELL', 'LLY'].map(s => M.bySym[s]).filter(Boolean).map(r => `<a class="dd-row" style="padding:10px 18px;border-radius:0;border-bottom:1px solid var(--line-soft)" href="${href(r)}"><span class="ident">${logo(r)}<span><b>${r.c === 'indices' ? r.n : r.s}</b><small>${r.c === 'indices' ? 'Index' : r.n}</small></span></span><span class="num">${fmtP(r)}</span><span class="pill ${cls(r.d)}">${fmtC(r.d, r.y)}</span></a>`).join('');
 document.getElementById('related').innerHTML = M.news.slice(3, 7).map(n => `<a class="news-item" ${UI.nhref(n)}><div class="news-meta"><span class="accent" style="font-weight:600">${n.cat}</span><i></i><span>${n.time}</span></div><h3 style="font-size:14px">${n.t}</h3></a>`).join('');
 </script>
 </main>

@@ -1,5 +1,6 @@
 // Asset list and page content. Real prices come from assets/quotes.js (written by update_market.py);
-// anything without a real feed falls back to the sample values below.
+// owner 3 Dec 2026: no sample prices or generated chart histories are ever shown. Assets without a real quote are
+// left out, and charts without real history show "Data unavailable". The values below are only a catalogue skeleton.
 window.MOCK = (function () {
   // Deterministic random generator so every chart looks the same on each visit
   function seeded(str) {
@@ -312,16 +313,16 @@ window.MOCK = (function () {
   const vfmt = (v, usd) => (usd ? '$' : '') + (v >= 1e9 ? (v / 1e9).toFixed(1) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : (v / 1e3).toFixed(0) + 'K');
   assets.forEach(a => {
     const q = Q[a.s];
-    if (!q) { a.m1 = +(a.d * 3 + a.w).toFixed(2); a.spark = series(a.s, 48, a.p, a.m1); return; }
+    if (!q) { a.spark = []; return; }
     const k = q.p / a.p;
     if (a.m != null) a.m = +(a.m * k).toFixed(a.m * k < 10 ? 1 : 0);
     if (a.pe != null) a.pe = +(a.pe * k).toFixed(1);
-    Object.assign(a, { p: q.p, d: q.d, w: q.w, m1: q.m1, spark: q.sp.length > 2 ? q.sp : series(a.s, 48, q.p, q.m1), real: true, at: q.t, cur: q.cur, hi: q.hi, lo: q.lo, freq: q.freq, asof: q.asof });
+    Object.assign(a, { p: q.p, d: q.d, w: q.w, m1: q.m1, spark: q.sp.length > 2 ? q.sp : [], real: true, at: q.t, cur: q.cur, hi: q.hi, lo: q.lo, freq: q.freq, asof: q.asof });
     if (q.v) a.vol = vfmt(q.v, a.c === 'crypto');
   });
   // owner 29 Nov 2026: never show a sample price. Assets with no real quote are left out (only when real quotes loaded).
-  if (Object.keys(Q).length) for (let i = assets.length - 1; i >= 0; i--) if (!assets[i].real) assets.splice(i, 1);
-  const reitQ = r => { const q = Q[r.s]; if (q) Object.assign(r, { p: q.p, d: q.d, real: true }); };
+  for (let i = assets.length - 1; i >= 0; i--) if (!assets[i].real) assets.splice(i, 1);
+  const reitQ = r => { const q = Q[r.s]; if (q) Object.assign(r, { p: q.p, d: q.d, real: true }); else Object.assign(r, { p: null, d: null }); };
   const updated = QD.updated ? new Date(QD.updated) : null;
 
   // Real chart history, loaded on demand: assets/hist/<SYM>.json (daily + weekly bars) and assets/intraday.json
@@ -370,16 +371,20 @@ window.MOCK = (function () {
     if (a.corp) place = 'US';
     a.place = place; a.region = place === 'Global' ? 'Global' : REGION_OF[place] || null;
   });
+  // Licence hold (P25, 3 Dec 2026): USIG/USHY were ICE BofA index yields (via FRED), which need ICE's permission for
+  // commercial reuse. They stay out of every list until a licensed source exists. Reversible: empty this set.
+  const LICENCE_HOLD = new Set(['USIG', 'USHY']);
+  for (let i = assets.length - 1; i >= 0; i--) if (LICENCE_HOLD.has(assets[i].s)) assets.splice(i, 1);
   const bySym = Object.fromEntries(assets.map(a => [a.s, a]));
 
   const categories = [
-    { k: 'stocks', t: 'Stocks', d: 'US, European and global equities', page: 'stocks.html' },
-    { k: 'indices', t: 'Indices', d: 'S&P 500, Nasdaq, DAX and futures', page: 'markets.html' },
-    { k: 'crypto', t: 'Cryptocurrencies', d: 'Bitcoin, Ethereum, DeFi, stablecoins', page: 'markets.html' },
-    { k: 'currencies', t: 'Currencies', d: 'Major, minor and exotic pairs', page: 'markets.html' },
-    { k: 'commodities', t: 'Commodities', d: 'Energy, metals and agriculture', page: 'markets.html' },
-    { k: 'bonds', t: 'Bonds', d: 'Government yields, gilts, corporates', page: 'markets.html' },
-    { k: 'funds', t: 'Funds', d: 'ETFs, index and mutual funds', page: 'markets.html' },
+    { k: 'stocks', t: 'Stocks', d: 'US, European and global equities', page: 'companies.html' },
+    { k: 'indices', t: 'Indices', d: 'S&P 500, Nasdaq, DAX and futures', page: '/globe?mode=markets' },
+    { k: 'crypto', t: 'Cryptocurrencies', d: 'Bitcoin, Ethereum, DeFi, stablecoins', page: '/globe?mode=markets' },
+    { k: 'currencies', t: 'Currencies', d: 'Major, minor and exotic pairs', page: '/globe?mode=markets' },
+    { k: 'commodities', t: 'Commodities', d: 'Energy, metals and agriculture', page: '/globe?mode=markets' },
+    { k: 'bonds', t: 'Bonds', d: 'Government yields, gilts, corporates', page: '/globe?mode=markets' },
+    { k: 'funds', t: 'Funds', d: 'ETFs, index and mutual funds', page: '/globe?mode=markets' },
   ];
 
   const news = [
@@ -467,5 +472,7 @@ window.MOCK = (function () {
   const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
   const fixDay = str => { const m = /^\w{3} (\d{1,2}) (\w{3})$/.exec(str || ''); if (!m || MON[m[2]] == null) return str; const d = new Date(new Date().getFullYear(), MON[m[2]], +m[1]); return d.toLocaleDateString('en-GB', { weekday: 'short' }) + ' ' + m[1] + ' ' + m[2]; };
   calendar.forEach(e => e.day = fixDay(e.day)); earnings.forEach(e => e.date = fixDay(e.date));
-  return { assets, bySym, categories, news, analysis, calendar, earnings, realEstate, series, seeded, ohlc, history, details, intraday, updated, newsFor, REGIONS };
+    // Public chart generators return no data: callers must use history() and show "Data unavailable" when it is null.
+  const noData = () => [];
+  return { assets, bySym, categories, news, analysis, calendar, earnings, realEstate, series: noData, ohlc: noData, art: series, seeded, history, details, intraday, updated, newsFor, REGIONS };
 })();
