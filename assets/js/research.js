@@ -34,7 +34,7 @@
   const swatch = i => PAL[i].d ? `repeating-linear-gradient(90deg,${PAL[i].c} 0 4px,transparent 4px 7px)` : PAL[i].c;
   let IDX, EV, byId = {}, chart = null, filt = null, gen = 0, INTERNAL = false, opts = { drafts: true, readyOnly: true, country: '', withCo: false, q: '', family: '', sector: '' };
   { const u = new URLSearchParams(location.search); if (u.get('family')) opts.family = u.get('family'); if (u.get('sector')) opts.sector = u.get('sector'); if (u.get('co') === '1') opts.withCo = true; if (u.get('country')) opts.country = u.get('country').toUpperCase(); }
-  const FAM = { earnings: 'Annual results', acquisition: 'Acquisitions and mergers', ipo: 'IPOs and listings', bankruptcy: 'Bankruptcies', restructuring: 'Restructurings', expansion: 'International expansions' };
+  const FAM = { earnings: 'Annual results', acquisition: 'Acquisitions and mergers', ipo: 'IPOs and listings', bankruptcy: 'Bankruptcies', restructuring: 'Restructurings', delisting: 'Delistings', spin_off: 'Spin-offs', expansion: 'International expansions' };
   const DRAFT_TXT = new Map(), CN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
   const cname = c => (CN && CN.of(c)) || c;
   // every filter in one place: categories, drafts on/off, country, company link, text
