@@ -840,7 +840,7 @@
     </form>
     <button class="auth-pwlink" type="button">Use a password instead</button>
     <p class="auth-legal dim">By continuing you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
-    <p class="auth-switch"><span data-only="up">Have an account? <button type="button" data-m="in">Log in</button></span><span data-only="in">New here? <button type="button" data-m="up">Create an account</button></span></p>
+    <p class="auth-switch"><span data-only="up">Have an account? <button type="button" data-m="in">Log in</button></span><span class="auth-regnote" hidden>New accounts open soon. Pro: <a href="pricing.html#waitlist">join the waitlist</a>.</span><span data-only="in" class="reg-only">New here? <button type="button" data-m="up">Create an account</button></span></p>
     <button class="auth-guest" type="button">Continue as guest</button>
     </div>
   </div>`;
@@ -851,12 +851,16 @@
   // Email sends a sign-in link straight away; password is optional (owner 15 Nov 2026)
   const auStep = on => { au.querySelector('.auth-step2').hidden = !on; au.querySelector('.auth-pwlink').hidden = on; au.querySelector('.auth-go span').textContent = !on ? 'Send verification code' : auMode === 'up' ? 'Create free account' : 'Log in'; if (on) setTimeout(() => au.querySelector(auMode === 'up' ? '[name=name]' : '[name=pw]').focus(), 30); };
   const auMsg = (t, ok) => { const e = au.querySelector('.auth-msg'); e.hidden = !t; e.textContent = t; e.classList.toggle('up', !!ok); e.classList.toggle('down', !ok); };
-  const openAuth = (m = 'up') => { closePop(); auSet(m); if (au.hidden) modalOpen(au); au.hidden = false; store('inv-auth-seen', '1'); store('inv-pop', '1'); };
+  // Registration gate (owner, 3 Dec 2026): closed until staging checks pass. Existing members can still log in.
+  // Open it with window.INV_FLAGS = { registration: true } set before this script. Server-side sign-up must also be closed in Supabase.
+  const REG_OPEN = !!(window.INV_FLAGS && window.INV_FLAGS.registration);
+  if (!REG_OPEN) document.documentElement.classList.add('reg-closed');
+  const openAuth = (m = 'up') => { if (m === 'up' && !REG_OPEN) m = 'in'; closePop(); auSet(m); const rn = au.querySelector('.auth-regnote'); if (rn) rn.hidden = REG_OPEN; if (!REG_OPEN) { const t = au.querySelector('#au-t'); if (t) t.textContent = 'Log in'; } if (au.hidden) modalOpen(au); au.hidden = false; store('inv-auth-seen', '1'); store('inv-pop', '1'); };
   const closeAuth = () => { if (au.hidden) return; au.hidden = true; modalClose(au); };
   au.querySelector('.pop-x').onclick = au.querySelector('.auth-guest').onclick = () => { store('inv-guest', '1'); closeAuth(); };
   au.onclick = e => { if (e.target === au) closeAuth(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAuth(); });
-  au.querySelectorAll('.auth-switch button').forEach(b => b.onclick = () => auSet(b.dataset.m));
+  au.querySelectorAll('.auth-switch button').forEach(b => b.onclick = () => auSet(b.dataset.m === 'up' && !REG_OPEN ? 'in' : b.dataset.m));
   // Email code: send a 6-digit code, the person pastes it here (owner 16 Nov 2026)
   let auEm = '', auWait = 0;
   const cfMsg = (t, ok) => { const e = au.querySelector('.auth-cf-msg'); e.hidden = !t; e.textContent = t; e.classList.toggle('up', !!ok); e.classList.toggle('down', !ok); };
@@ -871,7 +875,7 @@
     b.onpaste = e => { e.preventDefault(); auFill(k, (e.clipboardData || window.clipboardData).getData('text')); }; });
   au.querySelector('.auth-back').onclick = () => auCode('');
   au.querySelector('.auth-resend').onclick = async () => { if (Date.now() < auWait) return;
-    try { const c = await sbLoad(); const { error } = await c.auth.signInWithOtp({ email: auEm, options: { emailRedirectTo: location.href.split('#')[0] } }); if (error) throw error; auWait = Date.now() + 60000; auTimer(); cfMsg('New code sent. Check your inbox.', true); } catch (err) { cfMsg(err.message); } };
+    try { const c = await sbLoad(); const { error } = await c.auth.signInWithOtp({ email: auEm, options: { shouldCreateUser: REG_OPEN, emailRedirectTo: location.href.split('#')[0] } }); if (error) throw error; auWait = Date.now() + 60000; auTimer(); cfMsg('New code sent. Check your inbox.', true); } catch (err) { cfMsg(err.message); } };
     au.querySelector('.auth-cf').onsubmit = async e => { e.preventDefault(); const tok = e.target.code.value.trim(); if (!/^\d{6}$/.test(tok)) return cfMsg('Enter the code from the email.');
     const go = au.querySelector('.auth-cf-go'); go.disabled = true;
     try { const c = await sbLoad(); const { data, error } = await c.auth.verifyOtp({ email: auEm, token: tok, type: 'email' }); if (error) throw error;
@@ -911,7 +915,7 @@
   };
   au.querySelector('.auth-f').onsubmit = async e => { e.preventDefault(); const f = e.target, em = f.email.value.trim(), pw = f.pw.value;
     if (!/^\S+@\S+\.\S+$/.test(em)) return auMsg('Enter a valid email.'); if (au.querySelector('.auth-step2').hidden) { if (!authOn) return notYet(); const go = au.querySelector('.auth-go'); go.disabled = true;
-      try { const c = await sbLoad(); const { error } = await c.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.href.split('#')[0], data: { newsletter: f.news.checked } } }); if (error) throw error;
+      try { const c = await sbLoad(); const { error } = await c.auth.signInWithOtp({ email: em, options: { shouldCreateUser: REG_OPEN, emailRedirectTo: location.href.split('#')[0], data: { newsletter: f.news.checked } } }); if (error) throw error;
         auMsg(''); auCode(em); }
       catch (err) { auMsg(/rate|seconds/i.test(err.message) ? 'A code was just sent. Wait a minute before asking again.' : err.message); } finally { go.disabled = false; } return; }
     if (pw.length < 8) return auMsg('Password needs at least 8 characters.');
@@ -1045,7 +1049,7 @@
     if (authOn && returning) sbLoad().catch(() => paintUser(null));
     const ss = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return '1'; } };
     if (standaloneAuthSkip()) return;
-    if (!store('inv-auth-seen') && !returning && page !== 'news' && !document.documentElement.classList.contains('embed')) setTimeout(() => { if (pop.hidden) openAuth('up'); }, 4000);
+    if (REG_OPEN && !store('inv-auth-seen') && !returning && page !== 'news' && !document.documentElement.classList.contains('embed')) setTimeout(() => { if (pop.hidden) openAuth('up'); }, 4000);
     // members who come back logged out: a quiet "Welcome back" once per visit
     else if (store('inv-had-account') && !ss('inv-wb')) setTimeout(() => { ss('inv-wb', '1'); if (pop.hidden && au.hidden && hdr.querySelector('#hdr-login') && !hdr.querySelector('#hdr-login').hidden) openAuth('in'); }, 2500);
   });
