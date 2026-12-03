@@ -45,7 +45,7 @@ const coStart = () => {
     const secs = Object.entries(count('sector')).filter(([k]) => k).sort((a, b) => b[1] - a[1]).map(([k]) => k);
     const popular = ['apple', 'nvidia', 'safaricom', 'asml', 'hsbc', 'petrobras'].map(k => cos.find(c => c.slug === k)).filter(Boolean);
     /* owner 25 Nov 2026: centred title, search with rotating examples, sector buttons and the company globe */
-    root.innerHTML = `<div class="page-head cog-head"><div class="crumbs"><a href="index.html">Home</a><span>/</span><a href="markets.html">Markets</a><span>/</span><span>Companies</span></div>
+    root.innerHTML = `<div class="page-head cog-head"><div class="crumbs"><a href="index.html">Home</a><span>/</span><span>Companies</span></div>
       <h1>Companies</h1><p class="lede">The businesses behind the stocks, by sector and by place. ${cos.length} companies so far.</p>
       <label class="co-search cog-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="co-q" type="search" placeholder="Try &quot;Nvidia&quot;" autocomplete="off" aria-label="Search companies or tickers"></label>
       ${popular.length ? `<p class="cog-pop">Popular: ${popular.map(c => `<a href="${C.href(c)}">${esc(c.name)}</a>`).join('')}</p>` : ''}

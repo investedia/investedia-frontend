@@ -124,21 +124,21 @@
   // Mega-menu content per market category: link columns + popular assets
   const MENU = {
     stocks: { cols: [
-      ['Discover', [['Stock Screener', 'screener.html'], ['Trending Stocks', 'stocks.html#trending'], ['Most Active', 'stocks.html#active'], ['Top Gainers', 'stocks.html#gainers'], ['Top Losers', 'stocks.html#losers']]],
-      ['Opportunities', [['Undervalued Stocks', 'screener.html?preset=undervalued'], ['Overvalued Stocks', 'screener.html?preset=overvalued'], ['52-Week Highs', 'screener.html?preset=highs'], ['52-Week Lows', 'screener.html?preset=lows'], ['Top Bank Stocks', 'screener.html?preset=banks'], ['Renewable Energy Stocks', 'screener.html?preset=renewable']]],
-      ['Markets and events', [['United States', 'stocks.html#region-us'], ['Americas', 'stocks.html#region-americas'], ['Europe', 'stocks.html#region-europe'], ['Pre-Market', 'stocks.html#premarket'], ['After Hours', 'stocks.html#afterhours'], ['Earnings Calendar', 'calendar.html#earnings'], ['World ADRs', 'stocks.html#adrs']]],
+      ['Discover', [['Stock Screener', 'companies.html'], ['Trending Stocks', 'companies.html'], ['Most Active', 'companies.html'], ['Top Gainers', 'companies.html'], ['Top Losers', 'companies.html']]],
+      ['Opportunities', [['Undervalued Stocks', 'companies.html'], ['Overvalued Stocks', 'companies.html'], ['52-Week Highs', 'companies.html'], ['52-Week Lows', 'companies.html'], ['Top Bank Stocks', 'companies.html'], ['Renewable Energy Stocks', 'companies.html']]],
+      ['Markets and events', [['United States', 'companies.html'], ['Americas', 'companies.html'], ['Europe', 'companies.html'], ['Pre-Market', 'companies.html'], ['After Hours', 'companies.html'], ['Earnings Calendar', 'calendar.html#earnings'], ['World ADRs', 'companies.html']]],
     ], pop: ['AAPL', 'TSLA', 'META', 'AMZN', 'MSFT', 'NVDA', 'NFLX', 'AMD', 'BA', 'GME'] },
     indices: { cols: [
-      ['Indices', [['Major Indices', 'markets.html'], ['Real-Time Indices', 'markets.html'], ['World Indices', 'markets.html'], ['Global Indices', 'markets.html']]],
-      ['Futures', [['Indices Futures', 'markets.html'], ['Dow Jones Futures', 'asset.html?s=YM1'], ['S&P 500 Futures', 'asset.html?s=ES1'], ['Nasdaq Futures', 'asset.html?s=NQ1']]],
+      ['Indices', [['Major Indices', '/globe?mode=markets'], ['Real-Time Indices', '/globe?mode=markets'], ['World Indices', '/globe?mode=markets'], ['Global Indices', '/globe?mode=markets']]],
+      ['Futures', [['Indices Futures', '/globe?mode=markets'], ['Dow Jones Futures', 'asset.html?s=YM1'], ['S&P 500 Futures', 'asset.html?s=ES1'], ['Nasdaq Futures', 'asset.html?s=NQ1']]],
     ], pop: ['SPX', 'DJI', 'NDX', 'DAX', 'UKX', 'SX5E', 'NKY'] },
     crypto: { cols: [
-      ['Explore', [['Crypto Overview', 'markets.html'], ['Trending Crypto', 'markets.html'], ['Crypto Screener', 'markets.html'], ['Top Gainers', 'markets.html'], ['Top Losers', 'markets.html']]],
-      ['Market data', [['Most Active', 'markets.html'], ['Crypto Market Cap', 'markets.html'], ['Bitcoin Dominance', 'markets.html'], ['DeFi', 'markets.html'], ['Stablecoins', 'markets.html']]],
+      ['Explore', [['Crypto Overview', '/globe?mode=markets'], ['Trending Crypto', '/globe?mode=markets'], ['Crypto Screener', '/globe?mode=markets'], ['Top Gainers', '/globe?mode=markets'], ['Top Losers', '/globe?mode=markets']]],
+      ['Market data', [['Most Active', '/globe?mode=markets'], ['Crypto Market Cap', '/globe?mode=markets'], ['Bitcoin Dominance', '/globe?mode=markets'], ['DeFi', '/globe?mode=markets'], ['Stablecoins', '/globe?mode=markets']]],
     ], pop: ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'DOGE'] },
     currencies: { cols: [
-      ['Pairs', [['Major Pairs', 'markets.html'], ['Minor Pairs', 'markets.html'], ['Exotic Pairs', 'markets.html'], ['Currency Converter', 'converter.html']]],
-      ['Analytics', [['Currency Heatmap', 'markets.html'], ['Currency Strength', 'markets.html'], ['Forex Volatility', 'markets.html'], ['Economic Events', 'calendar.html']]],
+      ['Pairs', [['Major Pairs', '/globe?mode=markets'], ['Minor Pairs', '/globe?mode=markets'], ['Exotic Pairs', '/globe?mode=markets'], ['Currency Converter', 'converter.html']]],
+      ['Analytics', [['Currency Heatmap', '/globe?mode=markets'], ['Currency Strength', '/globe?mode=markets'], ['Forex Volatility', '/globe?mode=markets'], ['Economic Events', 'calendar.html']]],
     ], pop: ['EURUSD', 'GBPUSD', 'USDJPY', 'EURGBP', 'AUDUSD'] },
     commodities: { cols: [
       ['Energy', [['Crude Oil', 'asset.html?s=WTI'], ['Brent Oil', 'asset.html?s=BRENT'], ['Natural Gas', 'asset.html?s=NG']]],
@@ -146,12 +146,12 @@
       ['Agriculture', [['Wheat', 'asset.html?s=ZW'], ['Corn', 'asset.html?s=ZC'], ['Coffee', 'asset.html?s=KC'], ['Soybeans', 'asset.html?s=ZS']]],
     ], pop: ['XAU', 'WTI', 'XAG', 'NG', 'HG'] },
     bonds: { cols: [
-      ['Government', [['Government Bonds', 'markets.html'], ['US Treasuries', 'markets.html'], ['European Bonds', 'markets.html'], ['UK Gilts', 'markets.html']]],
-      ['Corporate & yields', [['Corporate Bonds', 'markets.html'], ['US 10-Year Yield', 'asset.html?s=US10Y'], ['US 2-Year Yield', 'asset.html?s=US02Y'], ['Yield Curve', 'markets.html']]],
+      ['Government', [['Government Bonds', '/globe?mode=markets'], ['US Treasuries', '/globe?mode=markets'], ['European Bonds', '/globe?mode=markets'], ['UK Gilts', '/globe?mode=markets']]],
+      ['Corporate & yields', [['Corporate Bonds', '/globe?mode=markets'], ['US 10-Year Yield', 'asset.html?s=US10Y'], ['US 2-Year Yield', 'asset.html?s=US02Y'], ['Yield Curve', '/globe?mode=markets']]],
     ], pop: ['US10Y', 'US02Y', 'US30Y', 'DE10Y', 'UK10Y'] },
     funds: { cols: [
-      ['Fund types', [['ETFs', 'markets.html'], ['Mutual Funds', 'markets.html'], ['Index Funds', 'markets.html'], ['Dividend ETFs', 'markets.html']]],
-      ['Discover', [['Top ETFs', 'markets.html'], ['Trending ETFs', 'markets.html'], ['ETF Screener', 'markets.html'], ['Fund Comparison', 'compare.html?type=funds'], ['Fund Flows', 'markets.html']]],
+      ['Fund types', [['ETFs', '/globe?mode=markets'], ['Mutual Funds', '/globe?mode=markets'], ['Index Funds', '/globe?mode=markets'], ['Dividend ETFs', '/globe?mode=markets']]],
+      ['Discover', [['Top ETFs', '/globe?mode=markets'], ['Trending ETFs', '/globe?mode=markets'], ['ETF Screener', '/globe?mode=markets'], ['Fund Comparison', 'companies.html'], ['Fund Flows', '/globe?mode=markets']]],
     ], pop: ['SPY', 'VOO', 'QQQ', 'VTI', 'SCHD', 'IBIT'] },
   };
   const megaPanel = k => {
@@ -164,14 +164,14 @@
   };
   const megaMarkets = `<div class="dd dd-mega" id="dd-markets" role="menu">
     <div class="mega-rail" role="tablist">${M.categories.map((c, i) => `<a class="mega-cat" href="${c.page}" data-cat="${c.k}" ${i === 0 ? 'aria-current="true"' : ''}><span class="dd-ic">${icon(c.k)}</span><span><b>${c.t}</b><small>${c.d}</small></span><svg class="mega-arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg></a>`).join('')}
-      <a class="mega-all" href="markets.html">All markets overview →</a><a class="mega-all" href="globe.html">World map →</a></div>
+      <a class="mega-all" href="/globe?mode=markets">Markets on the globe →</a><a class="mega-all" href="globe.html">World map →</a></div>
     <div class="mega-body">${M.categories.map(c => megaPanel(c.k)).join('')}</div>
   </div>`;
   const TOOL_GROUPS = [
     ['Market tools', [
-      ['screener', 'Stock Screener', 'Filter thousands of stocks', 'screener.html'],
-      ['heat', 'Market Heatmaps', 'Every sector at a glance', 'stocks.html#heatmap'],
-      ['indices', 'Stock Comparison', 'Up to four side by side', 'compare.html'],
+      
+      
+      
       ['calendar', 'Economic Calendar', 'Rates, jobs, inflation', 'calendar.html'],
       ['earnings', 'Earnings Calendar', 'Who reports this week', 'calendar.html#earnings'],
       ['currencies', 'Currency Converter', 'Major world currencies', 'converter.html'],
@@ -690,7 +690,7 @@
   // Category navigation strip shown on every market page
   function subnav(k) {
     const el = document.getElementById('subnav'); if (!el) return;
-    el.innerHTML = `<a href="markets.html" ${!k ? 'aria-current="page"' : ''}>Overview</a>` + M.categories.map(c => `<a href="${c.page}" ${c.k === k ? 'aria-current="page"' : ''}>${icon(c.k)}${c.t}</a>`).join('');
+    el.innerHTML = `<a href="/globe?mode=markets" ${!k ? 'aria-current="page"' : ''}>Overview</a>` + M.categories.map(c => `<a href="${c.page}" ${c.k === k ? 'aria-current="page"' : ''}>${icon(c.k)}${c.t}</a>`).join('');
   }
   // News section tabs: News · Analysis · AI brief
   function newsNav(k) {
@@ -700,7 +700,7 @@
   }
   // Treemap-style heatmap from [asset, colSpan, rowSpan]
   const heatColor = d => { const t = Math.min(1, Math.abs(d) / 4); return d >= 0 ? `rgba(34,197,94,${.12 + t * .30})` : `rgba(240,68,68,${.12 + t * .30})`; };
-  function heatmap(el, items) { el.innerHTML = items.map(([a, w, h]) => `<a href="${a.n && M.bySym[a.s] ? href(a) : 'screener.html'}" style="grid-column:span ${w};grid-row:span ${h};background:${heatColor(a.d)}" title="${a.n || a.s}: ${fmtC(a.d)}"><b style="font-size:${Math.min(22, 10 + w * 2)}px">${a.label || a.s}</b><span>${fmtC(a.d)}</span></a>`).join(''); }
+  function heatmap(el, items) { el.innerHTML = items.map(([a, w, h]) => `<a href="${a.n && M.bySym[a.s] ? href(a) : 'companies.html'}" style="grid-column:span ${w};grid-row:span ${h};background:${heatColor(a.d)}" title="${a.n || a.s}: ${fmtC(a.d)}"><b style="font-size:${Math.min(22, 10 + w * 2)}px">${a.label || a.s}</b><span>${fmtC(a.d)}</span></a>`).join(''); }
   // ---------- modern heatmap: smooth colours, period switch, hover/tap detail card ----------
   const heatVar = (d, scale = 4) => { const t = Math.max(-1, Math.min(1, d / scale)); return t >= 0 ? `color-mix(in srgb, var(--up) ${12 + t * 28}%, var(--card))` : `color-mix(in srgb, var(--down) ${12 - t * 28}%, var(--card))`; };
   let tipEl = null;

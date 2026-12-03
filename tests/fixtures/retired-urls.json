@@ -1,10 +1,14 @@
 {
-  "bonds": "markets.html",
-  "commodities": "markets.html",
-  "crypto": "markets.html",
-  "currencies": "markets.html",
-  "funds": "markets.html",
-  "home-v2": "index.html",
-  "indices": "markets.html",
-  "real-estate": "markets.html"
+ "bonds": "/globe?mode=markets",
+ "commodities": "/globe?mode=markets",
+ "crypto": "/globe?mode=markets",
+ "currencies": "/globe?mode=markets",
+ "funds": "companies.html",
+ "home-v2": "index.html",
+ "indices": "/globe?mode=markets",
+ "real-estate": "calculator.html",
+ "markets": "/globe?mode=markets",
+ "stocks": "companies.html",
+ "screener": "companies.html",
+ "compare": "companies.html"
 }

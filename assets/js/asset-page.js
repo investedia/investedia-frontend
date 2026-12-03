@@ -101,7 +101,7 @@
         <p class="mv-note">${live ? 'Live price.' : 'Prices are delayed.'} Analysis describes the news around a move, not proof it caused it. Not investment advice.</p></div>`;
       return;
     }
-    root.innerHTML = `<a class="ap-back" href="markets.html">← Markets</a>
+    root.innerHTML = `<a class="ap-back" href="/globe?mode=markets">← Globe markets</a>
       <header class="ap-h"><span class="ap-ic">${window.AssetIcons ? AssetIcons.icon(a) : ''}</span><div><h1>${esc(a.n)}</h1><small>${esc(sym)} · ${({ stocks: a.g === 'Index' ? 'Index' : 'Stock', crypto: 'Crypto', cmd: 'Commodity', fx: 'Currency pair' })[a.t] || ''}${a.t === 'stocks' && a.g !== 'Index' ? '<span class="ap-co-slot"></span>' : ''}</small></div><span class="ap-st ${live ? 'live' : ''}"><i></i>${live ? 'Live' : 'Delayed'}</span></header>
       <div class="ap-px"><span class="ap-p mono" data-k="p">${money(price)}</span><span class="ap-chip ${cls(m)}" data-k="c">${arrow(m)} ${fmt(m)}</span></div>
       <div class="ap-seg">${[['d', 'Today'], ['w', 'Week'], ['m', 'Month']].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === S.win}">${l}</button>`).join('')}</div>
@@ -134,7 +134,7 @@
     .then(async ([, hqd, m, np, i, arc, an, an2]) => {
       HQ = (hqd && hqd.companies) || {};
       const by = Object.fromEntries((m.assets || []).map(a => [a.s, a])); Object.assign(by, np.assets || {});
-      const a = s && find(by, s); if (!a) { root.innerHTML = `<a class="ap-back" href="markets.html">← Markets</a><div class="nb-none">We couldn’t find “${esc(s)}”. Try the search in the News menu.</div>`; return; }
+      const a = s && find(by, s); if (!a) { root.innerHTML = `<a class="ap-back" href="/globe?mode=markets">← Globe markets</a><div class="nb-none">We couldn’t find “${esc(s)}”. Try the search in the News menu.</div>`; return; }
       try { S.hist = await (await fetch('assets/hist/' + encodeURIComponent(a.s.replace(/-USD$|=F$|^\^/g, '')) + '.json')).json(); } catch { S.hist = null; }
       S.a = a; S.mAsof = m.asof; S.an2 = an2; S.intra = i.s || {}; S.an = an?.items || {}; S.anAsof = an?.asof; S.rel = related(a, (arc && arc.stories) || []); render(); poll(); if (qs.get('chart') === '1' && !EMB) setTimeout(() => { fullChart(); root.querySelector('.ap-ch')?.scrollIntoView({ block: 'start' }); }, 50);
       root.addEventListener('click', e => { const b = e.target.closest('.ap-seg button'); if (b) { S.win = b.dataset.k; render(); paintWatch(); return; }
