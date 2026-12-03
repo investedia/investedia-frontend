@@ -827,11 +827,11 @@ Promise.all([window.InvNewsSource.load('news-live.json'), fetch('news-prices.jso
   S.stories = (n.stories || []).filter(s => s.location && Number.isFinite(s.location.lat)); S.byId = Object.fromEntries(S.stories.map(s => [s.id, s]));
   // only prices from the last 2 days count (the daily file can be stale); fresher moves come from the prices API (delayed, not live)
   S.prices = (Date.now() - Date.parse(p.asof || 0) < 2 * 864e5) ? (p.assets || {}) : {}; S.pricesAsof = p.asof;
-  renderTab();
+  if (S.mode !== 'projects') renderTab();  // a Projects link keeps the projects list
   Promise.all([fetch(((window.INV_CONFIG && INV_CONFIG.apiBaseUrl) || 'https://api.investedia.com') + '/v1/prices?group=all').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('price-map.json').then(r => r.json()).catch(() => ({ map: {} }))]).then(([j, pm]) => {
     const inv = {}; for (const [k, v] of Object.entries(pm.map || {})) inv[v] = k; let n = 0;
     for (const im of S.stories.flatMap(s => s.impacts || [])) { const t = im.ticker || (im.asset && im.asset.px); if (!t) continue; const v = j.data && (j.data[t] || j.data[inv[t]]); if (Array.isArray(v) && isFinite(v[1]) && Date.now() - (v[2] || 0) < 2 * 864e5) { S.prices[t] = { ...(S.prices[t] || {}), s: t, n: (S.prices[t] && S.prices[t].n) || im.name || t, d: Math.round(v[1] * 100) / 100, p: v[0] }; n++;  /* owner 1 Dec 2026: live prices keep the name */ } }
-    if (n) renderTab();
+    if (n && S.mode !== 'projects') renderTab();
   }).catch(() => {});
   const cq = Q.get('country'); if (cq) { const f = frames()[0]; const go = () => { try { f.contentWindow.InvGlobeNav.country(cq); } catch (e) {} }; f.contentWindow?.InvGlobeNav ? setTimeout(go, 800) : f.addEventListener('load', () => setTimeout(go, 1200), { once: true }); }
   const id = Q.get('story');
