@@ -44,6 +44,9 @@ jobs:
           find site/assets/globe/library-index -name 'page-*.json' | awk -F'page-|\\.json' '$2+0 > 100' | xargs -r rm -f
           test -f site/index.html
 
+      - name: Generate SEO metadata and sitemaps from collected public content
+        run: python3 tools/seo.py site
+
       - name: Fingerprint the collected article catalog for Cloudflare readers
         run: python3 tools/news_library_index.py --fingerprint site
 

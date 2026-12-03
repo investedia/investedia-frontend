@@ -51,7 +51,8 @@ function initArticles() {
   }
   function pager(s, pages) {
     if (pages <= 1) return '';
-    const a = (p, label, extra = '') => `<a href="${href(s, { page: p })}" data-page="${p}"${p === s.page && !extra ? ' aria-current="page"' : ''}${extra}>${label}</a>`;
+    const filtered = s.cat || s.date || s.reg || s.q || s.sort !== 'new';
+    const a = (p, label, extra = '') => `<a${filtered || p > 5 ? ' rel="nofollow"' : ''} href="${href(s, { page: p })}" data-page="${p}"${p === s.page && !extra ? ' aria-current="page"' : ''}${extra}>${label}</a>`;
     const set = new Set([1, pages, s.page - 1, s.page, s.page + 1, s.page + 2].filter(p => p >= 1 && p <= pages)); if (s.page <= 3) [2, 3, 4, 5].forEach(p => p <= pages && set.add(p));
     let out = a(Math.max(1, s.page - 1), '‹', s.page === 1 ? ' aria-disabled="true" aria-label="Previous page"' : ' aria-label="Previous page"'), prev = 0;
     for (const p of [...set].sort((x, y) => x - y)) { if (p - prev > 1) out += '<span>…</span>'; out += a(p, p, '').replace('<a ', p > 3 && p !== pages && p !== s.page ? '<a class="far" ' : '<a '); prev = p; }
