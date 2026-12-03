@@ -264,8 +264,11 @@
     function drawHeat(s, a) { const R0 = s.rows; if (!R0.length) return; const B = binsFor(s.x, R0[0].cum, S.x0, S.x1, pw()); S.binStep = B.step; s._bins = B;
       const PH = ph(), rh = PH / R0.length, gap = rh > 8 ? 1.5 : .5, lo = T.heatLo || [26, 26, 30], hiC = T.heatHi || [255, 122, 26]; let gmax = 1; const cnt = R0.map(r => B.bins.map(q => { const n = r.cum[lb(s.x, q[1])] - r.cum[lb(s.x, q[0])]; return n; }));
       if (s.norm !== 'row') for (const row of cnt) for (const n of row) if (n > gmax) gmax = n; s._cnt = cnt; ctx.globalAlpha = a;
+      // 24 intensity levels, one path per level: a few fills per frame instead of one style change per cell
+      const LV = 24, paths = Array.from({ length: LV }, () => new Path2D()), xs0 = B.bins.map(q => X(q[0])), xs1 = B.bins.map(q => X(q[1]));
       cnt.forEach((row, k) => { let m = gmax; if (s.norm === 'row') { m = 1; for (const n of row) if (n > m) m = n; } const y = P.t + k * rh;
-        B.bins.forEach((q, j) => { const n = row[j]; if (!n) return; const t = Math.sqrt(n / m); ctx.fillStyle = `rgb(${lo.map((c, i) => Math.round(c + (hiC[i] - c) * t)).join(',')})`; const x0 = X(q[0]), x1 = X(q[1]); ctx.fillRect(x0, y + gap / 2, Math.max(.6, x1 - x0 - (x1 - x0 > 4 ? 1 : 0)), rh - gap); }); });
+        for (let j = 0; j < row.length; j++) { const n = row[j]; if (!n) continue; const lv = Math.min(LV - 1, Math.floor(Math.sqrt(n / m) * LV)); const x0 = xs0[j], w = xs1[j] - x0; paths[lv].rect(x0, y + gap / 2, Math.max(.6, w - (w > 4 ? 1 : 0)), rh - gap); } });
+      for (let lv = 0; lv < LV; lv++) { const t = (lv + .5) / LV; ctx.fillStyle = `rgb(${lo.map((c, i) => Math.round(c + (hiC[i] - c) * t)).join(',')})`; ctx.fill(paths[lv]); }
       ctx.restore(); ctx.save(); ctx.font = `500 ${T.fs}px ${T.font}`; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; const sel = S.heatRow;
       R0.forEach((r, k) => { if (rh < 9 && k % 2) return; ctx.fillStyle = k === sel ? (T.labelHi || '#f4f4f2') : T.axis; ctx.fillText(fitW(r.name, P.l - 12), P.l - 8, P.t + (k + .5) * rh); });
       ctx.restore(); ctx.save(); ctx.beginPath(); ctx.rect(P.l, P.t - 2, pw(), PH + 4); ctx.clip(); ctx.globalAlpha = 1; }
