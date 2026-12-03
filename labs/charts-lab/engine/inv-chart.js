@@ -262,7 +262,7 @@
     function hv(n) { return S.hlog ? Math.log10(1 + n) : n; }
     // heat rows: one row per category, cells = exact counts per bin, intensity per row (or across rows) on an orange ramp
     function drawHeat(s, a) { const R0 = s.rows; if (!R0.length) return; const B = binsFor(s.x, R0[0].cum, S.x0, S.x1, pw()); S.binStep = B.step; s._bins = B;
-      const PH = ph(), rh = PH / R0.length, gap = rh > 8 ? 1.5 : .5, lo = T.heatLo || [26, 26, 30], hiC = T.heatHi || [255, 122, 26]; let gmax = 1; const cnt = R0.map(r => B.bins.map(q => { const n = r.cum[lb(s.x, q[1])] - r.cum[lb(s.x, q[0])]; return n; }));
+      const PH = ph(), rh = PH / R0.length, gap = rh > 8 ? 1.5 : .5, lo = T.heatLo || [26, 26, 30], hiC = T.heatHi || [255, 122, 26]; let gmax = 1; const I0 = B.bins.map(q => lb(s.x, q[0])), I1 = B.bins.map(q => lb(s.x, q[1])); const cnt = R0.map(r => { const c = r.cum, out = new Array(I0.length); for (let j = 0; j < I0.length; j++) out[j] = c[I1[j]] - c[I0[j]]; return out; }); /* bin edges looked up once per frame, not once per row */
       if (s.norm !== 'row') for (const row of cnt) for (const n of row) if (n > gmax) gmax = n; s._cnt = cnt; ctx.globalAlpha = a;
       // 24 intensity levels, one path per level: a few fills per frame instead of one style change per cell
       const LV = 24, paths = Array.from({ length: LV }, () => new Path2D()), xs0 = B.bins.map(q => X(q[0])), xs1 = B.bins.map(q => X(q[1]));
@@ -342,8 +342,8 @@
     }
     function hoverNow(px, fromSync, xSync) { S.hpx = null; const x = xSync != null ? xSync : XI(px); const rows = []; let hx = null, step = '';
       for (const s of series) { if (s.visible === false || s.tip === false) continue; const ax = s.ax;
-        if (s.kind === 'heat') { const B = s._bins; if (!B || !s._cnt) continue; const j = B.bins.findIndex(b => b[0] <= x && x < b[1]); if (j < 0) continue; const rh = ph() / s.rows.length; let k = Math.floor(((S.hy ?? P.t) - P.t) / rh); k = Math.max(0, Math.min(s.rows.length - 1, k)); if (fromSync) k = S.heatRow ?? k; S.heatRow = k; const q = B.bins[j];
-          if (hx == null) { hx = (q[0] + q[1]) / 2; step = B.step; } rows.push({ id: s.id, n: s.rows[k].name, c: T.accent, x: hx, v: s._cnt[k][j], txt: s._cnt[k][j].toLocaleString('en-US') + ' articles', bin: q, py: null }); S.dirty = true; continue; }
+        if (s.kind === 'heat') { const B = s._bins; if (!B || !s._cnt) continue; const j = B.bins.findIndex(b => b[0] <= x && x < b[1]); if (j < 0) continue; const rh = ph() / s.rows.length; let k = Math.floor(((S.hy ?? P.t) - P.t) / rh); k = Math.max(0, Math.min(s.rows.length - 1, k)); if (fromSync) k = S.heatRow ?? k; if (S.heatRow !== k) { S.heatRow = k; S.dirty = true; } const q = B.bins[j];
+          if (hx == null) { hx = (q[0] + q[1]) / 2; step = B.step; } rows.push({ id: s.id, n: s.rows[k].name, c: T.accent, x: hx, v: s._cnt[k][j], txt: s._cnt[k][j].toLocaleString('en-US') + ' articles', bin: q, py: null }); continue; }
         if (s.kind === 'hist') { const B = s._bins; if (!B) continue; const q = B.bins.find(b => b[0] <= x && x < b[1]); if (!q) continue; if (hx == null) { hx = (q[0] + q[1]) / 2; step = B.step; } rows.push({ id: s.id, n: s.name, c: s.color, x: (q[0] + q[1]) / 2, v: q[2], txt: q[2].toLocaleString('en-US') + ' articles', bin: q, py: null }); continue; }
         const r = S.cur[s.id] || pickRes(s), xs = r.x; if (!xs.length) continue; let i = lb(xs, x); if (i >= xs.length) i = xs.length - 1;
         if (s.kind === 'bar') { const slot = r.slot || YEAR; if (xs[i] - slot > x) continue; }
