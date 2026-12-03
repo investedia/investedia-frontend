@@ -75,9 +75,9 @@ window.InvCoMap = (() => {
     const k = () => W / span, cl = () => Math.cos(Math.max(-70, Math.min(70, lat)) * RAD);       // pixels per degree of longitude
     const P = (la, lo) => { let d = lo - lon; if (d > 180) d -= 360; if (d < -180) d += 360; return [W / 2 + d * k(), H / 2 - (la - lat) * k() / cl()]; };
     const draw = () => { raf = 0; if (!W) return; x.clearRect(0, 0, W, H); x.fillStyle = '#0d0d10'; x.fillRect(0, 0, W, H);
-      const half = span / 2 + 5, vh = (H / k()) * cl() / 2 + 5;
-      for (const c of land) { if (c.b[2] < lon - half - 360 || (c.b[0] > lon + half && c.b[2] < lon - half + 360 && c.b[0] > lon + half) || c.b[1] > lat + vh || c.b[3] < lat - vh) continue;
-        x.beginPath(); for (const g of c.rings) { let q = null; g.forEach(([lo, la]) => { const p = P(la, lo); q && Math.abs(p[0] - q[0]) < W ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); q = p; });  // no lines across the date line x.closePath(); }
+      const half = span / 2 + 5;
+      for (const c of land) { if (c.b[0] > lon + half || c.b[2] < lon - half) continue;
+        x.beginPath(); for (const g of c.rings) { g.forEach(([lo, la], i) => { const px = W / 2 + (lo - lon) * k(), py = H / 2 - (la - lat) * k() / cl(); i ? x.lineTo(px, py) : x.moveTo(px, py); });  /* outlines are already split at the date line: no wrapping per point */ x.closePath(); }
         x.fillStyle = c === hq ? '#22201d' : '#18181c'; x.fill('evenodd'); x.strokeStyle = c === hq ? 'rgba(255,122,26,.45)' : 'rgba(255,255,255,.09)'; x.lineWidth = 1; x.stroke(); }
       vis = [];
       for (const c of peers) { const [px, py] = P(c.lat, c.lon); if (px < -10 || py < -10 || px > W + 10 || py > H + 10) continue; vis.push([c, px, py]);
@@ -117,7 +117,7 @@ window.InvCoMap = (() => {
     cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * .0018), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
     cv.addEventListener('dblclick', e => { const r = cv.getBoundingClientRect(); zoom(2, e.clientX - r.left, e.clientY - r.top); });
     box.querySelector('.com-z').addEventListener('click', e => { const z = +(e.target.closest('button') || {}).dataset?.z; if (Number.isNaN(z)) return;
-      if (z === 0) { lon = me.lon; lat = me.lat; span = home; redraw(); } else zoom(z > 0 ? 1.6 : 1 / 1.6); });
+      if (z === 0) { lon = me.lon; lat = me.lat; span = home; redraw(); } else { if (z > 0) { lon += (me.lon - lon) * .5; lat += (me.lat - lat) * .5; } zoom(z > 0 ? 1.6 : 1 / 1.6); } });  /* + moves towards the head office as it zooms */
     new ResizeObserver(size).observe(box);
     shapes().then(L => { land = L; hq = L.find(c => c.b[0] <= me.lon && c.b[2] >= me.lon && c.b[1] <= me.lat && c.b[3] >= me.lat && c.rings.some(g => inside([me.lon, me.lat], g))) || null;
       const ring = hq && hq.rings.find(g => inside([me.lon, me.lat], g));  // the land mass of the head office (mainland US, not Alaska)
