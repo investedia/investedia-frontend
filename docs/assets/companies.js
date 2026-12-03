@@ -70,7 +70,30 @@ const coStart = () => {
       root.querySelector('#co-count').textContent = `${r.length} ${r.length === 1 ? 'company' : 'companies'}`;
       root.querySelector('#co-grid').innerHTML = r.slice(0, st.n).map(c => `<a class="co-card" href="${C.href(c)}">${logo(c)}<span class="co-card-b"><b>${esc(c.name)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${c.sector ? ' · ' + esc(c.sector) : ''}</small><span class="co-tk">${c.listings.slice(0, 3).map(l => `<i>${esc(l.s)}</i>`).join('')}${inNews[c.slug] ? `<em>In the news · ${inNews[c.slug]}</em>` : ''}</span></span></a>`).join('') || '<p class="co-empty">No companies match these filters.</p>';
       root.querySelector('#co-more').hidden = r.length <= st.n;
+      regDraw();
     };
+    /* Release 2b (owner 3 Dec 2026): published registry profiles (assets/companies-intel, release-ledger batches only), in the
+       existing card style until the directory redesign lands. Names load only when someone searches, picks a country or opens the list. */
+    let REG = null, regOpen = false, regN = 48; const CN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
+    const regNames = () => REG || (REG = fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null)
+      .then(i => i && i.names ? Promise.all(i.names.map(f => fetch('assets/companies-intel/' + f).then(r => r.json()))).then(l => l.flatMap(x => x.rows)) : []).catch(() => []));
+    const known = new Set(cos.map(c => c.name.toLowerCase()));
+    root.querySelector('#co-grid').closest('section').insertAdjacentHTML('afterend', '<section class="sec" id="co-reg" hidden><div class="sec-head"><div><h2>Company registry</h2><p id="co-reg-p"></p></div></div><div class="co-grid" id="co-reg-grid"></div><div class="co-more"><button class="btn" id="co-reg-more" hidden>Show more</button></div></section><div class="co-more"><button class="btn" id="co-reg-open" hidden>Browse the company registry</button></div>');
+    fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null).then(i => { if (!i || !i.companies) return; const b = root.querySelector('#co-reg-open'); b.hidden = false; b.textContent = `Browse the company registry (${i.companies.toLocaleString('en-US')} verified profiles)`; }).catch(() => {});
+    function regDraw() {
+      const q = st.q.toLowerCase(), box = root.querySelector('#co-reg'); if (!box) return;
+      if (!regOpen && q.length < 2 && !st.country) { box.hidden = true; return; }
+      regNames().then(rows => {
+        const r = rows.filter(([, n, cc]) => n && !known.has(n.toLowerCase()) && (q.length < 2 || n.toLowerCase().includes(q)) && (!st.country || (CN && cc && CN.of(cc)) === st.country || cc === st.country))
+          .sort((a, b) => a[1].localeCompare(b[1]));
+        box.hidden = !r.length;
+        root.querySelector('#co-reg-p').textContent = `${r.length.toLocaleString("en-US")} verified registry ${r.length === 1 ? "profile" : "profiles"}${q.length >= 2 ? ` matching “${st.q}”` : ''}. Identifiers from GLEIF, Wikidata and SEC.`;
+        root.querySelector('#co-reg-grid').innerHTML = r.slice(0, regN).map(([id, n, cc, ind]) => `<a class="co-card" href="company.html?id=${encodeURIComponent(id)}"><span class="co-logo co-mono">${esc(n[0])}</span><span class="co-card-b"><b>${esc(n)}</b><small>${esc([cc && CN ? CN.of(cc) : cc, ind].filter(Boolean).join(' · '))}</small></span></a>`).join('');
+        root.querySelector('#co-reg-more').hidden = r.length <= regN;
+      });
+    }
+    root.querySelector('#co-reg-open').addEventListener('click', e => { regOpen = true; e.target.hidden = true; regDraw(); });
+    root.querySelector('#co-reg-more').addEventListener('click', () => { regN += 48; regDraw(); });
     const on = (id, ev, f) => root.querySelector(id).addEventListener(ev, f);
     on('#co-q', 'input', e => { st.q = e.target.value.trim(); st.n = 48; draw(); });
     for (const k of ['country', 'status', 'sort']) on('#co-' + k, 'change', e => { st[k] = e.target.value; st.n = 48; draw(); });
