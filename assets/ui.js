@@ -1,5 +1,9 @@
 // Investedia shared UI: icons, header + dropdowns, mobile drawer, search palette, ticker, footer, charts, tables.
 (function () {
+  // Page-to-page fade (CSS @view-transition): the browser skips it when a page is slow, hidden or opted out mid-way, and then
+  // rejects the transition's promises. Nothing else listens to them, so mark them handled; the page itself is unaffected.
+  const quietVT = e => { const vt = e.viewTransition; if (!vt) return; for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p?.catch?.(() => {}); };
+  addEventListener('pageswap', quietVT); addEventListener('pagereveal', quietVT);
   const M = window.MOCK;
   const page = document.body.dataset.page || '';
   const isLegalPage = ['legal','terms','privacy','cookies','disclaimer','ai-disclosure','sources','copyright','editorial-policy','corrections','affiliate-disclosure','accessibility','contact'].includes(page);
