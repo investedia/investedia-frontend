@@ -361,6 +361,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 <div class="na">Not investment advice · sources on every story</div>
 
 <link rel="stylesheet" href="../globe-workspace.css">
+<script src="../runtime-config.js"></script><script src="../live-config.js"></script><script src="../live-data.js"></script><script src="../news-source.js"></script>
 <script src="../globe-workspace.js"></script>
 <script src="../price-chart.js"></script>
 <script>
@@ -390,7 +391,7 @@ function buildScreens() {
     p.addEventListener('pointerdown', () => { document.querySelectorAll('.pane').forEach(x => x.classList.toggle('on', x === p)); });
     const sel = p.querySelector('select'), fr = p.querySelector('iframe');
     sel.onchange = () => flyRegion(fr, sel.value);
-    fr.addEventListener('load', () => { if (i === 1) setTimeout(() => flyRegion(fr, 'eu'), 800); });
+    fr.addEventListener('load', () => { fr.contentWindow?.InvGlobeSetDays?.(S.days); if (i === 1) setTimeout(() => flyRegion(fr, 'eu'), 800); });
     box.appendChild(p);
   }
 }
@@ -567,7 +568,7 @@ addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key.toLower
 
 // ---------- timeline (free: last 30 days; Pro: back to 2016) ----------
 const T0 = Date.parse('2016-01-01'), span = () => Date.now() - T0;
-function setDays(d) { S.days = Math.max(1, Math.min(FREE_DAYS, Math.round(d))); const pct = 100 - S.days * 864e5 / span() * 100; $('kn').style.left = pct + '%'; $('tlLab').textContent = 'Showing the last ' + (S.days === 1 ? '24 hours' : S.days + ' days'); if ($('tlBtn')) $('tlBtn').lastChild.textContent = S.days === 1 ? 'Last 24 hours' : 'Last ' + S.days + ' days'; if (S.tab === 'latest') renderFeed(); }
+function setDays(d) { S.days = Math.max(1, Math.min(FREE_DAYS, Math.round(d))); const pct = 100 - S.days * 864e5 / span() * 100; $('kn').style.left = pct + '%'; $('tlLab').textContent = 'Showing the last ' + (S.days === 1 ? '24 hours' : S.days + ' days'); if ($('tlBtn')) $('tlBtn').lastChild.textContent = S.days === 1 ? 'Last 24 hours' : 'Last ' + S.days + ' days'; if (S.tab === 'latest') renderFeed(); frames().forEach(f=>f.contentWindow?.InvGlobeSetDays?.(S.days)); }
 $('free').style.width = (FREE_DAYS * 864e5 / span() * 100) + '%';
 $('lbMid').textContent = 'Free: last ' + FREE_DAYS + ' days';
 { const bar = $('bar'); const at = e => { const r = bar.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), d = (1 - f) * span() / 864e5; if (d > FREE_DAYS) { pro('time'); setDays(FREE_DAYS); } else setDays(d); };
@@ -815,7 +816,7 @@ $('sync').onclick = () => { S.sync = !S.sync; store('inv-sync', S.sync ? '1' : '
 // ---------- start ----------
 if (store('inv-app-feed') === 'cards') document.querySelector('[data-fs="cards"]').click();
 S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays(); buildScreens(); setDays(2);
-Promise.all([fetch('news-live.json', { cache: 'no-cache' }).then(r => r.json()), fetch('news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} }))]).then(([n, p]) => {
+Promise.all([window.InvNewsSource.load('news-live.json'), fetch('news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} }))]).then(([n, p]) => {
   S.stories = (n.stories || []).filter(s => s.location && Number.isFinite(s.location.lat)); S.byId = Object.fromEntries(S.stories.map(s => [s.id, s]));
   // only prices from the last 2 days count (the daily file can be stale); fresher moves come from the prices API (delayed, not live)
   S.prices = (Date.now() - Date.parse(p.asof || 0) < 2 * 864e5) ? (p.assets || {}) : {}; S.pricesAsof = p.asof;
