@@ -134,7 +134,7 @@
   function hovBig(x, rows) { if (dir !== 'c') return; const el = document.getElementById('big'); const r = rows.find(r => r.id === 'flt') || rows.find(r => r.id === 'all') || rows[0]; if (!r) { el.innerHTML = viewSummary; return; }
     const head = r.bin ? (r.bin[1] - r.bin[0] <= DAY ? fd(r.bin[0]) : r.bin[1] - r.bin[0] < 8 * DAY ? 'Week of ' + fd(r.bin[0]) : fd(r.bin[0]) + ' – ' + fd(r.bin[1] - DAY)) : fd(x);
     el.innerHTML = `<span class="v">${r.bin ? r.v.toLocaleString('en-US') : esc(r.s?.fmt ? r.s.fmt(r.raw ?? r.v) : r.v)}</span><span class="n">${esc(r.n)} · ${head}</span>`; }
-  let lastV = ''; const settled = debounce(() => { if (!main) return; const v = main.view.join(); if (v !== lastV) { lastV = v; onSettle(); } }, 120);
+  let lastV = ''; const settled = debounce(() => { if (!main || main.gesturing) return; const v = main.view.join(); if (v !== lastV) { lastV = v; onSettle(); } }, 220); // zoom-dependent detail only once the gesture has ended
   // ---- zoom-dependent detail: peaks relabel with zoom; individual articles lazy-load below ~5 months
   let loadedYears = new Map();
   async function onSettle() {

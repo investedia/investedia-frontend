@@ -98,7 +98,7 @@
   document.getElementById('evf').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; st.ev.has(b.dataset.k) ? st.ev.delete(b.dataset.k) : st.ev.add(b.dataset.k); b.classList.toggle('on'); main.setEvents(events(SEC.companies[st.co])); });
   if (dir === 'b') document.getElementById('met').style.display = 'none';
   await build();
-  window.__lab = { get main() { return main; }, get charts() { return charts; }, st, build };
+  window.__lab = { get main() { return main; }, get charts() { return charts; }, st, build, events: () => events(SEC.companies[st.co]) };
 })();
 </script>
 </body>

@@ -30,6 +30,6 @@
   const hud = document.createElement('div'); hud.className = 'perf-hud' + (q.get('fps') ? ' on' : ''); document.body.append(hud);
   if (q.get('fps')) { let last = performance.now(), n = 0, acc = 0; const tick = t => { n++; acc += t - last; last = t; if (acc > 500) { hud.textContent = (1000 / (acc / n)).toFixed(0) + ' fps · draw ' + (window.InvChart ? avg(InvChart.perf.draws.slice(-30)).toFixed(2) : '–') + ' ms'; n = 0; acc = 0; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
-  window.Lab = { dir, DIRS, theme: () => Object.assign({}, THEMES[dir]), PAL, load, DAY, dms, iso, esc, fd, TYPE, narrow: () => innerWidth < 760,
+  window.Lab = { dir, DIRS, theme: () => Object.assign({}, THEMES[dir], q.get('t') ? JSON.parse(q.get('t')) : {}), /* ?t={...} overrides theme options (benchmark experiments) */ PAL, load, DAY, dms, iso, esc, fd, TYPE, narrow: () => innerWidth < 760,
     tag: () => `<span class="dir-tag"><b>${dir.toUpperCase()}</b>${DIRS[dir].split(' · ')[1]}</span>` };
 })();

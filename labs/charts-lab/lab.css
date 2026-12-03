@@ -85,10 +85,16 @@ select.sel { background: var(--chip); border: 1px solid var(--line); border-radi
 .ivc-note:not(:empty)::before { content: 'ⓘ '; color: var(--or); }
 .ivc-plot { position: relative; height: var(--h, 380px); touch-action: pan-y; outline: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
 .ivc-plot:focus-visible { box-shadow: 0 0 0 1px var(--or); border-radius: 4px; }
-.ivc-c { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ivc-c { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; } /* own compositing layer: a redraw never repaints what is behind it */
+.ivc-x { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ivc-x i, .ivc-x > span { position: absolute; left: 0; top: 0; will-change: transform; }
+.ivc-xl { width: 1px; background: var(--ivc-cross); }
+.ivc-yl { height: 0; border-top: 1px dashed var(--ivc-cross); }
+.ivc-dots i { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 2px solid var(--ivc-bg); }
+.ivc-xc { background: var(--ivc-chip); color: var(--ivc-chipink); font-size: 10.5px; font-weight: 600; border-radius: 4px; padding: 2px 6px; white-space: nowrap; line-height: 13px; }
 .ivc-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: rgba(22,22,25,.94); border: 1px solid var(--line2); border-radius: 8px; padding: 7px 9px; font-size: 12px; min-width: 150px; max-width: 280px; z-index: 3; will-change: transform; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
 [data-dir=b] .ivc-tip { border-radius: 3px; padding: 4px 7px; font-size: 11px; background: #1a1b1f; }
-[data-dir=c] .ivc-tip { border-radius: 14px; padding: 10px 12px; background: rgba(30,30,34,.72); backdrop-filter: blur(16px); border-color: rgba(255,255,255,.1); }
+[data-dir=c] .ivc-tip { border-radius: 14px; padding: 10px 12px; background: rgba(34,34,38,.94); border-color: rgba(255,255,255,.1); box-shadow: 0 12px 32px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.06); } /* no live blur: it is recomputed on every move */
 .ivc-th { color: var(--tx2); font-size: 11px; margin-bottom: 3px; font-weight: 500; }
 .ivc-tr { display: grid; grid-template-columns: 8px 1fr auto; gap: 7px; align-items: center; }
 .ivc-tr i { width: 8px; height: 8px; border-radius: 50%; }
@@ -144,7 +150,7 @@ select.sel { background: var(--chip); border: 1px solid var(--line); border-radi
 [data-dir=c] .li { flex: 0 0 240px; scroll-snap-align: start; border: 0; background: var(--panel); border-radius: 14px; padding: 12px 14px; }
 [data-dir=c] .list .empty { flex: 0 0 220px; align-self: center; }
 [data-dir=c] .side h3 { font-size: 15px; color: var(--tx); margin: 16px 0 10px; }
-[data-dir=c] .ctlwrap { position: sticky; top: 58px; z-index: 10; background: rgba(0,0,0,.72); backdrop-filter: blur(18px); padding: 8px 0 2px; }
+[data-dir=c] .ctlwrap { position: sticky; top: 58px; z-index: 10; background: rgba(0,0,0,.92); padding: 8px 0 2px; }
 @media (max-width: 760px) {
   [data-dir=b] .layout { grid-template-columns: minmax(0, 1fr); }
   [data-dir=b] .ctlwrap { position: static; }

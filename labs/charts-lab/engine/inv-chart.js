@@ -20,7 +20,8 @@
   // ---------- helpers ----------
   function lb(a, v) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; } return lo; }
   function niceStep(span, n) { const raw = span / Math.max(1, n), p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; }
-  const fmtNum = (v, st) => { const a = Math.abs(v), d = st != null ? Math.max(0, Math.min(4, -Math.floor(Math.log10(st) + 1e-9))) : (a >= 100 ? 0 : a >= 10 ? 1 : 2); return (v < 0 ? '−' : '') + a.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); };
+  const NF = [0, 1, 2, 3, 4].map(d => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })); // cached: toLocaleString builds a formatter per call
+  const fmtNum = (v, st) => { const a = Math.abs(v), d = st != null ? Math.max(0, Math.min(4, -Math.floor(Math.log10(st) + 1e-9))) : (a >= 100 ? 0 : a >= 10 ? 1 : 2); return (v < 0 ? '−' : '') + NF[d].format(a); };
   const fmtBig = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return s + (a >= 1e12 ? (a / 1e12).toFixed(a >= 1e13 ? 1 : 2) + 'T' : a >= 1e9 ? (a / 1e9).toFixed(a >= 1e11 ? 0 : 1) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(a >= 1e8 ? 0 : 1) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(1) + 'k' : a.toFixed(a >= 10 ? 0 : 2)); };
   const fmtDate = (x, step) => { const d = new Date(x); const D = d.getUTCDate(), M = MON[d.getUTCMonth()], Y = d.getUTCFullYear();
     return step === '1Y' ? String(Y) : step === '1M' ? M + ' ' + Y : step === 'FY' ? 'FY ended ' + D + ' ' + M + ' ' + Y : step === 'FQ' ? 'Quarter ended ' + D + ' ' + M + ' ' + Y : D + ' ' + M + ' ' + Y; };
@@ -69,8 +70,11 @@
     const S = { x0: 0, x1: 1, tx0: 0, tx1: 1, ys: {}, tys: {}, alpha: {}, fade: new Map(), hover: null, sel: null, vel: 0, lastT: 0, dirty: true, odirty: true, mode: o.mode || 'abs', forced: null, hoverEv: null };
     const xType = o.xType || 'time', isT = xType === 'time';
     root.classList.add('ivc');
-    root.innerHTML = `<div class="ivc-top"><span class="ivc-ctx"></span><span class="ivc-res"></span><span class="ivc-note"></span></div><div class="ivc-plot" tabindex="0" role="application" aria-label="${(o.label || 'Interactive chart').replace(/"/g, '&quot;')}. Scroll or pinch to zoom, drag to pan, arrow keys pan, plus and minus zoom, 0 resets."><canvas class="ivc-c"></canvas><canvas class="ivc-c ivc-o"></canvas><div class="ivc-tip ${T.tipClass}" hidden></div><div class="ivc-state" hidden></div><div class="ivc-sr" aria-live="polite"></div></div>${o.navigator ? '<div class="ivc-nav"><canvas></canvas><div class="ivc-win"><i></i><i></i></div></div>' : ''}<div class="ivc-meta"></div>`;
-    const plot = root.querySelector('.ivc-plot'), cv = plot.querySelector('canvas'), ctx = cv.getContext('2d'), oc = plot.querySelector('.ivc-o'), octx = oc.getContext('2d');
+    root.innerHTML = `<div class="ivc-top"><span class="ivc-ctx"></span><span class="ivc-res"></span><span class="ivc-note"></span></div><div class="ivc-plot" tabindex="0" role="application" aria-label="${(o.label || 'Interactive chart').replace(/"/g, '&quot;')}. Scroll or pinch to zoom, drag to pan, arrow keys pan, plus and minus zoom, 0 resets."><canvas class="ivc-c"></canvas><div class="ivc-x" hidden><i class="ivc-xl"></i><i class="ivc-yl"></i><span class="ivc-dots"></span><span class="ivc-xc"></span></div><div class="ivc-tip ${T.tipClass}" hidden></div><div class="ivc-state" hidden></div><div class="ivc-sr" aria-live="polite"></div></div>${o.navigator ? '<div class="ivc-nav"><canvas></canvas><div class="ivc-win"><i></i><i></i></div></div>' : ''}<div class="ivc-meta"></div>`;
+    const plot = root.querySelector('.ivc-plot'), cv = plot.querySelector('canvas'), ctx = cv.getContext('2d');
+    // crosshair, dots and date chip are positioned elements: hovering moves them (compositor only) and never repaints a canvas
+    const xw = plot.querySelector('.ivc-x'), xl = xw.querySelector('.ivc-xl'), yl = xw.querySelector('.ivc-yl'), dotsEl = xw.querySelector('.ivc-dots'), xc = xw.querySelector('.ivc-xc');
+    root.style.setProperty('--ivc-cross', T.cross); root.style.setProperty('--ivc-bg', T.bg); root.style.setProperty('--ivc-chip', T.chip || '#26262b'); root.style.setProperty('--ivc-chipink', T.chipInk || '#f4f4f2');
     const tip = plot.querySelector('.ivc-tip'), stEl = plot.querySelector('.ivc-state'), sr = plot.querySelector('.ivc-sr');
     const ctxEl = root.querySelector('.ivc-ctx'), resEl = root.querySelector('.ivc-res'), noteEl = root.querySelector('.ivc-note'), metaEl = root.querySelector('.ivc-meta');
     const nav = root.querySelector('.ivc-nav'), navc = nav && nav.querySelector('canvas'), win = nav && nav.querySelector('.ivc-win');
@@ -151,9 +155,10 @@
       for (const s of series) { const tg = s.visible === false ? 0 : 1, a = S.alpha[s.id] ?? tg; if (a !== tg) { S.alpha[s.id] = RM ? tg : Math.abs(tg - a) < .04 ? tg : a + (tg - a) * (1 - Math.exp(-dt / 60)); busy = true; S.dirty = true; } }
       for (const [k, f] of S.fade) { f.a -= dt / 200; if (f.a <= 0) S.fade.delete(k); busy = true; S.dirty = true; }
       if (S.hpx != null) { hoverNow(S.hpx); }
+      adapt(now, dt);
       if (S.dirty) { const t0 = performance.now(); draw(); S.dirty = false; S.odirty = true; perf.push(dt, performance.now() - t0); S.ftick = performance.now(); if (win) drawWin(); updLabels(); }
       if (S.odirty) { over(); S.odirty = false; }
-      if (busy) kick(); else { clearTimeout(S.srT); S.srT = setTimeout(summary, 450); o.onSettle && o.onSettle(S.tx0, S.tx1); }
+      if (busy) kick(); else { clearTimeout(S.srT); S.srT = setTimeout(summary, 450); if (o.onSettle && !gesturing(now)) o.onSettle(S.tx0, S.tx1); }
       o.onView && (S.lv0 !== S.x0 || S.lv1 !== S.x1) && (S.lv0 = S.x0, S.lv1 = S.x1, o.onView(S.x0, S.x1, busy));
     }
     function updLabels() {
@@ -269,11 +274,12 @@
       ctx.font = `500 ${T.fs}px ${T.font}`; }
 
     // ---------- overlay (crosshair) ----------
-    function over() { const c = octx; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); const h = S.hover; if (!h) return;
-      const x = Math.round(X(h.x)) + .5; if (x < P.l || x > W - P.r) return; c.strokeStyle = T.cross; c.lineWidth = 1; c.beginPath(); c.moveTo(x, P.t - 2); c.lineTo(x, H - P.b); c.stroke();
-      if (h.py != null && T.crossH !== false) { c.setLineDash([2, 3]); c.beginPath(); c.moveTo(P.l, Math.round(h.py) + .5); c.lineTo(W - P.r, Math.round(h.py) + .5); c.stroke(); c.setLineDash([]); }
-      for (const r of h.rows) { if (r.py == null) continue; c.fillStyle = r.c; c.beginPath(); c.arc(X(r.x), r.py, 3.5, 0, 7); c.fill(); c.strokeStyle = T.bg; c.lineWidth = 2; c.stroke(); c.lineWidth = 1; }
-      if (isT && o.xAxis !== false) { const t = fmtDate(h.x, h.step === '1M' || h.step === '1Y' ? h.step : '1D'); c.font = `600 ${T.fs - .5}px ${T.font}`; const w = c.measureText(t).width + 12; c.fillStyle = T.chip || '#26262b'; const lx = Math.max(P.l, Math.min(W - P.r - w, x - w / 2)); c.beginPath(); c.roundRect ? c.roundRect(lx, H - P.b + 3, w, 17, 4) : c.rect(lx, H - P.b + 3, w, 17); c.fill(); c.fillStyle = T.chipInk || '#f4f4f2'; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillText(t, lx + w / 2, H - P.b + 12); }
+    function over() { const h = S.hover; if (!h) { xw.hidden = true; return; } const x = Math.round(X(h.x)); if (x < P.l || x > W - P.r) { xw.hidden = true; return; } xw.hidden = false;
+      xl.style.transform = `translate(${x}px,${P.t - 2}px)`; xl.style.height = (H - P.b - P.t + 2) + 'px';
+      if (h.py != null && T.crossH !== false) { yl.hidden = false; yl.style.transform = `translate(${P.l}px,${Math.round(h.py)}px)`; yl.style.width = (W - P.r - P.l) + 'px'; } else yl.hidden = true;
+      const ds = h.rows.filter(r => r.py != null); while (dotsEl.children.length < ds.length) dotsEl.append(document.createElement('i'));
+      for (let k = 0; k < dotsEl.children.length; k++) { const d = dotsEl.children[k], r = ds[k]; if (!r) { d.hidden = true; continue; } d.hidden = false; if (d._c !== r.c) { d.style.background = r.c; d._c = r.c; } d.style.transform = `translate(${X(r.x).toFixed(1)}px,${r.py.toFixed(1)}px)`; }
+      if (isT && o.xAxis !== false) { const t = fmtDate(h.x, h.step === '1M' || h.step === '1Y' ? h.step : '1D'); if (t !== S.xct) { xc.textContent = t; S.xct = t; S.xcw = xc.offsetWidth; } const lx = Math.max(P.l, Math.min(W - P.r - S.xcw, x - S.xcw / 2)); xc.hidden = false; xc.style.transform = `translate(${lx | 0}px,${H - P.b + 3}px)`; } else xc.hidden = true;
     }
     function hoverNow(px, fromSync, xSync) { S.hpx = null; const x = xSync != null ? xSync : XI(px); const rows = []; let hx = null, step = '';
       for (const s of series) { if (s.visible === false || s.tip === false) continue; const ax = s.ax;
@@ -290,18 +296,18 @@
       if (!fromSync) { syncHover(hx); o.onHover && o.onHover(hx, rows); }
       const evNear = (S.G || []).filter(g => Math.abs(g.cx - X(hx)) < 8).flatMap(g => g.items.map(q => q.e)).slice(0, 3);
       const it = items.list && S.itemsShown ? nearItem(X(hx), S.hy) : null;
-      if (o.tooltip === false || fromSync && o.syncTip === false) { tip.hidden = true; return; }
+      if (o.tooltip === false || fromSync && o.syncTip !== true || performance.now() - (S.wheelT || 0) < 160) { tip.hidden = true; return; } // no tooltip churn while zooming
       const head = isT ? (rows[0] && rows[0].bin ? binLabel(rows[0].bin, step) : fmtDate(rows[0] && rows[0].s && rows[0].s.kind === 'bar' ? rows[0].r.x[rows[0].i] : hx, rows[0] && rows[0].r && rows[0].r.dateStep || step)) : (o.xFormat || String)(hx);
       const m = effMode();
-      tip.innerHTML = `<div class="ivc-th">${head}</div>` + rows.map(r => `<div class="ivc-tr"><i style="background:${r.c}"></i><span>${esc(r.n)}</span><b>${r.txt || valTxt(r.s, r.v, r.raw, m)}</b></div>`).join('')
+      const html = `<div class="ivc-th">${head}</div>` + rows.map(r => `<div class="ivc-tr"><i style="background:${r.c}"></i><span>${esc(r.n)}</span><b>${r.txt || valTxt(r.s, r.v, r.raw, m)}</b></div>`).join('')
         + (it ? `<div class="ivc-ti">${esc(it.label)}</div>` : '') + evNear.map(e => `<div class="ivc-te">${esc(e.label)}</div>`).join('');
-      tip.hidden = false; const tw = tip.offsetWidth, th = tip.offsetHeight, X0 = X(hx); let left = X0 + 14; if (left + tw > W - 4) left = X0 - 14 - tw; if (left < 4) left = 4;
+      tip.hidden = false; if (html !== S.tipHtml) { tip.innerHTML = html; S.tipHtml = html; S.tw = tip.offsetWidth; S.th = tip.offsetHeight; } const tw = S.tw, th = S.th, X0 = X(hx); let left = X0 + 14; if (left + tw > W - 4) left = X0 - 14 - tw; if (left < 4) left = 4;
       const ys = rows.filter(r => r.py != null).map(r => r.py); const top = Math.max(4, Math.min(H - P.b - th, (ys.length ? Math.min(...ys) : P.t + 20) - th / 2)); tip.style.transform = `translate(${left | 0}px,${top | 0}px)`;
     }
     function binLabel(q, step) { const a = new Date(q[0]); if (step === '1D') return fmtDate(q[0]); if (step === '1W') return 'Week of ' + fmtDate(q[0]); if (step === '1M') return MON[a.getUTCMonth()] + ' ' + a.getUTCFullYear(); if (step === '1Q') return 'Q' + (Math.floor(a.getUTCMonth() / 3) + 1) + ' ' + a.getUTCFullYear(); return String(a.getUTCFullYear()); }
     function valTxt(s, v, raw, m) { const f = s.fmt || (o.units && o.units[s.unit] && o.units[s.unit].fmt) || (x => fmtNum(x)); if (m === 'abs' || s.kind === 'hist') return f(v); const t = m === 'pct' ? (v > 0 ? '+' : '') + fmtNum(v) + '%' : fmtNum(v); return `${t} <small>${f(raw)}</small>`; }
     const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    function clearHover(local) { const had = !!S.hover; S.hover = null; S.hpx = null; tip.hidden = true; S.odirty = true; kick(); if (!local) syncHover(null); if (had && o.onHover) o.onHover(null, []); }
+    function clearHover(local) { const had = !!S.hover; S.hover = null; S.hpx = null; tip.hidden = true; S.tipHtml = null; S.odirty = true; kick(); if (!local) syncHover(null); if (had && o.onHover) o.onHover(null, []); }
     function nearItem(px, py) { if (!items.list) return null; const a = lb(items.x, XI(px - 6)), b = lb(items.x, XI(px + 6)); let best = null, bd = 1e9; for (let i = a; i < b; i++) { const d = Math.abs(X(items.list[i].x) - px); if (d < bd) { bd = d; best = items.list[i]; } } return py != null && py < H - P.b - 22 ? null : best; }
 
     // ---------- sync ----------
@@ -326,7 +332,7 @@
       drag = null; };
     plot.addEventListener('pointerup', end); plot.addEventListener('pointercancel', end);
     plot.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !drag) { clearHover(); S.hoverEv = null; plot.style.cursor = ''; } });
-    plot.addEventListener('wheel', e => { e.preventDefault(); S.vel = 0; const r = plot.getBoundingClientRect(), mul = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * mul, dy = e.deltaY * mul;
+    plot.addEventListener('wheel', e => { e.preventDefault(); S.vel = 0; S.wheelT = performance.now(); const r = plot.getBoundingClientRect(), mul = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1, dx = e.deltaX * mul, dy = e.deltaY * mul;
       if (Math.abs(dx) > Math.abs(dy) || e.shiftKey) { const k = (S.tx1 - S.tx0) / pw(), d = (e.shiftKey && !dx ? dy : dx) * k; setView(S.tx0 + d, S.tx1 + d, true); return; }
       const c = XI(e.clientX - r.left), f = Math.exp(dy * (e.ctrlKey ? .012 : .0022)), a = c - (c - S.tx0) * f, b = c + (S.tx1 - c) * f; setView(a, b, false); S.hpx = e.clientX - r.left; }, { passive: false });
     plot.addEventListener('dblclick', () => reset());
@@ -358,23 +364,28 @@
     function summary() { const f = x => isT ? fmtDate(x) : (o.xFormat || String)(x); sr.textContent = `Showing ${f(S.tx0)} to ${f(S.tx1)}. ` + series.filter(s => s.visible !== false && s.kind !== 'hist').map(s => { const r = pickRes(s); const i = lb(r.x, S.tx0), j = lb(r.x, S.tx1); return `${s.name}: ${j - i} ${r.label.toLowerCase()} values`; }).join('. '); }
 
     // ---------- size ----------
-    function resize() { if (dead) return; const r = plot.getBoundingClientRect(); dpr = Math.min(o.maxDpr || 2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); oc.width = cv.width; oc.height = cv.height; layoutAxes(); targetY(true); S.dirty = true; kick(); drawNav(); }
+    // adaptive resolution: if frames miss their budget during a gesture, draw at 1x until the gesture ends, then return to full sharpness
+    function applyDpr(d) { dpr = d; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); S.dirty = true; kick(); }
+    function gesturing(now) { return ptr.size > 0 || now - (S.wheelT || 0) < 200 || now - (S.syncT || 0) < 200 || !!S.vel || S.x0 !== S.tx0 || S.x1 !== S.tx1; }
+    function adapt(now, dt) { const g = gesturing(now); if (g) { S.ema = (S.ema || 16.7) * .75 + dt * .25; clearTimeout(S.lowT); S.lowT = 0; if (!S.low && S.full > 1 && S.ema > 21 && o.adaptive !== false) { S.low = true; S.lowN = (S.lowN || 0) + 1; applyDpr(1); } }
+      else if (S.low && !S.lowT) S.lowT = setTimeout(() => { S.lowT = 0; if (!gesturing(performance.now())) { S.low = false; S.ema = 16.7; applyDpr(S.full); } }, 180); }
+    function resize() { if (dead) return; const r = plot.getBoundingClientRect(); S.full = Math.min(o.maxDpr || 2, devicePixelRatio || 1); dpr = S.low ? 1 : S.full; W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); layoutAxes(); targetY(true); S.dirty = true; kick(); drawNav(); }
     const ro = new ResizeObserver(resize); ro.observe(plot);
 
     function zoom(f) { const c = (S.tx0 + S.tx1) / 2, s = (S.tx1 - S.tx0) * f; setView(c - s / 2, c + s / 2); }
     function reset() { const h = o.home || E; setView(h[0], h[1]); }
     Object.defineProperties(api, Object.getOwnPropertyDescriptors({ // keeps view/extent/series/mode as live getters
-      setView: (a, b, imm) => setView(a, b, imm), zoom, reset, get view() { return [S.tx0, S.tx1]; }, get extent() { return E.slice(); },
+      setView: (a, b, imm) => setView(a, b, imm), zoom, reset, get view() { return [S.tx0, S.tx1]; }, get lowResCount() { return S.lowN || 0; }, get extent() { return E.slice(); },
       setSeries: (l, keep) => setSeries(l, keep), get series() { return series; },
       setVisible(id, v) { const s = series.find(s => s.id === id); if (!s) return; s.visible = v; layoutAxes(); targetY(); S.dirty = true; meta(); kick(); },
       setMode(m) { S.mode = m; layoutAxes(); targetY(); S.dirty = true; kick(); }, get mode() { return effMode(); },
       setRes(id, step) { for (const s of series) if (!id || s.id === id) s.force = step || null; targetY(); S.dirty = true; kick(); },
-      setEvents(ev) { events = ev || []; layoutAxes(); S.dirty = true; kick(); drawNav(); }, setEventFilter(f) { S.efilter = f; S.dirty = true; kick(); },
+      setEvents(ev) { events = ev || []; layoutAxes(); S.dirty = true; kick(); }, setEventFilter(f) { S.efilter = f; S.dirty = true; kick(); },
       setItems(list) { list = (list || []).slice().sort((a, b) => a.x - b.x); items = { list, x: Float64Array.from(list.map(i => i.x)), length: list.length }; S.dirty = true; kick(); },
       setHistLog(b) { S.hlog = !!b; targetY(true); S.dirty = true; kick(); }, setBands(b) { bands = b || []; S.dirty = true; kick(); }, select: (id, k) => select(id, k || 'event'), clearSelection() { S.sel = null; S.dirty = true; kick(); },
       setState(kind, msg) { if (!kind) { stEl.hidden = true; return; } stEl.hidden = false; stEl.className = 'ivc-state ' + kind; stEl.innerHTML = msg; },
-      hoverAt(px) { S.hpx = px; kick(); }, clearHover: () => clearHover(), stepEvent, redraw() { S.dirty = true; kick(); }, resize,
-      _hoverX(x) { if (x == null) { clearHover(true); return; } hoverNow(null, true, x); }, _syncView: o.syncView !== false, _view(a, b) { setView(a, b, true, true); },
+      hoverAt(px) { S.hpx = px; kick(); }, get gesturing() { return gesturing(performance.now()); }, clearHover: () => clearHover(), stepEvent, redraw() { S.dirty = true; kick(); }, resize,
+      _hoverX(x) { if (x == null) { clearHover(true); return; } hoverNow(null, true, x); }, _syncView: o.syncView !== false, _view(a, b) { S.syncT = performance.now(); setView(a, b, true, true); },
       destroy() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); if (gname) groups.get(gname).delete(api); root.innerHTML = ''; }
     }));
     if (items && Array.isArray(items)) api.setItems(items);
