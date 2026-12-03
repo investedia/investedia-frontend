@@ -1,7 +1,7 @@
 {
  "schema": "investedia.historical-release-manifest/v1",
  "generated": "2026-12-03",
- "total": 29650,
+ "total": 29655,
  "published": 0,
  "publish_rule": "publish only when envelope and record both have published:true, after owner approval",
  "corporate_ledger_id": "historical/batch-5-sec-corporate",
@@ -66,16 +66,16 @@
   },
   {
    "batch": "batch-13-sec-corporate-2",
-   "articles": 352,
+   "articles": 357,
    "published": 0,
    "tiers": {
-    "A": 352,
+    "A": 357,
     "B": 0,
     "C": 0,
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "01610d62fffc3ba39996aae44ff7d4b771f9614b21786f406b61791c5f295074",
+   "sha256": "2df60d241faf8e09695ff9654156b758460abeee395c87a13576568622f9f24d",
    "path": "data/historical-articles/batch-13-sec-corporate-2/articles.json"
   },
   {
@@ -131,7 +131,7 @@
     "D": 0
    },
    "archive_overlap_flags": 0,
-   "sha256": "c2d5791030c9e412eb94cc29ef5837818be0833e72c13674f677e6f2edae46c6",
+   "sha256": "e1b60cc8ec08cb5d343d9185ea6a0eb659701b78dd7027fb61268dea1f4b27d6",
    "path": "data/historical-articles/batch-5-sec-corporate/articles.json"
   },
   {

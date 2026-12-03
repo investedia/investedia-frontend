@@ -1,7 +1,7 @@
 {
  "for": "Release 2 coordinator: replace the historical/* batch rows (CVM and HKEX rows unchanged: held)",
  "generated": "2026-12-03",
- "total": 29650,
+ "total": 29655,
  "changes": [
   "batch-1 -2, batch-5 -2, batch-7 -28: 32 duplicate accounts of events already in the site news archive excluded (phase7/archive-decisions.json)",
   "11 complementary articles carry news_links to the archive item instead of a review flag",
@@ -118,11 +118,11 @@
   {
    "id": "historical/batch-13-sec-corporate-2",
    "dataset": "historical-articles",
-   "count": 352,
-   "licence": "Facts from company filings on SEC EDGAR (free reuse; no filing text reproduced); Wikidata (CC0) [352]",
+   "count": 357,
+   "licence": "Facts from company filings on SEC EDGAR (free reuse; no filing text reproduced); Wikidata (CC0) [357]",
    "status": "pending_review",
    "release": "NOT Release 2 (Release 2 historical total stays 29,298); later batch, add-only from corp session",
-   "source": "corp docs b4b88ee batch-13-ids.json"
+   "source": "corp docs efdb567 batch-13-ids.json"
   }
  ],
  "release_2_total": 29298
