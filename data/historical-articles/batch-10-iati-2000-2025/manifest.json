@@ -1,53 +1,53 @@
 {
- "count": 7586,
- "days": 3675,
+ "count": 7607,
+ "days": 3683,
  "failed_checks": {
   "no-mojibake": 72,
   "conflicting-dates": 71
  },
  "by_attribution": {
   "European Bank for Reconstruction and Development, IATI data (ODC-BY)": 2244,
-  "Asian Development Bank, IATI data (CC BY)": 1716,
-  "African Development Bank, IATI data (CC BY)": 1418,
-  "Islamic Development Bank, IATI data (CC BY)": 1209,
-  "Inter-American Investment Corporation (IDB Invest) (IATI record via d-portal)": 680,
-  "British International Investment, IATI data (CC BY)": 314,
-  "US International Development Finance Corporation (IATI record via d-portal)": 3,
-  "FONPLATA Development Bank (IATI record via d-portal)": 2
+  "Asian Development Bank, IATI data (CC BY)": 1717,
+  "African Development Bank, IATI data (CC BY)": 1425,
+  "Islamic Development Bank, IATI data (CC BY)": 1210,
+  "IDB Invest, IATI data (CC BY)": 691,
+  "British International Investment, IATI data (CC BY)": 315,
+  "US International Development Finance Corporation, IATI data (CC0)": 3,
+  "FONPLATA, IATI data (CC BY)": 2
  },
  "by_year": {
   "2000": 51,
   "2001": 88,
-  "2002": 66,
+  "2002": 67,
   "2003": 93,
-  "2004": 116,
-  "2005": 112,
+  "2004": 119,
+  "2005": 114,
   "2006": 181,
-  "2007": 194,
+  "2007": 195,
   "2008": 188,
   "2009": 244,
   "2010": 227,
   "2011": 258,
-  "2012": 224,
+  "2012": 225,
   "2013": 268,
   "2014": 290,
   "2015": 428,
-  "2016": 246,
+  "2016": 247,
   "2017": 291,
-  "2018": 302,
-  "2019": 316,
+  "2018": 305,
+  "2019": 318,
   "2020": 401,
-  "2021": 538,
+  "2021": 541,
   "2022": 563,
-  "2023": 557,
-  "2024": 683,
-  "2025": 661
+  "2023": 558,
+  "2024": 685,
+  "2025": 662
  },
  "by_region": {
-  "af": 2449,
-  "asia": 2337,
+  "af": 2457,
+  "asia": 2339,
   "eu": 1735,
-  "latam": 695,
+  "latam": 706,
   "me": 199,
   "oc": 134,
   "na": 37
@@ -55,18 +55,18 @@
  "countries": 156,
  "context": {
   "event_specific": 0,
-  "background": 7586,
+  "background": 7607,
   "education": 0,
-  "related": 7462,
+  "related": 7481,
   "charts": 0,
-  "macro_charts": 7518
+  "macro_charts": 7539
  },
  "linked": {
   "companies": 0,
   "registry_entities": 0,
-  "projects": 7586,
+  "projects": 7607,
   "assets": 0
  },
- "articles_sha256": "fc438fc084df69bf751e92d0704d57ba0613c6eca61ae611f3bf8dd3a6f27d04",
+ "articles_sha256": "8b5ae40f91c42abd1f839f7277a82f548176ac961fd76d6b5ef88cda702da466",
  "crosslinked": true
 }
