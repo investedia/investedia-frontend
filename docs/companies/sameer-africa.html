@@ -3,7 +3,7 @@
 <head>
 <base href="/">
 <meta charset="utf-8">
-<script>addEventListener('pagereveal',function(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){p&&p.catch&&p.catch(function(){})})});try{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script><style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}html{background:#0a0a0b}html[data-theme=light]{background:#fff}</style><style>#ldSplash{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:2147483646;display:grid;place-items:center;background:#000;color:#f4f4f5;transition:opacity .36s cubic-bezier(.22,.61,.36,1)}
+<script>try{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script><style>html{background:#0a0a0b}html[data-theme=light]{background:#fff}</style><style>#ldSplash{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:2147483646;display:grid;place-items:center;background:#000;color:#f4f4f5;transition:opacity .36s cubic-bezier(.22,.61,.36,1)}
 html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 #ldSplash.lds-out{opacity:0;pointer-events:none}
 #ldSplash .lds-in{position:relative;transition:transform .5s cubic-bezier(.22,.61,.36,1)}
@@ -35,7 +35,12 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
    Leaves as soon as the page is ready and the animation has finished; never stays longer than 3 s. */
 (function () {
   try {
-    if (window.top !== window || sessionStorage.getItem('inv-ld-seen')) return;
+    // Owner 3 Dec 2026: the logo plays on the first visit only. A visit ends after 30 minutes without any page view,
+    // so new tabs and quick returns never replay it. (sessionStorage alone replayed it in every new tab.)
+    if (window.top !== window) return;
+    var now = Date.now(), last = +localStorage.getItem('inv-ld-last') || 0;
+    localStorage.setItem('inv-ld-last', String(now));
+    if (sessionStorage.getItem('inv-ld-seen') || now - last < 30 * 60 * 1000) return;
     sessionStorage.setItem('inv-ld-seen', '1');
   } catch (e) { return; }
   var D = document, root = D.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -110,11 +115,11 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <meta name="twitter:image" content="https://www.investedia.com/assets/og-default.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.investedia.com/#org","name":"Investedia","url":"https://www.investedia.com/","logo":"https://www.investedia.com/assets/app/icon-512.png","sameAs":["https://www.linkedin.com/company/investedia/","https://x.com/investedia","https://www.youtube.com/@investedia","https://www.instagram.com/investedia/"]},{"@type":"WebSite","@id":"https://www.investedia.com/#site","name":"Investedia","alternateName":"Investedia.com","url":"https://www.investedia.com/","publisher":{"@id":"https://www.investedia.com/#org"}}]}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/app.css?v=ba5bff87ad">
+<link rel="stylesheet" href="assets/app.css?v=91be8e2da0">
 <link rel="stylesheet" href="assets/skin.css?v=76798ccde3">
 <link rel="stylesheet" href="assets/header-v2.css?v=613e4a2b14">
 <link rel="stylesheet" href="assets/loading/loading.css?v=37796232ce">
-<script src="assets/loading/loading.js?v=169f568ce5" defer></script>
+<script src="assets/loading/loading.js?v=ad778aee97" defer></script>
 <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -148,7 +153,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <script src="assets/sectors.js?v=2eff63e27b"></script>
 <script src="assets/news-menu.js?v=9caf812664"></script>
 <script src="assets/locale.js?v=cfb4c0c3eb"></script>
-<script src="assets/ui.js?v=342ee3dc8b"></script>
+<script src="assets/ui.js?v=c15d114675"></script>
 <script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
 <script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
 <script src="assets/company-globe.js?v=51a740281f"></script>

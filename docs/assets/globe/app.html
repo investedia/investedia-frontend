@@ -727,7 +727,9 @@ setInterval(() => { if (BR.on) paintMini(); }, 600);
 const PT = { 'Hydro energy': ['Hydro', '#6aa9ff'], 'Wind energy': ['Wind', '#7dd3a8'], 'Nuclear energy': ['Nuclear', '#c084fc'], 'Solar energy': ['Solar', '#fcd34d'], 'Data centres': ['Data centres', '#f472b6'], 'Real estate': ['Real estate', '#a1a1aa'], 'High-speed rail': ['Rail', '#fb923c'], 'Megaproject': ['Megaproject', '#ffffff'] };
 const P = { all: [], type: 'all' };
 const mw = p => { const c = p.cap; if (!c || !Number.isFinite(c.value)) return null; return c.unit === 'megawatt' ? c.value : c.unit === 'kilowatt' ? c.value / 1000 : null; };
-fetch('projects.json').then(r => r.json()).then(d => { P.all = (d.projects || []).filter(p => Number.isFinite(p.la)); if (S.mode === 'projects') showProjects(); }).catch(() => {});
+fetch('projects.json').then(r => r.json()).then(d => { P.all = (d.projects || []).filter(p => Number.isFinite(p.la)); if (S.mode === 'projects') showProjects();
+  const want = (Q.get('project') || '').trim().toLowerCase(), hit = want && (P.all.find(p => String(p.k).toLowerCase() === want) || P.all.find(p => String(p.n || '').toLowerCase() === want));
+  if (hit) { const f = frames()[0]; let n = 0; const go = () => { if (f.contentWindow?.flyTo) openProject(hit); else if (++n < 30) setTimeout(go, 300); }; go(); } }).catch(() => {});
 $('chips').insertAdjacentHTML('beforeend', '<span id="pchips">' + [['all', 'All'], ...Object.entries(PT).map(([k, v]) => [k, v[1] ? v[0] : k])].map(([k, t]) => `<button class="chip glass" data-pt="${esc(k)}" aria-pressed="${k === 'all'}">${esc(t)}</button>`).join('') + '</span>');
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; P.type = b.dataset.pt; $('chips').querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); showProjects(); });
 function projList() { const f = P.f; return P.all.filter(p => (f ? fOk(p, f) : P.type === 'all' || p.t === P.type)); }
@@ -816,7 +818,11 @@ function paintSync() { $('syncTg').classList.toggle('on', S.sync); $('sync').set
 $('sync').onclick = () => { S.sync = !S.sync; store('inv-sync', S.sync ? '1' : '0'); paintSync(); toast(S.sync ? 'Screens follow the selected story' : 'Screens move on their own'); }; paintSync();
 // ---------- start ----------
 if (store('inv-app-feed') === 'cards') document.querySelector('[data-fs="cards"]').click();
-S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays(); buildScreens(); setDays(2);
+S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays();
+// owner 3 Dec 2026: Projects lives in the Globe app; old Projects links arrive as ?mode=projects (&project=<id or name>)
+if (Q.get('mode') === 'projects') S.mode = 'projects';
+buildScreens(); setDays(2);
+if (S.mode === 'projects') setMode('projects');
 Promise.all([window.InvNewsSource.load('news-live.json'), fetch('news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} }))]).then(([n, p]) => {
   S.stories = (n.stories || []).filter(s => s.location && Number.isFinite(s.location.lat)); S.byId = Object.fromEntries(S.stories.map(s => [s.id, s]));
   // only prices from the last 2 days count (the daily file can be stale); fresher moves come from the prices API (delayed, not live)
