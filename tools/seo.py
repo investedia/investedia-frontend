@@ -448,18 +448,18 @@ def generate(site):
 
     redirects = site / "_redirects"
     current = read(redirects) if redirects.exists() else ""
-    if "# Canonical SEO aliases" not in current:
-        aliases = {
-            "/index": "/", "/companies/": "/companies",
-            "/companies/neimeth-international-pharmaceuticals-ng": "/companies/neimeth-international-pharmaceuticals",
-        }
-        for template in (ROOT / "src/pages").rglob("*.html"):
-            meta = json.loads(read(template).splitlines()[0])
-            target = meta.get("redirect")
-            if target:
-                aliases["/" + template.stem] = file_url(Path(target).stem)
-        rules = "".join(f"{old} {new} 301\n" for old, new in sorted(aliases.items()))
-        write(redirects, current.rstrip() + "\n\n# Canonical SEO aliases\n" + rules)
+    marker = "# Canonical SEO aliases"
+    existing = current.partition(marker)[0].rstrip()
+    aliases = {
+        "/index": "/", "/companies/": "/companies", "/companies/index.html": "/companies",
+        "/companies/neimeth-international-pharmaceuticals-ng": "/companies/neimeth-international-pharmaceuticals",
+    }
+    for template in (ROOT / "src/pages").rglob("*.html"):
+        meta = json.loads(read(template).splitlines()[0])
+        if target := meta.get("redirect"):
+            aliases["/" + template.stem] = file_url(Path(target).stem)
+    rules = "".join(f"{old} {new} 301\n" for old, new in sorted(aliases.items()))
+    write(redirects, existing + "\n\n" + marker + "\n" + rules)
     print("Sitemap URLs:", ", ".join(f"{key}={len(value)}" for key, value in sections.items()),
           f"| glossary definitions={glossary_count}")
     return sections
