@@ -136,7 +136,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <script src="assets/quotes.js"></script>
 <script src="assets/news.js"></script>
-<script src="assets/mock.js?v=45d55324a4"></script>
+<script src="assets/mock.js?v=90ace880d9"></script>
 <link rel="stylesheet" href="assets/news-menu.css?v=eb990f71c8">
 <script src="assets/runtime-config.js?v=104089537c"></script>
 <script src="assets/live-config.js?v=45affd5b78"></script>
@@ -147,7 +147,7 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <script src="assets/sectors.js?v=2eff63e27b"></script>
 <script src="assets/news-menu.js?v=9caf812664"></script>
 <script src="assets/locale.js?v=cfb4c0c3eb"></script>
-<script src="assets/ui.js?v=b4b0bc840a"></script>
+<script src="assets/ui.js?v=2870638c23"></script>
 <script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
 <script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
 <main class="wrap" id="main-content" tabindex="-1">
@@ -224,7 +224,7 @@ function breadth() {
 
 function movers(k = mvTab) {
   mvTab = k;
-  const l = pool(), trending = R === 'All' ? ['NVDA', 'TSLA', 'AAPL', 'DELL', 'LLY', 'AMD', 'GME', 'META'].map(s => M.bySym[s]) : [...l].sort((a, b) => Math.abs(b.d) * b.m - Math.abs(a.d) * a.m).slice(0, 8);
+  const l = pool(), trending = R === 'All' ? ['NVDA', 'TSLA', 'AAPL', 'DELL', 'LLY', 'AMD', 'GME', 'META'].map(s => M.bySym[s]).filter(Boolean) : [...l].sort((a, b) => Math.abs(b.d) * b.m - Math.abs(a.d) * a.m).slice(0, 8);
   const mv = { trending, active: [...l].sort((a, b) => parseFloat(b.vol) - parseFloat(a.vol)).slice(0, 8), gainers: [...l].sort((a, b) => b.d - a.d).slice(0, 8), losers: [...l].sort((a, b) => a.d - b.d).slice(0, 8) };
   $('mv-table').innerHTML = assetTable(mv[k], ['price', 'chg', 'week', 'cap', 'vol', 'spark']);
   $('mv-sub').textContent = R === 'All' ? 'Stocks over $2B market value worldwide.' : `Stocks in ${R} over $2B market value.`;
@@ -242,12 +242,14 @@ function largest() {
     areaChart($('rg-chart'), vals, { height: 220, labels, fmt: v => v.toLocaleString('en-US', { maximumFractionDigits: 0 }) });
     $('rg-stats').innerHTML = [['Last', fmtP(ia)], ['Today', `<i style="font-style:normal" class="${cls(ia.d)}">${fmtC(ia.d)}</i>`], ['1 year', `<i style="font-style:normal" class="${cls(chg)}">${fmtC(chg)}</i>`]].map(([a, b]) => `<div class="stat"><span>${a}</span><b>${b}</b></div>`).join('');
   };
-  const fallback = () => { const c = +(ia.m1 * 3 || 8).toFixed(1); draw(M.series(sym + 'rg', 120, ia.p, c, .007), ['Nov', 'Feb', 'May', 'Aug', 'Oct'], c); };
+  const fallback = () => draw([], [], NaN); // no real history: the chart shows "Data unavailable"
   Promise.resolve(M.history ? M.history(sym, '1Y') : null).then(h => h && h.vals && h.vals.length > 1 && isFinite(h.chg) ? draw(h.vals, h.labels, h.chg) : fallback()).catch(fallback);
 }
 
 function ext(k) {
-  const rows = ['NVDA', 'TSLA', 'AAPL', 'AMD', 'DELL', 'WULF', 'GME', 'NFLX'].map(s => M.bySym[s]);
+  // owner 3 Dec 2026: no licensed pre-market / after-hours feed, so no generated values are shown.
+  $('ex-table').innerHTML = `<p class="muted" style="padding:18px;margin:0">Data unavailable. ${k === 'premarket' ? 'Pre-market' : 'After-hours'} prices need a licensed extended-hours feed.</p>`; return;
+  const rows = ['NVDA', 'TSLA', 'AAPL', 'AMD', 'DELL', 'WULF', 'GME', 'NFLX'].map(s => M.bySym[s]).filter(Boolean);
   const f = k === 'premarket' ? .6 : -.45;
   $('ex-table').innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Name</th><th>Last close</th><th>${k === 'premarket' ? 'Pre-market' : 'After hours'}</th><th>Change</th><th>Volume</th><th>Updated</th></tr></thead><tbody>${rows.map((a, i) => { const c = +((a.d * f) + (i % 3 - 1) * .4).toFixed(2); return `<tr data-href="${href(a)}"><td><a class="ident" href="${href(a)}">${logo(a)}<span><b>${a.s}</b><small>${a.n}</small></span></a></td><td class="num muted" data-lp="${a.s}">${fmtP(a)}</td><td class="num">${fmtP(a, a.p * (1 + c / 100))}</td><td><span class="pill ${cls(c)}">${fmtC(c)}</span></td><td class="num muted">${(Math.abs(c) * 0.8 + .2).toFixed(1)}M</td><td class="num dim">${k === 'premarket' ? '08:5' + i : '19:4' + i} ET</td></tr>`; }).join('')}</tbody></table></div>`;
 }
@@ -287,7 +289,9 @@ function setRegion(r) {
   R = r;
   $('rising-sub').textContent = R === 'All' ? 'The strongest gainers and the largest companies worldwide.' : `Stocks in ${R} going up, and the region's largest companies.`;
   UI.regionMovers($('rising-body'), st, R);
-  breadth(); movers(); largest(); heat(); sectors(); adrs();
+  // owner 3 Dec 2026: a section whose licensed data is held shows "Data unavailable" instead of breaking the page
+  [breadth, movers, largest, heat, sectors, adrs].forEach(f => { try { f(); } catch (e) { console.warn(f.name, e); } });
+  if (!M.assets.some(a => a.c === 'stocks')) $('rising-sub').textContent = 'Data unavailable. Stock prices need a licensed data feed; company profiles and news are still available.';
   $('extended').hidden = !usView(R);
 }
 UI.regionTabs($('rg-bar'), st, r => { setRegion(r); history.replaceState(null, '', r === 'All' ? location.pathname + location.search : '#' + slug(r)); });

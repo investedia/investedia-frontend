@@ -48,10 +48,24 @@ class OfficialSources(unittest.TestCase):
             o = um.fetch({'s': 'EURUSD', 't': 'fx'}, self.ecb)
             self.assertEqual((o[2], o[3]), (um.ECB_SRC, max(self.ecb)))
             self.assertEqual(o[1], 'USD')
-            o = um.fetch({'s': 'USDNGN', 't': 'fx'}, self.ecb)
-            self.assertEqual((o[2], o[3]), ('Yahoo Finance', None))
+            # compliant profile (default): no silent fallback to a held feed
+            self.assertIsNone(um.fetch({'s': 'USDNGN', 't': 'fx'}, self.ecb))
             with mock.patch.object(um, 'OFFICIAL', False):
-                self.assertEqual(um.fetch({'s': 'EURUSD', 't': 'fx'}, self.ecb)[2], 'Yahoo Finance')
+                self.assertIsNone(um.fetch({'s': 'EURUSD', 't': 'fx'}, self.ecb))
+            # legacy profile: the old Yahoo fallback
+            with mock.patch.object(um, 'HELD_FEEDS', set()):
+                o = um.fetch({'s': 'USDNGN', 't': 'fx'}, self.ecb)
+                self.assertEqual((o[2], o[3]), ('Yahoo Finance', None))
+            # single asset held
+            with mock.patch.object(um, 'HELD_SYMBOLS', {'EURUSD'}):
+                self.assertIsNone(um.fetch({'s': 'EURUSD', 't': 'fx'}, self.ecb))
+
+    def test_blank_keeps_asset_without_price(self):
+        a = {'s': 'AAPL', 't': 'stocks', 'n': 'Apple', 'p': 1.0, 'd': 1.0, 'w': 1.0, 'sp': [1, 2], 'src': 'Yahoo Finance'}
+        um.blank(a)
+        self.assertEqual((a['p'], a['d'], a['w'], a['sp'], a['held']), (None, None, None, [], 'licence'))
+        self.assertEqual(a['n'], 'Apple')
+        self.assertNotIn('src', a)
 
     def test_script_stays_self_contained(self):
         src = (ROOT / 'scripts/update_markets.py').read_text(encoding='utf-8')

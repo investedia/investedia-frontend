@@ -48,5 +48,27 @@ class LicensingRegistry(unittest.TestCase):
             self.assertFalse((ROOT / f).exists(), f)
 
 
+    def test_quotes_are_official_only(self):
+        q = (ROOT / 'assets/quotes.js').read_text(encoding='utf-8')
+        d = json.loads(q[q.index('{'):q.rindex('}') + 1])
+        ok = ('ECB', 'EIA', 'Federal Reserve H.15', 'OECD')
+        bad = [k for k, v in d['q'].items() if not str(v.get('src', '')).startswith(ok)]
+        self.assertEqual(bad, [], 'quotes.js may only hold official-source entries')
+
+    def test_published_logos_have_licence(self):
+        logos = json.loads((ROOT / 'assets/globe/logos.json').read_text(encoding='utf-8'))
+        cred = json.loads((ROOT / 'assets/logos/credits.json').read_text(encoding='utf-8'))
+        bad = [k for k, v in logos.items() if v.startswith('../logos/co/') and Path(v).stem not in cred]
+        self.assertEqual(bad, [], 'company logos without a recorded licence must not be linked')
+
+    def test_no_generated_market_data(self):
+        mock = (ROOT / 'assets/js/mock.js').read_text(encoding='utf-8')
+        self.assertIn('series: noData, ohlc: noData', mock)
+        self.assertNotIn('a.spark = series(', mock)
+        for f in ('src/pages/markets/stocks.html', 'src/pages/tools/compare.html', 'src/pages/news/article.html',
+                  'src/pages/news/analysis-article.html', 'src/pages/account/dashboard.html'):
+            self.assertNotRegex((ROOT / f).read_text(encoding='utf-8'), r'M\.(series|ohlc)\(', f)
+
+
 if __name__ == '__main__':
     unittest.main()

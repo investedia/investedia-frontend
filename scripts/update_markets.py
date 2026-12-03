@@ -10,6 +10,12 @@ reference rates (free reuse with the ECB named; daily reference rates, not trada
 Investedia), and WTI, Brent and Henry Hub come from EIA daily spot prices (US public domain) when EIA's latest value is
 at most 7 days old. Everything else still comes from Yahoo Finance until a licensed vendor is chosen. Every asset records
 its source in "src" (and "src_date" for official values). Set INVESTEDIA_OFFICIAL_SOURCES=0 to go back to Yahoo only.
+Licence profile (owner 3 Dec 2026): INVESTEDIA_LICENCE_PROFILE=compliant (default) never calls a held feed. Assets
+whose only source is held are written with p=null, an empty sparkline and "held": "licence", so the site shows
+"Data unavailable" while the asset, its profile, news and history pages stay. No silent fallback: in the compliant
+profile an asset whose official source fails is also blanked, never filled from a held feed or left with old values.
+INVESTEDIA_LICENCE_PROFILE=legacy restores the 18 Nov behaviour (Yahoo fallback). Held feeds and single assets can be
+switched with INVESTEDIA_HELD_FEEDS (comma list, default "Yahoo Finance") and INVESTEDIA_HELD_SYMBOLS (comma list).
 This file must stay self-contained: the Cloudflare data job copies only this script and data/registry.json.
 """
 import os
@@ -158,12 +164,32 @@ def official(a, ecb):
     return None
 
 
+PROFILE = os.environ.get('INVESTEDIA_LICENCE_PROFILE', 'compliant')
+COMPLIANT = PROFILE != 'legacy'
+HELD_FEEDS = {x.strip() for x in os.environ.get('INVESTEDIA_HELD_FEEDS', 'Yahoo Finance').split(',') if x.strip()} if COMPLIANT else set()
+HELD_SYMBOLS = {x.strip() for x in os.environ.get('INVESTEDIA_HELD_SYMBOLS', '').split(',') if x.strip()}
+
+
 def fetch(a, ecb):
+    if a['s'] in HELD_SYMBOLS:
+        return None
     o = official(a, ecb)
     if o:
         return o
+    if 'Yahoo Finance' in HELD_FEEDS:
+        return None  # compliant profile: never fall back to a held feed
     r = fetch_yahoo(source_symbol(a))
     return (r[0], r[1], 'Yahoo Finance', None) if r else None
+
+
+def blank(a):
+    """Data unavailable: keep the asset (profile, news, history pages) but publish no price."""
+    for k in ('p', 'd', 'w'):
+        a[k] = None
+    a['sp'] = []
+    a['held'] = 'licence'
+    a.pop('src', None)
+    a.pop('src_date', None)
 
 
 def main():
@@ -175,7 +201,10 @@ def main():
     ok = 0
     for a, rc in zip(assets, res):
         if not rc:
+            if COMPLIANT:
+                blank(a)
             continue
+        a.pop('held', None)
         c, cur, src, src_date = rc
         a['src'] = src
         if src_date:
@@ -191,7 +220,10 @@ def main():
         a['sp'] = [round(x, 6) for x in c[-22:]]
         ok += 1
     print(f'markets: {ok}/{len(assets)} assets refreshed; official: ' + ', '.join(f'{s} {n}' for s, n in sorted(collections.Counter(a.get('src') for a in assets if a.get('src') not in (None, 'Yahoo Finance')).items())))
-    if ok < len(assets) * .5:
+    held = sum(1 for a in assets if a.get('held'))
+    print(f'licence profile: {PROFILE}; {held} assets published as "Data unavailable"')
+    # compliant: ECB alone gives ~93 pairs, so fewer than 45 means the official sources failed
+    if (ok < len(assets) * .5) if not COMPLIANT else (ok < 45):
         raise SystemExit('Too many failures; keeping the previous data')
     data['asof'] = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     out = json.dumps(data, separators=(',', ':'), ensure_ascii=False)

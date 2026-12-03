@@ -67,12 +67,13 @@
   const ACC = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#FF7A1A';
   // ---------- formatters ----------
   const fmtP = (a, v = a.p) => {
+    if (v == null || !isFinite(v)) return 'Data unavailable';
     if (a.y) return v.toFixed(3) + '%';
     if (window.InvPrefs && (a.c === 'crypto' || a.cur === 'USD' && !['indices','currencies','bonds'].includes(a.c))) return InvPrefs.fmt(v, { t: 'crypto' });
     const d = v >= 1000 ? 2 : v >= 10 ? 2 : v >= 1 ? 4 : 4;
     return (a.c === 'currencies' || a.c === 'indices' || a.c === 'bonds' ? '' : ({ EUR: '€', GBP: '£', JPY: '¥', USD: '$', CHF: 'CHF ', CAD: 'C$', AUD: 'A$', NZD: 'NZ$', HKD: 'HK$', SGD: 'S$', KRW: '₩', INR: '₹', CNY: '¥', ZAR: 'R ', EGP: 'E£', SAR: 'SAR ', AED: 'AED ', QAR: 'QAR ', BRL: 'R$', MXN: 'MX$', ILS: '₪' }[a.cur] || (a.x === 'XETRA' || a.x === 'EURONEXT' ? '€' : a.x === 'LSE' ? '£' : '$'))) + v.toLocaleString('en-US', { minimumFractionDigits: a.c === 'currencies' ? 4 : d, maximumFractionDigits: a.c === 'currencies' ? 4 : d });
   };
-  const fmtC = (v, bps) => bps ? `${v > 0 ? '+' : ''}${(v * 1).toFixed(1)} bp` : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`;
+  const fmtC = (v, bps) => v == null || !isFinite(v) ? '—' : bps ? `${v > 0 ? '+' : ''}${(v * 1).toFixed(1)} bp` : `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`;
   const cls = v => v > 0 ? 'up' : v < 0 ? 'down' : 'muted';
   const cap = b => b == null ? '—' : `<span data-usd-value="${b*1e9}">${window.InvPrefs?InvPrefs.compact(b*1e9,{cur:'USD'}):'$'+b+'B'}</span>`;
   // Asset logos, all round and self-hosted in assets/logos: coin logos (CC0 set), brand marks (simple-icons CC0, svgl MIT), company icons
@@ -80,6 +81,7 @@
   const COIN = new Set(['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'DOGE', 'ADA', 'AVAX', 'LINK', 'UNI', 'AAVE', 'USDT', 'USDC', 'TRX', 'ZEC', 'XMR', 'LEO', 'XLM', 'BCH', 'DAI', 'LTC', 'QNT', 'HYPE', 'NEAR', 'HBAR', 'PYUSD', 'SHIB', 'CRO', 'ENA', 'RLUSD', 'SUI']);
   const COIN_PNG = new Set(['HYPE', 'NEAR', 'HBAR', 'PYUSD', 'SHIB', 'CRO', 'ENA', 'RLUSD', 'SUI']);
   const GLYPH = new Set(['NVDA', 'AAPL', 'GOOGL', 'META', 'TSLA', 'AVGO', 'V', 'DELL', 'INTC', 'NFLX', 'AMD', 'BA', 'SAP', 'KO', 'BAC', 'HSBA', 'SHEL', 'TM', 'BABA', 'SHOP', 'NU', 'MSFT', 'ADBE', 'CRM', 'MELI', 'ULVR', 'SIE', 'AIR', 'RACE', 'SMSN', 'HYMTF', 'SONY', 'XIACY', 'INFY', 'HDB']);
+  const ICON_CLEARED = new Set([]);
   const ICON = new Set(['ALV', 'AMZN', 'ARKK', 'ARMCO', 'ASML', 'AZN', 'BHP', 'BNP', 'CBA', 'CHKP', 'COMI', 'COST', 'CRWV', 'CVX', 'DBS', 'EMAAR', 'ENB', 'ENBD', 'ENEL', 'ENPH', 'FMX', 'FXAIX', 'GLD', 'GS', 'ITUB', 'ITX', 'JNJ', 'JPM', 'LLY', 'MEL', 'MQG', 'MTN', 'MUFG', 'NAB', 'NESN', 'NTDOY', 'NVO', 'OR', 'ORCL', 'PBR', 'PEP', 'PFE', 'QNBK', 'QQQ', 'RIO', 'RJHI', 'ROG', 'RY', 'SAN', 'SBK', 'SCHD', 'SHP', 'STC', 'TCEHY', 'TD', 'TEVA', 'TSM', 'VALE', 'VTI', 'WFC', 'WMT', 'WULF', 'XOM', 'UNH', 'RHM', 'RELI', 'FMG', 'BYDDY', 'CNQ']), ICON_ALIAS = { VOO: 'VTI', VFIAX: 'VTI', VWCE: 'VTI', VGK: 'VTI' };
   const FLAG = { SPX: 'us', NDX: 'us', DJI: 'us', RUT: 'us', ES1: 'us', YM1: 'us', NQ1: 'us', DAX: 'de', CAC: 'fr', UKX: 'gb', NKY: 'jp', SX5E: 'eu', HSI: 'hk', TSX: 'ca', IBOV: 'br', MXX: 'mx', XJO: 'au', NZ50: 'nz', J203: 'za', EGX30: 'eg', NGSE: 'ng', SENSEX: 'in', KOSPI: 'kr', SSEC: 'cn',
     US02Y: 'us', US10Y: 'us', US30Y: 'us', USIG: 'us', USHY: 'us', DE10Y: 'de', FR10Y: 'fr', JP10Y: 'jp', UK10Y: 'gb', IT10Y: 'it', DXY: 'us' };
@@ -99,7 +101,8 @@
     if (fc) return `<span class="logo ${size} logo-img">${img(`assets/logos/flags/${fc}.svg`)}</span>`;
     if (a.c === 'currencies' && CCY[s.slice(0, 3)] && CCY[s.slice(3)]) return `<span class="logo ${size} logo-fx">${img(`assets/logos/flags/${CCY[s.slice(0, 3)]}.svg`)}${img(`assets/logos/flags/${CCY[s.slice(3)]}.svg`)}</span>`;
     if (GLYPH.has(s)) return `<span class="logo ${size} logo-tile">${img(`assets/logos/${s}.svg`)}</span>`;
-    if (ICON.has(icon)) return `<span class="logo ${size} logo-tile">${img(`assets/logos/${icon}.png`)}</span>`;
+    // owner 3 Dec 2026: these icons have no recorded source, so they are held and a letter tile is shown instead.
+    if (ICON.has(icon) && ICON_CLEARED.has(icon)) return `<span class="logo ${size} logo-tile">${img(`assets/logos/${icon}.png`)}</span>`;
     if (CMD_OF[s]) return `<span class="logo ${size}" style="background:#29292d"><svg class="logo-cmd" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CMD[CMD_OF[s]]}</svg></span>`;
     const t = s.length > 4 ? s.slice(0, 3) : s; return `<span class="logo ${size} ${t.length === 4 && !size ? 'l4' : ''}" style="background:#29292d">${t}</span>`;
   };
@@ -155,7 +158,7 @@
     const m = MENU[k], c = M.categories.find(x => x.k === k);
     return `<div class="mega-panel" data-panel="${k}" ${k === 'stocks' ? '' : 'hidden'}>
       <div class="mega-cols" style="grid-template-columns:repeat(${m.cols.length},minmax(0,1fr))">${m.cols.map(([h, links]) => `<div><h6>${h}</h6>${links.map(([t, u]) => `<a class="mega-link" role="menuitem" href="${u}">${t}</a>`).join('')}</div>`).join('')}</div>
-      <div class="mega-pop"><h6>Popular ${c.t.toLowerCase()}</h6>${m.pop.map(s => M.bySym[s]).map(a => `<a class="dd-row" href="${href(a)}"><span class="ident">${logo(a)}<span><b>${a.c === 'indices' ? a.n : a.s}</b><small>${a.c === 'indices' ? a.x : a.n}</small></span></span><span class="num" data-lp="${a.s}">${fmtP(a)}</span><span class="num ${cls(a.d)}" data-lc="${a.s}">${fmtC(a.d, a.y)}</span></a>`).join('')}</div>
+      <div class="mega-pop"><h6>Popular ${c.t.toLowerCase()}</h6>${m.pop.map(s => M.bySym[s]).filter(Boolean).map(a => `<a class="dd-row" href="${href(a)}"><span class="ident">${logo(a)}<span><b>${a.c === 'indices' ? a.n : a.s}</b><small>${a.c === 'indices' ? a.x : a.n}</small></span></span><span class="num" data-lp="${a.s}">${fmtP(a)}</span><span class="num ${cls(a.d)}" data-lc="${a.s}">${fmtC(a.d, a.y)}</span></a>`).join('')}</div>
       <div class="dd-foot"><span class="preview-flag"><i></i>Delayed prices · crypto live</span><a href="${c.page}">Open ${c.t} overview →</a></div>
     </div>`;
   };
@@ -446,10 +449,13 @@
   const tickSyms = ['SPX', 'NDX', 'DJI', 'BTC', 'ETH', 'NVDA', 'AAPL', 'MSFT', 'AMZN', 'TSLA', 'XAU', 'WTI', 'EURUSD', 'US10Y', 'DAX', 'NKY'];
   const tk = document.createElement('div');
   tk.className = 'ticker'; tk.setAttribute('aria-label', 'Market ticker');
-  const items = tickSyms.map(s => M.bySym[s]).map(a => `<a class="tk" href="${href(a)}"><b>${a.c === 'indices' ? a.n : a.s}</b><span class="num" data-lp="${a.s}">${fmtP(a)}</span><span class="num ${cls(a.d)}" data-lc="${a.s}">${fmtC(a.d, a.y)}</span></a>`).join('');
+  const items = tickSyms.map(s => M.bySym[s]).filter(Boolean).map(a => `<a class="tk" href="${href(a)}"><b>${a.c === 'indices' ? a.n : a.s}</b><span class="num" data-lp="${a.s}">${fmtP(a)}</span><span class="num ${cls(a.d)}" data-lc="${a.s}">${fmtC(a.d, a.y)}</span></a>`).join('');
   tk.innerHTML = `<div class="ticker-track">${items}${items}</div>`;
   // drawer.after(tk);  // price ticker removed from the news-first site (kept in code in case it comes back)
 
+  // owner 3 Dec 2026: in the compliant profile only official-source prices are shown; live feeds without verified reuse
+  // rights (Cloudflare Worker prices, Coinbase rates and trades) never overwrite them.
+  const COMPLIANT = (window.QUOTES || {}).profile === 'compliant';
   // ---------- live prices: one helper updates every price and change shown for an asset ----------
   function setPrice(s, p, d) {
     const a = M.bySym[s]; if (!a || !isFinite(p) || p <= 0) return;
@@ -467,7 +473,7 @@
   // Live currencies: Coinbase's free exchange-rate feed, every 30 seconds while the page is open
   whenVisible(() => window.InvConsent?.allows('images') && fetch('https://api.coinbase.com/v2/exchange-rates?currency=USD', { cache: 'no-store' }).then(r => r.json()).then(j => {
     const R = j.data.rates; R.USD = '1'; window.InvPrefs?.setRates(R);
-    M.assets.filter(a => a.c === 'currencies' && a.s.length === 6).forEach(a => { const b = +R[a.s.slice(0, 3)], q = +R[a.s.slice(3)]; if (b && q) { a.live = true; setPrice(a.s, +(q / b).toFixed(a.p > 20 ? 3 : 5)); } });
+    !COMPLIANT && M.assets.filter(a => a.c === 'currencies' && a.s.length === 6).forEach(a => { const b = +R[a.s.slice(0, 3)], q = +R[a.s.slice(3)]; if (b && q) { a.live = true; setPrice(a.s, +(q / b).toFixed(a.p > 20 ? 3 : 5)); } });
     document.dispatchEvent(new CustomEvent('inv:tick'));
   }).catch(() => {}), 30000);
 
@@ -483,7 +489,7 @@
 
   // Prices from the Cloudflare Worker (INV_DATA_MODE = 'worker'): stocks, indices, currencies and commodities, every 30 s while the page is open.
   // Only price and change are taken; the static file keeps providing everything else and is the fallback whenever the Worker is slow, down or empty.
-  whenVisible(() => { const D = window.InvData; if (!D || D.mode !== 'worker') return;
+  whenVisible(() => { const D = window.InvData; if (COMPLIANT || !D || D.mode !== 'worker') return;
     D.get('prices').then(r => {
       D.workerAt = Date.now(); const q = window.QUOTES && window.QUOTES.q;
       for (const s in r.data) { const a = M.bySym[s]; if (!a || a.live) continue; const row = r.data[s]; a.base = null; setPrice(s, row[0], row[1]); if (q && q[s]) { q[s].p = row[0]; q[s].d = row[1]; } }
@@ -493,13 +499,13 @@
 
   // ---------- live crypto: Coinbase's free public feed, applied at most once a second ----------
   (function liveCrypto() {
-    const syms = M.assets.filter(a => a.c === 'crypto' && a.real && !['BNB', 'USDC'].includes(a.s)).map(a => a.s);
+    const syms = COMPLIANT ? [] : M.assets.filter(a => a.c === 'crypto' && a.real && !['BNB', 'USDC'].includes(a.s)).map(a => a.s);
     if (!('WebSocket' in window) || !syms.length) return;
     let ws = null, pending = {}, timer = 0, retry = 2000;
     const flush = () => {
       timer = 0;
       for (const s in pending) {
-        const a = M.bySym[s]; a.live = true; setPrice(s, pending[s].p);
+        const a = M.bySym[s]; if (!a) continue; a.live = true; setPrice(s, pending[s].p);
       }
       pending = {};
       document.dispatchEvent(new CustomEvent('inv:tick'));
@@ -570,6 +576,7 @@
   // ---------- charts ----------
   // Sparkline as an inline SVG string
   function spark(vals, color, w = 96, h = 28, fill = true) {
+    if (!vals || vals.length < 2) return `<span class="spark na" title="Data unavailable" style="display:inline-block;width:${w}px;font-size:11px;color:var(--mute,#888)">—</span>`;
     const mn = Math.min(...vals), mx = Math.max(...vals), r = mx - mn || 1;
     const pts = vals.map((v, i) => [i / (vals.length - 1) * w, h - 2 - (v - mn) / r * (h - 4)]);
     const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('');
@@ -582,6 +589,7 @@
   function areaChart(el, vals, opts = {}) {
     const { color = ACC(), labels, fmt = v => v.toFixed(2), height = 320, compare } = opts;
     el.classList.add('chart'); el.style.height = height + 'px';
+    if (!vals || vals.length < 2) { el.innerHTML = '<div class="chart-na" style="display:grid;place-items:center;height:100%;color:var(--mute,#888);font-size:13px">Data unavailable</div>'; return; }
     const draw = () => {
       const W = el.clientWidth, H = height, padL = 8, padR = 64, padT = 12, padB = 28;
       const all = compare ? vals.concat(compare) : vals;
@@ -618,7 +626,7 @@
 
   // Abstract cover art for news cards (no stock photos): a chart-like composition
   function cover(key, accent = ACC()) {
-    const r = M.seeded(String(key)), vals = M.series(String(key), 40, 100, (r() - .4) * 40, .04);
+    const r = M.seeded(String(key)), vals = M.art(String(key), 40, 100, (r() - .4) * 40, .04);
     const mn = Math.min(...vals), mx = Math.max(...vals);
     const d = vals.map((v, i) => `${i ? 'L' : 'M'}${(i / 39 * 400).toFixed(1)} ${(170 - (v - mn) / (mx - mn) * 120).toFixed(1)}`).join('');
     const bars = Array.from({ length: 40 }, (_, i) => `<rect x="${i * 10 + 2}" y="${200 - r() * 26}" width="6" height="30" fill="#ffffff" opacity=".05"/>`).join('');

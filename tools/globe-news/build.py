@@ -86,9 +86,17 @@ LG = os.path.join(SITE, 'assets/logos')
 logos = {f.rsplit('.', 1)[0]: '../logos/co/' + f for f in sorted(os.listdir(os.path.join(LG, 'co')))}
 # site logos win over the exchange-ticker set when both exist (BYDDY, CNQ now have higher-resolution top-level files)
 logos.update({f.rsplit('.', 1)[0]: '../logos/' + f for f in sorted(os.listdir(LG)) if '.' in f})
-page = page.replace('__LOGOS__', json.dumps(logos, separators=(',', ':')))
 # Share the same local fallback paths with the homepage entity chips.
-args.check or open(os.path.join(SITE, 'assets/globe/logos.json'), 'w').write(json.dumps(logos, separators=(',', ':')))
+# Licensing (owner 3 Dec 2026): publish only logos with a recorded free licence (assets/logos/credits.json).
+# The others stay on disk but are not linked; the site then uses a Brandfetch hotlink (consent) or a letter tile.
+import re
+_cred = json.load(open(os.path.join(SITE, 'assets/logos/credits.json'), encoding='utf-8'))
+_ui = open(os.path.join(SITE, 'assets/js/ui.js'), encoding='utf-8').read()
+_icon_held = set(re.findall(r"'([^']+)'", re.search(r'const ICON = new Set\(\[(.*?)\]\)', _ui, re.S).group(1)))  # source not recorded
+_lg_ok = lambda v: (os.path.splitext(os.path.basename(v))[0] in _cred) if v.startswith('../logos/co/') else os.path.splitext(os.path.basename(v))[0] not in _icon_held
+logos_pub = {k: v for k, v in logos.items() if _lg_ok(v)}
+page = page.replace('__LOGOS__', json.dumps(logos_pub, separators=(',', ':')))
+args.check or open(os.path.join(SITE, 'assets/globe/logos.json'), 'w').write(json.dumps(logos_pub, separators=(',', ':')))
 # country name (as in the map data) -> ISO 3166 two-letter code, for flags and the World Bank economy data
 import re, unicodedata
 key = lambda t: re.sub(r'[^a-z]', '', unicodedata.normalize('NFD', t).encode('ascii', 'ignore').decode().lower())
