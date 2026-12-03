@@ -124,6 +124,7 @@ def main(docs):
     # Phase 3 corporate history (SEC, CVM): results, acquisitions, IPOs, bankruptcies/restructurings, expansions. 'held' drafts stay out.
     corp_f = pathlib.Path(CORP) if CORP else acq / 'phase3' / 'corp' / 'drafts.json'
     per_co = {}
+    _sf = corp_f.parent / 'series.json'; SER = json.loads(_sf.read_text(encoding='utf-8')) if _sf.exists() else {}
     if corp_f.exists():
         for a in json.loads(corp_f.read_text(encoding='utf-8')):
             v = a['verification']
@@ -137,6 +138,8 @@ def main(docs):
                 's': [{'n': r['source'], 'u': r['url'], 'reuse': (r.get('rights') or {}).get('reuse', ''), 'basis': (r.get('rights') or {}).get('basis', '')} for r in a['source_refs'] if str(r.get('url', '')).startswith('https://')],
                 'dates': {k: x for k, x in (a.get('dates') or {}).items() if x}, 'ids': {k: x for k, x in a['ids'].items() if x and k in ('cik', 'cnpj', 'lei', 'ticker', 'registry_id')},
                 'v': {'label': v['label'], 'note': '; '.join(r.replace('_', ' ') for r in v['reasons'])}}
+            if a['family'] == 'earnings' and SER.get(co.get('slug')):
+                text[a['date'][:4]][a['event_id']]['ser'] = {**SER[co['slug']], 'fy': (a.get('fig') or {}).get('fy')}
             if slug:
                 e = {'id': a['event_id'], 'd': a['date'], 'f': a['family'], 't': a['headline'], 'v': v['status'] == 'verified'}
                 if a.get('fig'): e['fig'] = a['fig']

@@ -34,7 +34,7 @@
   const swatch = i => PAL[i].d ? `repeating-linear-gradient(90deg,${PAL[i].c} 0 4px,transparent 4px 7px)` : PAL[i].c;
   let IDX, EV, byId = {}, chart = null, filt = null, gen = 0, INTERNAL = false, opts = { drafts: true, readyOnly: true, country: '', withCo: false, q: '', family: '', sector: '' };
   { const u = new URLSearchParams(location.search); if (u.get('family')) opts.family = u.get('family'); if (u.get('sector')) opts.sector = u.get('sector'); if (u.get('co') === '1') opts.withCo = true; if (u.get('country')) opts.country = u.get('country').toUpperCase(); }
-  const FAM = { earnings: 'Annual results', acquisition: 'Acquisitions and mergers', ipo: 'IPOs and listings', bankruptcy: 'Bankruptcies', restructuring: 'Restructurings', expansion: 'International expansions' };
+  const FAM = { earnings: 'Annual results', acquisition: 'Acquisitions and mergers', ipo: 'IPOs and listings', bankruptcy: 'Bankruptcies', restructuring: 'Restructurings', delisting: 'Delistings', spin_off: 'Spin-offs', buyback: 'Share buybacks', dividend: 'Dividend changes', expansion: 'International expansions' };
   const DRAFT_TXT = new Map(), CN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
   const cname = c => (CN && CN.of(c)) || c;
   // every filter in one place: categories, drafts on/off, country, company link, text
@@ -188,6 +188,21 @@
     const list = (h, l, why) => l.length ? `<h2 class="sh" style="margin-top:22px">${h}</h2>` + l.map(x => `<a class="ev-art" href="${href('event', x.id)}"><small>${fd(x.date)} · ${esc(why(x))}</small><b>${esc(x.title)}</b></a>`).join('') : '';
     return list('Related events', near, x => 'Same country') + list('Comparable events', comp, x => (x.countries || []).join(', ') || 'International');
   }
+  // Annual revenue and net profit from SEC XBRL company facts (as most recently reported); the article's fiscal year is highlighted.
+  function finChart(S) {
+    if (!S || !(S.years || []).length) return '';
+    const Y = S.years.filter(y => y.rev != null).slice(-8); if (Y.length < 2) return '';
+    const mx = Math.max(...Y.map(y => Math.max(y.rev || 0, Math.abs(y.ni || 0)))) || 1, W = 640, H = 200, bw = W / Y.length, base = 160;
+    const sc = v => Math.max(1, Math.abs(v) / mx * 130), u = S.unit || '';
+    const big = v => { const a = Math.abs(v); return (v < 0 ? '−' : '') + (a >= 1e12 ? (a / 1e12).toFixed(2) + 'T' : a >= 1e9 ? (a / 1e9).toFixed(1) + 'B' : (a / 1e6).toFixed(0) + 'M'); };
+    const bars = Y.map((y, i) => { const x = i * bw + bw * .18, on = String(y.fy) === String(S.fy), h = sc(y.rev), nh = y.ni != null ? sc(y.ni) : 0;
+      return `<g><rect x="${x}" y="${base - h}" width="${bw * .32}" height="${h}" rx="3" fill="${on ? '#FF7A1A' : 'rgba(255,255,255,.28)'}"><title>FY${y.fy} revenue ${u} ${big(y.rev)}</title></rect>`
+        + (y.ni != null ? `<rect x="${x + bw * .34}" y="${y.ni >= 0 ? base - nh : base}" width="${bw * .3}" height="${nh}" rx="3" fill="${y.ni >= 0 ? (on ? '#ffb27a' : 'rgba(255,170,110,.55)') : '#e5484d'}"><title>FY${y.fy} net profit ${u} ${big(y.ni)}</title></rect>` : '')
+        + `<text x="${x + bw * .3}" y="${base + 16}" text-anchor="middle" font-size="11" fill="${on ? '#fff' : '#9a9a9a'}">${esc(y.fy)}</text>`
+        + (on ? `<text x="${x + bw * .3}" y="${base - h - 6}" text-anchor="middle" font-size="11" fill="#fff">${big(y.rev)}</text>` : '') + '</g>'; }).join('');
+    return `<h2 class="sh" style="margin-top:22px">Revenue and net profit</h2><figure class="rs-fin"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Annual revenue and net profit, ${esc(u)}">${bars}<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="rgba(255,255,255,.15)"/></svg>`
+      + `<figcaption class="t-sm"><span style="color:rgba(255,255,255,.45)">■</span> Revenue · <span style="color:rgba(255,170,110,.75)">■</span> Net profit · <span style="color:#e5484d">■</span> Net loss · <span style="color:#FF7A1A">■</span> this article's year · ${esc(u)}, fiscal years as most recently reported. Source: SEC EDGAR XBRL company facts.</figcaption></figure>`;
+  }
   async function fillDraft(e) {
     const box = root.querySelector(`[data-draft="${CSS.escape(e.id)}"]`); if (!box) return; const t = await draftText(e); if (!box.isConnected) return;
     if (!t) { box.innerHTML = '<p class="warn">Unpublished draft · awaiting owner approval · not on the public site</p><p class="t-sm">The draft text is not available in this build.</p>'; return; }
@@ -198,6 +213,7 @@
     box.innerHTML = `<p class="warn">Unpublished draft · awaiting owner approval · not on the public site${e.ready ? '' : ' · flagged for editorial review'}</p>${where}`
       + (t.v ? `<p class="t-sm rs-ver"><b>${esc(t.v.label)}</b>${t.v.note ? ' · ' + esc(t.v.note) : ''}</p>` : '')
       + `<article class="rs-draft-body">${t.p.map(x => `<p>${esc(x)}</p>`).join('')}</article>`
+      + finChart(t.ser)
       + (kd.length ? `<h2 class="sh" style="margin-top:22px">Key dates</h2><div class="kv">${kd.map(([k, v]) => `<div><small>${esc(DL[k])}</small>${esc(fd(v))}</div>`).join('')}</div>` : '')
       + (t.ids ? `<p class="t-sm">Company identifiers: ${Object.entries(t.ids).filter(([, v]) => v).map(([k, v]) => `${esc(k.toUpperCase())} ${esc(v)}`).join(' · ')}</p>` : '')
       + (t.oh && t.oh !== e.title ? `<p class="t-sm">Original headline: ${esc(t.oh)}</p>` : '')
