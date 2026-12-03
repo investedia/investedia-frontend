@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { onRequestGet as history } from '../functions/history.js';
 import { onRequestGet as story } from '../functions/story.js';
 import { onRequestGet as company } from '../functions/company.js';
 import { onRequestGet as lesson } from '../functions/lesson.js';
@@ -162,4 +163,51 @@ test('interactive lesson and glossary URLs retain their interfaces with reading-
   assert.equal((await education(context('/education?term=inflation',entries))).status,200);
   assert.equal(events['link[rel="canonical"]'].href,'https://www.investedia.com/education/glossary/i');
   assert.equal((await education(context('/education?term=private',entries))).headers.get('X-Robots-Tag'),'noindex');
+});
+
+const historyId = 'h547fbcb923';
+const historyFile = 'articles/2000-0-46a78f31ba.json';
+const historyArticle = {
+  id: historyId, headline: 'Historic & sourced event', date: '2000-01-13',
+  body: ['The cited source documents the event.', '<script>unexpected()</script>'],
+  sources: [{name: 'Primary source', url: 'https://example.com/archive#record'}],
+  attribution: 'Source attribution', published: true, editorial_status: 'published',
+};
+const historyAssets = {
+  '/assets/seo-history/5.json': {[historyId]: {file: historyFile, links: [['/countries/bj', 'Benin economic indicators']]}},
+  ['/assets/history/' + historyFile]: {rows: [historyArticle]},
+};
+
+test('historical articles expose the known canonical, event date, sourced body and related links', async t => {
+  const events = rewriter(t);
+  const response = await history(context('/history?id=' + historyId + '&utm_source=example', historyAssets));
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-robots-tag'), null);
+  const canonical = 'https://www.investedia.com/history?id=' + historyId;
+  assert.equal(events['link[rel="canonical"]'].href, canonical);
+  assert.equal(events['meta[property="og:url"]'].content, canonical);
+  assert.equal(events['meta[property="og:type"]'].content, 'article');
+  assert.match(events['#side'].inner, /Historic &amp; sourced event/);
+  assert.match(events['#side'].inner, /&lt;script&gt;unexpected\(\)&lt;\/script&gt;/);
+  assert.match(events['#side'].inner, /href="\/countries\/bj"/);
+  const schema = JSON.parse(events.head.append.match(/<script[^>]+>(.*)<\/script>/)[1]);
+  assert.equal(schema.mainEntityOfPage, canonical);
+  assert.equal(schema.about.startDate, '2000-01-13');
+  assert.equal(schema.datePublished, undefined);
+  assert.deepEqual(schema.citation, ['https://example.com/archive#record']);
+});
+
+test('unknown, repeated and unpublished historical IDs cannot render an article', async t => {
+  rewriter(t);
+  for (const [path, assets, origin] of [
+    ['/history?id=h5000000000', historyAssets],
+    ['/history?id=' + historyId + '&id=' + historyId, historyAssets],
+    ['/history?id=' + historyId,
+      {...historyAssets, ['/assets/history/' + historyFile]: {rows: [{...historyArticle, editorial_status: 'draft'}]}},
+      'https://preview.example.pages.dev'],
+  ]) {
+    const response = await history(context(path, assets, origin));
+    assert.equal(response.status, 404);
+    assert.equal(response.headers.get('x-robots-tag'), 'noindex');
+  }
 });

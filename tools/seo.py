@@ -431,7 +431,7 @@ def pilot_articles(site):
 
 def generate(site):
     sys.path.insert(0, str(ROOT))
-    from tools import seo_content
+    from tools import seo_content, seo_history
     base = base_pages(site)
     template = read(site / "about.html")
     articles = pilot_articles(site)
@@ -511,6 +511,10 @@ def generate(site):
         "pages": base,
         "projects": [path for path, _ in project_rows],
     }
+    history = seo_history.generate(site, template, country_names, company_profiles, module_routes,
+                                   {article["id"]: article for article in articles})
+    if history:
+        sections["history"] = history
     shards = []
     for section, urls in sections.items():
         for number, at in enumerate(range(0, max(1, len(urls)), 10000), 1):
@@ -520,12 +524,13 @@ def generate(site):
             shards.append("/" + name)
     sitemap(site / "sitemap.xml", shards, index=True)
 
+    history_link = [("/history", "Historical articles")] if history else []
     for name, additions in {
         "index": '<nav class="sec" aria-label="Explore Investedia">' +
-                 links([("/articles", "All articles"), ("/companies", "Company profiles"),
+                 links([("/articles", "All articles"), *history_link, ("/companies", "Company profiles"),
                         ("/countries", "Countries and economies"), ("/assets/globe/app?mode=projects", "Projects on the Globe"), ("/education", "Investedia Library")]) + "</nav>",
         "briefings": f'<p>{link("/countries", "Explore country economic indicators")}</p>',
-        "articles": directory("Selected market-moving articles", article_urls),
+        "articles": (links(history_link) if history_link else "") + directory("Selected market-moving articles", article_urls),
     }.items():
         file = site / f"{name}.html"
         write(file, add_content(read(file), additions))

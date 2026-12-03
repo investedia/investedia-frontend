@@ -13,6 +13,8 @@ NS = '{http://www.sitemaps.org/schemas/sitemap/0.9}'
 
 def group(url):
     path = urlsplit(url).path
+    if path == '/history' or path.startswith('/history/'):
+        return 'history'
     if path == '/story':
         return 'articles'
     if path == '/company' or path.startswith('/companies/'):
