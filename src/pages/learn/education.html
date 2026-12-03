@@ -1,4 +1,5 @@
 {"title":"Investedia Library · Learn to invest","desc":"The Investedia Library, powered by Guidify: courses by level with certificates, step-by-step tutorials and a plain-English glossary.","key":"education","scripts":["assets/learn.js"]}
+<link rel="stylesheet" href="assets/research-library.css">
 <style>
 /* Investedia Library (owner 25 Nov 2026): levels first, search in the catalogue, certificates per level. Courses by Guidify. Numbers in Inter. */
 .lib{--l1:var(--line,rgba(255,255,255,.08));font-variant-numeric:tabular-nums}
@@ -87,6 +88,11 @@
   <div class="lib-tut" id="tut"></div>
 </section>
 
+
+<script type="module">
+import { mountEducation } from './assets/education-glossary.js';
+mountEducation();
+</script>
 <section class="lib-sec" id="glossary">
   <div class="lib-sh"><div><p class="eb">Glossary</p><h2>Investing words, in plain English</h2></div><small id="g-n"></small></div>
   <div class="letters" id="letters"></div>
