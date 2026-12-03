@@ -97,6 +97,27 @@ if fr:
     for n, part in enumerate(out):
         name, sz = write(f"find/all-{n}", {"cols": ["id", "date", "headline", "lat", "lon", "category", "country", "cc", "companies", "shard"], "rows": part})
         assert sz <= MAX, (name, sz); idx["find"].append({"file": name, "rows": len(part)})
+# Release 2 (3 Dec): public company timelines for company pages, from bundled (published) articles only.
+# companies/t<hex>-<hash>.json: {entity_id: {"name", "events": [[date, id, title, event_type], ...]}}, 16 buckets by sha1(id);
+# companies/pages-<hash>.json: company page slug -> entity_id (integration/company-pages.json, slugs with >=1 bundled event).
+if live:
+    tl = collections.defaultdict(lambda: {"name": None, "events": []})
+    for y in by_year:
+        for a in by_year[y]:
+            for c in a.get("companies") or []:
+                e = c.get("entity_id")
+                if not e: continue
+                t = tl[e]; t["name"] = t["name"] or c.get("name"); t["events"].append([a["date"], a["id"], a["headline"], a["event_type"]])
+    buckets = collections.defaultdict(dict)
+    for e, t in tl.items():
+        t["events"].sort(); buckets[hashlib.sha1(e.encode()).hexdigest()[0]][e] = t
+    idx["companies"] = {"buckets": {}, "pages": None}
+    for k in sorted(buckets):
+        name, sz = write(f"companies/t{k}", buckets[k]); assert sz <= MAX, (name, sz); idx["companies"]["buckets"][k] = name
+    cp = (json.load(open(SRC / "integration/company-pages.json")).get("pages", {}) if (SRC / "integration/company-pages.json").exists() else {})
+    pages = {slug: v["id"] for slug, v in cp.items() if v.get("id") in tl}
+    idx["companies"]["pages"] = write("companies/pages", pages)[0]
+    idx["companies"]["entities"] = len(tl); idx["companies"]["slugs"] = len(pages)
 idx["batches"] = [{"id": k, "articles": v} for k, v in sorted(counts.items())]
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1)); files.append("index.json")
 assert len(files) <= BUDGET, f"{len(files)} files exceeds the {BUDGET}-file budget"
