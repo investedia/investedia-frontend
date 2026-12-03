@@ -148,7 +148,7 @@
     ], pop: ['XAU', 'WTI', 'XAG', 'NG', 'HG'] },
     bonds: { cols: [
       ['Government', [['Government Bonds', 'markets.html'], ['US Treasuries', 'markets.html'], ['European Bonds', 'markets.html'], ['UK Gilts', 'markets.html']]],
-      ['Corporate & yields', [['Corporate Bonds', 'markets.html'], ['High-Yield Bonds', 'asset.html?s=USHY'], ['US 10-Year Yield', 'asset.html?s=US10Y'], ['US 2-Year Yield', 'asset.html?s=US02Y'], ['Yield Curve', 'markets.html']]],
+      ['Corporate & yields', [['Corporate Bonds', 'markets.html'], ['US 10-Year Yield', 'asset.html?s=US10Y'], ['US 2-Year Yield', 'asset.html?s=US02Y'], ['Yield Curve', 'markets.html']]],
     ], pop: ['US10Y', 'US02Y', 'US30Y', 'DE10Y', 'UK10Y'] },
     funds: { cols: [
       ['Fund types', [['ETFs', 'markets.html'], ['Mutual Funds', 'markets.html'], ['Index Funds', 'markets.html'], ['Dividend ETFs', 'markets.html']]],
