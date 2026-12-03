@@ -29,3 +29,9 @@ Full article bodies, context notes, charts, related events and credits are in `b
 - Company links are identifier joins only. Never add links by name.
 - "Not investment advice." stays visible.
 | `seo.json` | SEO | per-article title (≤60), description (≤155), canonical `/history?id=`, schema.org Article/Event JSON-LD; `sitemap` lists only published rows (empty now) |
+
+## Public bundle (Release 2 data contract)
+`python3 tools/bundle_history.py` builds `assets/history/` from `data/historical-articles/`. It takes only batches that `data/releases/ledger.json` marks `published` (dataset `historical-articles`), and it stamps every row with `batch` (`historical/<batch>`) and `published: true`.
+- Shards are content-hashed, each 1 MB or less: `articles/`, `search/` and `explorer/` by year, and `seo/`.
+- `index.json` lists the shards.
+- With every batch published, the full bundle is 203 files. Until a batch is published, the bundle holds only an empty `index.json`.
