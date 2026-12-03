@@ -143,15 +143,16 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <script src="assets/live-data.js?v=f69ba54f1f" defer></script>
 <script src="assets/news-source.js?v=1d1a41ad1e"></script>
 <script src="assets/prefs.js?v=98aa8538ca"></script>
-<script src="assets/peek.js?v=fae1340390"></script>
+<script src="assets/peek.js?v=ba757c93c0"></script>
 <script src="assets/sectors.js?v=2eff63e27b"></script>
 <script src="assets/news-menu.js?v=9caf812664"></script>
 <script src="assets/locale.js?v=cfb4c0c3eb"></script>
-<script src="assets/ui.js?v=2d3cdb0edd"></script>
+<script src="assets/ui.js?v=9e3b23c645"></script>
 <script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
 <script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
 <script src="assets/learn.js?v=8eee6ad27f"></script>
 <main class="wrap" id="main-content" tabindex="-1">
+<link rel="stylesheet" href="assets/research-library.css">
 <div class="lesson">
   <aside class="lesson-side">
     <a class="link" href="education.html" style="margin-bottom:14px"><span data-icon="arrow" style="transform:rotate(180deg)"></span>Library</a>
@@ -170,6 +171,13 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 </div>
 <section class="sec" style="margin-top:48px" data-newsletter></section>
 <script>
+const moduleSlug = new URLSearchParams(location.search).get('module');
+if (moduleSlug) {
+  import('./assets/education-intelligence.js').then(({ mountLesson }) => mountLesson(moduleSlug)).catch(() => {
+    document.getElementById('l-title').textContent = 'This lesson is unavailable.';
+    document.querySelector('.lesson-nav').hidden = true;
+  });
+} else {
 const { icon } = UI, L = LEARN;
 const qs = new URLSearchParams(location.search);
 const c = L.courses.find(x => x.id === qs.get('c')) || L.courses[0];
@@ -202,6 +210,7 @@ function render() {
   else { next.textContent = 'Back to library'; next.href = 'education.html'; next.onclick = null; }
 }
 render();
+}
 </script>
 </main>
 </body>
