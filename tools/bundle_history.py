@@ -37,7 +37,10 @@ def shard(kind, key, rows):
         name, sz = write(f"{kind}/{key}-{n}", {"rows": part})
         assert sz <= MAX, (name, sz)
         idx[kind].append({"file": name, "key": key, "rows": len(part)})
+        if kind == "articles":
+            for a in part: SHARD_OF[a["id"]] = len(idx["articles"]) - 1
 by_year, counts = collections.defaultdict(list), {}
+SHARD_OF = {}
 for env_p in sorted(SRC.glob("batch-*/articles.json")):
     bid = f"historical/{env_p.parent.name}"
     if bid not in live: continue
@@ -65,6 +68,24 @@ if live:
     idx["seo"] = []; byy = collections.defaultdict(list)
     for r in rows: byy[str(r.get("date", ""))[:4] or "x"].append(r)
     for y in sorted(byy): shard("seo", y, byy[y])
+# find: one compact row per article for the /history page (timeline, globe, search, company histories); shard = article shard index
+fr = []
+for y in sorted(by_year):
+    for a in by_year[y]:
+        L = a.get("location") or {}
+        fr.append([a["id"], a["date"], a["headline"], L.get("lat"), L.get("lon"), a["category"], L.get("country"), (a.get("countries") or [None])[0],
+                   [[c["entity_id"], c.get("name") or c["entity_id"]] for c in a.get("companies") or [] if c.get("entity_id")][:4], SHARD_OF[a["id"]]])
+if fr:
+    out, cur, size = [], [], 2
+    for r in fr:
+        s_ = len(json.dumps(r, ensure_ascii=False, separators=(",", ":")).encode()) + 1
+        if cur and size + s_ > MAX - 200: out.append(cur); cur, size = [], 2
+        cur.append(r); size += s_
+    if cur: out.append(cur)
+    idx["find"] = []
+    for n, part in enumerate(out):
+        name, sz = write(f"find/all-{n}", {"cols": ["id", "date", "headline", "lat", "lon", "category", "country", "cc", "companies", "shard"], "rows": part})
+        assert sz <= MAX, (name, sz); idx["find"].append({"file": name, "rows": len(part)})
 idx["batches"] = [{"id": k, "articles": v} for k, v in sorted(counts.items())]
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1)); files.append("index.json")
 assert len(files) <= BUDGET, f"{len(files)} files exceeds the {BUDGET}-file budget"
