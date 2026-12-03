@@ -70,13 +70,14 @@
     {
       "id": "historical/batch-5-sec-corporate",
       "dataset": "historical-articles",
-      "count": 5993,
+      "count": 5979,
       "licence": "Facts from company filings on SEC EDGAR (free reuse; no filing text reproduced); Wikidata (CC0) [5993]",
       "status": "published",
       "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
       "news_links": 7,
       "approved_by": "owner",
-      "approved_at": "2026-12-03"
+      "approved_at": "2026-12-03",
+      "note": "14 unverified SEC articles removed and Cango re-dated (owner, 3 Dec)."
     },
     {
       "id": "historical/batch-6-worldbank-2000-2025",
