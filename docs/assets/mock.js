@@ -370,6 +370,10 @@ window.MOCK = (function () {
     if (a.corp) place = 'US';
     a.place = place; a.region = place === 'Global' ? 'Global' : REGION_OF[place] || null;
   });
+  // Licence hold (P25, 3 Dec 2026): USIG/USHY were ICE BofA index yields (via FRED), which need ICE's permission for
+  // commercial reuse. They stay out of every list until a licensed source exists. Reversible: empty this set.
+  const LICENCE_HOLD = new Set(['USIG', 'USHY']);
+  for (let i = assets.length - 1; i >= 0; i--) if (LICENCE_HOLD.has(assets[i].s)) assets.splice(i, 1);
   const bySym = Object.fromEntries(assets.map(a => [a.s, a]));
 
   const categories = [
