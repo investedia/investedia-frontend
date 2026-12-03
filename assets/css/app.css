@@ -1673,3 +1673,6 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 
 /* Owner 30 Nov 2026: the dot sits under the word, not under word + chevron (chevron 11 px wide incl. gap) */
 .nav-link:has(> svg.chev)::after{left:calc(50% - 11px)!important}
+
+/* Registration closed (ui.js REG_OPEN): hide every sign-up entry point; log-in stays */
+.reg-closed .hdr-signup,.reg-closed [data-auth="up"],.reg-closed .reg-only{display:none!important}
