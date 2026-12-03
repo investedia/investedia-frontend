@@ -519,7 +519,7 @@
   document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-asof]').forEach(el => {
     const u = M.updated;
     el.textContent = u ? 'Delayed · updated ' + (u.toDateString() === new Date().toDateString() ? '' : u.toLocaleDateString([], { day: 'numeric', month: 'short' }) + ', ') + u.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Sample data';  // show the date when it is not today
-    el.title = u ? 'Data: Yahoo Finance, FRED, Coinbase. Last update ' + u.toLocaleString() : '';  // owner 29 Nov 2026: no refresh promise; show the real last update
+    el.title = u ? 'Data: Yahoo Finance (stocks, indices, futures), ECB, EIA, FRED, Coinbase. Details: Sources & attributions. Last update ' + u.toLocaleString() : '';  // owner 29 Nov 2026: no refresh promise; show the real last update
   }));
 
   // ---------- footer ----------
