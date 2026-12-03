@@ -2866,8 +2866,16 @@ addEventListener('resize',projTop);
 
 // Reading list + news filter presets (this browser only; not synced to an account)
 const RL=new Set((()=>{try{return JSON.parse(localStorage.getItem('inv-reading')||'[]')}catch{return[]}})());
-const rlSave=()=>{try{localStorage.setItem('inv-reading',JSON.stringify([...RL].slice(-200)))}catch{}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rl]');if(!b)return;const id=b.dataset.rl;RL.has(id)?RL.delete(id):RL.add(id);rlSave();render();toast(RL.has(id)?'Saved to reading list':'Removed from reading list');});
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-rl]');
+ if(!button)return;
+ const id=button.dataset.rl, next=new Set(RL);
+ if(next.has(id))next.delete(id);else next.add(id);
+ try{localStorage.setItem('inv-reading',JSON.stringify([...next].slice(-200)));}
+ catch{toast('Reading list could not be saved on this device.');return;}
+ RL.clear();for(const id of next)RL.add(id);
+ render();toast(RL.has(id)?'Saved to reading list':'Removed from reading list');
+});
 // One set of controls is moved between the desktop column and phone Filters sheet.
 var newsFilterPanel=document.createElement('section');newsFilterPanel.id='news-details-filters';newsFilterPanel.setAttribute('aria-label','Article filters');
 function newsFilterUI(){
