@@ -4380,7 +4380,8 @@ void main(){
   base=mix(base,vec3(.038,.038,.048),sea);                                   // oceans almost black
   float cp=cos(phi), sdot=sin(phi)*sun.z+cp*cos(lam-sun.x)*sun.y;          // cos(angle to the sun)
   float dayk=smoothstep(-.07,.16,sdot);
-  vec3 col=base*mix(nf,1.15,dayk)*mix(.8,1.,Zd);  /* nf: night floor, .22 on the globe, lighter on the homepage (owner 28 Nov 2026) */                        // owner 20 Nov 2026 (B): clear day/night
+  vec3 col=base*mix(nf,1.15,dayk)*mix(.88,1.,Zd);  /* owner 3 Dec 2026 (iPhone): edges were too dark; limb darkening 20% -> 12% */
+  col+=vec3(.060,.052,.046)*pow(1.-Zd,2.)*(.35+.65*dayk)*(1.-lt);  // soft rim light (stronger by day); the dark Earth and city lights are unchanged  /* nf: night floor, .22 on the globe, lighter on the homepage (owner 28 Nov 2026) */                        // owner 20 Nov 2026 (B): clear day/night
   col+=vec3(.05,.045,.04)*smoothstep(.12,0.,abs(sdot))*.6;                 // soft dusk edge
   float L0=texture2D(nightT,uv).r; float L=pow(max(0.,(L0-.09)/.91),1.25);
   float core=smoothstep(.15,.85,L);
