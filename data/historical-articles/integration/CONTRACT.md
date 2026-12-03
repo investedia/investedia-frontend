@@ -28,3 +28,4 @@ Full article bodies, context notes, charts, related events and credits are in `b
 - `background` notes are labelled "General background by Investedia, not from the cited source".
 - Company links are identifier joins only. Never add links by name.
 - "Not investment advice." stays visible.
+| `seo.json` | SEO | per-article title (≤60), description (≤155), canonical `/history?id=`, schema.org Article/Event JSON-LD; `sitemap` lists only published rows (empty now) |

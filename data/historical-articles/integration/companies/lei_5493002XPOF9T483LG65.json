@@ -1,0 +1,27 @@
+{
+ "schema": "investedia.company-history/v2",
+ "id": "lei:5493002XPOF9T483LG65",
+ "name": null,
+ "slug": null,
+ "events": [],
+ "group_events": [
+  {
+   "date": "2001-04-27",
+   "id": "h90e6554562",
+   "title": "Dukat (Croatia) listed on the Zagreb Stock Exchange (April 2001)",
+   "event_type": "listing",
+   "url": "/history?id=h90e6554562",
+   "published": false,
+   "via": "lei:747800A045PORKIVU392"
+  },
+  {
+   "date": "2007-07-18",
+   "id": "h7545307921",
+   "title": "Dukat (Croatia) became part of Lactalis (July 2007)",
+   "event_type": "ownership-change",
+   "url": "/history?id=h7545307921",
+   "published": false,
+   "via": "lei:747800A045PORKIVU392"
+  }
+ ]
+}
