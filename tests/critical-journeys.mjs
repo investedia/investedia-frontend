@@ -7,6 +7,12 @@ import {launch, viewport} from './browser-support.mjs';
 
 const root=resolve(process.env.QA_SITE_ROOT||'.');
 const out=resolve(process.env.QA_OUTPUT||'qa/critical-journeys');
+const companyAttempts=Number(process.env.QA_COMPANY_ATTEMPTS||1);
+assert.ok(Number.isInteger(companyAttempts)&&companyAttempts>=1&&companyAttempts<=50,'QA_COMPANY_ATTEMPTS must be between 1 and 50');
+const companyOnly=process.env.QA_COMPANY_ONLY==='1';
+const motion=process.env.QA_MOTION==='normal'?'no-preference':'reduce';
+const disableTransitions=process.env.QA_DISABLE_NAV_TRANSITIONS==='1';
+const recordVideo=process.env.QA_CAPTURE_VIDEO==='1';
 await fs.mkdir(out,{recursive:true});
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};
 // Models Pages' clean HTML paths; it is a loopback test server, never a deployment.
@@ -30,12 +36,20 @@ try{
  browser=await launch();
  for(const width of [1440,390]){
   async function check(name,run,{account=false}={}){
-   const context=await browser.newContext({viewport:viewport(width),isMobile:width===390,hasTouch:width===390,serviceWorkers:'block',reducedMotion:'reduce'});
-   const errors=[],writes=[],row={name,width,status:'fail'};
+   if(companyOnly&&!name.startsWith('company-search'))return;
+   const context=await browser.newContext({
+    viewport:viewport(width),isMobile:width===390,hasTouch:width===390,serviceWorkers:'block',reducedMotion:motion,
+    ...(recordVideo?{recordVideo:{dir:out,size:viewport(width)}}:{})
+   });
+   const errors=[],errorDetails=[],writes=[],row={name,width,motion,disableTransitions,status:'fail'};
    await context.route('**/*',async route=>{
     const request=route.request(),url=new URL(request.url());
     if(!['GET','HEAD'].includes(request.method()))writes.push({method:request.method(),path:url.pathname});
     if(url.origin===base&&url.pathname==='/assets/runtime-config.js')return route.fulfill({contentType:'text/javascript',body:`window.INV_CONFIG=${JSON.stringify({dataMode:'static',analyticsEnabled:false,apiBaseUrl:'',supabase:account?{url:'https://qa-account.invalid',publishableKey:'sb_publishable_test_only'}:{url:'',publishableKey:''}})};`});
+    if(disableTransitions&&url.origin===base&&url.pathname==='/assets/app.css'){
+     const css=await fs.readFile(resolve(root,'assets/app.css'),'utf8');
+     return route.fulfill({contentType:'text/css',body:css.replace(/@view-transition\s*\{[^}]*\}/g,'')});
+    }
     if(account&&url.hostname==='qa-account.invalid'&&url.pathname==='/auth/v1/settings')return route.fulfill({json:{external:{google:false}}});
     if(account&&url.hostname==='cdn.jsdelivr.net'&&url.pathname.includes('supabase'))return route.fulfill({contentType:'text/javascript',body:`window.qaAuthCalls=[];window.supabase={createClient:()=>({auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}}),getSession:async()=>({data:{session:null}}),signInWithOtp:async args=>{window.qaAuthCalls.push(args);return {error:{message:'rate limit: wait 60 seconds'}}}}})};`});
     return url.origin===base?route.continue():route.abort();
@@ -45,7 +59,10 @@ try{
     localStorage.setItem('inv-consent',JSON.stringify({version:1,date:new Date().toISOString(),preferences:true,images:false,analytics:false,live:false}));
    });
    const page=await context.newPage();page.setDefaultTimeout(7000);
-   page.on('pageerror',e=>errors.push(e.message));
+   page.on('pageerror',e=>{
+    errors.push(e.message);
+    errorDetails.push({name:e.name,message:e.message,stack:e.stack,url:page.url()});
+   });
    const load=async path=>{
     const response=await page.goto(base+path,{waitUntil:'domcontentloaded'});
     assert.ok(response?.ok(),`${path}: HTTP ${response?.status()}`);
@@ -57,12 +74,19 @@ try{
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow');
     row.status='pass';
    }catch(e){row.detail=e.message;}
-   row.errors=errors;row.writes=writes;
+   row.errors=errors;row.errorDetails=errorDetails;row.writes=writes;
    // Label evidence in the image. The label is added only after assertions.
    await page.evaluate(label=>{const el=document.createElement('div');el.textContent=label;el.style.cssText='position:fixed;bottom:2px;left:2px;background:#111;color:#fff;border:1px solid #ff7a1a;padding:5px;z-index:2147483647;font:12px sans-serif';document.body.append(el);},`QA · ${width===390?'Phone 390':'PC 1440'} · ${name} · ${row.status}`).catch(()=>{});
    row.screenshot=`${width}-${name}.png`;
    await page.screenshot({path:resolve(out,row.screenshot)}).catch(e=>{row.captureError=e.message;row.status='fail';});
-   rows.push(row);console.log(JSON.stringify(row));await context.close();
+   const video=page.video();
+   await context.close();
+   if(video){
+    row.video=`${width}-${name}.webm`;
+    await video.saveAs(resolve(out,row.video));
+    await video.delete();
+   }
+   rows.push(row);console.log(JSON.stringify(row));
   }
   await check('navigation',async({page,load,context})=>{
    await load('/pricing.html');await page.locator('#hdr-login').waitFor();
@@ -79,7 +103,7 @@ try{
    for(const path of paths){const r=await context.request.get(base+path);assert.ok(r.ok(),`broken navigation: ${path} HTTP ${r.status()}`);}
    await page.keyboard.press('Tab');assert.ok(await page.evaluate(()=>document.activeElement!==document.body),'keyboard focus');
   });
-  await check('company-search',async({page,load})=>{
+  for(let attempt=1;attempt<=companyAttempts;attempt++)await check(companyAttempts===1?'company-search':`company-search-${attempt}`,async({page,load})=>{
    await load('/companies.html');const search=page.getByRole('searchbox',{name:'Search companies or tickers'});
    await search.fill('AAPL');const card=page.locator('#co-grid a').first();await card.waitFor();
    assert.match(await card.innerText(),/Apple|AAPL/);
