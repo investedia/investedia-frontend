@@ -232,13 +232,11 @@ def projects(site, template, country_names, companies):
         if cc in country_names:
             body += '<p>' + seo.link('/countries/' + cc, country_names[cc] + ' economic indicators') + '</p>'
             by_country[cc].append((path, project['name']))
-        body += '<p>' + seo.link('/projects', 'Explore projects on Investedia') + ' · Not investment advice.</p>'
+        body += '<p>' + seo.link('/assets/globe/app?mode=projects', 'Explore projects on the Globe') + ' · Not investment advice.</p>'
         description = seo.excerpt(f'{project["name"]}: {project.get("kind", "energy")} project in {project.get("country", "")}. Source-backed company connections and reported capacity.')
         render(site, template, path, title, description, body,
                {'@type': 'WebPage', 'name': title, 'description': description, 'url': seo.canonical(path),
                 'citation': source['url']})
         rows.append((path, project['name']))
-    if rows:
-        page = site / 'projects.html'
-        seo.write(page, seo.add_content(seo.read(page), seo.directory('Source-backed project intelligence', rows)))
+    # owner 3 Dec 2026: no standalone Projects page; the project pages stay and are listed in the sitemap
     return rows, by_country, by_company

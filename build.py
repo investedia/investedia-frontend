@@ -16,7 +16,7 @@ HEAD = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>addEventListener('pagereveal',function(e){{var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){{p&&p.catch&&p.catch(function(){{}})}})}});try{{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}}catch(e){{}}</script><style>@view-transition{{navigation:auto}}@media(prefers-reduced-motion:reduce){{@view-transition{{navigation:none}}}}html{{background:#0a0a0b}}html[data-theme=light]{{background:#fff}}</style>{splash}
+<script>try{{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}}catch(e){{}}</script><style>html{{background:#0a0a0b}}html[data-theme=light]{{background:#fff}}</style>{splash}
 <script src="assets/fetch-share.js?v={ver}"></script>
 <link rel="stylesheet" href="assets/consent.css?v={ver}">
 <script src="assets/consent.js?v={ver}"></script>

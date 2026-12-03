@@ -74,14 +74,14 @@ def collect():
     extracted = json.loads(subprocess.check_output(['node', str(ROOT/'tools/search/extract-catalogues.cjs'), str(ROOT)], text=True, encoding='utf-8'))
     for p in extracted['projects'] + extracted['datacenters']:
         if not p.get('verified'): continue
-        add('project:' + p['id'], 'projects', p['name'], p['sources'][0]['url'],
+        add('project:' + p['id'], 'projects', p['name'], 'assets/globe/app?mode=projects&project=' + quote(p['name']),  # owner 3 Dec 2026: projects open in the Globe app
             ' · '.join(filter(None, [p.get('country'), p.get('location'), p.get('sector'), p.get('type'), p.get('stage')])),
             [e.get('ticker', '') for e in p.get('invest', {}).get('exposures', [])])
     for p in read('assets/globe/projects.json', {}).get('projects', []):
         if p.get('validation_status') != 'verified' or not re.fullmatch(r'Q[0-9]+', p.get('k','')): continue
         if not any(s.get('licence') == 'CC0 1.0' for s in p.get('src', [])): continue
         kind = p.get('t', '')
-        add('wd-project:'+p['k'], 'projects', p['n'], 'https://www.wikidata.org/wiki/'+p['k'],
+        add('wd-project:'+p['k'], 'projects', p['n'], 'assets/globe/app?mode=projects&project='+p['k'],
             ' · '.join(filter(None, [p.get('c'), kind, 'Published project · no verified investment exposure'])),
             p.get('aliases', []), topic=kind)
     learn = extracted['learn']

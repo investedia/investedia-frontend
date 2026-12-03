@@ -8,6 +8,11 @@
 /ai-insights /news 301
 /ai-insights.html /news 301
 
+# Standalone Projects page removed (owner, 3 Dec 2026): Projects is a layer of the Globe app. Project detail pages (/projects/<id>) stay.
+/projects /assets/globe/app?mode=projects 301
+/projects.html /assets/globe/app?mode=projects 301
+/projects/ /assets/globe/app?mode=projects 301
+
 # Clean globe address (owner, 24 Nov 2026)
 /globe/ /globe 301
 /globe /assets/globe/app 302
@@ -37,6 +42,3 @@
 /real-estate /calculator 302
 /real-estate.html /calculator 302
 
-# Standalone Projects page removed for Release 1 (owner, 3 Dec 2026); Projects stay on the Globe. Temporary (302).
-/projects /globe?mode=projects 302
-/projects.html /globe?mode=projects 302

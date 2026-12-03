@@ -26,7 +26,7 @@ COMPANY_CANONICALS = {
 PUBLIC_PAGES = """
 index about accessibility affiliate-disclosure ai-disclosure articles briefings calculator calendar companies
 contact cookies copyright corrections disclaimer education editorial-policy legal legal-notice news
-pricing privacy projects sources stocks terms
+pricing privacy sources stocks terms
 """.split()
 SHELLS = """
 404 admin analysis analysis-article article asset briefing call company compare converter dashboard globe
@@ -523,7 +523,7 @@ def generate(site):
     for name, additions in {
         "index": '<nav class="sec" aria-label="Explore Investedia">' +
                  links([("/articles", "All articles"), ("/companies", "Company profiles"),
-                        ("/countries", "Countries and economies"), ("/projects", "Project intelligence"), ("/education", "Investedia Library")]) + "</nav>",
+                        ("/countries", "Countries and economies"), ("/assets/globe/app?mode=projects", "Projects on the Globe"), ("/education", "Investedia Library")]) + "</nav>",
         "briefings": f'<p>{link("/countries", "Explore country economic indicators")}</p>',
         "articles": directory("Selected market-moving articles", article_urls),
     }.items():
