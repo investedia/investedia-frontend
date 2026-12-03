@@ -362,7 +362,7 @@
   const optional = u => json(u).catch(() => null);
   Promise.all([json('assets/research/index.json'), json('assets/research/events.json'),
     json('assets/research/verified-events.json').catch(() => []),
-    optional('assets/research/private/reaction.json'), optional('assets/research/private/drafts.json')]).then(([i, e, verified, reaction, drafts]) => {
+    (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?optional('assets/research/private/reaction.json'):null, (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?optional('assets/research/private/drafts.json'):null]).then(([i, e, verified, reaction, drafts]) => {
     IDX = i;
     INTERNAL = !!(reaction && reaction.events);
     // price studies: returns are merged only from the private file; the public events.json carries none

@@ -11,7 +11,7 @@
   const FAM = { earnings: 'Results', acquisition: 'Acquisition', ipo: 'IPO', bankruptcy: 'Bankruptcy', restructuring: 'Restructuring', expansion: 'Expansion' };
   const big = (v, u) => { const a = Math.abs(v), s = v < 0 ? '−' : '', sym = { USD: '$', BRL: 'R$', EUR: '€', GBP: '£', JPY: '¥', CNY: 'CN¥' }[u] || (u + ' ');
     return a >= 1e12 ? `${s}${sym}${(a / 1e12).toFixed(2)}tn` : a >= 1e9 ? `${s}${sym}${(a / 1e9).toFixed(1)}bn` : `${s}${sym}${(a / 1e6).toFixed(0)}m`; };
-  fetch('assets/research/private/corp/' + slug + '.json').then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+  ((/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?fetch('assets/research/private/corp/' + slug + '.json').then(r => r.ok ? r.json() : null).catch(() => null):Promise.resolve(null)).then(d => {
     if (!d || !(d.events || []).length) return;
     if (!document.querySelector('link[href^="assets/research.css"]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'assets/research.css'; document.head.append(l); }
     const ev = d.events.slice().sort((a, b) => b.d.localeCompare(a.d));

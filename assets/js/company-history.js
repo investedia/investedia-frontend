@@ -23,7 +23,7 @@
   const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'assets/research.css'; document.head.appendChild(css);
   json('assets/research/companies.json').then(map => {
     const sym = map[slug]; if (!sym) return;
-    Promise.all([json('assets/hist/' + encodeURIComponent(sym) + '.json'), json('assets/research/events.json'), json('assets/research/private/reaction.json').catch(() => null), json('assets/research/private/corp/' + slug + '.json').catch(() => null)]).then(([h, E, R, CORP]) => {
+    Promise.all([json('assets/hist/' + encodeURIComponent(sym) + '.json'), json('assets/research/events.json'), ((/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?json('assets/research/private/reaction.json').catch(() => null):null), json('assets/research/private/corp/' + slug + '.json').catch(() => null)]).then(([h, E, R, CORP]) => {
       // internal preview: corporate events from unpublished drafts become plain markers that open the draft (no price reaction claimed)
       const corp = ((CORP && CORP.events) || []).filter(c => c.f !== 'earnings' || c.v);
       // event returns live only in the private (never deployed) file; without it the chart shows prices and no event moves
