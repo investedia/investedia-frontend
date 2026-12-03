@@ -28,7 +28,8 @@ class ReleaseGateTest(unittest.TestCase):
 
     def test_publish_needs_approver(self):
         led = copy.deepcopy(self.ledger)
-        g.find(led, 'historical/batch-2-wto')['status'] = 'published'
+        b = g.find(led, 'historical/batch-2-wto')
+        b['status'] = 'published'; b.pop('approved_by', None); b.pop('approved_at', None)
         self.assertTrue(any('without approved_by' in e for e in g.ledger_errors(led)))
 
     def _site(self, rows, extra=None):

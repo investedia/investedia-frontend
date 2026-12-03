@@ -1,0 +1,180 @@
+{
+ "schema": "investedia.historical-release-manifest/v1",
+ "generated": "2026-12-03",
+ "total": 29298,
+ "published": 0,
+ "publish_rule": "publish only when envelope and record both have published:true, after owner approval",
+ "corporate_ledger_id": "historical/batch-5-sec-corporate",
+ "restricted": "Brazilian CVM records are in no batch (private docs only, pending owner ODbL decision)",
+ "dedup": "0 duplicate ids/draft ids/headlines across batches; screened against shared/dedup-registry-azure.json; name-only listing pairs flagged in review_flags, not removed",
+ "batches": [
+  {
+   "batch": "batch-1-core",
+   "articles": 2686,
+   "published": 0,
+   "tiers": {
+    "A": 2280,
+    "B": 406,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "7f3ce19804fa49c08480ead0a939344304165553ca063aa51249f135b7acd5ce",
+   "path": "data/historical-articles/batch-1-core/articles.json"
+  },
+  {
+   "batch": "batch-10-iati-2000-2025",
+   "articles": 7607,
+   "published": 0,
+   "tiers": {
+    "A": 7607,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "c4df99cf84e95cdf48f011b3c0db276be9e1b702c51702d732b2b7b863d91de1",
+   "path": "data/historical-articles/batch-10-iati-2000-2025/articles.json"
+  },
+  {
+   "batch": "batch-11-us-trade-remedies",
+   "articles": 122,
+   "published": 0,
+   "tiers": {
+    "A": 122,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "a13a8db11be789f6dc86d805d061a358fea1e6d7707e81a04d543b72941d1194",
+   "path": "data/historical-articles/batch-11-us-trade-remedies/articles.json"
+  },
+  {
+   "batch": "batch-12-wto-disputes",
+   "articles": 49,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 49,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "2e1bb58d7b0b1a377000597cb288e97d363bbf88674268f7efc29d84ff498eb7",
+   "path": "data/historical-articles/batch-12-wto-disputes/articles.json"
+  },
+  {
+   "batch": "batch-2-wto",
+   "articles": 132,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 132,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "853ae0be5f7f9c1abda53327e5b32fd89bdf2986af128b3e0d519e9592005d2c",
+   "path": "data/historical-articles/batch-2-wto/articles.json"
+  },
+  {
+   "batch": "batch-3-wikidata",
+   "articles": 3643,
+   "published": 0,
+   "tiers": {
+    "A": 3643,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "5cbfe3392b106d220d11c418adc47ca76b952d550139a61061977739b583af4f",
+   "path": "data/historical-articles/batch-3-wikidata/articles.json"
+  },
+  {
+   "batch": "batch-4-elections",
+   "articles": 53,
+   "published": 0,
+   "tiers": {
+    "A": 53,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "b7d9d003631f8ea681b9b143aeceba36797a44f9448254e02e28912052d5eb12",
+   "path": "data/historical-articles/batch-4-elections/articles.json"
+  },
+  {
+   "batch": "batch-5-sec-corporate",
+   "articles": 5993,
+   "published": 0,
+   "tiers": {
+    "A": 5993,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "39021bcaaeaa6d0e3954bb7593c40d3bb17e26fb54e2845a8531504ed698325f",
+   "path": "data/historical-articles/batch-5-sec-corporate/articles.json"
+  },
+  {
+   "batch": "batch-6-worldbank-2000-2025",
+   "articles": 5205,
+   "published": 0,
+   "tiers": {
+    "A": 5205,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "61fdd732a7948ffb948ef06be0cacb291e7fce808e5ee97507af3734bb0245be",
+   "path": "data/historical-articles/batch-6-worldbank-2000-2025/articles.json"
+  },
+  {
+   "batch": "batch-7-rates-bis",
+   "articles": 2327,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 2327,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "36caa422e390eb04e25e4b5edbde2931f419474370986769e25c836bdc8f0b4d",
+   "path": "data/historical-articles/batch-7-rates-bis/articles.json"
+  },
+  {
+   "batch": "batch-8-fx-bis",
+   "articles": 881,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 881,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "f3f238893a03780959541eabc4e3f680bd150113d9f151f9df3219938269506e",
+   "path": "data/historical-articles/batch-8-fx-bis/articles.json"
+  },
+  {
+   "batch": "batch-9-commodities",
+   "articles": 600,
+   "published": 0,
+   "tiers": {
+    "A": 600,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "61dab8a03f084041d188fc36ee66d16bbd7a6c2cfda9260acd34f5aa8ead6a22",
+   "path": "data/historical-articles/batch-9-commodities/articles.json"
+  }
+ ]
+}
