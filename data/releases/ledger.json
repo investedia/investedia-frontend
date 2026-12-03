@@ -160,7 +160,7 @@
    "count": 13169,
    "licence": "GLEIF CC0; Wikidata CC0; SEC public domain; national registries per RIGHTS.md",
    "status": "pending_review",
-   "note": "13,457 minus 288 provisional (backend#154)"
+   "note": "13,457 minus 288 provisional (backend#154); superseded by company/release-batch-5-r2b"
   },
   {
    "id": "company/release-batch-3-sec",
@@ -201,15 +201,19 @@
    "dataset": "facilities",
    "count": 3269,
    "licence": "public domain",
-   "status": "pending_review"
+   "status": "published",
+   "approved_by": "owner, 3 Dec 2026 (Release 2b scope: integration and preview)",
+   "approved_at": "2026-12-03"
   },
   {
    "id": "facilities/usgs-mrds-mines",
    "dataset": "facilities",
    "count": 2426,
    "licence": "US Government public domain",
-   "status": "pending_review",
-   "label": "Historical records, not current operations"
+   "status": "published",
+   "label": "Historical records, not current operations",
+   "approved_by": "owner, 3 Dec 2026 (Release 2b scope: integration and preview)",
+   "approved_at": "2026-12-03"
   },
   {
    "id": "facilities/inegi-denue-mexico",
@@ -223,8 +227,10 @@
    "dataset": "facilities",
    "count": 34936,
    "licence": "WRI Global Power Plant Database CC BY 4.0",
-   "status": "pending_review",
-   "label": "Status reported, not verified"
+   "status": "published",
+   "label": "Status reported, not verified",
+   "approved_by": "owner, 3 Dec 2026 (Release 2b scope: integration and preview)",
+   "approved_at": "2026-12-03"
   },
   {
    "id": "historical/brazil-cvm",
@@ -246,18 +252,22 @@
    "dataset": "historical-articles",
    "count": 9768,
    "licence": "World Bank WDI/GFDD/IDS and Pink Sheet (CC BY 4.0); US EIA (public domain)",
-   "status": "pending_review",
+   "status": "published",
    "source_manifest": "backend claude/intelligent-maxwell-olydby 85028b82 (112 packets, audit final_articles 9768)",
-   "note": "Owner approved 2026-12-03 for Release 2b, subject to final integration checks; release coordinator publishes."
+   "note": "Owner approved 2026-12-03 for Release 2b, subject to final integration checks; release coordinator publishes.",
+   "approved_by": "owner, 3 Dec 2026 (Release 2b, subject to final integration checks)",
+   "approved_at": "2026-12-03"
   },
   {
    "id": "company/release-batch-5-r2b",
    "dataset": "company-registry",
    "count": 14861,
    "licence": "GLEIF CC0; Wikidata CC0; SEC public domain; national registries per RIGHTS.md",
-   "status": "pending_review",
+   "status": "published",
    "note": "Release 2b: company/registry-verified (13,168 after dedup, 288 provisional held) + 1,693 timeline profiles; deduped by LEI/CIK/QID against release-batch-3-sec and data/registry.json (150 dropped). Supersedes registry-verified for publication.",
-   "source_manifest": "investedia-backend claude/zen-ramanujan-u681sz c3c569c3 tools/companies/intel/release_2b.py"
+   "source_manifest": "investedia-backend claude/zen-ramanujan-u681sz c3c569c3 tools/companies/intel/release_2b.py",
+   "approved_by": "owner, 3 Dec 2026 (Release 2b scope: integration and preview)",
+   "approved_at": "2026-12-03"
   }
  ]
 }
