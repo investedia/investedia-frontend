@@ -25,7 +25,7 @@ for(const theme of ['dark','light'])for(const width of [1440,390]){
  if(width===390){await page.locator('[data-pj-back]').click();await page.screenshot({path:`${out}/new-${width}-${theme}-list.png`});await page.locator('#dock [data-v=markets]').click();assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('proj-mode')),false);await page.locator('#dock [data-v=projects]').click();await page.locator('#dock [data-v=globe]').click();}
  else{await page.locator('#gswitch [data-m=markets]').click();assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('proj-mode')),false);await page.locator('#gswitch [data-m=projects]').click();await page.locator('#gswitch [data-m=news]').click();}
  assert.equal(await page.evaluate(()=>document.documentElement.classList.contains('proj-mode')),false);assert.deepEqual(errors,[]);
- await page.goto(base+'/projects.html');await page.locator('[data-project-cards] .pp-card').first().waitFor();assert.equal(await page.locator('[data-project-cards] .pp-card').count(),4);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[]);
+ // owner 3 Dec 2026: standalone Projects page removed; Projects lives in the Globe app (/projects redirects there)
  console.log(`PASS ${width} ${theme}: filters, tabs, watchlist, phone sheets, mode switches, shared records, no overflow or runtime errors`);await context.close();
 }
 }finally{await browser.close();}

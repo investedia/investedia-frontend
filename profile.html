@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <script>try{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}catch(e){}</script><style>html{background:#0a0a0b}html[data-theme=light]{background:#fff}</style><style>#ldSplash{position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;z-index:2147483646;display:grid;place-items:center;background:#000;color:#f4f4f5;transition:opacity .36s cubic-bezier(.22,.61,.36,1)}
 html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 #ldSplash.lds-out{opacity:0;pointer-events:none}
@@ -34,7 +35,12 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
    Leaves as soon as the page is ready and the animation has finished; never stays longer than 3 s. */
 (function () {
   try {
-    if (window.top !== window || sessionStorage.getItem('inv-ld-seen')) return;
+    // Owner 3 Dec 2026: the logo plays on the first visit only. A visit ends after 30 minutes without any page view,
+    // so new tabs and quick returns never replay it. (sessionStorage alone replayed it in every new tab.)
+    if (window.top !== window) return;
+    var now = Date.now(), last = +localStorage.getItem('inv-ld-last') || 0;
+    localStorage.setItem('inv-ld-last', String(now));
+    if (sessionStorage.getItem('inv-ld-seen') || now - last < 30 * 60 * 1000) return;
     sessionStorage.setItem('inv-ld-seen', '1');
   } catch (e) { return; }
   var D = document, root = D.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,11 +115,11 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <meta name="twitter:image" content="https://www.investedia.com/assets/og-default.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.investedia.com/#org","name":"Investedia","url":"https://www.investedia.com/","logo":"https://www.investedia.com/assets/app/icon-512.png","sameAs":["https://www.linkedin.com/company/investedia/","https://x.com/investedia","https://www.youtube.com/@investedia","https://www.instagram.com/investedia/"]},{"@type":"WebSite","@id":"https://www.investedia.com/#site","name":"Investedia","alternateName":"Investedia.com","url":"https://www.investedia.com/","publisher":{"@id":"https://www.investedia.com/#org"}}]}</script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/app.css?v=8924c1e5cb">
+<link rel="stylesheet" href="assets/app.css?v=91be8e2da0">
 <link rel="stylesheet" href="assets/skin.css?v=76798ccde3">
 <link rel="stylesheet" href="assets/header-v2.css?v=613e4a2b14">
 <link rel="stylesheet" href="assets/loading/loading.css?v=37796232ce">
-<script src="assets/loading/loading.js?v=169f568ce5" defer></script>
+<script src="assets/loading/loading.js?v=ad778aee97" defer></script>
 <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -137,17 +143,17 @@ html[data-theme=light] #ldSplash{background:#fff;color:#0b0b0d}
 <script src="assets/quotes.js"></script>
 <script src="assets/news.js"></script>
 <script src="assets/mock.js?v=22cc71ba25"></script>
-<link rel="stylesheet" href="assets/news-menu.css?v=eb990f71c8">
+<link rel="stylesheet" href="assets/news-menu.css?v=b9a132b9d5">
 <script src="assets/runtime-config.js?v=104089537c"></script>
 <script src="assets/live-config.js?v=45affd5b78"></script>
 <script src="assets/live-data.js?v=f69ba54f1f" defer></script>
 <script src="assets/news-source.js?v=1d1a41ad1e"></script>
 <script src="assets/prefs.js?v=98aa8538ca"></script>
-<script src="assets/peek.js?v=fae1340390"></script>
+<script src="assets/peek.js?v=e2fc06ff03"></script>
 <script src="assets/sectors.js?v=2eff63e27b"></script>
-<script src="assets/news-menu.js?v=9caf812664"></script>
+<script src="assets/news-menu.js?v=3bdcf81b8a"></script>
 <script src="assets/locale.js?v=cfb4c0c3eb"></script>
-<script src="assets/ui.js?v=2d3cdb0edd"></script>
+<script src="assets/ui.js?v=c15d114675"></script>
 <script src="assets/push-alerts.js?v=4ed5cec7d2" defer></script>
 <script src="assets/news-alerts.js?v=d87ecf41ea" defer></script>
 <main class="wrap" id="main-content" tabindex="-1">
@@ -220,7 +226,7 @@ const toast = t => { const el = $('toast'); el.textContent = t; el.classList.add
 const DEF = { country: 'Belgium', level: 'Some experience', cur: 'USD', notif: { breaking: true, watch: true, earn: true, events: false, price: true, brief: true }, ch: { app: true, email: true, push: false } };
 let U = null, pr = null, dirty = false;
 const meta = () => (U && U.user_metadata) || {};
-const initials = () => ($('p-name').value || U.email || '').split(/[\s@.]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const initials = () => ($('p-name').value || U?.email || '').split(/[\s@.]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase();
 const paintPhoto = () => { const pic = pr.avatar === undefined ? (meta().avatar || meta().avatar_url || meta().picture) : pr.avatar; $('photo').innerHTML = pic ? `<img src="${String(pic).replace(/"/g, '&quot;')}" alt="Profile picture" referrerpolicy="no-referrer">` : initials(); };
 const mark = () => { dirty = true; $('state').textContent = 'Unsaved changes'; };
 function fromUser() {
@@ -229,7 +235,7 @@ function fromUser() {
   $('p-name').value = pr.name; $('p-email').value = U.email || ''; $('p-country').value = pr.country; $('p-level').value = pr.level; $('p-cur').value = pr.cur;
   let pal = 'classic'; try { pal = localStorage.getItem('inv-pal') || 'classic'; } catch {} $('p-pal').value = pal;
   const th = document.documentElement.dataset.theme || 'dark'; document.querySelectorAll('#p-theme button').forEach(b => b.classList.toggle('on', b.dataset.v === th));
-  const prov = (U.app_metadata && U.app_metadata.provider) || 'email', google = prov === 'google' || (U.app_metadata.providers || []).includes('google');
+  const prov = (U.app_metadata && U.app_metadata.provider) || 'email', google = prov === 'google' || (U.app_metadata?.providers || []).includes('google');
   $('method').textContent = google ? 'You sign in with Google (' + U.email + ').' : 'You sign in with your email and password.';
   $('pw-form').hidden = google && prov === 'google';
   $('who').textContent = 'Signed in as ' + U.email;
@@ -243,15 +249,17 @@ function rows() {
   $('n-ch').innerHTML = [['app', 'On the site'], ['email', 'Email'], ['push', 'Browser notifications']].map(([k, t]) => `<button class="chip ${pr.ch[k] ? 'on' : ''}" type="button" data-c="${k}" aria-pressed="${!!pr.ch[k]}">${t}</button>`).join('');
   document.querySelectorAll('#n-rows .switch').forEach(b => b.onclick = () => { pr.notif[b.dataset.k] = !pr.notif[b.dataset.k]; b.classList.toggle('on'); b.setAttribute('aria-pressed', pr.notif[b.dataset.k]); mark(); });
   document.querySelectorAll('#n-ch .chip').forEach(b => b.onclick = async () => {
+    const current = pr;
     const k = b.dataset.c; pr.ch[k] = !pr.ch[k];
-    if (k === 'push' && pr.ch[k] && 'Notification' in window) { try { const r = await Notification.requestPermission(); if (r !== 'granted') { pr.ch[k] = false; toast('Browser notifications are blocked. Allow them in your browser settings.'); } } catch {} }
+    if (k === 'push' && pr.ch[k] && 'Notification' in window) { try { const r = await Notification.requestPermission(); if (pr !== current) return; if (r !== 'granted') { pr.ch[k] = false; toast('Browser notifications are blocked. Allow them in your browser settings.'); } } catch {} }
+    if (pr !== current) return;
     b.classList.toggle('on', pr.ch[k]); b.setAttribute('aria-pressed', pr.ch[k]); mark();
   });
 }
 $('photo-in').onchange = e => {
-  const f = e.target.files[0]; if (!f) return;
+  const f = e.target.files[0], current = pr; if (!f || !current) return;
   const img = new Image(), rd = new FileReader();
-  rd.onload = () => { img.onload = () => { const c = document.createElement('canvas'), s = 96; c.width = c.height = s; const m = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); pr.avatar = c.toDataURL('image/jpeg', .8); paintPhoto(); mark(); }; img.src = rd.result; };
+  rd.onload = () => { img.onload = () => { if (pr !== current) return; const c = document.createElement('canvas'), s = 96; c.width = c.height = s; const m = Math.min(img.width, img.height); c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s); pr.avatar = c.toDataURL('image/jpeg', .8); paintPhoto(); mark(); }; img.src = rd.result; };
   rd.readAsDataURL(f); e.target.value = '';
 };
 $('photo-rm').onclick = () => { pr.avatar = null; paintPhoto(); mark(); };
@@ -259,23 +267,53 @@ $('photo-rm').onclick = () => { pr.avatar = null; paintPhoto(); mark(); };
 $('p-pal').onchange = () => { try { localStorage.setItem('inv-pal', $('p-pal').value); } catch {} toast('Chart colours updated'); };
 document.querySelectorAll('#p-theme button').forEach(b => b.onclick = () => { document.querySelectorAll('#p-theme button').forEach(x => x.classList.toggle('on', x === b)); window.setInvTheme && window.setInvTheme(b.dataset.v); });
 $('save').onclick = async () => {
+  const accountId = U?.id;
+  if (!accountId || !pr) return;
   const btn = $('save'); btn.disabled = true; btn.textContent = 'Saving…';
   const data = { name: $('p-name').value.trim(), country: $('p-country').value, level: $('p-level').value, cur: $('p-cur').value, notif: pr.notif, ch: pr.ch, newsletter: !!pr.ch.email };
   if (pr.avatar !== undefined) data.avatar = pr.avatar;
-  try { const c = await window.invSB(), { data: r, error } = await c.auth.updateUser({ data }); if (error) throw error; U = r.user; window.invUser = U; window.dispatchEvent(new Event('profile-change')); fromUser(); toast('Saved to your account'); }
-  catch (e) { toast('Could not save: ' + ((e && e.message) || 'try again')); }
-  btn.disabled = false; btn.textContent = 'Save changes';
+  try {
+    const client = await window.invSB();
+    if (U?.id !== accountId) return;
+    const { data: result, error } = await client.auth.updateUser({ data });
+    if (U?.id !== accountId) return;
+    if (error) throw error;
+    U = result.user;
+    window.invUser = U;
+    window.dispatchEvent(new Event('profile-change'));
+    fromUser(); toast('Saved to your account');
+  } catch { if (U?.id === accountId) toast('Could not save your profile. Try again.'); }
+  finally { btn.disabled = false; btn.textContent = 'Save changes'; }
 };
 $('reset').onclick = () => { fromUser(); toast('Changes undone'); };
 $('pw-form').onsubmit = async e => {
-  e.preventDefault(); const a = $('pw1').value, b = $('pw2').value;
+  e.preventDefault();
+  const accountId = U?.id;
+  if (!accountId) return;
+  const a = $('pw1').value, b = $('pw2').value;
   if (a.length < 8) return toast('Use at least 8 characters.'); if (a !== b) return toast('The two passwords don\'t match.');
-  try { const c = await window.invSB(), { error } = await c.auth.updateUser({ password: a }); if (error) throw error; $('pw1').value = $('pw2').value = ''; toast('Password updated'); }
-  catch (err) { toast('Could not update password: ' + ((err && err.message) || 'try again')); }
+  try {
+    const client = await window.invSB();
+    if (U?.id !== accountId) return;
+    const { error } = await client.auth.updateUser({ password: a });
+    if (U?.id !== accountId) return;
+    if (error) throw error;
+    $('pw1').value = $('pw2').value = '';
+    toast('Password updated');
+  } catch { if (U?.id === accountId) toast('Could not update your password. Sign in again or request a new recovery link.'); }
 };
 addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 const pl = document.querySelectorAll('#pnav a[href^="#"]'); pl.forEach(l => l.onclick = () => pl.forEach(x => x.toggleAttribute('aria-current', x === l)));
-const start = u => { if (!u || U) return; U = u; fromUser(); };
+const start = u => {
+  if (u?.id === U?.id) return;
+  U = u || null;
+  for (const id of ['pw1', 'pw2', 'p-name', 'p-email', 'photo-in']) $(id).value = '';
+  $('del').removeAttribute('href');
+  for (const id of ['photo', 'who', 'since', 'method', 'n-rows', 'n-ch', 'state']) $(id).textContent = '';
+  dirty = false;
+  pr = null;
+  if (U) fromUser();
+};
 if (window.invUser) start(window.invUser); addEventListener('inv-user', e => start(e.detail));
 UI.routeHash({});
 </script>

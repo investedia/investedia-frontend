@@ -6,7 +6,12 @@
    Leaves as soon as the page is ready and the animation has finished; never stays longer than 3 s. */
 (function () {
   try {
-    if (window.top !== window || sessionStorage.getItem('inv-ld-seen')) return;
+    // Owner 3 Dec 2026: the logo plays on the first visit only. A visit ends after 30 minutes without any page view,
+    // so new tabs and quick returns never replay it. (sessionStorage alone replayed it in every new tab.)
+    if (window.top !== window) return;
+    var now = Date.now(), last = +localStorage.getItem('inv-ld-last') || 0;
+    localStorage.setItem('inv-ld-last', String(now));
+    if (sessionStorage.getItem('inv-ld-seen') || now - last < 30 * 60 * 1000) return;
     sessionStorage.setItem('inv-ld-seen', '1');
   } catch (e) { return; }
   var D = document, root = D.documentElement, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

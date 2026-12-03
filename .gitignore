@@ -11,3 +11,9 @@ qa/
 
 .local/
 .wrangler/
+
+# Historical Explorer internal preview: unpublished drafts + unlicensed price studies (tools/research/prepare_private.py)
+**/assets/research/private/
+# Search artifacts are regenerated deterministically by build.py.
+/assets/search/
+/docs/assets/search/

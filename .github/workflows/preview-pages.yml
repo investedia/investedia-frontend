@@ -1,0 +1,102 @@
+# Same steps as deploy-pages.yml, but deploys only to <name>.investedia.pages.dev from a preview/<name> branch (never production).
+# Push a preview/ branch ONLY after the owner has enabled Cloudflare Access for preview deployments.
+# Deploy the built site to Cloudflare Pages from GitHub Actions.
+# Replaces Cloudflare's own Git connection (broken, and over its 500 builds/month).
+# The repo stays private: only the public website files below are uploaded.
+# Public live settings (API address, Supabase URL and publishable key) are written below, as the old Cloudflare build did.
+# Needs repository secrets CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit) and CLOUDFLARE_ACCOUNT_ID.
+name: Preview deploy (Cloudflare Pages, never production)
+
+on:
+  push:
+    branches: ['preview/**']
+    paths-ignore:
+      - '**.md'
+      - 'tests/**'
+      - '.github/review/**'
+  workflow_dispatch: {}
+
+# A burst of merges becomes one deploy: a newer push cancels the deploy still running.
+concurrency:
+  group: cloudflare-pages-preview-${{ github.ref_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build current pages and the content-hashed search index
+        run: python3 build.py
+
+      - name: Collect the public site (no source, tests, tools or GitHub Pages copy)
+        run: |
+          mkdir -p site
+          tar -cf - \
+            --exclude='./.git' --exclude='./.github' --exclude='./site' \
+            --exclude='./.local' --exclude='./data/historical-articles' --exclude='./data/company-intel' --exclude='./data/releases' --exclude='./docs' --exclude='./tests' --exclude='./tools' --exclude='./src' \
+            --exclude='./scripts' --exclude='./config' --exclude='./graphify-out' --exclude='./functions' \
+            --exclude='*.md' --exclude='*.py' --exclude='./package.json' \
+            --exclude='./.gitignore' --exclude='./.nojekyll' . | tar -xf - -C site
+          # owner 25 Nov 2026: stay under Cloudflare Pages' 20,000-file limit. Library list pages after 100 are built in the browser from all.json.
+          find site/assets/globe/library-index -name 'page-*.json' | awk -F'page-|\\.json' '$2+0 > 100' | xargs -r rm -f
+          test -f site/index.html
+
+      - name: Generate SEO metadata and sitemaps from collected public content
+        run: python3 tools/seo.py site
+
+      - name: Fingerprint the collected article catalog for Cloudflare readers
+        run: python3 tools/news_library_index.py --fingerprint site
+
+      - name: Leave the single big catalog file out (the site reads its parts) and check Cloudflare's limits
+        run: |
+          if python3 -c "import json,sys; sys.exit(0 if json.load(open('site/assets/globe/library-index/meta.json')).get('all_parts') else 1)"; then rm -f site/assets/globe/library-index/all.json; fi
+          files=$(find site -type f | wc -l)
+          big=$(find site -type f -size +25M | wc -l)
+          echo "Files: $files  (Cloudflare limit 20000)  Over 25 MB: $big"
+          test "$files" -le 20000
+          test "$big" -eq 0
+
+      - name: Validate collected SEO URLs and canonical metadata
+        run: python3 tools/seo_validate.py site
+
+      - name: Release gate (only owner-published data batches; file budget; no raw data)
+        run: python3 tools/release_gate.py check site
+
+      - name: Write the public live settings (live news, prices, login)
+        env:
+          INV_API_BASE_URL: https://api.investedia.com
+          INV_SUPABASE_URL: https://lfjyoeusblhfpmgwbrhj.supabase.co
+          INV_SUPABASE_PUBLISHABLE_KEY: sb_publishable_kqozWiWcKHNqendoiWxsMA_ro7DfTQF
+          INV_ANALYTICS_ENABLED: 'false'
+        run: |
+          python3 -c "import sys; sys.path.insert(0, 'scripts'); from runtime_config import build_config, runtime_script; open('site/assets/runtime-config.js', 'wb').write(runtime_script(build_config()))"
+          grep -q '"dataMode": "worker"' site/assets/runtime-config.js
+          cat site/assets/runtime-config.js
+
+      - name: New offline-cache version on every deploy (browsers drop old code)
+        run: |
+          sed -i -E "s/const VERSION = '[^']*'/const VERSION = '${GITHUB_SHA::10}'/" site/sw.js
+          grep -q "const VERSION = '${GITHUB_SHA::10}'" site/sw.js
+
+      - name: Upload to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@3 pages deploy site \
+            --project-name "${{ vars.CF_PAGES_PROJECT || 'investedia' }}" \
+            --branch "${GITHUB_REF_NAME#preview/}" \
+            --commit-hash "$GITHUB_SHA" \
+            --commit-dirty=true

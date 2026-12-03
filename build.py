@@ -127,6 +127,8 @@ def build(release=False, publish=False):
     values = legal_check.config()
     pages = page_sources()
     publish_assets(update=publish)
+    from tools.search.build_index import build as build_search
+    build_search()
     ver = code_version(pages)
     for p in pages:
         first, body = p.read_text().split("\n", 1)
@@ -223,6 +225,8 @@ def mirror_docs():
         if f.exists(): shutil.copy2(f, docs / f.name)
     def ignore_copies(directory, names):
         source_only = {"css", "js", "ASSET-OUTPUT.md"} if pathlib.Path(directory).resolve() == (ROOT / "assets").resolve() else set()
+        # unpublished historical drafts and unlicensed studies stay out of the publish copy (owner rule: never in docs/)
+        if pathlib.Path(directory).resolve() == (ROOT / "assets" / "research").resolve(): source_only = source_only | {"private"}
         return [name for name in names if name in source_only or re.search(r' \d+(?:\.|$)',name)]
     shutil.copytree(ROOT / "assets", docs / "assets", dirs_exist_ok=True, ignore=ignore_copies)
     shutil.copytree(ROOT / "data", docs / "data", dirs_exist_ok=True, ignore=ignore_copies)
