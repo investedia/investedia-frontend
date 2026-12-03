@@ -152,10 +152,15 @@ def build_rows(docs, aliases, output=None):
     # Small public entity catalogue for immediate suggestions; no article bodies or private data.
     suggestions = [[r['id'],r['title'],r['url'],r['category'],r['summary'],r['_aliases'],r['topic']]
                    for r in docs if r['category'] not in {'articles','events'}]
-    (out/'suggestions.json').write_bytes(encode({'version':manifest['version'],'rows':suggestions}))
+    for name, subset in [
+        ('suggestions.json', suggestions),
+        ('suggestions-hot.json', [r for r in suggestions if r[3] not in {'cities','projects'} and not r[0].startswith('wd-company:')]),
+        ('suggestions-projects.json', [r for r in suggestions if r[3]=='projects']),
+    ]:
+        (out/name).write_bytes(encode({'version':manifest['version'],'rows':subset}))
     # Remove stale generated search shards only after the new manifest and shards exist.
     for p in out.glob('*.json'):
-        if p.name not in {'manifest.json','suggestions.json'} and p.name not in descriptors.values(): p.unlink()
+        if p.name not in {'manifest.json','suggestions.json','suggestions-hot.json','suggestions-projects.json'} and p.name not in descriptors.values(): p.unlink()
     return manifest
 if __name__ == '__main__':
     import argparse

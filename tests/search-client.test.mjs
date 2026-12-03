@@ -13,5 +13,5 @@ test('small catalogue suggestions use exact ticker, typo and category without op
  assert.equal((await s('Nigeria energy projects'))[0].id,'wd-project:Q1');
  assert.equal((await s('NVDA',{category:'projects'})).length,0);
  assert.equal((await s('NVDA',{from:'2020-01-01'})).length,0);
- assert.deepEqual(loads,['https://test.invalid/assets/search/suggestions.json']);
+ assert.deepEqual(loads,['https://test.invalid/assets/search/suggestions-hot.json','https://test.invalid/assets/search/suggestions-projects.json']);
 });

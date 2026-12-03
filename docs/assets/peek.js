@@ -219,7 +219,7 @@
       }catch(error){if(request===generation)res.innerHTML=`<div class="pk-none">${esc(error.message)}</div>`;}
       finally{if(request===generation)res.removeAttribute('aria-busy');}
     };
-    client().then(api=>{api.suggest('aapl').catch(()=>{});api.search('',{limit:1}).catch(()=>{});}).catch(()=>{});
+    client().then(api=>{api.suggest('aapl').catch(()=>{});}).catch(()=>{});
     load().then(()=>{if(!inp.value.trim())paint();}).catch(()=>{if(!inp.value.trim())res.innerHTML='<div class="pk-none">Popular searches unavailable. Type to search the catalogue.</div>';});
     inp.addEventListener('input',()=>{++generation;visibleLimit=12;delete res.dataset.suggestions;res.innerHTML='<div class="pk-none">Searching…</div>';res.setAttribute('aria-busy','true');clearTimeout(timer);timer=setTimeout(paint,90);});
     dates.addEventListener('change',paint);
