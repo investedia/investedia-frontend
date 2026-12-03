@@ -129,6 +129,7 @@ def build(output=None):
 
 def build_rows(docs, aliases, output=None):
     out = pathlib.Path(output) if output else ROOT/'assets/search'
+    document_shard_size = 80
     postings = collections.defaultdict(dict)
     for i, r in enumerate(docs):
         for field, weight in [(r['title'], 8), (' '.join(r['_aliases']), 10), (r['_text'] + ' ' + r['topic'], 2)]:
@@ -147,8 +148,8 @@ def build_rows(docs, aliases, output=None):
             packed.append(value)
         shards[bucket][t] = base64.b64encode(packed).decode('ascii')
     files = {f'p-{k}.json': encode(v) for k, v in shards.items()}
-    for start in range(0, len(docs), 64):
-        files[f'd-{start//64}.json'] = encode([[r['id'],r['title'],r['url'],r['summary'],r['date'],category_keys.index(r['category']),topic_keys.index(r['topic']),r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source','')] for r in docs[start:start+64]])
+    for start in range(0, len(docs), document_shard_size):
+        files[f'd-{start//document_shard_size}.json'] = encode([[r['id'],r['title'],r['url'],r['summary'],r['date'],category_keys.index(r['category']),topic_keys.index(r['topic']),r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source','')] for r in docs[start:start+document_shard_size]])
     descriptors = {}
     for name, data in files.items():
         digest = hashlib.sha256(data).hexdigest()[:16]
@@ -161,7 +162,7 @@ def build_rows(docs, aliases, output=None):
             for name in set([r['title']] + r['_aliases']):
                 if normalize(name): exact_entities[normalize(name)].append(i)
     manifest = {'documentFormat': 'tuple-v1', 'postingFormat': 'delta-varint-v1', 'entities': dict(exact_entities), 'categoryKeys': category_keys, 'topicKeys': topic_keys, 'schema': SCHEMA, 'count': len(docs), 'categories': dict(collections.Counter(r['category'] for r in docs)),
-                'aliases': aliases, 'terms': {t: [hashlib.sha256(t.encode()).hexdigest()[:2], len(v)] for t,v in sorted(postings.items())}, 'files': descriptors, 'documentShardSize': 64, 'facets': [[category_keys.index(r['category']), int(r['date'][:10].replace('-', '')) if r['date'] else 0, topic_keys.index(r['topic'])] for r in docs],
+                'aliases': aliases, 'terms': {t: [hashlib.sha256(t.encode()).hexdigest()[:2], len(v)] for t,v in sorted(postings.items())}, 'files': descriptors, 'documentShardSize': document_shard_size, 'facets': [[category_keys.index(r['category']), int(r['date'][:10].replace('-', '')) if r['date'] else 0, topic_keys.index(r['topic'])] for r in docs],
                 'missingSources': ['Historical event catalogue: use reviewed published data/search-resources.json', 'Additional courses/glossary from open PRs remain outside main index']}
     manifest['version'] = hashlib.sha256(encode(manifest)).hexdigest()[:16]
     out.mkdir(parents=True, exist_ok=True)
