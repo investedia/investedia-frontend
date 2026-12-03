@@ -18,13 +18,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Fetch news from the Investedia API (keeps the previous files on a bad answer)
+      - name: Fetch news and connections from the Investedia API (keeps the previous files on a bad answer)
         run: python scripts/update_news_fallback.py
-      - name: Commit the news files only
+      - name: Commit the approved snapshot files only
+        if: github.ref == 'refs/heads/main'
         run: |
-          F="assets/globe/news-live.json docs/assets/globe/news-live.json assets/globe/news-48h.json docs/assets/globe/news-48h.json"
+          F="assets/globe/news-live.json docs/assets/globe/news-live.json assets/globe/news-48h.json docs/assets/globe/news-48h.json assets/globe/connections.json docs/assets/globe/connections.json"
           if git diff --quiet -- $F; then echo "No change"; exit 0; fi
-          if [ -n "$(git status --porcelain | grep -v 'assets/globe/news-live.json\|assets/globe/news-48h.json')" ]; then echo "::error::Unexpected changes; refusing to commit"; exit 1; fi
+          if [ -n "$(git status --porcelain | grep -Ev '^ [M] (docs/)?assets/globe/(news-live|news-48h|connections)\.json$')" ]; then echo "::error::Unexpected changes; refusing to commit"; exit 1; fi
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add $F
           git commit -m "Data: globe fallback news $(date -u +%Y-%m-%dT%H:%MZ)"

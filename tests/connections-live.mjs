@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import {launch} from './browser-support.mjs';
-const ROOT=new URL('../',import.meta.url),saved=JSON.parse(fs.readFileSync(new URL('assets/globe/connections.json',ROOT))),ASOF='2026-11-08T00:45:00Z';
+const ROOT=new URL('../',import.meta.url),saved=JSON.parse(fs.readFileSync(new URL('assets/globe/connections.json',ROOT))),
+// Article feed frozen with the 8 Nov connections replay: the committed news-live.json is refreshed by the robot, and connections only draw for articles in the feed.
+newsFixture=fs.readFileSync(new URL('tests/fixtures/connections-live/news-live-2026-11-09.json',ROOT)),ASOF='2026-11-08T00:45:00Z';
 const out=new URL('.github/review/connections-live/',ROOT);fs.mkdirSync(out,{recursive:true});
 const browser=await launch(),reports=[];
 async function context(width,theme,mode='api'){
  const c=await browser.newContext({viewport:{width,height:1000},serviceWorkers:'block',reducedMotion:'reduce'});let staticReads=0,apiReads=0;
+ await c.route('**/assets/globe/news-live.json',r=>r.fulfill({contentType:'application/json',body:newsFixture}));
  await c.route('**/assets/globe/connections.json',async r=>{staticReads++;return r.continue();});
  await c.route('https://**/*',r=>{
   if(new URL(r.request().url()).pathname==='/v1/connections'){apiReads++;return r.fulfill({status:mode==='fail'?503:200,contentType:'application/json',body:mode==='invalid'?'{}':mode==='empty'?JSON.stringify({...saved,connections:[]}):JSON.stringify(saved)});}
@@ -26,7 +29,7 @@ try{
   assert.ok(counts['48h']>=counts['24h']&&counts['7d']>=counts['48h']&&counts['30d']>=counts['7d']);
   assert.equal(await s.p.evaluate(()=>InvConnectionsSource.dedupe([CONN.connections[0],CONN.connections[0]]).length),1);
   const freshness=await s.p.locator('#connections-freshness').textContent();assert.match(freshness,/Lines updated/);
-  if(width===1440)await s.p.locator('#lay-btn').click();else await s.p.locator('#m-filters').click();
+  if(width===1440){if(!await s.p.locator('#lay-btn').isVisible())await s.p.locator('#ddrow .nl-ft').click();await s.p.locator('#lay-btn').click();}else await s.p.locator('#m-filters').click();
   await s.p.screenshot({path:new URL(`freshness-${width}-${theme}.png`,out).pathname});
   assert.deepEqual(s.errors,[]);reports.push({width,theme,counts,source:'api',pre_existing_missing_history_days:[...new Set(s.missingHistory)]});await s.c.close();
  }
