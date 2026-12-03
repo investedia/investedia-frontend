@@ -31,42 +31,52 @@
       "count": 2686,
       "licence": "World Bank Projects & Operations (CC BY 4.0) [1212]; Asian Development Bank, IATI data (CC BY) [543]; Source: BIS (BIS Data Portal) [406]; African Development Bank, IATI data (CC BY) [269]; World Bank Commodity Price Data (CC BY 4.0) [92]; US Government (public domain) [86]; British International Investment, IATI data (CC BY) [78]",
       "no_paywall": true,
-      "status": "pending_review",
+      "status": "published",
       "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "news_links": 1
+      "news_links": 1,
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-2-wto",
       "dataset": "historical-articles",
       "count": 132,
       "licence": "World Trade Organization, official documents [132]",
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-3-wikidata",
       "dataset": "historical-articles",
       "count": 3643,
       "licence": "Wikidata (CC0) [3643]",
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-4-elections",
       "dataset": "historical-articles",
       "count": 53,
       "licence": "Wikidata (CC0) [53]",
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-5-sec-corporate",
       "dataset": "historical-articles",
       "count": 5993,
       "licence": "Facts from company filings on SEC EDGAR (free reuse; no filing text reproduced); Wikidata (CC0) [5993]",
-      "status": "pending_review",
+      "status": "published",
       "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "news_links": 7
+      "news_links": 7,
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-6-worldbank-2000-2025",
@@ -74,8 +84,10 @@
       "count": 5205,
       "licence": "World Bank Projects & Operations (CC BY 4.0) [5205]",
       "no_paywall": true,
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-7-rates-bis",
@@ -83,9 +95,11 @@
       "count": 2327,
       "licence": "Source: BIS (BIS Data Portal) [2327]",
       "no_paywall": true,
-      "status": "pending_review",
+      "status": "published",
       "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
-      "news_links": 3
+      "news_links": 3,
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-8-fx-bis",
@@ -93,8 +107,10 @@
       "count": 881,
       "licence": "Source: BIS (BIS Data Portal) [881]",
       "no_paywall": true,
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-9-commodities",
@@ -102,32 +118,40 @@
       "count": 600,
       "licence": "World Bank Commodity Price Data (CC BY 4.0) [600]",
       "no_paywall": true,
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-10-iati-2000-2025",
       "dataset": "historical-articles",
       "count": 7607,
       "licence": "European Bank for Reconstruction and Development, IATI data (ODC-BY) [2244]; Asian Development Bank, IATI data (CC BY) [1717]; African Development Bank, IATI data (CC BY) [1425]; Islamic Development Bank, IATI data (CC BY) [1210]; IDB Invest, IATI data (CC BY) [691]; British International Investment, IATI data (CC BY) [315]; US International Development Finance Corporation, IATI data (CC0) [3]; FONPLATA, IATI data (CC BY) [2]",
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-11-us-trade-remedies",
       "dataset": "historical-articles",
       "count": 122,
       "licence": "US Government (public domain) [122]",
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "historical/batch-12-wto-disputes",
       "dataset": "historical-articles",
       "count": 49,
       "licence": "World Trade Organization, official documents [49]",
-      "status": "pending_review",
-      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json"
+      "status": "published",
+      "source_manifest": "claude/loving-allen-bys9s2 d56eff8 RELEASE-MANIFEST.json",
+      "approved_by": "owner",
+      "approved_at": "2026-12-03"
     },
     {
       "id": "company/registry-verified",
