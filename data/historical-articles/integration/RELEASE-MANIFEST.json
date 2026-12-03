@@ -5,9 +5,8 @@
  "published": 0,
  "publish_rule": "publish only when envelope and record both have published:true, after owner approval",
  "corporate_ledger_id": "historical/batch-5-sec-corporate",
- "sec_source_commit": "be40671 (investedia-investedia-docs, claude/cool-fermi-h41r67)",
  "restricted": "Brazilian CVM records are in no batch (private docs only, pending owner ODbL decision)",
- "dedup": "0 duplicate ids/draft ids/headlines across batches; 0 overlap with shared/dedup-registry-azure.json; 3 name-only listing pairs flagged in review_flags, not removed",
+ "dedup": "0 duplicate ids/draft ids/headlines across batches; screened against shared/dedup-registry-azure.json; name-only listing pairs flagged in review_flags, not removed",
  "batches": [
   {
    "batch": "batch-1-core",
@@ -19,7 +18,8 @@
     "C": 0,
     "D": 0
    },
-   "sha256": "fa01ab755afcb8e2ea7dd59d78f2c11828aafa1128271299f40a04bffe54c67b",
+   "archive_overlap_flags": 3,
+   "sha256": "c59fd8ee57787e58c82d3cddc64fd58f82c9ab46f64279a4735099e75be8c729",
    "path": "data/historical-articles/batch-1-core/articles.json"
   },
   {
@@ -32,6 +32,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "42dd40ad07d4bc7dd485e21779d20bd58571d7dbcf9391712a6d30672f7a1aa4",
    "path": "data/historical-articles/batch-10-iati-2000-2025/articles.json"
   },
@@ -45,6 +46,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "0bbf77e7b68ee849f266e590add28fe80182b285209c7f3ca59a545c0494f714",
    "path": "data/historical-articles/batch-11-us-trade-remedies/articles.json"
   },
@@ -58,6 +60,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "b2851733a5b985635d1a0c704966eca466c904639b12503689428589a64f5dc1",
    "path": "data/historical-articles/batch-12-wto-disputes/articles.json"
   },
@@ -71,6 +74,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "d9011307a621f969da47fac58ee7f4afd3fef736541dd7c08f5261fec275479e",
    "path": "data/historical-articles/batch-2-wto/articles.json"
   },
@@ -84,6 +88,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "b057007958abd4d702624b12c984511335d34e00da504a41e7f50f31a50a0c49",
    "path": "data/historical-articles/batch-3-wikidata/articles.json"
   },
@@ -97,6 +102,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "a1697a50dc080be1bf22ad3c7fc0e66804410d69f5142227f6d4ad8086c501cb",
    "path": "data/historical-articles/batch-4-elections/articles.json"
   },
@@ -110,7 +116,8 @@
     "C": 0,
     "D": 0
    },
-   "sha256": "d04048cb078b1452f580261820680be5ace8b030025b5e15c56576700694ce0f",
+   "archive_overlap_flags": 9,
+   "sha256": "3272359f42bf9f917fadd696e56e38f65746caf58618c873632f15101448a952",
    "path": "data/historical-articles/batch-5-sec-corporate/articles.json"
   },
   {
@@ -123,6 +130,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "99f11927a40c952760f48dc91b51925d0b8150f2b1c27c3cda42d49d023e2f92",
    "path": "data/historical-articles/batch-6-worldbank-2000-2025/articles.json"
   },
@@ -136,7 +144,8 @@
     "C": 0,
     "D": 0
    },
-   "sha256": "ff24b7c9b9249c63a6d77a0974b22bdffa37348f4544fa00693901212f0e57f0",
+   "archive_overlap_flags": 31,
+   "sha256": "9d69e17258b4cf14b96668537d7a63b117b1941947a9bcb64380d395c9f9ca93",
    "path": "data/historical-articles/batch-7-rates-bis/articles.json"
   },
   {
@@ -149,6 +158,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "25c4c27abc7ebf18a00822964f226babb2a60b094d8fe28835736849bddab226",
    "path": "data/historical-articles/batch-8-fx-bis/articles.json"
   },
@@ -162,6 +172,7 @@
     "C": 0,
     "D": 0
    },
+   "archive_overlap_flags": 0,
    "sha256": "61dab8a03f084041d188fc36ee66d16bbd7a6c2cfda9260acd34f5aa8ead6a22",
    "path": "data/historical-articles/batch-9-commodities/articles.json"
   }
