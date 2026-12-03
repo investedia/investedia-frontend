@@ -30,14 +30,19 @@
           + `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#71717a" font-family="Inter,system-ui">${esc(String(y).slice(-4))}</text>`; }).join('')}</svg>
         <div class="lg"><span><i style="background:rgba(255,255,255,.4)"></i>Revenue</span><span><i style="background:#FF7A1A"></i>Net profit</span><span><i style="background:#E5544B"></i>Net loss</span><span class="t-sm">${esc(d.series ? 'Fiscal years, as most recently reported in SEC filings' : 'As first reported in each annual filing')}, ${esc(unit)}</span></div></div>`;
     }
-    const place = () => {
+    // full financial-history chart (shared module) when the SEC series is available: annual and quarterly views,
+    // revenue and net income, growth, margin, diluted EPS, dividends per share, buybacks
+    const finP = d.series && d.series.years ? new Promise(r => { if (window.InvFin) return r(); const t = document.createElement('script'); t.src = 'assets/fin-chart.js?v=1'; t.onload = t.onerror = () => r(); document.head.append(t); }) : Promise.resolve();
+    const place = () => finP.then(() => {
       if (document.getElementById('co-timeline')) return;
+      if (window.InvFin && d.series && d.series.years) chart = InvFin.chart({ ...d.series, fy: null, qend: null, tab: 'rev' }) || chart;
       const s = document.createElement('section'); s.id = 'co-timeline'; s.className = 'sec co2-sec rs co-tl'; s.setAttribute('aria-label', 'Corporate history');
       s.innerHTML = `<div class="sec-head"><div><h2>Corporate history</h2><p>${ev.length} dated events from company filings. <span class="warn">Internal preview · unpublished drafts</span></p></div></div>${chart}
         <ol class="tl">${ev.map(e => `<li class="tl-${esc(e.f)}"><span class="tl-dot"></span><div><small>${esc(fd(e.d))} · <em>${esc(FAM[e.f] || e.f)}</em>${e.v ? '' : ' · <span class="warn">review</span>'}</small><a href="research.html#event/${encodeURIComponent(e.id)}">${esc(e.t)}</a></div></li>`).join('')}</ol>
         <p class="note">Sources: company filings with the SEC (US) and CVM (Brazil); each event links to its Historical Explorer draft with the filing. Not investment advice.</p>`;
       (document.getElementById('co-hist') || document.getElementById('co-hist-ev'))?.after(s) || host.append(s);
-    };
+      if (window.InvFin) InvFin.wire(s);
+    });
     if (host.children.length > 1) place(); else { const mo = new MutationObserver(() => { if (host.children.length > 1) { mo.disconnect(); place(); } }); mo.observe(host, { childList: true }); setTimeout(() => { mo.disconnect(); place(); }, 8000); }
   });
 })();
