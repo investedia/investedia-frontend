@@ -138,8 +138,10 @@ def main(docs):
                 's': [{'n': r['source'], 'u': r['url'], 'reuse': (r.get('rights') or {}).get('reuse', ''), 'basis': (r.get('rights') or {}).get('basis', '')} for r in a['source_refs'] if str(r.get('url', '')).startswith('https://')],
                 'dates': {k: x for k, x in (a.get('dates') or {}).items() if x}, 'ids': {k: x for k, x in a['ids'].items() if x and k in ('cik', 'cnpj', 'lei', 'ticker', 'registry_id')},
                 'v': {'label': v['label'], 'note': '; '.join(r.replace('_', ' ') for r in v['reasons'])}}
-            if a['family'] == 'earnings' and SER.get(co.get('slug')):
-                text[a['date'][:4]][a['event_id']]['ser'] = {**SER[co['slug']], 'fy': (a.get('fig') or {}).get('fy')}
+            if a['family'] in ('earnings', 'dividend', 'buyback') and SER.get(co.get('slug')):
+                fg = a.get('fig') or {}; pe = (a.get('figures') or {}).get('period_end')
+                text[a['date'][:4]][a['event_id']]['ser'] = {**SER[co['slug']], 'fy': None if fg.get('quarterly') else (fg.get('fy') or (pe or '')[:4]), 'qend': pe if fg.get('quarterly') else None,
+                                                             'tab': {'dividend': 'dps', 'buyback': 'bb'}.get(a['family'], 'rev')}
             if slug:
                 e = {'id': a['event_id'], 'd': a['date'], 'f': a['family'], 't': a['headline'], 'v': v['status'] == 'verified'}
                 if a.get('fig'): e['fig'] = a['fig']
