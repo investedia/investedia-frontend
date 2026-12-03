@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="../assets/app.css"><link rel="stylesheet" href="co-lab.css"><title>Companies prototype B · Investedia</title>
+<style>
+.b-top{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:end}
+.b-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;margin-top:22px}
+.b-card{padding:18px}.b-card h2{font-size:15px;margin:0 0 12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}.b-card h2 small{color:var(--f3);font-weight:500;font-size:12px}
+.b-hot{display:grid;gap:2px}.b-hi{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 8px;border-radius:12px}.b-hi:hover{background:var(--g2)}
+.b-hi b{font-weight:600}.b-hi p{margin:2px 0 0;color:var(--f2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b-hi .n{font-size:12px;color:var(--or);white-space:nowrap}
+.b-feed .it{display:block;padding:10px 0;border-bottom:1px solid var(--ln)}.b-feed .it:last-child{border:0}.b-feed .it b{display:block;font-weight:500;font-size:13.5px;line-height:1.35}.b-feed .it span{color:var(--f3);font-size:12px}
+.b-sec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}.b-s{padding:14px;border-radius:14px;background:var(--g1);border:1px solid var(--ln);cursor:pointer}.b-s:hover,.b-s.on{border-color:rgba(255,122,26,.55)}
+.b-s b{display:block;font-weight:600}.b-s small{color:var(--f3)}.b-s .lgs{display:flex;gap:4px;margin-top:10px}
+.b-disc{margin-top:18px}.b-dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.b-dl a{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;background:var(--g2)}.b-dl b{font-weight:600;font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b-dl small{color:var(--f3);font-size:12px}
+.b-dl span{min-width:0}
+@media(max-width:900px){.b-top,.b-grid{grid-template-columns:1fr}.b-sec{grid-template-columns:repeat(2,minmax(0,1fr))}.b-dl{grid-template-columns:1fr}}
+</style></head><body><div class="lab"><span class="tag">Prototype</span><b>Companies</b><span class="t dim">B · Company intelligence dashboard</span><nav><a href="companies-a.html" >A</a><a href="companies-b.html" class="on">B</a><a href="companies-c.html" >C</a></nav></div>
+<main class="wrap"><div class="b-top"><div><h1>Company intelligence</h1><p class="lede">Which companies are in the news, what happened, and who to look at next.</p></div>
+<label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search companies" autocomplete="off" aria-label="Search companies"></label></div>
+<div class="b-grid"><section class="card b-card"><h2>In the news this week <small id="hn"></small></h2><div class="b-hot" id="hot"></div></section>
+<section class="card b-card b-feed"><h2>Latest company articles <small>with sources</small></h2><div id="feed"></div></section></div>
+<h2 style="font-size:15px;margin:26px 0 0">Discover by sector</h2><div class="b-sec" id="sec"></div>
+<section class="card b-card b-disc"><h2><span id="dt">Companies to explore</span><small id="dc"></small></h2><div class="b-dl" id="disc"></div></section>
+<p class="foot">Prototype with real companies and the site's own article index. Corporate event timelines plug in here once their batches are approved (Release 2). Not investment advice.</p></main>
+<script src="co-lab.js"></script><script>
+(async()=>{const {list}=await CoLab.load(),E=CoLab.esc,$=id=>document.getElementById(id);let sec='';
+const hot=list.filter(c=>c.week).sort((a,b)=>b.week-a.week).slice(0,8);$('hn').textContent=list.filter(c=>c.week).length+' companies';
+$('hot').innerHTML=hot.map(c=>`<a class="b-hi" href="${CoLab.href(c)}">${CoLab.logo(c,40)}<span><b>${E(c.name)}</b><p>${E(c.arts[0]?.h||'')}</p></span><span class="n">${c.week} articles</span></a>`).join('');
+const feed=list.flatMap(c=>c.arts.slice(0,3).map(a=>({a,c}))).sort((x,y)=>Date.parse(y.a.at)-Date.parse(x.a.at)).filter((x,i,A)=>A.findIndex(y=>y.a.id===x.a.id)===i).slice(0,9);
+$('feed').innerHTML=feed.map(({a,c})=>`<a class="it" href="${CoLab.href(c)}"><b>${E(a.h)}</b><span>${E(c.name)} · ${E(a.src)} · ${CoLab.ago(a.at)} ago</span></a>`).join('');
+const S=CoLab.count(list,c=>c.sector).filter(x=>x[0]!=='Other').slice(0,8);
+$('sec').innerHTML=S.map(([s,n])=>{const top=list.filter(c=>c.sector===s&&c.logo).sort((a,b)=>b.arts.length-a.arts.length).slice(0,4);return `<button class="b-s" data-s="${E(s)}"><b>${E(s)}</b><small>${n} companies</small><span class="lgs">${top.map(c=>CoLab.logo(c,26)).join('')}</span></button>`}).join('');
+const disc=()=>{const q=CoLab.norm($('q').value).trim();const L=list.filter(c=>(!sec||c.sector===sec)&&CoLab.match(c,q)).sort((a,b)=>b.arts.length-a.arts.length||a.name.localeCompare(b.name));
+$('dt').textContent=q?'Results':sec?sec:'Companies to explore';$('dc').textContent=L.length+' companies';
+$('disc').innerHTML=L.slice(0,24).map(c=>`<a href="${CoLab.href(c)}">${CoLab.logo(c,34)}<span><b>${E(c.name)}</b><small>${CoLab.flag(c.cc)} ${E(c.country)} · ${E(c.sector)}</small></span></a>`).join('')||'<p class="muted">No company matches.</p>';};
+$('sec').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sec=sec===b.dataset.s?'':b.dataset.s;document.querySelectorAll('.b-s').forEach(x=>x.classList.toggle('on',x.dataset.s===sec));disc();};
+$('q').oninput=disc;disc();})();
+</script></body></html>
