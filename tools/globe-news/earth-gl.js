@@ -20,10 +20,6 @@
   if (!gl) { E.failed = 'no-webgl'; return; }
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); E.ready = false; E.lost = true; });  // iPhone can drop the GPU context under memory pressure: fall back to the 2D globe instead of a blank one
   const big = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 16384);
-  /* perf (3 Dec 2026): which graphics renderer the browser really uses. With hardware acceleration off (or a blocklisted GPU) Chrome draws
-     WebGL in software; then every pixel costs processor time, so the globe draws at 1x instead of 2-3x. Shown in the ?fps=1 meter. */
-  try { const ri = gl.getExtension('WEBGL_debug_renderer_info'); E.renderer = String(ri ? gl.getParameter(ri.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) { E.renderer = '?'; }
-  E.soft = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(E.renderer);
   const fullApp = new URLSearchParams(location.search).get('app') === '1';
   const phone = matchMedia('(max-width: 760px)').matches || /iPhone|Android.+Mobile/.test(navigator.userAgent);
   const wantTier = big >= 8192 && !phone ? 8 : 4;  // phones: 4K (about 1.3 MB); desktops: 4K first, then 8K (about 4.4 MB)
@@ -342,44 +338,13 @@ void main(){
     }
     ctx.restore();
   };
-  /* perf (3 Dec 2026, owner: still laggy on a laptop): the city glow is drawn by the graphics card in ONE draw call (points), right after
-     the Earth, instead of one 2D drawImage per city (~785 per frame on the homepage). Same cities, sizes, colours and fades as cityGlow
-     above; added onto the Earth like the original 'lighter' glow. cityGlow stays as the fallback if this program cannot be built. */
-  const G2 = (() => { try {
-    const vs = `attribute vec3 c;uniform vec2 view;uniform vec3 g;uniform vec2 rot;uniform vec3 sv;uniform float b;uniform float dpr;uniform float k;varying float va;
-void main(){float ph=c.x,l2=c.y,cp=cos(ph);float nf=-(cp*cos(l2)*sv.x+cp*sin(l2)*sv.y+sin(ph)*sv.z);float d=l2-rot.x;float z=sin(rot.y)*sin(ph)+cos(rot.y)*cp*cos(d);
-va=k*min(1.,nf*4.)*min(1.,z*3.);if(nf<.02||z<.05||va<=0.){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}
-float x=g.x+g.z*cp*sin(d),y=g.y-g.z*(cos(rot.y)*sin(ph)-sin(rot.y)*cp*cos(d));gl_Position=vec4(x/view.x*2.-1.,1.-y/view.y*2.,0.,1.);gl_PointSize=2.*b*c.z*dpr;}`;
-    const fs = `precision mediump float;varying float va;
-void main(){float t=length(gl_PointCoord-.5)*2.;if(t>1.)discard;vec4 c0=vec4(1.,.839,.627,1.),c1=vec4(1.,.627,.275,.45),c2=vec4(1.,.549,.157,0.);
-vec4 c=t<.35?mix(c0,c1,t/.35):mix(c1,c2,(t-.35)/.65);float a=c.a*va;gl_FragColor=vec4(c.rgb*a,a);}`;
-    const p2 = gl.createProgram(); gl.attachShader(p2, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p2, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p2);
-    if (!gl.getProgramParameter(p2, gl.LINK_STATUS)) return null;
-    const L = n => gl.getUniformLocation(p2, n);
-    return { p: p2, a: gl.getAttribLocation(p2, 'c'), buf: gl.createBuffer(), n: 0, src: null, maxPt: gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64,
-      u: { view: L('view'), g: L('g'), rot: L('rot'), sv: L('sv'), b: L('b'), dpr: L('dpr'), k: L('k') } };
-  } catch (e) { return null; } })();
-  const glowGL = (W, H, cx, cy, R, lon0, lat0, sp, k, dpr) => {
-    if (!G2 || !CITIES) return false; const r = Math.PI / 180;
-    if (G2.src !== CITIES) { G2.src = CITIES; const a = [];
-      for (const [, la, lo, pop] of CITIES) { if (pop < ((la > 47 && lo < -50) || (la > 48 && lo > 30) || (la < -10 && lo > 110) || (la < 16 && la > -36 && lo > -20 && lo < 52) ? 1e5 : 3e5)) continue;
-        a.push(la * r, lo * r, (1.2 + Math.log10(pop / 3e5) * 1.3) * 2.4); }
-      gl.bindBuffer(gl.ARRAY_BUFFER, G2.buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); G2.n = a.length / 3; }
-    const b = Math.max(.8, Math.min(2.2, R / 260)); if (2 * b * 8.6 * dpr > G2.maxPt) return false;  // the biggest glow must fit this GPU's point size, else use the 2D path
-    gl.useProgram(G2.p); gl.bindBuffer(gl.ARRAY_BUFFER, G2.buf); gl.enableVertexAttribArray(G2.a); gl.vertexAttribPointer(G2.a, 3, gl.FLOAT, false, 0, 0);
-    gl.uniform2f(G2.u.view, W, H); gl.uniform3f(G2.u.g, cx, cy, R); gl.uniform2f(G2.u.rot, lon0 * r, lat0 * r);
-    gl.uniform3f(G2.u.sv, Math.cos(sp.la) * Math.cos(sp.lo), Math.cos(sp.la) * Math.sin(sp.lo), Math.sin(sp.la)); gl.uniform1f(G2.u.b, b); gl.uniform1f(G2.u.dpr, dpr); gl.uniform1f(G2.u.k, k);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.drawArrays(gl.POINTS, 0, G2.n); gl.disable(gl.BLEND);
-    gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);  // back to the Earth program
-    return true;
-  };
   const HOT = new Float32Array(72);
   /* Quality decision for one frame (pure apart from E's own state; E.quality is also used by tests). Returns the satellite render density. */
   E.setMode = m => { if (!['high', 'balanced', 'performance'].includes(m)) return; E.mode = m; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; try { localStorage.setItem('inv-globe-quality', m); } catch (e) {} };
   E.quality = (moving, iv, devPx) => {
     if (!E.mode) { let m = null; try { const q = new URLSearchParams(location.search).get('gq') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('gq') : null); if (q) localStorage.setItem('inv-globe-quality', q); m = localStorage.getItem('inv-globe-quality'); } catch (e) {}
       E.mode = ['high', 'balanced', 'performance'].includes(m) ? m : 'balanced'; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; }
-    const full = E.soft ? 1 : Math.min(3, devPx || devicePixelRatio || 1);  // software rendering: 1x
+    const full = Math.min(3, devPx || devicePixelRatio || 1);
     if (moving && !E.wasMoving) E.giv = [];                                   // a gesture starts: its level is fixed until it ends
     if (moving && iv > 0 && iv < 250) E.giv.push(iv);
     if (!moving && E.wasMoving && E.giv.length >= 20) {                       // a gesture ended: decide the level for the next one
@@ -402,7 +367,7 @@ vec4 c=t<.35?mix(c0,c1,t/.35):mix(c1,c2,(t-.35)/.65);float a=c.a*va;gl_FragColor
                     effect and city glow are paused while moving, then resolution goes to 90 %, then 80 % (the floor). Never changes mid-gesture;
                     a fast gesture earns a step back. Full quality returns with a short crossfade, so there is no visible sharpening.
        performance: the earlier behaviour: 75 % while moving (max 1.5x, 1x in the Globe app), adapting down to 55 %, extras paused. */
-    const t0 = performance.now(), iv = t0 - (E.lt || t0); E.lt = t0; const full = E.soft ? 1 : Math.min(3, devicePixelRatio || 1), dpr = E.quality(moving, iv);
+    const t0 = performance.now(), iv = t0 - (E.lt || t0); E.lt = t0; const full = Math.min(3, devicePixelRatio || 1), dpr = E.quality(moving, iv);
     // back to full after a reduced gesture: keep the last reduced frame and fade it out (no visible sharpening)
     if (!moving && E.wasMoving && E.prevDpr && E.prevDpr < dpr - .01 && cv.width > 0) { const sc = E.snapCv || (E.snapCv = document.createElement('canvas')); if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
       const g2 = sc.getContext('2d'); g2.clearRect(0, 0, sc.width, sc.height); g2.drawImage(cv, 0, 0); E.snapT = t0; E.snapCam = E.detail.cam; }
@@ -423,7 +388,7 @@ vec4 c=t<.35?mix(c0,c1,t/.35):mix(c1,c2,(t-.35)/.65);float a=c.a*va;gl_FragColor
     try { E.show(true);  // no copy: the layer itself is on screen
       if (E.snapT) { const k = (performance.now() - E.snapT) / 260; if (k < 1 && E.detail.cam === E.snapCam) { ctx.save(); ctx.globalAlpha = 1 - k * k * (3 - 2 * k); ctx.drawImage(E.snapCv, 0, 0, W, H); ctx.restore(); } else E.snapT = 0; }
     } catch (e) { return false; } { const nw = performance.now(), st = Math.min(1, (nw - (E.gkT || nw)) / 220); E.gkT = nw; E.gk = E.gk ?? 1; E.gk += Math.max(-st, Math.min(st, (E.extras ? 1 : 0) - E.gk));  // city glow never pops: it fades out and back in (Performance mode only)
-      if (E.gk > .01) { const k = E.gk * .3 * (1 - E.detail.want * .85 * (E.detail.gk || 0)); if (!glowGL(W, H, cx, cy, R, lon0, lat0, sp, k, dpr)) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); } } labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
+      if (E.gk > .01) cityGlow(ctx, cx, cy, R, lon0, lat0, sp); } labels(ctx, W, H, cx, cy, R, lon0, lat0); E.ms = E.ms * .9 + (performance.now() - t0) * .1; return true;
   };
 })();
 
@@ -444,8 +409,7 @@ vec4 c=t<.35?mix(c0,c1,t/.35):mix(c1,c2,(t-.35)/.65);float a=c.a*va;gl_FragColor
       const fps = ft.length ? 1000 / (ft.reduce((x, y) => x + y, 0) / ft.length) : 0, E = window.EarthGL || {};
       box.textContent = `${fps.toFixed(0).padStart(3)} fps   frame ${q(ft, .5).toFixed(1)} / ${q(ft, .95).toFixed(1)} / ${Math.max(0, ...ft).toFixed(0)} ms\n` +
         `globe js ${q(js, .5).toFixed(1)} / ${q(js, .95).toFixed(1)} ms   satellite ${(E.ms || 0).toFixed(1)} ms\n` +
-        `${E.mode || ""} · density ${(E.dpr || 0).toFixed(2)}x   tex ${E.tier || 0}K   uploads ${(E.jobs || []).length}   zoom ${Z.toFixed(2)}x\n` +
-        `GPU ${E.soft ? 'SOFTWARE (hardware acceleration off) · ' : ''}${String(E.renderer || '?').slice(0, 70)}`;
+        `${E.mode || ""} · density ${(E.dpr || 0).toFixed(2)}x   tex ${E.tier || 0}K   uploads ${(E.jobs || []).length}   zoom ${Z.toFixed(2)}x`;
       box.style.color = q(ft, .95) > 20 ? '#ffb27a' : '#e8e8ea'; } };
 })();
 
