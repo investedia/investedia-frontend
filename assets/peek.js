@@ -11,7 +11,7 @@
   .pk-x,.pop-x{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,34,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;cursor:pointer;transition:background .15s,transform .15s}.pk-x:hover,.pop-x:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}.pk-x:focus-visible,.pop-x:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.pk-x svg,.pop-x svg{width:16px;height:16px}
   .pk-x{position:absolute;top:14px;right:14px;z-index:3}.pk-full{position:absolute;top:14px;right:64px;z-index:3;height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,34,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:13px;text-decoration:none}.pk-full:hover{background:rgba(255,255,255,.16)}
   .pk-s{align-content:start;padding-top:9vh}.pk-sb{width:min(720px,100%);border-radius:26px;background:#0e0e11;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:hidden;transform:translateY(-8px);transition:transform .26s cubic-bezier(.2,.8,.2,1)}.pk.on .pk-sb{transform:none}
-  .pk-s.v3 .pk-sb{max-height:calc(100dvh - 60px)}.pk-s.v3 .pk-body{max-height:calc(100dvh - 230px);min-height:0;overflow:hidden}.pk-s.v3 .pk-fl{max-height:calc(100dvh - 230px);overflow-y:auto}.pk-s.v3 .pk-r{max-height:calc(100dvh - 230px)}@media(max-width:800px){.pk-s.v3 .pk-fl{max-height:none;overflow-y:hidden}.pk-s.v3 .pk-r{max-height:calc(100dvh - 290px)}}.pk-dates{grid-column:1/-1;display:flex;gap:12px;padding:8px 20px;flex-wrap:wrap}.pk-dates input{color:inherit;background:transparent;border:1px solid currentColor;border-radius:4px;font:inherit;max-width:145px}.pk-dates label{font-size:14px}.pk-in{display:flex;align-items:center;gap:12px;padding:0 20px;height:68px;border-bottom:1px solid rgba(255,255,255,.1)}.pk-in svg{width:20px;height:20px;opacity:.6;flex:none}.pk-in input{-webkit-appearance:none;appearance:none;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:500 18px/1 inherit;font-family:inherit;height:100%}.pk-in input::-webkit-search-cancel-button{display:none}.pk-in input:focus,.pk-in input:focus-visible{outline:0!important;box-shadow:none!important}.pk-in kbd{font:500 11px Inter,sans-serif;opacity:.55;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 6px}
+  .pk-s.v3 .pk-sb{max-height:calc(100dvh - 60px)}.pk-s.v3 .pk-body{max-height:calc(100dvh - 230px);min-height:0;overflow:hidden}.pk-s.v3 .pk-fl{max-height:calc(100dvh - 230px);overflow-y:auto}.pk-s.v3 .pk-r{max-height:calc(100dvh - 230px)}@media(max-width:800px){.pk-s.v3 .pk-fl{max-height:none;overflow-y:hidden}.pk-s.v3 .pk-r{max-height:calc(100dvh - 290px)}}.pk-i .ic svg.ri{width:52%!important;height:52%!important;opacity:.8}.pk-dates{display:none;gap:10px;padding:10px 20px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.08)}.pk-s.dated .pk-dates{display:flex}.pk-dates label{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.6)}.pk-dates input{color-scheme:dark;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;height:36px;padding:0 10px;font:500 13px Inter,sans-serif;font-variant-numeric:tabular-nums}.pk-dates input:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.pk-in{display:flex;align-items:center;gap:12px;padding:0 20px;height:68px;border-bottom:1px solid rgba(255,255,255,.1)}.pk-in svg{width:20px;height:20px;opacity:.6;flex:none}.pk-in input{-webkit-appearance:none;appearance:none;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:500 18px/1 inherit;font-family:inherit;height:100%}.pk-in input::-webkit-search-cancel-button{display:none}.pk-in input:focus,.pk-in input:focus-visible{outline:0!important;box-shadow:none!important}.pk-in kbd{font:500 11px Inter,sans-serif;opacity:.55;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 6px}
   .pk-r{max-height:min(60vh,520px);overflow:auto;padding:8px}.pk-r h6{margin:12px 12px 6px;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45)}
   .pk-i{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;padding:10px 12px;border-radius:14px;cursor:pointer;min-height:56px;text-decoration:none}.pk-i:hover,.pk-i[aria-selected=true]{background:rgba(255,255,255,.08)}
   .pk-i .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.08);color:#c9c9d1}.pk-i .ic svg,.pk-i .ic img{width:100%;height:100%;object-fit:cover}.pk-i b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk-i small{display:block;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk-i .pv{text-align:right;font:500 13px Inter,sans-serif}.pk-i .pv i{display:block;font-style:normal;font-size:12px;margin-top:2px}
@@ -161,7 +161,7 @@
     const preview = () => {
       const e = items()[sel], a = e && DATA?.assets?.find(x => x.s === e.dataset.a);
       if (!a) {
-        const doc=SEC[0]?.items?.[sel];
+        const doc=e&&!e.dataset.a&&SEC.flatMap(x=>x.items).find(x=>x.url&&e.getAttribute('href')?.endsWith(x.url));
         if(doc?.id && doc.url){pv.innerHTML='<h3>'+esc(doc.title)+'</h3><small>'+esc(doc.notice||titles[doc.category]||doc.category)+'</small><p>'+esc(doc.summary||'')+'</p><a class="pv-go" href="'+esc(e.href)+'">Open result</a>';return;}
         const nav = e?.dataset.nav || '', key = nav.slice(nav.indexOf(':')+1);
         if (nav.startsWith('country:')) {
@@ -187,32 +187,44 @@
       const sc=document.createElement('script');sc.src=ROOT+'assets/search-client.js';sc.onload=()=>resolve(window.InvSearch);sc.onerror=()=>{window.__invSearchLoading=null;reject(Error('Search could not load. Please try again.'));};document.head.appendChild(sc);
     }));
     const titles={companies:'Companies',countries:'Countries',cities:'Cities',exchanges:'Exchanges',funds:'Funds',articles:'Articles',events:'Historical events',projects:'Projects',courses:'Courses',lessons:'Lessons',glossary:'Glossary',resources:'Education resources'};
-    const resultRow=x=>lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,'',x.title,[x.catalogue||titles[x.category],x.notice,x.date?.slice(0,10),x.summary].filter(Boolean).join(' · '));
+    const resultRow=x=>lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,ICON[x.category]||ICON.doc,x.title,[x.catalogue||titles[x.category],x.notice,x.date?.slice(0,10),x.summary].filter(Boolean).join(' · '));
+    // Approved presentation (live design) on top of the new engine: market results reuse the live asset rows (logo, price,
+    // change badge, preview card); everything else keeps a category icon; results are grouped under labelled sections.
+    const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ri">${d}</svg>`;
+    const ICON={articles:ico('<path d="M5 4h11a2 2 0 0 1 2 2v13a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Z"/><path d="M8 8h6M8 12h6M8 16h4"/>'),events:ico('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),cities:ico('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/>'),projects:ico('<path d="M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5"/>'),exchanges:ico('<path d="M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M3 20h18M12 3l9 5H3l9-5Z"/>'),courses:ico('<path d="M3 8l9-4 9 4-9 4-9-4Z"/><path d="M7 10v5c3 2 7 2 10 0v-5"/>'),lessons:ico('<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/>'),glossary:ico('<path d="M5 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H5zM19 5h-3"/>'),resources:ico('<path d="M4 6h16M4 12h16M4 18h10"/>'),doc:ico('<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>')};
+    const ASSET_CATS={companies:'stocks',funds:'stocks',crypto:'crypto',idx:'idx',cmd:'cmd',fx:'fx'};
+    const SECTION={companies:'Companies',funds:'Funds',crypto:'Crypto',idx:'Indices',cmd:'Commodities',fx:'Currencies',countries:'Countries',cities:'Cities',exchanges:'Exchanges',articles:'Articles',events:'Historical events',projects:'Projects',courses:'Courses',lessons:'Lessons',glossary:'Glossary',resources:'Library resources'};
+    const nk=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/\b(the|corp(oration)?|inc|plc|ltd|limited|co|company|sa|ag|nv|se|group|holdings?)\b/g,'').replace(/[^a-z0-9]/g,'');
+    let AIX=null;const assetFor=r=>{if(!DATA?.assets||!ASSET_CATS[r.category])return null;if(!AIX){AIX=new Map();for(const a of DATA.assets){for(const k of [nk(a.n),nk(label(a))])if(k&&!AIX.has(k))AIX.set(k,a);}}return AIX.get(nk(r.title))||null;};
+    const sections=list=>{const by=new Map();for(const r of list){const k=r.category||'resources';if(!by.has(k))by.set(k,[]);by.get(k).push(r);}
+      return [...by].map(([k,items])=>({key:k,title:SECTION[k]||titles[k]||k,items,type:ASSET_CATS[k]?'asset':'doc',html:(x,c)=>{const a=assetFor(x);if(a)return row(a,c);if(k==='countries'&&DATA?.iso?.[x.title]){const c=x.title,na=(DATA.stories||[]).filter(t=>t.location?.country===c).length;return lnk(ROOT+'assets/globe/news.html?country='+encodeURIComponent(c),`<img src="${ROOT}assets/globe/flags/${DATA.iso[c].toLowerCase()}.svg" alt="">`,c,na?na+' articles':(x.summary||'Country'),'country:'+c);}const d=x.date?new Date(x.date.slice(0,10)+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',year:x.date.slice(0,4)===String(new Date().getFullYear())?undefined:'numeric'}):'';return lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,ICON[k]||ICON.doc,x.title,[x.notice,d,x.summary].filter(Boolean).join(' · '));}}));};
     const paint = async () => {
       const request=++generation, q=inp.value.trim(); let h='';
       try {
         if(q || F!=='all' || dateInputs[0].value || dateInputs[1].value){
           res.setAttribute('aria-busy','true');
           const api=await client();
-          const opts={category:F==='all'?'':F==='stocks'?'companies':F,from:dateInputs[0].value,to:dateInputs[1].value};
+          l.classList.toggle('dated',F==='articles'||F==='events');const opts={category:F==='all'?'':F==='stocks'?'companies':F,from:dateInputs[0].value,to:dateInputs[1].value};
           let finalReady=false;
           if(visibleLimit===12)api.suggest(q,opts).then(suggested=>{
             if(finalReady||request!==generation||!l.isConnected||!suggested.length)return;
             SEC=[{key:F,title:'Suggestions',items:suggested,html:resultRow}];
             res.innerHTML='<h6>Suggestions</h6>'+suggested.map(resultRow).join('');res.dataset.suggestions='true';sel=0;mark();
           }).catch(()=>{});
-          const result=await api.search(q,{...opts,limit:visibleLimit});finalReady=true;
+          const result=await api.search(q,{...opts,limit:F==='all'?Math.max(visibleLimit,40):visibleLimit});finalReady=true;
           if(request!==generation || !l.isConnected)return;
           // Keep the engine's cross-category relevance order. Category filters use the same engine.
-          SEC=[{key:F,title:'Results',items:result.results,html:resultRow}];
-          fl.innerHTML=FILTERS.map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}</button>`).join('');
-          h=result.results.map(SEC[0].html).join('');if(result.total>visibleLimit&&visibleLimit<40)h+='<button type="button" class="pk-f" data-more-results>Show more results</button>';
+          SEC=sections(result.results);
+          const n=k=>k==='all'?result.results.length:result.results.filter(r=>(k==='stocks'?'companies':k)===r.category).length;
+          fl.innerHTML=FILTERS.filter(([k])=>k===F||k==='all'||n(k)).map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}<em>${n(k)}</em></button>`).join('');
+          let first=true;for(const sec of SEC){const lim=F==='all'?(sec.key==='articles'?5:4):40;h+=`<h6>${esc(sec.title)}<em>${sec.items.length}</em></h6>`+sec.items.slice(0,lim).map(x=>{const c=first&&sec.type==='asset'&&F==='all'&&assetFor(x)?'pk-best':'';first=false;return sec.html(x,c);}).join('');}
+          if(result.total>visibleLimit&&visibleLimit<40)h+='<button type="button" class="pk-f" data-more-results>Show more results</button>';
         }else{
           const saved=recent();
           if(saved.length) h='<h6>Recent searches <button type="button" data-clear-recent>Clear</button></h6>'+saved.map(q=>'<button type="button" class="pk-i" data-recent="'+esc(q)+'"><span></span><span><b>'+esc(q)+'</b></span><span></span></button>').join('');
           if(!DATA){res.innerHTML=h||'<div class="pk-none">Type to search.</div>';return;}
           SEC=legacySearch('');
-          fl.innerHTML=FILTERS.map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}</button>`).join('');
+          fl.innerHTML=FILTERS.filter(([k])=>['all','stocks','crypto','idx','cmd','fx','countries','articles'].includes(k)||(k==='exchanges'&&marketsSearch())).map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}</button>`).join('');
           for(const s of SEC.filter(s=>F==='all'||s.key===F||s.fk===F))h+=`<h6>${esc(s.title)}</h6>`+s.items.slice(0,F==='all'?4:40).map(x=>s.html(x)).join('');
         }
         delete res.dataset.suggestions;res.scrollTop=0;res.innerHTML=h||`<div class="pk-none">No result for “${esc(inp.value)}”.</div>`;sel=0;mark();
