@@ -405,7 +405,7 @@ function frames() { return [...document.querySelectorAll('#screens iframe')]; }
 function setMode(m) {
   S.mode = m; document.body.classList.toggle('proj', m === 'projects'); document.querySelector('#feed .tabs').style.display = m === 'projects' ? 'none' : ''; MINI.style.display = m === 'projects' ? 'none' : ''; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   frames().forEach(f => f.contentWindow?.postMessage({ type: 'investedia-mode', mode: m }, location.origin));
-  closeCard(); if (m === 'projects') showProjects(); else renderTab();
+  closeCard(); if (m === 'projects') { showProjects(); loadProjects(); } else renderTab();
 }
 
 // ---------- story card on the pin (draggable; a line stays attached to the pin) ----------
@@ -727,9 +727,13 @@ setInterval(() => { if (BR.on) paintMini(); }, 600);
 const PT = { 'Hydro energy': ['Hydro', '#6aa9ff'], 'Wind energy': ['Wind', '#7dd3a8'], 'Nuclear energy': ['Nuclear', '#c084fc'], 'Solar energy': ['Solar', '#fcd34d'], 'Data centres': ['Data centres', '#f472b6'], 'Real estate': ['Real estate', '#a1a1aa'], 'High-speed rail': ['Rail', '#fb923c'], 'Megaproject': ['Megaproject', '#ffffff'] };
 const P = { all: [], type: 'all' };
 const mw = p => { const c = p.cap; if (!c || !Number.isFinite(c.value)) return null; return c.unit === 'megawatt' ? c.value : c.unit === 'kilowatt' ? c.value / 1000 : null; };
-fetch('projects.json').then(r => r.json()).then(d => { P.all = (d.projects || []).filter(p => Number.isFinite(p.la)); if (S.mode === 'projects') showProjects();
+// Globe session 3 Dec 2026: projects.json (1.5 MB) loads only when needed (Projects mode, a country panel, search), not on every News visit
+let PLOAD = null;
+function loadProjects() { return PLOAD || (PLOAD = fetch('projects.json').then(r => r.json()).then(d => { P.all = (d.projects || []).filter(p => Number.isFinite(p.la)); if (S.mode === 'projects') showProjects();
   const want = (Q.get('project') || '').trim().toLowerCase(), hit = want && (P.all.find(p => String(p.k).toLowerCase() === want) || P.all.find(p => String(p.n || '').toLowerCase() === want));
-  if (hit) { const f = frames()[0]; let n = 0; const go = () => { if (f.contentWindow?.flyTo) openProject(hit); else if (++n < 30) setTimeout(go, 300); }; go(); } }).catch(() => {});
+  if (hit) { const f = frames()[0]; let n = 0; const go = () => { if (f.contentWindow?.flyTo) openProject(hit); else if (++n < 30) setTimeout(go, 300); }; go(); } }).catch(() => { PLOAD = null; })); }
+if (S.mode === 'projects' || Q.get('project')) loadProjects();
+$('qi')?.addEventListener('focus', () => loadProjects().then(() => { try { $('qi').dispatchEvent(new Event('input')); } catch (e) {} }), { once: true });
 $('chips').insertAdjacentHTML('beforeend', '<span id="pchips">' + [['all', 'All'], ...Object.entries(PT).map(([k, v]) => [k, v[1] ? v[0] : k])].map(([k, t]) => `<button class="chip glass" data-pt="${esc(k)}" aria-pressed="${k === 'all'}">${esc(t)}</button>`).join('') + '</span>');
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; P.type = b.dataset.pt; $('chips').querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); showProjects(); });
 function projList() { const f = P.f; return P.all.filter(p => (f ? fOk(p, f) : P.type === 'all' || p.t === P.type)); }
@@ -917,7 +921,7 @@ const SPK2 = v => { const w = 320, h = 70, mx = Math.max(...v, 0), mn = Math.min
 const SPK = (v, col = '#ff7a1a') => { const w = 300, h = 46, mx = Math.max(...v), mn = Math.min(...v); return `<svg class="spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${v.map((y, i) => (i ? 'L' : 'M') + (i * w / (v.length - 1)).toFixed(1) + ' ' + (h - 3 - (y - mn) / ((mx - mn) || 1) * (h - 6)).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
 const bnum = x => x >= 1e12 ? (x / 1e12).toFixed(2) + ' T' : x >= 1e9 ? Math.round(x / 1e9) + ' B' : Math.round(x / 1e6) + ' M';
 async function renderCountry(b, api) { const name = CN.name; if (!name) return; api.setTitle('Country · ' + name); const nn = nrm(name);
-  b.innerHTML = `<div class="cp"><h2>${esc(name)}</h2><div class="s">Loading…</div></div>`;
+  b.innerHTML = `<div class="cp"><h2>${esc(name)}</h2><div class="s">Loading…</div></div>`; await loadProjects(); if (CN.name !== name) return;
   const arts = S.stories.filter(s => s.location?.country === name).sort((a, c) => Date.parse(c.published_at) - Date.parse(a.published_at)), PL = P.all.filter(p => p.c === nn), t = {}; PL.forEach(p => t[p.t] = (t[p.t] || 0) + 1);
   let eco = null, comps = [], brief = null; const ccb = BIDX && BIDX[name];
   const [e, c, br] = await Promise.allSettled([jget('economy.json'), jget('companies-wd.json'), ccb ? jget('briefs/' + ccb + '.json') : Promise.reject()]);
