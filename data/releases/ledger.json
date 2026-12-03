@@ -43,76 +43,86 @@
     {
       "id": "historical/batch-3-wikidata",
       "dataset": "historical-articles",
-      "count": 2723,
+      "count": 3643,
       "licence": "Wikidata CC0",
-      "status": "pending_review"
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-4-elections",
       "dataset": "historical-articles",
-      "count": 46,
+      "count": 53,
       "licence": "Wikidata CC0 (facts cross-checked)",
-      "status": "pending_review"
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-5-sec-corporate",
       "dataset": "historical-articles",
       "count": 4154,
-      "licence": "SEC EDGAR public domain",
-      "status": "pending_review"
+      "licence": "Facts from SEC EDGAR company filings, free reuse; no filing text reproduced",
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-6-worldbank-2000-2025",
       "dataset": "historical-articles",
       "count": 5205,
-      "licence": "World Bank CC BY 4.0",
+      "licence": "World Bank CC BY 4.0; no paywall",
       "no_paywall": true,
-      "status": "pending_review"
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-7-rates-bis",
       "dataset": "historical-articles",
       "count": 2355,
-      "licence": "BIS terms (tier B)",
+      "licence": "BIS terms of use; no paywall",
       "no_paywall": true,
-      "status": "pending_review"
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-8-fx-bis",
       "dataset": "historical-articles",
       "count": 881,
-      "licence": "BIS terms (tier B)",
+      "licence": "BIS terms of use; no paywall",
       "no_paywall": true,
-      "status": "pending_review"
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-9-commodities",
       "dataset": "historical-articles",
       "count": 600,
-      "licence": "World Bank Pink Sheet CC BY 4.0",
+      "licence": "World Bank CC BY 4.0; no paywall",
       "no_paywall": true,
-      "status": "pending_review"
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-10-iati-2000-2025",
       "dataset": "historical-articles",
-      "count": 4660,
-      "licence": "IATI CC BY; EBRD ODC-BY",
-      "status": "pending_review"
+      "count": 7586,
+      "licence": "IATI publisher licences: ADB, AfDB, BII, IsDB, IDB Invest CC BY; EBRD ODC-BY; GCF, US DFC CC0",
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-11-us-trade-remedies",
       "dataset": "historical-articles",
       "count": 122,
-      "licence": "Federal Register public domain",
-      "status": "pending_review"
+      "licence": "US Government work, public domain",
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "historical/batch-12-wto-disputes",
       "dataset": "historical-articles",
       "count": 49,
       "licence": "WTO documents, free for public use",
-      "status": "pending_review"
+      "status": "pending_review",
+      "source_manifest": "claude/loving-allen-bys9s2 a24b6d7 RELEASE-MANIFEST.json v2"
     },
     {
       "id": "company/registry-verified",
