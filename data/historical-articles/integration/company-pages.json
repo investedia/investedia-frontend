@@ -9,12 +9,12 @@
   "abbott-laboratories": {
    "id": "lei:HQD377W2YR662HK5JX27",
    "file": "companies/lei_HQD377W2YR662HK5JX27.json",
-   "events": 2
+   "events": 3
   },
   "abbvie": {
    "id": "lei:FR5LCKFTG8054YNNRU85",
    "file": "companies/lei_FR5LCKFTG8054YNNRU85.json",
-   "events": 3
+   "events": 4
   },
   "adobe": {
    "id": "lei:FU4LY2G4933NH2E1CP29",
@@ -25,6 +25,11 @@
    "id": "lei:5493001NTNQJDH60PM02",
    "file": "companies/lei_5493001NTNQJDH60PM02.json",
    "events": 7
+  },
+  "allstate": {
+   "id": "lei:OBT0W1ED8G0NWVOLOJ77",
+   "file": "companies/lei_OBT0W1ED8G0NWVOLOJ77.json",
+   "events": 2
   },
   "amazon-com": {
    "id": "lei:ZXTILKJKG63JELOEG630",
@@ -39,11 +44,16 @@
   "america-movil": {
    "id": "q:Q482267",
    "file": "companies/q_Q482267.json",
-   "events": 3
+   "events": 5
   },
   "american-electric-power": {
    "id": "lei:1B4S6S7G0TW5EE83BO58",
    "file": "companies/lei_1B4S6S7G0TW5EE83BO58.json",
+   "events": 1
+  },
+  "american-international": {
+   "id": "lei:ODVCVCQG2BP6VHV36M30",
+   "file": "companies/lei_ODVCVCQG2BP6VHV36M30.json",
    "events": 1
   },
   "american-tower": {
@@ -54,6 +64,11 @@
   "analog-devices": {
    "id": "lei:GYVOE5EZ4GDAVTU4CQ61",
    "file": "companies/lei_GYVOE5EZ4GDAVTU4CQ61.json",
+   "events": 2
+  },
+  "applied-materials": {
+   "id": "lei:41BNNE1AFPNAZELZ6K07",
+   "file": "companies/lei_41BNNE1AFPNAZELZ6K07.json",
    "events": 1
   },
   "arm": {
@@ -76,25 +91,35 @@
    "file": "companies/lei_PY6ZZQWO2IZFZC3IOL08.json",
    "events": 9
   },
+  "barclays": {
+   "id": "lei:213800LBQA1Y9L22JB70",
+   "file": "companies/lei_213800LBQA1Y9L22JB70.json",
+   "events": 2
+  },
+  "berkshire-hathaway": {
+   "id": "lei:5493000C01ZX7D35SD85",
+   "file": "companies/lei_5493000C01ZX7D35SD85.json",
+   "events": 1
+  },
   "bhp": {
    "id": "lei:549300C116EOWV835768",
    "file": "companies/lei_549300C116EOWV835768.json",
-   "events": 5
+   "events": 6
   },
   "boeing": {
    "id": "lei:RVHJWBXLJ1RFUBSY1F30",
    "file": "companies/lei_RVHJWBXLJ1RFUBSY1F30.json",
-   "events": 3
+   "events": 4
   },
   "broadcom": {
    "id": "lei:549300WV6GIDOZJTV909",
    "file": "companies/lei_549300WV6GIDOZJTV909.json",
-   "events": 1
+   "events": 2
   },
   "canadian-natural-resources": {
    "id": "lei:549300T15RIMIKZC5Q38",
    "file": "companies/lei_549300T15RIMIKZC5Q38.json",
-   "events": 6
+   "events": 7
   },
   "caterpillar": {
    "id": "lei:WRJR7GS4GTRECRRTVX92",
@@ -104,12 +129,22 @@
   "cemex": {
    "id": "lei:549300JHGUF0VVA38719",
    "file": "companies/lei_549300JHGUF0VVA38719.json",
-   "events": 2
+   "events": 4
+  },
+  "central-puerto": {
+   "id": "q:Q97202900",
+   "file": "companies/q_Q97202900.json",
+   "events": 7
   },
   "chevron": {
    "id": "lei:VA8TZDWPEZYU430RZ444",
    "file": "companies/lei_VA8TZDWPEZYU430RZ444.json",
    "events": 7
+  },
+  "chubb": {
+   "id": "lei:E0JAN6VLUDI1HITHT809",
+   "file": "companies/lei_E0JAN6VLUDI1HITHT809.json",
+   "events": 5
   },
   "citic-securities": {
    "id": "q:Q737443",
@@ -124,7 +159,7 @@
   "conocophillips": {
    "id": "lei:WPTL2Z3FIYTHSP5V2253",
    "file": "companies/lei_WPTL2Z3FIYTHSP5V2253.json",
-   "events": 6
+   "events": 9
   },
   "contact-energy": {
    "id": "q:Q1128439",
@@ -165,6 +200,11 @@
    "id": "lei:549300HKCZ31D08NEI41",
    "file": "companies/lei_549300HKCZ31D08NEI41.json",
    "events": 4
+  },
+  "dominion-energy": {
+   "id": "lei:ILUL7B6Z54MRYCF6H308",
+   "file": "companies/lei_ILUL7B6Z54MRYCF6H308.json",
+   "events": 2
   },
   "dow": {
    "id": "lei:ZQUIP1CSZO8LXRBSOU78",
@@ -209,7 +249,7 @@
   "eog-resources": {
    "id": "lei:XWTZDRYZPBUHIQBKDB46",
    "file": "companies/lei_XWTZDRYZPBUHIQBKDB46.json",
-   "events": 5
+   "events": 6
   },
   "equinix": {
    "id": "lei:549300EVUN2BTLJ3GT74",
@@ -226,9 +266,19 @@
    "file": "companies/lei_549300M3VH1A3ER1TB49.json",
    "events": 1
   },
+  "exelon": {
+   "id": "lei:3SOUA6IRML7435B56G12",
+   "file": "companies/lei_3SOUA6IRML7435B56G12.json",
+   "events": 1
+  },
   "fedex": {
    "id": "lei:549300E707U7WNPZN687",
    "file": "companies/lei_549300E707U7WNPZN687.json",
+   "events": 1
+  },
+  "femsa": {
+   "id": "lei:549300A8MDWDJNMLV153",
+   "file": "companies/lei_549300A8MDWDJNMLV153.json",
    "events": 1
   },
   "ferrari": {
@@ -250,6 +300,11 @@
    "id": "lei:549300505KLOET039L77",
    "file": "companies/lei_549300505KLOET039L77.json",
    "events": 3
+  },
+  "ge-aerospace": {
+   "id": "lei:3C7474T6CDKPR9K6YT90",
+   "file": "companies/lei_3C7474T6CDKPR9K6YT90.json",
+   "events": 2
   },
   "general-dynamics": {
    "id": "lei:9C1X8XOOTYY2FNYTVH06",
@@ -274,12 +329,22 @@
   "goldman-sachs": {
    "id": "lei:784F5XWPLTWKTBV3E584",
    "file": "companies/lei_784F5XWPLTWKTBV3E584.json",
-   "events": 1
+   "events": 5
+  },
+  "hdfc-bank": {
+   "id": "q:Q631047",
+   "file": "companies/q_Q631047.json",
+   "events": 8
   },
   "huntington-ingalls": {
    "id": "lei:5TZLZ6WJTBVJ0QWBG121",
    "file": "companies/lei_5TZLZ6WJTBVJ0QWBG121.json",
    "events": 1
+  },
+  "ing-groep": {
+   "id": "lei:549300NYKK9MWM7GGW15",
+   "file": "companies/lei_549300NYKK9MWM7GGW15.json",
+   "events": 5
   },
   "intel": {
    "id": "lei:KNX4USFCNGPY45LOCE31",
@@ -290,6 +355,11 @@
    "id": "lei:549300VEBQPHRZBKUX38",
    "file": "companies/lei_549300VEBQPHRZBKUX38.json",
    "events": 1
+  },
+  "itau-unibanco": {
+   "id": "lei:5493002W2IVG62O3ZJ94",
+   "file": "companies/lei_5493002W2IVG62O3ZJ94.json",
+   "events": 4
   },
   "itochu": {
    "id": "lei:J48DJYXDTLHM30UMYI18",
@@ -304,7 +374,7 @@
   "jpmorgan-chase": {
    "id": "lei:8I5DZWZKVSZI1NUHU748",
    "file": "companies/lei_8I5DZWZKVSZI1NUHU748.json",
-   "events": 2
+   "events": 3
   },
   "kbc": {
    "id": "lei:213800X3Q9LSAKRUWY91",
@@ -336,6 +406,11 @@
    "file": "companies/lei_5299003QR1WT0EF88V51.json",
    "events": 4
   },
+  "lloyds-banking": {
+   "id": "lei:H7FNTJ4851HG0EXQ1Z70",
+   "file": "companies/lei_H7FNTJ4851HG0EXQ1Z70.json",
+   "events": 6
+  },
   "lockheed-martin": {
    "id": "lei:DPRBOZP0K5RM2YE8UU08",
    "file": "companies/lei_DPRBOZP0K5RM2YE8UU08.json",
@@ -354,7 +429,12 @@
   "marvell-technology": {
    "id": "lei:8DF36O58U3QIHUCGZB18",
    "file": "companies/lei_8DF36O58U3QIHUCGZB18.json",
-   "events": 2
+   "events": 3
+  },
+  "mercadolibre": {
+   "id": "lei:549300DKPDN9M5S8GB14",
+   "file": "companies/lei_549300DKPDN9M5S8GB14.json",
+   "events": 3
   },
   "merck-and": {
    "id": "lei:4YV9Y5M8S0BRK1RP0397",
@@ -369,7 +449,12 @@
   "meta-platforms": {
    "id": "lei:BQ4BKCS1HXDV9HN80Z93",
    "file": "companies/lei_BQ4BKCS1HXDV9HN80Z93.json",
-   "events": 3
+   "events": 5
+  },
+  "micron-technology": {
+   "id": "lei:B3DXGBC8GAIYWI2Z0172",
+   "file": "companies/lei_B3DXGBC8GAIYWI2Z0172.json",
+   "events": 1
   },
   "moneta-money-bank": {
    "id": "lei:I6USJ58BDV2BO5KP3C31",
@@ -384,7 +469,12 @@
   "netflix": {
    "id": "lei:549300Y7VHGU0I7CE873",
    "file": "companies/lei_549300Y7VHGU0I7CE873.json",
-   "events": 7
+   "events": 8
+  },
+  "newmont": {
+   "id": "lei:549300VSP3RIX7FGDZ51",
+   "file": "companies/lei_549300VSP3RIX7FGDZ51.json",
+   "events": 1
   },
   "nn": {
    "id": "lei:724500OHYNDT9OY6Q215",
@@ -409,7 +499,7 @@
   "nvidia": {
    "id": "lei:549300S4KLFTLO7GSQ80",
    "file": "companies/lei_549300S4KLFTLO7GSQ80.json",
-   "events": 3
+   "events": 4
   },
   "nxp-semiconductors": {
    "id": "lei:724500M9BY5293JDF951",
@@ -419,12 +509,12 @@
   "occidental-petroleum": {
    "id": "lei:IM7X0T3ECJW4C1T7ON55",
    "file": "companies/lei_IM7X0T3ECJW4C1T7ON55.json",
-   "events": 2
+   "events": 3
   },
   "oracle": {
    "id": "lei:1Z4GXXU7ZHVWFCD8TV52",
    "file": "companies/lei_1Z4GXXU7ZHVWFCD8TV52.json",
-   "events": 1
+   "events": 2
   },
   "orange": {
    "id": "lei:969500MCOONR8990S771",
@@ -441,10 +531,25 @@
    "file": "companies/lei_765LHXWGK1KXCLTFYQ30.json",
    "events": 2
   },
+  "progressive": {
+   "id": "lei:529900TACNVLY9DCR586",
+   "file": "companies/lei_529900TACNVLY9DCR586.json",
+   "events": 5
+  },
   "prologis": {
    "id": "q:Q16983765",
    "file": "companies/q_Q16983765.json",
    "events": 4
+  },
+  "prudential-financial": {
+   "id": "lei:5PRBRS5FEH7NREC8OR45",
+   "file": "companies/lei_5PRBRS5FEH7NREC8OR45.json",
+   "events": 2
+  },
+  "public-service-enterprise": {
+   "id": "lei:549300RUHPVD434XUK18",
+   "file": "companies/lei_549300RUHPVD434XUK18.json",
+   "events": 1
   },
   "public-storage": {
    "id": "lei:549300LMZF40TKJ6DM64",
@@ -459,7 +564,7 @@
   "realty-income": {
    "id": "lei:549300CUWDAUZSH43859",
    "file": "companies/lei_549300CUWDAUZSH43859.json",
-   "events": 3
+   "events": 4
   },
   "relx": {
    "id": "q:Q141817573",
@@ -476,10 +581,15 @@
    "file": "companies/q_Q7338847.json",
    "events": 3
   },
+  "royal-bank-of-canada": {
+   "id": "lei:ES7IP3U3RHIGC71XBU11",
+   "file": "companies/lei_ES7IP3U3RHIGC71XBU11.json",
+   "events": 2
+  },
   "rtx": {
    "id": "lei:I07WOS4YJ0N7YRFE7309",
    "file": "companies/lei_I07WOS4YJ0N7YRFE7309.json",
-   "events": 1
+   "events": 3
   },
   "safran": {
    "id": "lei:969500UIC89GT3UL7L24",
@@ -489,12 +599,12 @@
   "salesforce": {
    "id": "lei:RCGZFPDMRW58VJ54VR07",
    "file": "companies/lei_RCGZFPDMRW58VJ54VR07.json",
-   "events": 1
+   "events": 3
   },
   "sap": {
    "id": "lei:529900D6BF99LW9R2E68",
    "file": "companies/lei_529900D6BF99LW9R2E68.json",
-   "events": 5
+   "events": 6
   },
   "sasol": {
    "id": "lei:378900F4544561A97588",
@@ -526,6 +636,11 @@
    "file": "companies/lei_529900GQL5X8H7AO3T64.json",
    "events": 1
   },
+  "slb": {
+   "id": "lei:213800ZUA17OK3QLGM62",
+   "file": "companies/lei_213800ZUA17OK3QLGM62.json",
+   "events": 1
+  },
   "softbank": {
    "id": "lei:5493003BZYYYCDIO0R13",
    "file": "companies/lei_5493003BZYYYCDIO0R13.json",
@@ -539,12 +654,12 @@
   "southern": {
    "id": "lei:549300FC3G3YU2FBZD92",
    "file": "companies/lei_549300FC3G3YU2FBZD92.json",
-   "events": 1
+   "events": 2
   },
   "stellantis-nl": {
    "id": "lei:549300LKT9PW7ZIBDF31",
    "file": "companies/lei_549300LKT9PW7ZIBDF31.json",
-   "events": 3
+   "events": 6
   },
   "stmicroelectronics": {
    "id": "lei:213800Z8NOHIKRI42W10",
@@ -564,7 +679,7 @@
   "teva-pharmaceutical": {
    "id": "lei:549300BAFGM4RC74ZJ94",
    "file": "companies/lei_549300BAFGM4RC74ZJ94.json",
-   "events": 2
+   "events": 3
   },
   "texas-instruments": {
    "id": "lei:WDJNR2L6D8RWOEB8T652",
@@ -574,6 +689,11 @@
   "thermo-fisher-scientific": {
    "id": "lei:HCHV7422L5HDJZCRFL38",
    "file": "companies/lei_HCHV7422L5HDJZCRFL38.json",
+   "events": 3
+  },
+  "toronto-dominion-bank": {
+   "id": "lei:PT3QB789TSUIDF371261",
+   "file": "companies/lei_PT3QB789TSUIDF371261.json",
    "events": 3
   },
   "totalenergies": {
@@ -606,10 +726,15 @@
    "file": "companies/q_Q54263910.json",
    "events": 5
   },
+  "visa": {
+   "id": "lei:549300JZ4OKEHW3DPJ59",
+   "file": "companies/lei_549300JZ4OKEHW3DPJ59.json",
+   "events": 1
+  },
   "waste-connections": {
    "id": "lei:549300HDLRTPBQU69P29",
    "file": "companies/lei_549300HDLRTPBQU69P29.json",
-   "events": 5
+   "events": 6
   },
   "wec-energy": {
    "id": "lei:549300IGLYTZUK3PVP70",
