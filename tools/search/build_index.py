@@ -101,6 +101,16 @@ def collect():
         if r.get('published') is True and r.get('status', 'published') == 'published' and r['category'] in {'events', 'resources', 'courses', 'lessons', 'glossary'}:
             add(r['id'], r['category'], r['title'], r['url'], r.get('summary', ''), r.get('aliases', []), r.get('date', ''), r.get('topic', ''))
             rows[r['id']].update({k:r[k] for k in ['catalogue','anchor','source'] if k in r})
+    # Release 2 (owner, 3 Dec 2026): historical articles from the PUBLIC history bundle only (assets/history, built by
+    # tools/bundle_history.py from ledger-published batches). Rows not marked published are skipped.
+    hidx = read('assets/history/index.json', {}) or {}
+    for sh in hidx.get('search', []):
+        for r in (read('assets/history/' + sh['file'], {}) or {}).get('rows', []):
+            if r.get('published') is not True: continue
+            add('history:' + r['id'], 'events', r['title'], 'history?id=' + quote(r['id']), r.get('summary', ''),
+                list(r.get('company_names') or []) + list(r.get('countries') or []) + ([r['place']] if r.get('place') else []),
+                r.get('date', ''), r.get('category', ''))
+            rows['history:' + r['id']].update({'catalogue': 'Historical articles', 'source': r.get('attribution', '')})
     return sorted(rows.values(), key=lambda r: r['id']), {k: list(v)[0] for k, v in sorted(aliases.items()) if len(v) == 1 and k != next(iter(v))}
 
 def encode(obj):
