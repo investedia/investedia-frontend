@@ -249,6 +249,15 @@
    "status": "pending_review",
    "source_manifest": "backend claude/intelligent-maxwell-olydby 85028b82 (112 packets, audit final_articles 9768)",
    "note": "Owner approved 2026-12-03 for Release 2b, subject to final integration checks; release coordinator publishes."
+  },
+  {
+   "id": "company/release-batch-5-r2b",
+   "dataset": "company-registry",
+   "count": 14861,
+   "licence": "GLEIF CC0; Wikidata CC0; SEC public domain; national registries per RIGHTS.md",
+   "status": "pending_review",
+   "note": "Release 2b: company/registry-verified (13,168 after dedup, 288 provisional held) + 1,693 timeline profiles; deduped by LEI/CIK/QID against release-batch-3-sec and data/registry.json (150 dropped). Supersedes registry-verified for publication.",
+   "source_manifest": "investedia-backend claude/zen-ramanujan-u681sz c3c569c3 tools/companies/intel/release_2b.py"
   }
  ]
 }
