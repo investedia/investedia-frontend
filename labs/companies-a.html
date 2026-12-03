@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="../assets/app.css"><link rel="stylesheet" href="co-lab.css"><title>Companies prototype A · Investedia</title>
 <style>
-.a-head{display:grid;gap:18px}.a-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.a-head{display:grid;gap:18px}.a-tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}#secs{display:contents}
 .a-sel{height:32px;border-radius:99px;border:1px solid var(--ln);background:var(--g1);padding:0 12px;color:var(--fg)}
 .a-meta{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;color:var(--f2);font-size:13px}
 .a-list{height:calc(100vh - 290px);min-height:420px;overflow:auto;border:1px solid var(--ln);border-radius:16px;background:var(--g1)}
@@ -8,13 +8,13 @@
 .a-row:hover{background:var(--g2)}.a-row b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.a-row small{color:var(--f3);font-size:12px}
 .a-c{display:flex;align-items:center;gap:8px;color:var(--f2);white-space:nowrap;overflow:hidden}.a-n{color:var(--or);font-size:12px;text-align:right}
 .a-th{display:grid;grid-template-columns:40px minmax(0,2.2fr) 1.2fr 1.3fr 1.1fr 70px;gap:14px;padding:0 18px 8px;color:var(--f3);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-@media(max-width:700px){.a-th{display:none}.a-row{grid-template-columns:36px minmax(0,1fr) auto;height:62px;padding:0 12px}.a-row .hide{display:none}.a-tools{flex-wrap:nowrap;overflow-x:auto}.a-list{height:calc(100vh - 300px)}}
+@media(max-width:700px){.a-th{display:none}.a-row{grid-template-columns:36px minmax(0,1fr) auto;height:62px;padding:0 12px}.a-row .hide{display:none}.a-tools{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.a-tools>*{flex:none}.a-meta{flex-direction:column;align-items:flex-start;gap:2px}.a-list{height:calc(100vh - 300px)}}
 </style></head><body><div class="lab"><span class="tag">Prototype</span><b>Companies</b><span class="t dim">A · Premium searchable directory</span><nav><a href="companies-a.html" class="on">A</a><a href="companies-b.html" >B</a><a href="companies-c.html" >C</a></nav></div>
 <main class="wrap"><div class="a-head"><div><h1>Companies</h1><p class="lede">The businesses behind the news. Search by name, ticker, country or sector.</p></div>
 <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search companies, tickers, countries" autocomplete="off" aria-label="Search companies"></label>
 <div class="a-tools"><span id="secs"></span><select class="a-sel" id="cty" aria-label="Country"></select><select class="a-sel" id="sort" aria-label="Sort"><option value="news">Most in the news</option><option value="az">A to Z</option><option value="country">By country</option></select></div></div>
 <div class="a-meta"><span id="cnt">Loading…</span><span class="dim">Head offices from Wikidata / GLEIF</span></div>
-<div class="a-th"><span></span><span>Company</span><span class="hide">Country</span><span class="hide">Sector</span><span class="hide">Listing</span><span style="text-align:right">News 7d</span></div>
+<div class="a-th"><span></span><span>Company</span><span class="hide">Country</span><span class="hide">Sector</span><span class="hide">Listing</span><span style="text-align:right">News 30d</span></div>
 <div class="a-list" id="list" role="list"></div>
 <p class="foot">Prototype with the live directory (real companies). Built for 25,000: only visible rows are drawn. Not investment advice.</p></main>
 <script src="co-lab.js"></script><script>

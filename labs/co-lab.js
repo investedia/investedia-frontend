@@ -7,17 +7,19 @@ window.CoLab = (() => {
   const get = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
   let P = null;
   const load = () => P || (P = Promise.all([get('../data/companies.json'), get('../assets/globe/company-hq.json'), get('../assets/globe/asset-news.json')]).then(([d, hq, news]) => {
-    const H = (hq && hq.companies) || {}, N = (news && news.by) || {}, now = Date.now();
+    const H = (hq && hq.companies) || {}, N = (news && news.by) || {};
+    // 'recent' = the 30 days up to the newest article in the index (the index is refreshed by the news robot)
+    let now = 0; for (const k in N) for (const a of N[k]) now = Math.max(now, Date.parse(a.at) || 0); now = now || Date.now();
     const list = (d ? d.companies : []).map(c => {
       const sym = (c.listings[0] || {}).s || '', h = c.listings.map(l => H[l.s]).find(Boolean);
       const arts = c.listings.flatMap(l => N[l.s] || []).sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
       return { slug: c.slug, name: c.name, legal: c.legal_name || c.name, country: c.country || '', cc: c.cc || '', region: c.region || 'Other', sector: c.sector || 'Other',
         industry: c.industry || '', city: (h && h.hq_city) || (c.hq || '').split(',')[0] || '', ticker: sym, exch: (c.listings[0] || {}).exchange || '', logo: c.logo ? '../' + c.logo : '',
-        founded: c.founded || '', arts, week: arts.filter(a => now - Date.parse(a.at) < 7 * 864e5).length, key: norm([c.name, c.legal_name, sym, c.country, c.sector, c.industry].join(' ')) };
+        founded: c.founded || '', arts, week: arts.filter(a => now - Date.parse(a.at) < 30 * 864e5).length, key: norm([c.name, c.legal_name, sym, c.country, c.sector, c.industry].join(' ')) };
     });
     return { list, about: d && d.about };
   }));
-  const count = (L, f) => { const m = new Map(); for (const c of L) m.set(f(c), (m.get(f(c)) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1]); };
+  const count = (L, f) => { const m = new Map(); for (const c of L) m.set(f(c), (m.get(f(c)) || 0) + 1); return [...m].sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]); };  // 'Other' always last
   const match = (c, q) => !q || q.split(/\s+/).every(t => c.key.includes(t));
   const logo = (c, size = 36) => c.logo ? `<span class="lg" style="width:${size}px;height:${size}px"><img src="${esc(c.logo)}" alt="" loading="lazy" decoding="async"></span>`
     : `<span class="lg mono" style="width:${size}px;height:${size}px;font-size:${Math.round(size * .42)}px">${esc((c.name || '?').replace(/[^A-Za-z0-9]/g, '').slice(0, 1) || '?')}</span>`;
