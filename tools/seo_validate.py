@@ -46,10 +46,12 @@ def validate(site):
     history_shards = {}
     history_files = {}
     for manifest in (site / 'assets/seo-history').glob('*.json'):
-        if not re.fullmatch(r'[0-9a-f]', manifest.stem):
+        if not re.fullmatch(r'[0-3][0-9a-f]', manifest.stem):
             raise ValueError(f'Invalid historical SEO shard: {manifest.name}')
         history_shards[manifest.stem] = json.loads(manifest.read_text(encoding='utf-8'))
     sitemap_history = set()
+    registry_file = site / 'assets/seo-registry.json'
+    registry = json.loads(registry_file.read_text(encoding='utf-8')) if registry_file.is_file() else {}
     for url in urls:
         parsed = urlsplit(url)
         if parsed.scheme != 'https' or parsed.netloc != 'www.investedia.com' or parsed.fragment:
@@ -62,8 +64,9 @@ def validate(site):
             continue
         if parsed.path == '/history' and parsed.query:
             article_id = query.get('id', [''])[0]
-            entry = history_shards.get(article_id[1:2], {}).get(article_id)
-            if set(query) != {'id'} or len(query['id']) != 1 or not re.fullmatch(r'h[0-9a-f]{10}', article_id) or not entry:
+            key = f'{int(article_id[1:3], 16) >> 2:02x}' if re.fullmatch(r'h[0-9a-f]{10}', article_id) else ''
+            entry = history_shards.get(key, {}).get(article_id)
+            if set(query) != {'id'} or len(query['id']) != 1 or not entry:
                 errors.append(url + ': missing historical article publication entry')
                 continue
             shard = entry.get('file', '')
@@ -77,6 +80,10 @@ def validate(site):
             if article_id not in history_files[shard]:
                 errors.append(url + ': missing published historical article body')
             sitemap_history.add(article_id)
+            continue
+        if parsed.path == '/company' and 'id' in query:
+            if set(query) != {'id'} or len(query['id']) != 1 or registry.get(query['id'][0], {}).get('canonical') != url.removeprefix(SITE):
+                errors.append(url + ': missing canonical company registry entry')
             continue
         if parsed.path == '/company':
             slug = query.get('c', [''])[0]

@@ -27,7 +27,7 @@ export async function onRequestGet(context) {
   if (ids.length !== 1 || !ARTICLE_ID.test(id)) return unavailable(404);
 
   try {
-    const entries = await assetJson(context.env, url, '/assets/seo-history/' + id[1] + '.json');
+    const entries = await assetJson(context.env, url, '/assets/seo-history/' + (parseInt(id.slice(1, 3), 16) >> 2).toString(16).padStart(2, '0') + '.json');
     const entry = entries?.[id];
     if (!entry) return unavailable(404);
     if (!ARTICLE_SHARD.test(entry.file)) return unavailable(503);

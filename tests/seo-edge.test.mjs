@@ -174,7 +174,7 @@ const historyArticle = {
   attribution: 'Source attribution', published: true, editorial_status: 'published',
 };
 const historyAssets = {
-  '/assets/seo-history/5.json': {[historyId]: {file: historyFile, links: [['/countries/bj', 'Benin economic indicators']]}},
+  '/assets/seo-history/15.json': {[historyId]: {file: historyFile, links: [['/countries/bj', 'Benin economic indicators']]}},
   ['/assets/history/' + historyFile]: {rows: [historyArticle]},
 };
 

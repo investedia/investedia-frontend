@@ -22,9 +22,9 @@ export function publicRecord(record) {
     && (!Object.hasOwn(record, 'visibility') || record.visibility === 'public') && record.published !== false;
 }
 
-export function renderPage(page, url, {path, title, description, selector, body, after, schema, type}) {
+export function renderPage(page, url, {path, title, description, selector, body, after, schema, type, index = true}) {
   const canonical = SITE + path;
-  const eligible = url.hostname === 'www.investedia.com';
+  const eligible = index && url.hostname === 'www.investedia.com';
   const set = value => ({element(e) { e.setAttribute('content', value); }});
   const rewriter = new HTMLRewriter()
     .on('title', {element(e) { e.setInnerContent(title); }})

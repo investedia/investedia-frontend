@@ -53,8 +53,7 @@ def published_articles(site):
     return articles, {}
 
 
-def generate(site, template, countries, company_profiles, modules, news):
-    articles, company_pages = published_articles(site)
+def generate(site, template, countries, company_profiles, modules, articles, company_pages, registry, news):
     if not articles:
         return []
     hub = site / "history.html"
@@ -79,8 +78,12 @@ def generate(site, template, countries, company_profiles, modules, news):
             if cc in countries:
                 related["/countries/" + cc] = countries[cc] + " economic indicators"
         for company in row.get("companies", []):
-            paths = set(company_by_id.get(company.get("entity_id"), []))
-            if len(paths) == 1:
+            identity = company.get("entity_id")
+            paths = set(company_by_id.get(identity, []))
+            if identity in registry:
+                target, name = registry[identity]
+                related[target] = name + " company profile"
+            elif len(paths) == 1:
                 target = next(iter(paths))
                 related[target] = company_routes[target] + " company profile"
         for item in row.get("education", []):
@@ -95,7 +98,8 @@ def generate(site, template, countries, company_profiles, modules, news):
             if item["id"] in news:
                 related[seo.story_path(news[item["id"]])] = news[item["id"]]["headline"]
         related[ROOT + "/" + year] = "Historical articles from " + year
-        shards[article_id[1]][article_id] = {"file": file, "links": list(related.items())}
+        key = f"{int(article_id[1:3], 16) >> 2:02x}"
+        shards[key][article_id] = {"file": file, "links": list(related.items())}
 
     for key, entries in shards.items():
         seo.write(site / f"assets/seo-history/{key}.json", json.dumps(entries, ensure_ascii=False, separators=(",", ":")))
@@ -115,6 +119,13 @@ def generate(site, template, countries, company_profiles, modules, news):
     page = seo.head(seo.read(hub), ROOT, title=title + " · Investedia", description=description,
                     schema={"@type": "CollectionPage", "name": title, "description": description, "url": seo.canonical(ROOT)})
     seo.write(hub, seo.add_content(page, seo.directory("Browse historical articles by year", year_links)))
+    registry_file = site / "assets/seo-registry.json"
+    if registry_file.is_file():
+        entries = json.loads(seo.read(registry_file))
+        for entry in entries.values():
+            if entry["canonical"].startswith("/company?id=") and entry["canonical"] in backlinks:
+                entry["history"] = backlinks[entry["canonical"]][:3]
+        seo.write(registry_file, json.dumps(entries, ensure_ascii=False, separators=(",", ":")))
     for path, rows in backlinks.items():
         if "?" in path:
             continue

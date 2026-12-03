@@ -431,7 +431,7 @@ def pilot_articles(site):
 
 def generate(site):
     sys.path.insert(0, str(ROOT))
-    from tools import seo_content, seo_history
+    from tools import seo_content, seo_history, seo_registry
     base = base_pages(site)
     template = read(site / "about.html")
     articles = pilot_articles(site)
@@ -511,7 +511,11 @@ def generate(site):
         "pages": base,
         "projects": [path for path, _ in project_rows],
     }
+    history_articles, history_company_pages = seo_history.published_articles(site)
+    registry, registry_routes = seo_registry.generate(site, template, country_names, company_profiles, history_company_pages)
+    sections["companies"].extend(path for path, _ in registry)
     history = seo_history.generate(site, template, country_names, company_profiles, module_routes,
+                                   history_articles, history_company_pages, registry_routes,
                                    {article["id"]: article for article in articles})
     if history:
         sections["history"] = history
