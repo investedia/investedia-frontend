@@ -12,6 +12,17 @@ def binding(label='Fixture Holdings',item='Q123',city='Fixture City',coord='Poin
     return {k:{'value':v} for k,v in dict(item='http://www.wikidata.org/entity/'+item,label=label,hq='http://www.wikidata.org/entity/'+place,hqLabel=city,coord=coord).items()}
 
 class CompanyHQTests(unittest.TestCase):
+    def test_platform_temp_cache_preserves_unicode_without_a_second_request(self):
+        import io, json
+        rows = [binding(label='Västerås 東京')]
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(hq.tempfile, 'gettempdir', return_value=temp), patch.object(hq.urllib.request, 'urlopen', return_value=io.BytesIO(json.dumps({'results': {'bindings': rows}}).encode())) as request:
+                self.assertEqual(hq.fetch_rows('offline unicode cache fixture', 20), rows)
+                self.assertEqual(hq.fetch_rows('offline unicode cache fixture', 20), rows)
+                self.assertEqual(request.call_count, 1)
+                cache = next((Path(temp)/'investedia-hq-query-cache').glob('*.json'))
+                self.assertIn('東京', cache.read_text(encoding='utf-8'))
+
     def test_unique_explicit_match(self):
         r,why=hq.select_match({'n':'Fixture Holdings'},[binding()],'2026-11-11')
         self.assertIsNone(why);self.assertEqual((r['hq_lat'],r['hq_lon']),(52,1))

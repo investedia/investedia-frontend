@@ -14,12 +14,13 @@ Never guesses; existing rows are never changed.
 Usage: python3 tools/hq/gleif_pass.py [--check] [--limit N]
 """
 import argparse, csv, datetime, io, json, pathlib, re, sys, time, unicodedata, urllib.parse, urllib.request, zipfile
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HQ = ROOT / 'assets/globe/company-hq.json'
 DIRECTORY = ROOT / 'data/companies.json'
 SUGGEST = ROOT / 'tools/hq/gleif-review-suggestions.json'
-CACHE = pathlib.Path('/tmp/investedia-gleif-cache'); CACHE.mkdir(exist_ok=True)
+CACHE = pathlib.Path(tempfile.gettempdir()) / 'investedia-gleif-cache'
 UA = 'InvestediaBuild/1.0 (site data build; contact via site)'
 TODAY = datetime.date.today().isoformat()
 FORMS = {'inc', 'incorporated', 'corp', 'corporation', 'co', 'company', 'ltd', 'limited', 'plc', 'group', 'holding', 'holdings', 'the', 'and',
@@ -47,6 +48,7 @@ def words(s, keep_forms=False):
 
 def get_json(url):
     import hashlib
+    CACHE.mkdir(exist_ok=True)
     f = CACHE / (hashlib.sha256(url.encode()).hexdigest() + '.json')
     if f.exists(): return json.loads(f.read_text())
     for attempt in range(6):
@@ -68,6 +70,7 @@ def fold(s):
 
 def geonames():
     """cities15000: name, ascii name and every alternate name (local scripts included) -> (lat, lon, population, name)."""
+    CACHE.mkdir(exist_ok=True)
     z = CACHE / 'cities15000.zip'
     if not z.exists():
         req = urllib.request.Request('https://download.geonames.org/export/dump/cities15000.zip', headers={'User-Agent': UA})
