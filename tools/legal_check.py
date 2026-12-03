@@ -8,10 +8,10 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = re.compile(r'\[OWNER:[^\]]+\]')
 
 def fields(root=ROOT):
-    return json.loads((root / 'tools/legal-fields.json').read_text(encoding='utf-8'))
+    return json.loads((root / 'tools/legal-fields.json').read_text())
 
 def config(root=ROOT):
-    return json.loads((root / 'legal-config.json').read_text(encoding='utf-8'))
+    return json.loads((root / 'legal-config.json').read_text())
 
 def render(text, values, styled=True):
     mapping = fields()
@@ -31,7 +31,7 @@ def issues(root=ROOT, values=None):
     if not ui.exists(): ui = root/'assets/ui.js'
     for path in [*(root/'src/pages').rglob('*.html'), root/'src/security.txt', ui]:
         if ' ' in path.name: continue
-        for marker in sorted(set(MARKER.findall(path.read_text(encoding='utf-8')))):
+        for marker in sorted(set(MARKER.findall(path.read_text()))):
             key = mapping.get(marker)
             if key is None: result.append(f'{path.relative_to(root)}: unmapped {marker}')
     for key,value in values.items():

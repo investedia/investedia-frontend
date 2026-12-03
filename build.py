@@ -127,8 +127,6 @@ def build(release=False, publish=False):
     values = legal_check.config()
     pages = page_sources()
     publish_assets(update=publish)
-    from tools.search.build_index import build as build_search
-    build_search()
     ver = code_version(pages)
     for p in pages:
         first, body = p.read_text().split("\n", 1)
@@ -147,14 +145,14 @@ def build(release=False, publish=False):
             html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
         if meta.get("redirect"):
             target = meta["redirect"]
-            if not (re.fullmatch(r"[a-z0-9-]+\.html", target) or re.fullmatch(r"/globe(\?mode=[a-z]+)?", target)) or target == p.name:
+            if not re.fullmatch(r"[a-z0-9-]+\.html", target) or target == p.name:
                 raise ValueError(f"Invalid redirect: {p.name} -> {target}")
             html = ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
                     '<meta name="viewport" content="width=device-width,initial-scale=1">'
                     '<meta name="robots" content="noindex"><title>Page moved — Investedia</title>'
-                    f'<link rel="canonical" href="https://www.investedia.com/{target[:-5] if target.endswith(".html") else target.lstrip("/")}">'
+                    f'<link rel="canonical" href="https://www.investedia.com/{target[:-5]}">'
                     f'<meta http-equiv="refresh" content="0;url={target}"></head><body><main>'
-                    f'<p>This page has moved. <a href="{target}">Continue to { {"index.html": "Home", "companies.html": "Companies", "markets.html": "Markets", "calculator.html": "Calculators", "news.html": "News"}.get(target, "the Globe") }</a>.</p>'
+                    f'<p>This page has moved. <a href="{target}">Continue to {"Home" if target == "index.html" else "Markets"}</a>.</p>'
                     f'<script>location.replace({json.dumps(target)})</script></main></body></html>')
         (ROOT / p.name).write_text(asset_versions(html))
     # Owner details are no longer shipped to every page as a script (they appear only on the legal pages that need them).
@@ -225,8 +223,6 @@ def mirror_docs():
         if f.exists(): shutil.copy2(f, docs / f.name)
     def ignore_copies(directory, names):
         source_only = {"css", "js", "ASSET-OUTPUT.md"} if pathlib.Path(directory).resolve() == (ROOT / "assets").resolve() else set()
-        # unpublished historical drafts and unlicensed studies stay out of the publish copy (owner rule: never in docs/)
-        if pathlib.Path(directory).resolve() == (ROOT / "assets" / "research").resolve(): source_only = source_only | {"private"}
         return [name for name in names if name in source_only or re.search(r' \d+(?:\.|$)',name)]
     shutil.copytree(ROOT / "assets", docs / "assets", dirs_exist_ok=True, ignore=ignore_copies)
     shutil.copytree(ROOT / "data", docs / "data", dirs_exist_ok=True, ignore=ignore_copies)

@@ -5,6 +5,7 @@ body[data-page=home] main.wrap{max-width:none;padding:0}
 .hn{max-width:1240px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left))}
 .hn-hero{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.hn-hero input,.hn-hero textarea{-webkit-user-select:text;user-select:text}
 .hn-hero{position:relative;height:min(820px,calc(100vh - 64px));min-height:600px;overflow:hidden;border-bottom:1px solid var(--line)}
+#hnPoster{position:absolute;z-index:1;pointer-events:none;background:url(assets/img/globe-start-pc-dark.webp) no-repeat;opacity:1;transition:opacity .9s cubic-bezier(.22,.61,.36,1)}:root[data-theme="light"] #hnPoster{background-image:url(assets/img/globe-start-pc-light.webp)}@media (max-width:900px){#hnPoster{background-image:url(assets/img/globe-start-phone-dark.webp)}:root[data-theme="light"] #hnPoster{background-image:url(assets/img/globe-start-phone-light.webp)}}#hnPoster.gone{opacity:0}
 .hn-hero iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;opacity:0;transition:opacity .9s cubic-bezier(.22,.61,.36,1)}.hn-hero iframe.ready{opacity:1}
 /* The three numbers appear and count up together with the globe (owner, 15 Nov 2026). */
 .hn-facts b{opacity:0;transition:opacity .6s ease .1s}.hn-hero.hn-revealed .hn-facts b{opacity:1}
@@ -292,9 +293,7 @@ body[data-page=home] main.wrap{max-width:none;padding:0}
  .cu-tr{grid-template-columns:58px 1fr 52px;gap:8px;padding:10px 14px}.cu-tr>.cu-fl,.cu-tr>span:nth-child(4),.cu-src{display:none}.cu-d{grid-column:1/-1}.cu-d b,.cu-d small{display:inline;margin-right:6px}.cu-hd{display:none}.cu-tz{display:none}}
 </style>
 <style id="hn-globe-fade">/* phones (owner 21 Nov 2026): the globe area fades into the page at its edges, so a zoomed-in map never shows as a hard square */
-/* owner 3 Dec 2026 (iPhone: edges too dark): since the phone globe is whole and centred (30 Nov), the rectangular fade cut into its top and
-   bottom. A round fade starting outside the globe keeps the soft corners (no hard square) without darkening the globe or its lines. */
-@media (max-width:900px){#hnGlobe{-webkit-mask-image:radial-gradient(circle farthest-corner at 50% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(circle farthest-corner at 50% 50%,#000 72%,transparent 100%)}.hn-search,#hnPop,.hn-hero .hn-ctl{position:relative;z-index:2}}
+@media (max-width:900px){#hnGlobe{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 4%,#000 96%,transparent 100%),linear-gradient(180deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-composite:intersect}.hn-search,#hnPop,.hn-hero .hn-ctl{position:relative;z-index:2}}
 </style>
 <style id="hn-globe-fade-pc">/* owner 28 Nov 2026 (option F): the bigger PC globe fades out softly at the bottom instead of a hard cut */
 @media (min-width:901px){:root:not([data-theme="light"]) #hnGlobe{-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent 100%);mask-image:linear-gradient(180deg,#000 80%,transparent 100%)}}
@@ -396,7 +395,7 @@ body[data-page=home] .hdr .hdr-login{border-radius:999px!important;border-color:
 }
 </style>
 <section class="hn-hero" aria-label="Live news globe">
-  <iframe id="hnGlobe" title="Live news globe"></iframe>
+  <iframe id="hnGlobe" title="Live news globe"></iframe><div id="hnPoster" aria-hidden="true"></div>
   <div class="hn-copy"><div class="hn">
     <span class="hn-live" id="hnLive"><i></i>Live</span>
     <p class="hn-kicker">Live globe · financial news</p>
@@ -491,8 +490,12 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==hnGlobe
 function sendGlobeMode(){const r=hnGlobe.getBoundingClientRect(),occlusions=[...document.querySelectorAll('.hn-title b,.hn-title span,.hn-lead,.hn-kicker,.hn-facts,.hn-search,.hn-pop,.hn-ctl')].map(el=>{const b=el.getBoundingClientRect();return{x:b.x-r.x,y:b.y-r.y,w:b.width,h:b.height};});hnGlobe.contentWindow?.postMessage({type:'investedia-mode',mode:homeGlobeMode,occlusions},location.origin);}
 // One reveal for the globe and the numbers under the name: the globe fades in on its first drawn frame (or its load event), and the counters start with it.
 let globeShown;const globeShownP=new Promise(r=>globeShown=r);
-/* owner 3 Dec 2026: no loading picture; the globe fades in by itself on its first real satellite frame. */
-function revealGlobe(){if(hnGlobe.classList.contains('ready'))return;try{sendGlobeMode();}catch(e){}hnGlobe.classList.add('ready');document.querySelector('.hn-hero').classList.add('hn-revealed');globeShown();}
+/* Instant globe picture (owner 28 Nov 2026, option C): a still of the bare globe shows straight away, the live globe fades in over it. */
+const hnPoster=document.getElementById('hnPoster');
+function placePoster(){if(!hnPoster.isConnected)return;const w=hnGlobe.offsetWidth,h=hnGlobe.offsetHeight,ph=innerWidth<=900;/* owner 30 Nov 2026: the loading picture is the real start view of the globe (same zoom and framing), so the globe appears in place */Object.assign(hnPoster.style,{left:hnGlobe.offsetLeft+'px',top:hnGlobe.offsetTop+'px',width:w+'px',height:h+'px',backgroundSize:ph?'100% 100%':'cover',backgroundPosition:ph?'0 0':'70% 50%'});}
+placePoster();addEventListener('resize',placePoster);
+function hidePoster(){if(hnPoster.classList.contains('gone'))return;hnPoster.classList.add('gone');setTimeout(()=>hnPoster.remove(),1200);}
+function revealGlobe(){hidePoster();if(hnGlobe.classList.contains('ready'))return;try{sendGlobeMode();}catch(e){}hnGlobe.classList.add('ready');document.querySelector('.hn-hero').classList.add('hn-revealed');globeShown();}
 setTimeout(()=>{document.querySelector('.hn-hero').classList.add('hn-revealed');globeShown();},6000); // numbers never wait more than 6 s
 hnGlobe.addEventListener('load',()=>{sendGlobeMode();});  // 2 Dec 2026: the loading picture stays until the globe reports a drawn frame ('globe-drawn' below), not on iframe load
 // Show the globe as soon as it has drawn its first frame (the frame's load event also waits for photos and data).
@@ -519,7 +522,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if
 // Recover when the globe does not come up (slow load, failed frame, or a page restored from history): retry once after 8 s, and redraw on a restored page.
 let hnGlobeRetried = false;
 const hnGlobeWatch = () => { if (!hnGlobe.classList.contains('ready') && !hnGlobeRetried) { hnGlobeRetried = true; placeGlobe(); } };
-/* owner 3 Dec 2026: no timed reload (it restarted a slow-loading globe); only a failed load retries once. */
+setTimeout(hnGlobeWatch, 8000);
 hnGlobe.addEventListener('error', () => setTimeout(hnGlobeWatch, 500));
 addEventListener('pageshow', e => { if (e.persisted) { hnGlobeRetried = false; placeGlobe(); } });
 // phone: the globe glides up a little faster than the page as you scroll, then the news follows

@@ -57,21 +57,6 @@
     <aside class="sp-side"><div class="sp-more d" hidden></div>
     ${e0 ? `<div class="sp-card"><h3>Two scenarios to watch</h3><div class="sp-sc"><div><b>${arr('up')} If it continues</b>More articles like this keep pushing ${esc(e0.name)} ${e0.direction === 'down' ? 'down' : e0.direction === 'up' ? 'up' : 'both ways'}; watch ${esc((imp[1] || e0).name)} next.</div><div><b>${arr('down')} If it fades</b>The effect on ${esc(e0.name)} usually eases once the news stops repeating.</div></div><p class="sp-note">Scenarios describe what could happen, not what you should do. Investedia is media, not advice: nothing here is a recommendation to buy or sell.</p></div>` : ''}
     <p class="sp-note">Summaries are written with the help of AI from each source's own reporting. Every article links to its source.</p></aside></div>`;
-    if (new URLSearchParams(location.search).get('intelligence') === '1') {
-      try {
-        const { intelligenceRecord, mountIntelligence } = await import('./article-intelligence.js');
-        const record = await intelligenceRecord(s);
-        if (record) {
-          const share = document.getElementById('sp-share');
-          if (share && window.ShareBar) ShareBar.mount(share, s);
-          mountFollow(document.getElementById('sp-follow'), s, imp);
-          mountIntelligence(root, s, record);
-          return;
-        }
-      } catch {
-        // Continue through the existing reader when the optional record is unavailable.
-      }
-    }
     { const mi = document.getElementById('sp-mi'), show = p => { mi.querySelectorAll('.mi-seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.p === p)); mi.querySelectorAll('.mi-p').forEach(el => el.classList.toggle('on', el.dataset.p === p)); }; show('exp'); mi.querySelector('.mi-seg').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.p); };
       Promise.all([fetch('assets/globe/markets.json').then(r => r.json()).catch(() => ({ assets: [] })), fetch('assets/globe/news-prices.json').then(r => r.json()).catch(() => ({ assets: {} }))]).then(([m, np]) => { const by = Object.fromEntries((m.assets || []).map(a => [a.s, a])); Object.assign(by, np.assets || {});
         mi.querySelectorAll('.mi-row').forEach(r => { const t = r.dataset.t, a = t && (by[t] || by[t.replace(/-USD$/, '')] || by[t.replace(/=X$/, '')]); if (!a || typeof a.w !== 'number') return; const v = a.w, c = v > 0.005 ? 'u' : v < -0.005 ? 'd' : 'o'; r.querySelector('.mi-px').innerHTML = `<span class="mi-chip ${c}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(Math.abs(v) >= 10 ? 1 : 2)}% <small>week</small></span>`; }); }); }

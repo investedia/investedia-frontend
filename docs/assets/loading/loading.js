@@ -93,30 +93,20 @@
 
 
   // ---- N1 navigation: top line while the next page is requested (owner pick 2 Dec 2026) -----------------------
-  // A multi-page site cannot know the next page's byte progress, so the line travels (no fake percentage).
-  // Owner 3 Dec 2026: the line showed on almost every click and could stay on. Now it only appears when the next page
-  // is genuinely slow (NAV_SHOW_AFTER), never for a link the page handles itself (preview cards, tabs, filters),
-  // and it is removed the moment the page is shown again, the tab is hidden, or after NAV_GIVE_UP.
-  const NAV_SHOW_AFTER = 700, NAV_GIVE_UP = 10000;
+  // A multi-page site cannot know the next page's byte progress, so the line travels (no fake percentage) and
+  // appears only if the next page takes longer than SHOW_AFTER. (Owner 2 Dec 2026: no page-swap animation; it felt slow.)
   function navLinks() {
-    let t = 0, g = 0;
+    let t = 0;
     const bar = () => { if (!top) { top = document.createElement('div'); top.className = 'ld-top'; top.innerHTML = '<i></i>'; document.body.appendChild(top); } return top; };
-    const reset = () => { clearTimeout(t); clearTimeout(g); t = g = 0; top?.classList.remove('ld-on', 'ld-busy'); };
     document.addEventListener('click', e => {
-      if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = e.target.closest?.('a[href]'); if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return;
       let u; try { u = new URL(a.href, location.href); } catch (_) { return; }
-      if (!/^https?:$/.test(u.protocol) || u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
-      reset();
-      t = setTimeout(() => {
-        // checked when the delay ends, so handlers that ran after this one (bubbling) and cancelled the link count too
-        if (e.defaultPrevented || document.visibilityState !== 'visible') return;
-        bar().classList.add('ld-on', 'ld-busy');
-        g = setTimeout(reset, NAV_GIVE_UP);
-      }, NAV_SHOW_AFTER);
+      if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+      clearTimeout(t); t = setTimeout(() => { const b = bar(); b.classList.add('ld-on', 'ld-busy'); }, SHOW_AFTER);
     }, true);
-    addEventListener('pageshow', reset); addEventListener('pagehide', reset); addEventListener('popstate', reset); addEventListener('hashchange', reset);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') reset(); });
+    const reset = () => { clearTimeout(t); top?.classList.remove('ld-on', 'ld-busy'); };
+    addEventListener('pageshow', reset); addEventListener('pagehide', () => clearTimeout(t));
   }
 
   function auto() {

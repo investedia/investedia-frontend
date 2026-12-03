@@ -1,9 +1,5 @@
 // Investedia shared UI: icons, header + dropdowns, mobile drawer, search palette, ticker, footer, charts, tables.
 (function () {
-  // Page-to-page fade (CSS @view-transition): the browser skips it when a page is slow, hidden or opted out mid-way, and then
-  // rejects the transition's promises. Nothing else listens to them, so mark them handled; the page itself is unaffected.
-  const quietVT = e => { const vt = e.viewTransition; if (!vt) return; for (const p of [vt.ready, vt.finished, vt.updateCallbackDone]) p?.catch?.(() => {}); };
-  addEventListener('pageswap', quietVT); addEventListener('pagereveal', quietVT);
   const M = window.MOCK;
   const page = document.body.dataset.page || '';
   const isLegalPage = ['legal','terms','privacy','cookies','disclaimer','ai-disclosure','sources','copyright','editorial-policy','corrections','affiliate-disclosure','accessibility','contact'].includes(page);
@@ -148,7 +144,7 @@
     ], pop: ['XAU', 'WTI', 'XAG', 'NG', 'HG'] },
     bonds: { cols: [
       ['Government', [['Government Bonds', 'markets.html'], ['US Treasuries', 'markets.html'], ['European Bonds', 'markets.html'], ['UK Gilts', 'markets.html']]],
-      ['Corporate & yields', [['Corporate Bonds', 'markets.html'], ['US 10-Year Yield', 'asset.html?s=US10Y'], ['US 2-Year Yield', 'asset.html?s=US02Y'], ['Yield Curve', 'markets.html']]],
+      ['Corporate & yields', [['Corporate Bonds', 'markets.html'], ['High-Yield Bonds', 'asset.html?s=USHY'], ['US 10-Year Yield', 'asset.html?s=US10Y'], ['US 2-Year Yield', 'asset.html?s=US02Y'], ['Yield Curve', 'markets.html']]],
     ], pop: ['US10Y', 'US02Y', 'US30Y', 'DE10Y', 'UK10Y'] },
     funds: { cols: [
       ['Fund types', [['ETFs', 'markets.html'], ['Mutual Funds', 'markets.html'], ['Index Funds', 'markets.html'], ['Dividend ETFs', 'markets.html']]],
@@ -192,7 +188,7 @@
   // owner 25 Nov 2026 (option C): two groups, no live-price tools; Learn moved to the header, Markets removed for now
   // owner 28 Nov 2026 (Phase 1 header): new Explore menu, same look as More. Countries left out until a countries page exists.
   const EXPLORE_GROUPS = [
-    ['Discover', [['building', 'Companies', 'The businesses behind the news', 'companies.html'], ['pin', 'Projects', 'Energy and infrastructure on the globe', '/assets/globe/app?mode=projects'], ['globe', 'Country briefings', 'One page per country', 'briefings.html']]],
+    ['Discover', [['building', 'Companies', 'The businesses behind the news', 'companies.html'], ['pin', 'Projects', 'Energy and infrastructure on the globe', '/globe?mode=projects'], ['globe', 'Country briefings', 'One page per country', 'briefings.html']]],
     ['Research', [['calendar', 'Economic calendar', 'Rates, jobs, inflation, earnings', 'calendar.html'], ['trend', 'Biggest movers', 'What moved, and why', 'movers.html'], ['clock', 'Historical articles', 'Every article since 2016', 'articles.html'], ['calc', 'Calculators', 'Returns and dividends', 'calculator.html']]],
   ];
   const explorePages = ['companies','company','projects','briefings','briefing','calendar','movers','articles','calc','calculator'];
@@ -534,7 +530,7 @@
     <div class="ftr2-top"><div class="ftr2-brand"><div class="ftr-brand">${brandStatic}</div><p class="ftr2-desc">News, insights and projects in one place.</p>
       <form class="ftr2-nl" novalidate><label for="ftr2-em">The daily brief, free by email</label><div><input id="ftr2-em" type="email" placeholder="you@email.com" autocomplete="email"><button type="submit" class="btn btn-primary">Subscribe</button></div></form>
       <span class="ftr-socials"><a class="icon-btn" href="https://www.linkedin.com/company/investedia/" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1zM7.1 20.5H3.6V9h3.5v11.5z"/></svg></a><a class="icon-btn" href="https://x.com/investedia" aria-label="X" title="X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M18.2 2H21l-6.5 7.4L22 22h-6.1l-4.8-6.3L5.6 22H2.8l7-8L2 2h6.2l4.3 5.7L18.2 2zm-1.1 18h1.7L7 3.9H5.2L17.1 20z"/></svg></a><a class="icon-btn" href="https://www.youtube.com/@investedia" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a><a class="icon-btn" href="https://www.instagram.com/investedia/" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a><a class="icon-btn" href="mailto:contact@investedia.com" aria-label="Email contact@investedia.com" title="contact@investedia.com"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a></span></div>
-    <nav class="ftr2-cols" aria-label="Footer"><details class="ftr2-col"><summary><h6>Explore</h6></summary><ul><li><a href="/globe">Globe</a></li><li><a href="news.html">News</a></li><li><a href="companies.html">Companies</a></li><li><a href="/assets/globe/app?mode=projects">Projects</a></li><li><a href="briefings.html">Country briefings</a></li></ul></details><details class="ftr2-col"><summary><h6>Resources</h6></summary><ul><li><a href="education.html">Library</a></li><li><a href="calculator.html">Calculators</a></li><li><a href="calendar.html">Calendar</a></li><li><a href="sources.html">Sources</a></li><li><a href="editorial-policy.html">Editorial policy</a></li></ul></details><details class="ftr2-col"><summary><h6>Company</h6></summary><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="about.html#app">Get the app</a></li></ul></details><details class="ftr2-col"><summary><h6>Legal</h6></summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="disclaimer.html">Disclaimer</a></li><li><button type="button" class="ftr2-linkbtn" data-cookie-settings>Cookie settings</button></li><li><a href="legal.html">All legal</a></li></ul></details></nav></div>
+    <nav class="ftr2-cols" aria-label="Footer"><details class="ftr2-col"><summary><h6>Explore</h6></summary><ul><li><a href="/globe">Globe</a></li><li><a href="news.html">News</a></li><li><a href="companies.html">Companies</a></li><li><a href="/globe?mode=projects">Projects</a></li><li><a href="briefings.html">Country briefings</a></li></ul></details><details class="ftr2-col"><summary><h6>Resources</h6></summary><ul><li><a href="education.html">Library</a></li><li><a href="calculator.html">Calculators</a></li><li><a href="calendar.html">Calendar</a></li><li><a href="sources.html">Sources</a></li><li><a href="editorial-policy.html">Editorial policy</a></li></ul></details><details class="ftr2-col"><summary><h6>Company</h6></summary><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="about.html#app">Get the app</a></li></ul></details><details class="ftr2-col"><summary><h6>Legal</h6></summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="disclaimer.html">Disclaimer</a></li><li><button type="button" class="ftr2-linkbtn" data-cookie-settings>Cookie settings</button></li><li><a href="legal.html">All legal</a></li></ul></details></nav></div>
     <div class="ftr2-bar"><span>© 2026 Investedia</span><span class="ftr2-na">Not investment advice</span><span class="ftr2-ctl"><span class="ftr-lang"></span><span class="ftr2-theme"></span><button type="button" class="ftr-top-btn" aria-label="Back to top">↑</button></span></div>
   </div>`;
   // Daily brief: opens the real sign-up with the email filled in and "Send me the daily brief" ticked (logged-in members go to their profile).
@@ -759,57 +755,25 @@
   });
   // ---------- accounts (Supabase: email + Google). Fill both values to switch accounts on. ----------
   const SB_URL = (window.INV_CONFIG && window.INV_CONFIG.supabase && window.INV_CONFIG.supabase.url) || '', SB_KEY = (window.INV_CONFIG && window.INV_CONFIG.supabase && window.INV_CONFIG.supabase.publishableKey) || '';
-  const authOn = !!(SB_URL && SB_KEY && window.INV_CONFIG?.accountsEnabled !== false);
-  let sb = null, sbPending;
-  const sbLoad = () => {
-    if (!authOn) return Promise.reject(new Error('Accounts are not connected in this local version.'));
-    if (sb) return Promise.resolve(sb);
-    sbPending ||= new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
-      script.onload = () => {
-        try {
-          const client = window.supabase.createClient(SB_URL, SB_KEY);
-          client.auth.onAuthStateChange((_, session) => paintUser(session?.user || null));
-          sb = client;
-          resolve(client);
-        } catch (error) { reject(error); }
-      };
-      script.onerror = reject;
-      document.head.append(script);
-    }).catch(error => { sbPending = null; throw error; });
-    return sbPending;
-  };
+  const authOn = !!(SB_URL && SB_KEY);
+  let sb = null;
+  const sbLoad = () => !authOn ? Promise.reject(new Error('Accounts are not connected in this local version.')) : sb ? Promise.resolve(sb) : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'; s.onload = () => ok(sb = window.supabase.createClient(SB_URL, SB_KEY)); s.onerror = no; document.head.append(s); });
   window.invSB = sbLoad;
   // ---------- optional first-party usage events, gated by analytics consent ----------
   // Owner accounts are recognised by a SHA-256 hash of their email, so no address appears in this public file. This only changes which buttons show; access to data is enforced by Supabase.
   const OWNER_HASHES = ["264b0fd1279e8a878bb289abf5411178fe468ea4bb1a0f87331618413d05144e", "f1b59c964027b7263946e880de371f9f61738244628d1acc3a98744be74decde"];
   const isOwnerEmail = async (e) => { try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(e || '').toLowerCase())); return OWNER_HASHES.includes([...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('')); } catch { return false; } };
-  const measuredEvents = new Set(['pageview', 'return-visit', 'watch']);
-  const analyticsVisit = 'inv-analytics-last-day';
-  const track = type => { try {
+  const track = (type, detail) => { try {
     if (!authOn || !window.INV_CONFIG?.analyticsEnabled || !window.InvConsent?.allows('analytics')) return;
-    if (!measuredEvents.has(type) || navigator.webdriver || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent) || !/(^|\.)investedia\.com$/.test(location.hostname) || store('inv-owner') === '1') return;
-    const body = { type, path: /^[a-z][a-z-]{0,40}$/.test(page) ? '/' + page : '/',
-      device: innerWidth < 700 ? 'phone' : innerWidth < 1100 ? 'tablet' : 'desktop' };
+    if (navigator.webdriver || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent) || !/investedia\.com$/.test(location.hostname) || store('inv-owner') === '1') return;
+    const rh = document.referrer ? new URL(document.referrer).hostname : '', own = rh === location.hostname;
+    const body = { type, path: (location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/').slice(0, 200), ref: rh && !own ? rh.replace(/^www\./, '').slice(0, 200) : null, entry: !own,
+      device: innerWidth < 700 ? 'phone' : innerWidth < 1100 ? 'tablet' : 'desktop', tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || '').slice(0, 64) || null, lang: (navigator.language || '').slice(0, 10) || null,
+      member: document.documentElement.classList.contains('is-member') || !!store('inv-had-account'), detail: detail ? String(detail).slice(0, 120) : null };
     fetch(SB_URL + '/rest/v1/events', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) }).catch(() => {});
   } catch {} };
   window.invTrack = track;
-  document.addEventListener('DOMContentLoaded', () => setTimeout(() => {
-    if (!authOn || !window.INV_CONFIG?.analyticsEnabled || !window.InvConsent?.allows('analytics')) return;
-    track('pageview');
-    try {
-      const today = new Date().toISOString().slice(0, 10);
-      const previous = localStorage.getItem(analyticsVisit);
-      if (previous && previous < today) track('return-visit');
-      localStorage.setItem(analyticsVisit, today);
-    } catch {}
-  }, 400));
-  window.addEventListener('inv-consent-change', () => {
-    if (!window.InvConsent?.allows('analytics')) {
-      try { localStorage.removeItem(analyticsVisit); } catch {}
-    }
-  });
+  document.addEventListener('DOMContentLoaded', () => setTimeout(() => track('pageview'), 400));
   const gIcon = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
   const au = document.createElement('div');
   au.className = 'palette auth'; au.hidden = true;
@@ -840,7 +804,7 @@
     </form>
     <button class="auth-pwlink" type="button">Use a password instead</button>
     <p class="auth-legal dim">By continuing you agree to our <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
-    <p class="auth-switch"><span data-only="up">Have an account? <button type="button" data-m="in">Log in</button></span><span class="auth-regnote" hidden>New accounts open soon. Pro: <a href="pricing.html#waitlist">join the waitlist</a>.</span><span data-only="in" class="reg-only">New here? <button type="button" data-m="up">Create an account</button></span></p>
+    <p class="auth-switch"><span data-only="up">Have an account? <button type="button" data-m="in">Log in</button></span><span data-only="in">New here? <button type="button" data-m="up">Create an account</button></span></p>
     <button class="auth-guest" type="button">Continue as guest</button>
     </div>
   </div>`;
@@ -851,16 +815,12 @@
   // Email sends a sign-in link straight away; password is optional (owner 15 Nov 2026)
   const auStep = on => { au.querySelector('.auth-step2').hidden = !on; au.querySelector('.auth-pwlink').hidden = on; au.querySelector('.auth-go span').textContent = !on ? 'Send verification code' : auMode === 'up' ? 'Create free account' : 'Log in'; if (on) setTimeout(() => au.querySelector(auMode === 'up' ? '[name=name]' : '[name=pw]').focus(), 30); };
   const auMsg = (t, ok) => { const e = au.querySelector('.auth-msg'); e.hidden = !t; e.textContent = t; e.classList.toggle('up', !!ok); e.classList.toggle('down', !ok); };
-  // Registration gate (owner, 3 Dec 2026): closed until staging checks pass. Existing members can still log in.
-  // Open it with window.INV_FLAGS = { registration: true } set before this script. Server-side sign-up must also be closed in Supabase.
-  const REG_OPEN = !!(window.INV_FLAGS && window.INV_FLAGS.registration);
-  if (!REG_OPEN) document.documentElement.classList.add('reg-closed');
-  const openAuth = (m = 'up') => { if (m === 'up' && !REG_OPEN) m = 'in'; closePop(); auSet(m); const rn = au.querySelector('.auth-regnote'); if (rn) rn.hidden = REG_OPEN; if (!REG_OPEN) { const t = au.querySelector('#au-t'); if (t) t.textContent = 'Log in'; } if (au.hidden) modalOpen(au); au.hidden = false; store('inv-auth-seen', '1'); store('inv-pop', '1'); };
+  const openAuth = (m = 'up') => { closePop(); auSet(m); if (au.hidden) modalOpen(au); au.hidden = false; store('inv-auth-seen', '1'); store('inv-pop', '1'); };
   const closeAuth = () => { if (au.hidden) return; au.hidden = true; modalClose(au); };
   au.querySelector('.pop-x').onclick = au.querySelector('.auth-guest').onclick = () => { store('inv-guest', '1'); closeAuth(); };
   au.onclick = e => { if (e.target === au) closeAuth(); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAuth(); });
-  au.querySelectorAll('.auth-switch button').forEach(b => b.onclick = () => auSet(b.dataset.m === 'up' && !REG_OPEN ? 'in' : b.dataset.m));
+  au.querySelectorAll('.auth-switch button').forEach(b => b.onclick = () => auSet(b.dataset.m));
   // Email code: send a 6-digit code, the person pastes it here (owner 16 Nov 2026)
   let auEm = '', auWait = 0;
   const cfMsg = (t, ok) => { const e = au.querySelector('.auth-cf-msg'); e.hidden = !t; e.textContent = t; e.classList.toggle('up', !!ok); e.classList.toggle('down', !ok); };
@@ -875,12 +835,12 @@
     b.onpaste = e => { e.preventDefault(); auFill(k, (e.clipboardData || window.clipboardData).getData('text')); }; });
   au.querySelector('.auth-back').onclick = () => auCode('');
   au.querySelector('.auth-resend').onclick = async () => { if (Date.now() < auWait) return;
-    try { const c = await sbLoad(); const { error } = await c.auth.signInWithOtp({ email: auEm, options: { shouldCreateUser: REG_OPEN, emailRedirectTo: location.href.split('#')[0] } }); if (error) throw error; auWait = Date.now() + 60000; auTimer(); cfMsg('New code sent. Check your inbox.', true); } catch (err) { cfMsg(err.message); } };
+    try { const c = await sbLoad(); const { error } = await c.auth.signInWithOtp({ email: auEm, options: { emailRedirectTo: location.href.split('#')[0] } }); if (error) throw error; auWait = Date.now() + 60000; auTimer(); cfMsg('New code sent. Check your inbox.', true); } catch (err) { cfMsg(err.message); } };
     au.querySelector('.auth-cf').onsubmit = async e => { e.preventDefault(); const tok = e.target.code.value.trim(); if (!/^\d{6}$/.test(tok)) return cfMsg('Enter the code from the email.');
     const go = au.querySelector('.auth-cf-go'); go.disabled = true;
     try { const c = await sbLoad(); const { data, error } = await c.auth.verifyOtp({ email: auEm, token: tok, type: 'email' }); if (error) throw error;
       if (au.querySelector('[name=news]').checked && !(data.user.user_metadata || {}).newsletter) c.auth.updateUser({ data: { newsletter: true } });
-      auCode(''); closeAuth(); paintUser(data.user); }
+      track('code-verified'); auCode(''); closeAuth(); paintUser(data.user); }
     catch (err) { const bad = /expired|invalid/i.test(err.message); cfMsg(bad ? 'That code is wrong or has expired. Check the email or resend.' : err.message); if (bad) { auBoxes.forEach(b => b.value = ''); auSync(); auBoxes[0].focus(); } } finally { go.disabled = auSync().length !== 6; } };
   au.querySelector('.auth-pwlink').onclick = () => { auMsg(''); auStep(true); };
   au.querySelector('.auth-eye').onclick = e => { const i = au.querySelector('[name=pw]'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.target.textContent = show ? 'Hide' : 'Show'; };
@@ -889,50 +849,29 @@
   if (authOn) sbSettings().then(st => { const ex = st.external || {}; au.querySelector('.auth-li').hidden = !ex.linkedin_oidc; au.querySelector('.auth-ms').hidden = !ex.azure; });
   au.querySelectorAll('[data-prov]').forEach(b => b.onclick = async () => { if (!authOn) return notYet(); const prov = b.dataset.prov, label = b.textContent.replace('Continue with ', '');
     const st = await sbSettings(); if (!(st.external && st.external[prov])) return auMsg(label + ' sign-in opens very soon. Use your email for now.'); store('inv-news-optin', au.querySelector('[name=news]').checked ? '1' : '0');
-    try {
-      const client = await sbLoad();
-      const { error } = await client.auth.signInWithOAuth({ provider: prov, options: { redirectTo: location.origin + location.pathname, ...(prov === 'azure' ? { scopes: 'email' } : {}) } });
-      if (error) throw error;
-    } catch { auMsg('Could not start ' + label + ' sign-in. Try again.'); }
-  });
-  au.querySelector('.auth-forgot').onclick = async e => {
-    e.preventDefault();
-    const em = au.querySelector('[name=email]').value.trim();
-    if (!/^\S+@\S+\.\S+$/.test(em)) return auMsg('Enter a valid email address first.');
-    if (!authOn) return notYet();
-    const control = e.currentTarget;
-    if (control.getAttribute('aria-busy') === 'true') return;
-    control.setAttribute('aria-busy', 'true');
-    auMsg('Requesting a reset link…');
-    try {
-      const client = await sbLoad();
-      const { error } = await client.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/profile.html' });
-      if (error && error.status !== 404) throw error;
-      auMsg('If this email can receive a reset link, check your inbox.', true);
-    } catch (error) {
-      auMsg(error?.status === 429 ? 'Too many requests. Wait before trying again.' : 'Could not request a reset link. Try again.');
-    } finally { control.removeAttribute('aria-busy'); }
-  };
+    sbLoad().then(c => c.auth.signInWithOAuth({ provider: prov, options: { redirectTo: location.href.split('#')[0], ...(prov === 'azure' ? { scopes: 'email' } : {}) } })).catch(() => auMsg('Could not reach ' + label + '. Try again.')); });
+  au.querySelector('.auth-forgot').onclick = e => { e.preventDefault(); const em = au.querySelector('[name=email]').value.trim(); if (!em) return auMsg('Enter your email first.'); if (!authOn) return notYet();
+    sbLoad().then(c => c.auth.resetPasswordForEmail(em, { redirectTo: location.origin + '/profile.html' })).then(() => auMsg('Check your inbox for a reset link.', true)); };
   au.querySelector('.auth-f').onsubmit = async e => { e.preventDefault(); const f = e.target, em = f.email.value.trim(), pw = f.pw.value;
     if (!/^\S+@\S+\.\S+$/.test(em)) return auMsg('Enter a valid email.'); if (au.querySelector('.auth-step2').hidden) { if (!authOn) return notYet(); const go = au.querySelector('.auth-go'); go.disabled = true;
-      try { const c = await sbLoad(); const { error } = await c.auth.signInWithOtp({ email: em, options: { shouldCreateUser: REG_OPEN, emailRedirectTo: location.href.split('#')[0], data: { newsletter: f.news.checked } } }); if (error) throw error;
-        auMsg(''); auCode(em); }
+      try { const c = await sbLoad(); const { error } = await c.auth.signInWithOtp({ email: em, options: { emailRedirectTo: location.href.split('#')[0], data: { newsletter: f.news.checked } } }); if (error) throw error;
+        track(auMode === 'up' ? 'signup-code' : 'login-code'); auMsg(''); auCode(em); }
       catch (err) { auMsg(/rate|seconds/i.test(err.message) ? 'A code was just sent. Wait a minute before asking again.' : err.message); } finally { go.disabled = false; } return; }
     if (pw.length < 8) return auMsg('Password needs at least 8 characters.');
     if (!authOn) return notYet();
     const go = au.querySelector('.auth-go'); go.disabled = true;
     try { const c = await sbLoad();
       if (auMode === 'up') { const { data, error } = await c.auth.signUp({ email: em, password: pw, options: { emailRedirectTo: location.href.split('#')[0], data: { name: f.name.value.trim(), newsletter: f.news.checked } } }); if (error) throw error;
-        if (data.session) { closeAuth(); paintUser(data.user); } else auMsg('Almost done. Check your inbox to confirm your email.', true); }
-      else { const { data, error } = await c.auth.signInWithPassword({ email: em, password: pw }); if (error) throw error; closeAuth(); paintUser(data.user); }
+        track('signup'); if (data.session) { closeAuth(); paintUser(data.user); } else auMsg('Almost done. Check your inbox to confirm your email.', true); }
+      else { const { data, error } = await c.auth.signInWithPassword({ email: em, password: pw }); if (error) throw error; track('login'); closeAuth(); paintUser(data.user); }
     } catch (err) { auMsg(/invalid/i.test(err.message) ? 'Wrong email or password.' : err.message); } finally { go.disabled = false; } };
   // header: "Log in" for guests, initials for members
   // members-only pages: the profile is hidden until someone is logged in
   const gated = ['profile', 'watchlist'].includes(page);
   if (gated) document.documentElement.classList.add('auth-gate');
-  const paintUser = u => { if (gated) document.documentElement.classList.toggle('auth-gate', !u);
+  const paintUser = u => { if (gated && u) document.documentElement.classList.remove('auth-gate');
     const av = hdr.querySelector('#hdr-avatar'), lb = hdr.querySelector('#hdr-login'); if (!lb) return;
-    lb.hidden = !!u; av.hidden = !u; document.documentElement.classList.toggle('is-member', !!u); document.documentElement.classList.remove('is-owner'); if (u) isOwnerEmail(u.email).then(owner => { if (window.invUser?.id !== u.id) return; document.documentElement.classList.toggle('is-owner', owner); if (owner) store('inv-owner', '1'); }); INVWATCH.login(u); window.invUser = u || null; window.dispatchEvent(new CustomEvent('inv-user', { detail: u || null })); if (!u) return; store('inv-had-account', '1'); const nm = (u.user_metadata && (u.user_metadata.name || u.user_metadata.full_name)) || u.email;
+    lb.hidden = !!u; av.hidden = !u; document.documentElement.classList.toggle('is-member', !!u); document.documentElement.classList.remove('is-owner'); if (u) isOwnerEmail(u.email).then(owner => { document.documentElement.classList.toggle('is-owner', owner); if (owner) store('inv-owner', '1'); }); INVWATCH.login(u); window.invUser = u || null; window.dispatchEvent(new CustomEvent('inv-user', { detail: u || null })); if (!u) return; store('inv-had-account', '1'); const nm = (u.user_metadata && (u.user_metadata.name || u.user_metadata.full_name)) || u.email;
     av.textContent = nm.split(/[\s@.]+/).filter(Boolean).map(w => w[0]).join('').slice(0, 2).toUpperCase(); paintAvatar();paintThemeChoices();
     if (u.app_metadata && u.app_metadata.provider === 'google' && store('inv-news-optin') === '1' && !u.user_metadata.newsletter) { sb.auth.updateUser({ data: { newsletter: true } }); store('inv-news-optin', '0'); } };
   {
@@ -945,67 +884,24 @@
   { const mb = hdr.querySelector('[data-dd="dd-more"]'), tools = hdr.querySelector('.hdr-tools'); if (mb && tools) { const ul = document.createElement('ul'); ul.className = 'nav hn-more-nav'; ul.appendChild(mb.closest('li')); tools.appendChild(ul); mb.setAttribute('aria-label', 'Menu'); } }
   window.openAuth = openAuth;
   // ---------- watchlist: assets and whole countries, saved to the member's account (Supabase table "watchlists") ----------
-  const accountNotice = message => {
-    let notice = document.getElementById('account-notice');
-    if (!notice) {
-      notice = document.createElement('p');
-      notice.id = 'account-notice';
-      notice.setAttribute('role', 'status');
-      (document.querySelector('main') || document.body).prepend(notice);
-    }
-    notice.textContent = message;
-    notice.hidden = !message;
-  };
+  // A copy stays on the device so stars paint at once; guests who tap a star get the sign-up popup.
   var INVWATCH = window.INVWATCH = (() => {
-    const empty = () => ({ a: [], c: [] });
-    const subs = new Set();
-    let items = empty(), user = null, revision = 0, ready = false, writing = false;
+    const KEY = 'inv-watch', subs = new Set(); let L = { a: [], c: [] }, user = null;
+    try { L = Object.assign(L, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
     const id = it => it.kind === 'country' ? 'c:' + it.k : (it.src || 'site') + ':' + it.s;
-    const all = () => [...items.c.map(x => ({ kind: 'country', ...x })), ...items.a.map(x => ({ kind: 'asset', ...x }))];
+    const all = () => [...L.c.map(x => ({ kind: 'country', ...x })), ...L.a.map(x => ({ kind: 'asset', ...x }))];
     const has = it => !!user && all().some(x => id(x) === id(it));
     const ping = () => subs.forEach(f => { try { f(); } catch {} });
-    const toggle = it => {
-      if (!user) { openAuth('up'); return null; }
-      if (!ready || writing) { accountNotice(writing ? 'Wait for the current watchlist change to finish.' : 'Watchlist unavailable. Reload to try again.'); return null; }
-      const k = it.kind === 'country' ? 'c' : 'a', on = has(it);
-      const { kind, ...rest } = it;
-      const current = revision, previous = items;
-      items = { ...items, [k]: on ? items[k].filter(x => id({ kind, ...x }) !== id(it)) : [rest, ...items[k]] };
-      writing = true;
-      accountNotice('');
-      ping();
-      Promise.resolve().then(() => {
-        if (current !== revision) return;
-        return sb.from('watchlists').upsert({ user_id: user.id, items, updated_at: new Date().toISOString() });
-      }).then(result => {
-        if (result?.error) throw result.error;
-        if (result && current === revision) track('watch');
-      }).catch(() => {
-        if (current !== revision) return;
-        items = previous;
-        accountNotice('Watchlist change could not be saved. Try again.');
-        ping();
-      }).finally(() => { if (current === revision) writing = false; });
-      return !on;
-    };
-    const login = async u => {
-      if (u?.id === user?.id) return;
-      user = u || null;
-      const current = ++revision;
-      items = empty();
-      ready = writing = false;
-      accountNotice('');
-      ping();
-      if (!user) return;
-      try {
-        const { data, error } = await sb.from('watchlists').select('items').eq('user_id', u.id).maybeSingle();
-        if (current !== revision) return;
-        if (error) throw error;
-        items = { a: Array.isArray(data?.items?.a) ? data.items.a : [], c: Array.isArray(data?.items?.c) ? data.items.c : [] };
-        ready = true;
-        ping();
-      } catch { if (current === revision) accountNotice('Watchlist could not load. Reload to try again.'); }
-    };
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(L)); } catch {} ping();
+      if (user && sb) sb.from('watchlists').upsert({ user_id: user.id, items: L, updated_at: new Date().toISOString() }).then(() => {}, () => {}); };
+    const toggle = it => { if (!user) { openAuth('up'); return null; }
+      const k = it.kind === 'country' ? 'c' : 'a', on = has(it); const { kind, ...rest } = it;
+      L[k] = on ? L[k].filter(x => id({ kind, ...x }) !== id(it)) : [rest, ...L[k]]; save(); if (!on && window.invTrack) invTrack('watch', it.kind === 'country' ? 'country:' + it.k : it.s); return !on; };
+    const login = async u => { if ((u && u.id) === (user && user.id)) return; user = u || null;
+      if (!user) { L = { a: [], c: [] }; try { localStorage.removeItem(KEY); } catch {} ping(); return; }
+      try { const { data } = await sb.from('watchlists').select('items').eq('user_id', user.id).maybeSingle(); const r = (data && data.items) || {};
+        const merge = (a = [], b = [], f) => [...a, ...b.filter(x => !a.some(y => f(y) === f(x)))];
+        L = { a: merge(r.a, L.a, x => (x.src || 'site') + ':' + x.s), c: merge(r.c, L.c, x => x.k) }; save(); } catch { ping(); } };
     return { has, toggle, all, login, on: f => subs.add(f), get user() { return user; } };
   })();
   const paintStars = () => document.querySelectorAll('.star[data-s]').forEach(b => { const on = INVWATCH.has({ kind: 'asset', src: 'site', s: b.dataset.s }); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const g = b.querySelector('svg'); g && g.setAttribute('fill', on ? 'currentColor' : 'none'); });
@@ -1016,40 +912,12 @@
       g.innerHTML = `<span class="wm" translate="no" aria-hidden="true">Invested<span class="i">i</span>a</span><h1>Log in to see your ${page === 'watchlist' ? 'watchlist' : 'profile'}</h1><p class="muted">Your profile and watchlist can be saved to your account. Country and article follows are stored on this device; email alerts are not activated by following.</p><div class="gate-btns"><button class="btn btn-primary" type="button" data-auth="in">Log in</button><button class="btn btn-ghost" type="button" data-auth="up">Create free account</button></div>`;
       document.querySelector('main').prepend(g); }
     document.querySelectorAll('[data-auth]').forEach(b => b.onclick = e => { e.preventDefault(); document.querySelector('.drawer.open') && document.querySelector('.menu-toggle').click(); openAuth(b.dataset.auth || 'up'); });
-    document.addEventListener('click', async e => {
-      const button = e.target.closest('[data-logout]');
-      if (!button) return;
-      e.preventDefault();
-      button.disabled = true;
-      try {
-        const client = await sbLoad();
-        const { error } = await client.auth.signOut({ scope: 'local' });
-        if (error) throw error;
-        try { localStorage.removeItem('inv-owner'); } catch {}
-        paintUser(null);
-        location.href = 'index.html';
-      } catch {
-        accountNotice('Sign-out could not complete. Try again.');
-        button.disabled = false;
-      }
-    });
-    const callback = new URL(location.href);
-    const fragment = new URLSearchParams(callback.hash.slice(1));
-    if (authOn && (callback.searchParams.has('error_code') || fragment.has('error_code'))) {
-      for (const key of ['error', 'error_code', 'error_description']) {
-        callback.searchParams.delete(key);
-        fragment.delete(key);
-      }
-      callback.hash = fragment.toString();
-      history.replaceState(history.state, '', callback);
-      openAuth('in');
-      auMsg('This sign-in or recovery link could not be used. Start again to get a new link.');
-    }
+    document.addEventListener('click', e => { const b = e.target.closest('[data-logout]'); if (!b) return; e.preventDefault(); b.disabled = true; try { localStorage.removeItem('inv-owner'); } catch {} sbLoad().then(c => c.auth.signOut()).catch(() => {}).finally(() => location.href = 'index.html'); });
     const returning = /access_token|code=/.test(location.href) || (() => { try { return Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k)); } catch { return false; } })();
-    if (authOn && returning) sbLoad().catch(() => paintUser(null));
+    if (authOn && returning) sbLoad().then(c => { c.auth.onAuthStateChange((_, s) => paintUser(s && s.user)); return c.auth.getSession(); }).then(r => paintUser(r.data.session && r.data.session.user)).catch(() => {});
     const ss = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return '1'; } };
     if (standaloneAuthSkip()) return;
-    if (REG_OPEN && !store('inv-auth-seen') && !returning && page !== 'news' && !document.documentElement.classList.contains('embed')) setTimeout(() => { if (pop.hidden) openAuth('up'); }, 4000);
+    if (!store('inv-auth-seen') && !returning && page !== 'news' && !document.documentElement.classList.contains('embed')) setTimeout(() => { if (pop.hidden) openAuth('up'); }, 4000);
     // members who come back logged out: a quiet "Welcome back" once per visit
     else if (store('inv-had-account') && !ss('inv-wb')) setTimeout(() => { ss('inv-wb', '1'); if (pop.hidden && au.hidden && hdr.querySelector('#hdr-login') && !hdr.querySelector('#hdr-login').hidden) openAuth('in'); }, 2500);
   });

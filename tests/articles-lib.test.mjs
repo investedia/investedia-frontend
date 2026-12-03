@@ -13,7 +13,7 @@ const response = data => ({ok: true, json: async () => data});
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return {promise, resolve, reject}; };
 const settle = async () => { for (let n = 0; n < 4; n++) await new Promise(resolve => setImmediate(resolve)); };
 
-function setup(overrides = {}, onNews = true, archive = {}) {
+function setup(overrides = {}, onNews = true) {
   const nodes = new Map(), events = {}, calls = [];
   const node = id => {
     if (!nodes.has(id)) nodes.set(id, {innerHTML: '', textContent: '', value: '', addEventListener() {}, scrollIntoView() {}});
@@ -24,11 +24,10 @@ function setup(overrides = {}, onNews = true, archive = {}) {
   const data = {
     'meta.json': {total: 4, sources: 2, first: rows[1].t, pages: 2, per_page: 2, categories: {economy: 2, companies: 2}, regions: {eu: 2, na: 2}},
     'page-1.json': rows, 'page-2.json': rows, 'all.json': rows,
-    ...archive,
   };
   vm.runInNewContext(source, {
     window: {InvData: {get: async () => ({data: {days: {}}})}},
-    document: {readyState: 'complete', getElementById: node, querySelector: () => onNews ? {} : null, querySelectorAll: () => [], addEventListener: (name, fn) => { events[name] = fn; }},
+    document: {readyState: 'complete', getElementById: node, querySelector: () => onNews ? {} : null, addEventListener: (name, fn) => { events[name] = fn; }},
     location, history: {pushState: update, replaceState: update}, URLSearchParams, setTimeout, clearTimeout,
     addEventListener() {},
     fetch: async url => {
@@ -91,17 +90,4 @@ test('a delayed lead summary cannot attach to a newer selection', async () => {
   app.filter('companies'); await settle();
   pending.resolve(response({summary: '[Test-only outdated summary]'})); await settle();
   assert.equal(app.node('al-lead-sum').textContent, '');
-});
-
-test('deep archive and filtered pagination links remain usable with crawl hints', async () => {
-  const app = setup({}, true, {
-    'meta.json': {total: 24, sources: 2, first: rows[1].t, pages: 12, per_page: 1, categories: {economy: 2}, regions: {eu: 2}},
-    'all.json': [rows[0], {...rows[0], id: 'fixture-three'}],
-  });
-  await settle();
-  assert.match(app.node('al-pg').innerHTML, /<a rel="nofollow" href="news.html\?page=24#all"/);
-  assert.match(app.node('al-pg').innerHTML, /<a href="news.html\?page=2#all"/);
-  app.filter('economy');
-  await settle();
-  assert.match(app.node('al-pg').innerHTML, /<a rel="nofollow" href="news.html\?page=2&cat=economy#all"/);
 });

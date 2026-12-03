@@ -9,7 +9,7 @@ class AssetVersions(unittest.TestCase):
         for page in ["index.html", "news.html", "story.html", "company.html", "companies/index.html"]:
             p = ROOT / page
             if not p.exists(): continue
-            for rel, v in re.findall(r'(?:\.\./)*/?assets/([^"\'?)\s]+)\?v=([0-9a-f]{10})', p.read_text(encoding='utf-8')):
+            for rel, v in re.findall(r'(?:\.\./)*/?assets/([^"\'?)\s]+)\?v=([0-9a-f]{10})', p.read_text()):
                 f = ROOT / "assets" / rel
                 if not f.is_file(): continue
                 self.assertEqual(v, hashlib.sha1(f.read_bytes()).hexdigest()[:10], f"{page}: assets/{rel} has a stale ?v=")

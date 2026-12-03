@@ -100,14 +100,3 @@
 .ns-chev{width:18px;height:18px;color:var(--fg-3)}
 .ns-note{margin:22px 4px 0;font-size:12px;color:var(--fg-3)}
 @media (prefers-reduced-motion:reduce){.ns,.ns:not(.on){transition:none}}
-
-/* Phone News screen, tidied (owner iPhone feedback 3 Dec 2026): compact rows, one consistent icon per category, subtle separators.
-   Categories, order and the island header are unchanged. */
-.ns-body{padding:2px 16px 40px}
-.ns-body h6{margin:18px 4px 6px;font-size:11px;letter-spacing:.07em;color:rgba(255,255,255,.45)}
-.ns-group{background:#111114;border-color:rgba(255,255,255,.07);border-radius:12px}
-.ns .ns-body a.ns-row{min-height:46px;gap:12px;padding:6px 12px;font-size:15px;line-height:20px;font-weight:500;letter-spacing:-.005em;border:0}
-.ns-row+.ns-row::before{left:52px;border-top-color:rgba(255,255,255,.06)}
-.ns-row .nn-icon.ns-ic{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);border:0;color:#d8d8dc}
-.ns-row .nn-icon.ns-ic svg{width:16px;height:16px}
-.ns-chev{width:16px;height:16px;color:rgba(255,255,255,.3)}

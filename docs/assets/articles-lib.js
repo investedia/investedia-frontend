@@ -1,5 +1,5 @@
 // All articles library (articles.html). Every filter lives in the URL (?page=2&cat=economy&date=7d&reg=eu&q=oil&sort=old),
-// so each page can be shared and bookmarked. Unfiltered pages load one small file; filters load the compact index once.
+// so each page can be shared, bookmarked and indexed. Unfiltered pages load one small file; filters load the compact index once.
 function initArticles() {
   const $ = id => document.getElementById(id), BASE = 'assets/globe/library-index/';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,8 +51,7 @@ function initArticles() {
   }
   function pager(s, pages) {
     if (pages <= 1) return '';
-    const filtered = s.cat || s.date || s.reg || s.q || s.sort !== 'new';
-    const a = (p, label, extra = '') => `<a${filtered || p > 5 ? ' rel="nofollow"' : ''} href="${href(s, { page: p })}" data-page="${p}"${p === s.page && !extra ? ' aria-current="page"' : ''}${extra}>${label}</a>`;
+    const a = (p, label, extra = '') => `<a href="${href(s, { page: p })}" data-page="${p}"${p === s.page && !extra ? ' aria-current="page"' : ''}${extra}>${label}</a>`;
     const set = new Set([1, pages, s.page - 1, s.page, s.page + 1, s.page + 2].filter(p => p >= 1 && p <= pages)); if (s.page <= 3) [2, 3, 4, 5].forEach(p => p <= pages && set.add(p));
     let out = a(Math.max(1, s.page - 1), '‹', s.page === 1 ? ' aria-disabled="true" aria-label="Previous page"' : ' aria-label="Previous page"'), prev = 0;
     for (const p of [...set].sort((x, y) => x - y)) { if (p - prev > 1) out += '<span>…</span>'; out += a(p, p, '').replace('<a ', p > 3 && p !== pages && p !== s.page ? '<a class="far" ' : '<a '); prev = p; }

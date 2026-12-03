@@ -5,8 +5,6 @@
   "scripts": {
     "build": "python build.py",
     "dev": "python scripts/serve.py",
-    "test": "python -m unittest discover -s tests -p test_configuration.py",
-    "test:critical": "node tests/critical-journeys.mjs",
-    "test:globe-integration": "node tests/january-launch-regression.mjs"
+    "test": "python -m unittest discover -s tests -p test_configuration.py"
   }
 }

@@ -33,7 +33,7 @@ class RegistryBuilder(unittest.TestCase):
                 (frontend/'data/registry.json').write_text('{}')
                 module = launcher.prepare(backend, frontend)
                 self.assertTrue(module.CANONICAL)
-                self.assertTrue(Path(module.__file__).samefile(backend/'registry.py'))
+                self.assertEqual(Path(module.__file__), backend/'registry.py')
         finally:
             if previous is None: sys.modules.pop('registry', None)
             else: sys.modules['registry'] = previous

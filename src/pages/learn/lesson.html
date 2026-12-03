@@ -1,5 +1,4 @@
 {"title":"Investedia Lesson","desc":"Investedia course lesson.","key":"lesson","scripts":["assets/learn.js"]}
-<link rel="stylesheet" href="assets/research-library.css">
 <div class="lesson">
   <aside class="lesson-side">
     <a class="link" href="education.html" style="margin-bottom:14px"><span data-icon="arrow" style="transform:rotate(180deg)"></span>Library</a>
@@ -18,13 +17,6 @@
 </div>
 <section class="sec" style="margin-top:48px" data-newsletter></section>
 <script>
-const moduleSlug = new URLSearchParams(location.search).get('module');
-if (moduleSlug) {
-  import('./assets/education-intelligence.js').then(({ mountLesson }) => mountLesson(moduleSlug)).catch(() => {
-    document.getElementById('l-title').textContent = 'This lesson is unavailable.';
-    document.querySelector('.lesson-nav').hidden = true;
-  });
-} else {
 const { icon } = UI, L = LEARN;
 const qs = new URLSearchParams(location.search);
 const c = L.courses.find(x => x.id === qs.get('c')) || L.courses[0];
@@ -57,5 +49,4 @@ function render() {
   else { next.textContent = 'Back to library'; next.href = 'education.html'; next.onclick = null; }
 }
 render();
-}
 </script>

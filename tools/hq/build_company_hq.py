@@ -10,7 +10,6 @@ Source errors abort without replacing either file.
 Usage: python3 tools/hq/build_company_hq.py [--limit N] [--output PATH]
 """
 import argparse, hashlib, json, math, re, sys, time, urllib.error, urllib.parse, urllib.request, datetime, pathlib, unicodedata
-import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
@@ -49,11 +48,11 @@ def query_many(tickers):
 
 def fetch_rows(q, cap):
     global NETWORK_REQUESTS
-    cache_dir = pathlib.Path(tempfile.gettempdir()) / 'investedia-hq-query-cache'
+    cache_dir = pathlib.Path('/tmp/investedia-hq-query-cache')
     cache_dir.mkdir(exist_ok=True)
     day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     cache = cache_dir / (day + '-' + hashlib.sha256(q.encode()).hexdigest() + '.json')
-    cached = json.loads(cache.read_text(encoding='utf-8')) if cache.exists() else None
+    cached = json.loads(cache.read_text()) if cache.exists() else None
     url = 'https://query.wikidata.org/sparql?' + urllib.parse.urlencode({'query': q, 'format': 'json'})
     req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/sparql-results+json'})
     for attempt in range(5):
@@ -77,7 +76,7 @@ def fetch_rows(q, cap):
                 time.sleep(pause); remaining -= pause
                 if remaining: print(f'Wikidata cooldown: {remaining}s remaining', flush=True)
     if len(rows) >= cap: raise ValueError('Query truncated; uniqueness cannot be verified')
-    if cached is None: cache.write_text(json.dumps(rows, ensure_ascii=False), encoding='utf-8')
+    if cached is None: cache.write_text(json.dumps(rows, ensure_ascii=False))
     return rows
 
 

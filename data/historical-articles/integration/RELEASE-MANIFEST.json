@@ -1,0 +1,194 @@
+{
+ "schema": "investedia.historical-release-manifest/v1",
+ "generated": "2026-12-03",
+ "total": 29655,
+ "published": 0,
+ "publish_rule": "publish only when envelope and record both have published:true, after owner approval",
+ "corporate_ledger_id": "historical/batch-5-sec-corporate",
+ "restricted": "Brazilian CVM records are in no batch (private docs only, pending owner ODbL decision)",
+ "dedup": "0 duplicate ids/draft ids/headlines across batches; screened against shared/dedup-registry-azure.json; name-only listing pairs flagged in review_flags, not removed",
+ "batches": [
+  {
+   "batch": "batch-1-core",
+   "articles": 2686,
+   "published": 0,
+   "tiers": {
+    "A": 2280,
+    "B": 406,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "c07cbd67842e479aa5fec28bc9e067a3e78c8cfc5666be88a913219320b9e50e",
+   "path": "data/historical-articles/batch-1-core/articles.json"
+  },
+  {
+   "batch": "batch-10-iati-2000-2025",
+   "articles": 7607,
+   "published": 0,
+   "tiers": {
+    "A": 7607,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "c4df99cf84e95cdf48f011b3c0db276be9e1b702c51702d732b2b7b863d91de1",
+   "path": "data/historical-articles/batch-10-iati-2000-2025/articles.json"
+  },
+  {
+   "batch": "batch-11-us-trade-remedies",
+   "articles": 122,
+   "published": 0,
+   "tiers": {
+    "A": 122,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "a13a8db11be789f6dc86d805d061a358fea1e6d7707e81a04d543b72941d1194",
+   "path": "data/historical-articles/batch-11-us-trade-remedies/articles.json"
+  },
+  {
+   "batch": "batch-12-wto-disputes",
+   "articles": 49,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 49,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "080df8764ee3f28d613a35f0484935a55ca6061aec45911823f35552d13f5750",
+   "path": "data/historical-articles/batch-12-wto-disputes/articles.json"
+  },
+  {
+   "batch": "batch-13-sec-corporate-2",
+   "articles": 357,
+   "published": 0,
+   "tiers": {
+    "A": 357,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "2df60d241faf8e09695ff9654156b758460abeee395c87a13576568622f9f24d",
+   "path": "data/historical-articles/batch-13-sec-corporate-2/articles.json"
+  },
+  {
+   "batch": "batch-2-wto",
+   "articles": 132,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 132,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "63976ef43098c5ed1751df5748e6dae40c914d8d364008b0f4bd4f37b0f933c5",
+   "path": "data/historical-articles/batch-2-wto/articles.json"
+  },
+  {
+   "batch": "batch-3-wikidata",
+   "articles": 3643,
+   "published": 0,
+   "tiers": {
+    "A": 3643,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "ca8372400868cdd2351fd283798b0c09a208f2b76afbf02c8df6f9cfd06157b1",
+   "path": "data/historical-articles/batch-3-wikidata/articles.json"
+  },
+  {
+   "batch": "batch-4-elections",
+   "articles": 53,
+   "published": 0,
+   "tiers": {
+    "A": 53,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "b7d9d003631f8ea681b9b143aeceba36797a44f9448254e02e28912052d5eb12",
+   "path": "data/historical-articles/batch-4-elections/articles.json"
+  },
+  {
+   "batch": "batch-5-sec-corporate",
+   "articles": 5993,
+   "published": 0,
+   "tiers": {
+    "A": 5993,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "e1b60cc8ec08cb5d343d9185ea6a0eb659701b78dd7027fb61268dea1f4b27d6",
+   "path": "data/historical-articles/batch-5-sec-corporate/articles.json"
+  },
+  {
+   "batch": "batch-6-worldbank-2000-2025",
+   "articles": 5205,
+   "published": 0,
+   "tiers": {
+    "A": 5205,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "61fdd732a7948ffb948ef06be0cacb291e7fce808e5ee97507af3734bb0245be",
+   "path": "data/historical-articles/batch-6-worldbank-2000-2025/articles.json"
+  },
+  {
+   "batch": "batch-7-rates-bis",
+   "articles": 2327,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 2327,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "36caa422e390eb04e25e4b5edbde2931f419474370986769e25c836bdc8f0b4d",
+   "path": "data/historical-articles/batch-7-rates-bis/articles.json"
+  },
+  {
+   "batch": "batch-8-fx-bis",
+   "articles": 881,
+   "published": 0,
+   "tiers": {
+    "A": 0,
+    "B": 881,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "0ffcc7cecb305fe411cbb481779f7cb28de750fe01c2d2069ee51f7f99c3a561",
+   "path": "data/historical-articles/batch-8-fx-bis/articles.json"
+  },
+  {
+   "batch": "batch-9-commodities",
+   "articles": 600,
+   "published": 0,
+   "tiers": {
+    "A": 600,
+    "B": 0,
+    "C": 0,
+    "D": 0
+   },
+   "archive_overlap_flags": 0,
+   "sha256": "61dab8a03f084041d188fc36ee66d16bbd7a6c2cfda9260acd34f5aa8ead6a22",
+   "path": "data/historical-articles/batch-9-commodities/articles.json"
+  }
+ ]
+}

@@ -5,13 +5,13 @@
   const css = document.createElement('style');
   css.textContent = `
   html.embed .hdr,html.embed footer,html.embed #inv-consent-panel,html.embed .palette,html.embed .ap-back,html.embed .ap-bk{display:none!important}html.embed body{padding-top:0!important}html.embed .ap-h{padding-right:210px}@media(max-width:800px){html.embed .ap-h{padding-right:0;padding-top:56px}}
-  .pk{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:rgba(6,6,8,.55);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .22s ease}.pk.on{opacity:1}
+  .pk{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(6,6,8,.55);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .22s ease}.pk.on{opacity:1}
   .pk-sheet{position:relative;width:min(1120px,100%);height:min(90vh,980px);border-radius:26px;overflow:hidden;background:#0b0b0d;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 120px rgba(0,0,0,.6);transform:translateY(14px) scale(.985);transition:transform .26s cubic-bezier(.2,.8,.2,1)}.pk.on .pk-sheet{transform:none}.pk-sheet.pk-sector{width:min(600px,100%);height:min(88vh,860px)}
   .pk-sheet iframe{width:100%;height:100%;border:0;display:block;background:transparent;opacity:0;transition:opacity .25s ease}.pk-sheet iframe.ready{opacity:1}.pk-load{position:absolute;inset:0;padding:28px 24px;display:grid;align-content:start;gap:14px;pointer-events:none;transition:opacity .25s}.pk-load.gone{opacity:0}.pk-load i{display:block;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));background-size:200% 100%;animation:pkSh 1.2s linear infinite}@keyframes pkSh{to{background-position:-200% 0}}:root[data-theme=light] .pk-sheet{background:#fff}@media(prefers-reduced-motion:reduce){.pk-load i{animation:none}}:root[data-theme=light] .pk-load i{background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.1),rgba(0,0,0,.05));background-size:200% 100%}
   .pk-x,.pop-x{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,34,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;cursor:pointer;transition:background .15s,transform .15s}.pk-x:hover,.pop-x:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}.pk-x:focus-visible,.pop-x:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.pk-x svg,.pop-x svg{width:16px;height:16px}
   .pk-x{position:absolute;top:14px;right:14px;z-index:3}.pk-full{position:absolute;top:14px;right:64px;z-index:3;height:40px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,34,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font-size:13px;text-decoration:none}.pk-full:hover{background:rgba(255,255,255,.16)}
   .pk-s{align-content:start;padding-top:9vh}.pk-sb{width:min(720px,100%);border-radius:26px;background:#0e0e11;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 120px rgba(0,0,0,.6);overflow:hidden;transform:translateY(-8px);transition:transform .26s cubic-bezier(.2,.8,.2,1)}.pk.on .pk-sb{transform:none}
-  .pk-s.v3 .pk-sb{max-height:calc(100dvh - 60px)}.pk-s.v3 .pk-body{max-height:calc(100dvh - 230px);min-height:0;overflow:hidden}.pk-s.v3 .pk-fl{max-height:calc(100dvh - 230px);overflow-y:auto}.pk-s.v3 .pk-r{max-height:calc(100dvh - 230px)}@media(max-width:800px){.pk-s.v3 .pk-fl{max-height:none;overflow-y:hidden}.pk-s.v3 .pk-r{max-height:calc(100dvh - 290px)}}.pk-i .ic svg.ri{width:52%!important;height:52%!important;opacity:.8}.pk-dates{display:none;gap:10px;padding:10px 20px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.08)}.pk-s.dated .pk-dates{display:flex}.pk-dates label{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:rgba(255,255,255,.6)}.pk-dates input{color-scheme:dark;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;height:36px;padding:0 10px;font:500 13px Inter,sans-serif;font-variant-numeric:tabular-nums}.pk-dates input:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.pk-in{display:flex;align-items:center;gap:12px;padding:0 20px;height:68px;border-bottom:1px solid rgba(255,255,255,.1)}.pk-in svg{width:20px;height:20px;opacity:.6;flex:none}.pk-in input{-webkit-appearance:none;appearance:none;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:500 18px/1 inherit;font-family:inherit;height:100%}.pk-in input::-webkit-search-cancel-button{display:none}.pk-in input:focus,.pk-in input:focus-visible{outline:0!important;box-shadow:none!important}.pk-in kbd{font:500 11px Inter,sans-serif;opacity:.55;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 6px}
+  .pk-in{display:flex;align-items:center;gap:12px;padding:0 20px;height:68px;border-bottom:1px solid rgba(255,255,255,.1)}.pk-in svg{width:20px;height:20px;opacity:.6;flex:none}.pk-in input{-webkit-appearance:none;appearance:none;outline:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:500 18px/1 inherit;font-family:inherit;height:100%}.pk-in input::-webkit-search-cancel-button{display:none}.pk-in input:focus,.pk-in input:focus-visible{outline:0!important;box-shadow:none!important}.pk-in kbd{font:500 11px Inter,sans-serif;opacity:.55;border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:3px 6px}
   .pk-r{max-height:min(60vh,520px);overflow:auto;padding:8px}.pk-r h6{margin:12px 12px 6px;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45)}
   .pk-i{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;padding:10px 12px;border-radius:14px;cursor:pointer;min-height:56px;text-decoration:none}.pk-i:hover,.pk-i[aria-selected=true]{background:rgba(255,255,255,.08)}
   .pk-i .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.08);color:#c9c9d1}.pk-i .ic svg,.pk-i .ic img{width:100%;height:100%;object-fit:cover}.pk-i b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk-i small{display:block;font-size:12px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pk-i .pv{text-align:right;font:500 13px Inter,sans-serif}.pk-i .pv i{display:block;font-style:normal;font-size:12px;margin-top:2px}
@@ -27,7 +27,7 @@
   .pk-r h6{display:flex;align-items:center}.pk-r h6 em{font-style:normal;margin-left:8px;opacity:.7}
   .pk-i.pk-best{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
   .pk-s.v2 .pk-sb{width:min(860px,100%)}.pk-s.v2.v3 .pk-sb{width:min(1120px,100%)}.pk-s.v2.v3 .pk-i.pk-best{grid-template-columns:56px minmax(0,1fr) 110px auto}.pk-s.v2 .pk-i.pk-best{grid-template-columns:56px minmax(0,1fr) 120px auto;min-height:92px;padding:14px 16px;background:linear-gradient(135deg,rgba(255,122,26,.16),rgba(255,255,255,.05))}.pk-s.v2 .pk-i.pk-best .ic{width:56px;height:56px}.pk-s.v2 .pk-i.pk-best b{font-size:20px}.pk-s.v2 .pk-i.pk-best .sp{display:block}.pk-s.v2 .pk-i.pk-best .sp svg{width:120px;height:40px}.pk-s.v2 .pk-i.pk-best .px{font-size:22px}
-  .pk-s.v3 .pk-sb{width:min(1120px,100%)}.pk-s.v3 .pk-body{display:grid;grid-template-columns:200px minmax(0,1fr) 320px;min-height:0}.pk-s.v3 .pk-fl{flex-direction:column;overflow:visible;padding:16px 12px;border-right:1px solid rgba(255,255,255,.08);gap:4px}.pk-s.v3 .pk-f{border:0;background:none;border-radius:12px;height:42px;justify-content:space-between;width:100%}.pk-s.v3 .pk-f.on{background:rgba(255,255,255,.12);color:#fff}.pk-s.v3 .pk-r{max-height:min(78vh,700px)}.pk-s.v3 .pk-pv{display:block;border-left:1px solid rgba(255,255,255,.08);padding:20px;background:rgba(255,255,255,.03)}
+  .pk-s.v3 .pk-sb{width:min(1120px,100%)}.pk-s.v3 .pk-body{display:grid;grid-template-columns:200px minmax(0,1fr) 320px;min-height:420px}.pk-s.v3 .pk-fl{flex-direction:column;overflow:visible;padding:16px 12px;border-right:1px solid rgba(255,255,255,.08);gap:4px}.pk-s.v3 .pk-f{border:0;background:none;border-radius:12px;height:42px;justify-content:space-between;width:100%}.pk-s.v3 .pk-f.on{background:rgba(255,255,255,.12);color:#fff}.pk-s.v3 .pk-r{max-height:min(78vh,700px)}.pk-s.v3 .pk-pv{display:block;border-left:1px solid rgba(255,255,255,.08);padding:20px;background:rgba(255,255,255,.03)}
   .pv-h{display:flex;gap:12px;align-items:center}.pv-h .ic{width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none}.pv-h .ic svg,.pv-h .ic img{width:100%;height:100%;object-fit:cover}.pv-h b{display:block;font-size:18px;letter-spacing:-.02em}.pv-h small{opacity:.6;font-size:12px}.pv-p{font:700 38px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.04em;margin:18px 0 8px}.pk-pv .pc{font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}.pk-pv .pc.u{background:rgba(48,209,88,.16);color:#5df08a}.pk-pv .pc.d{background:rgba(255,69,58,.16);color:#ff7b72}.pk-pv .pc.o{background:rgba(255,255,255,.08)}.pv-c svg{width:100%;height:80px;margin:16px 0}.pv-r{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:13px}.pv-r span{opacity:.6}.pv-r b{font-variant-numeric:tabular-nums}.pv-go{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:#fff;color:#000;font:600 14px Inter,sans-serif;cursor:pointer}
   @media(max-width:800px){.pk-i{grid-template-columns:32px minmax(0,1fr) auto!important;gap:10px;min-height:54px;padding:8px 10px;border-radius:14px}.pk-i .ic{width:32px!important;height:32px!important}.pk-i .ic svg{width:66%;height:66%}.pk-i b{font-size:14.5px}.pk-i small{font-size:11.5px}.pk-i .px{font-size:15px}.pk-i .pc{font-size:11px;padding:1px 7px}.pk-s .pk-i.pk-best{grid-template-columns:40px minmax(0,1fr) auto!important;min-height:68px!important;padding:10px 12px!important}.pk-s .pk-i.pk-best .ic{width:40px!important;height:40px!important}.pk-s .pk-i.pk-best b{font-size:16px!important}.pk-s .pk-i.pk-best .px{font-size:17px!important}.pk-f{height:32px;font-size:12.5px;padding:0 12px}.pk-s .pk-sb{width:100%}.pk-in{height:64px;padding:0 18px}.pk-in input{font-size:18px!important}.pk-s.v3 .pk-body{display:block}.pk-s.v3 .pk-fl{flex-direction:row;overflow-x:auto;border:0;padding:12px 16px 4px}.pk-s.v3 .pk-f{width:auto;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)}.pk-s.v3 .pk-pv{display:none}.pk-s.v2 .pk-i.pk-best{grid-template-columns:48px minmax(0,1fr) auto}.pk-s.v2 .pk-i.pk-best .sp{display:none}}
   .ai-c{border-radius:28%!important}.ai-c svg{width:100%!important;height:100%!important;display:block}.pk-i .ic:has(.ai-c),.pv-h .ic:has(.ai-c){border-radius:28%!important;background:none!important}
@@ -49,8 +49,6 @@
   .pv-bar{height:8px!important;border-radius:5px!important;margin-top:8px!important;background:linear-gradient(90deg,rgba(248,113,113,.38),rgba(255,255,255,.1) 50%,rgba(52,211,153,.38))!important}.pv-bar i{width:14px!important;height:14px!important;border:3px solid #17171b}
   .pv-rl b{color:#c9c9d1;font-size:12px}.pv-re{display:flex;justify-content:space-between;margin-top:6px;color:var(--fg3);font-size:11.5px;font-variant-numeric:tabular-nums}.pv-rg{margin:0 0 16px!important}
   .pv-vol{display:block!important;margin:0 0 16px!important}.pv-vol .pv-rl{font-size:12px}.pv-vb{display:flex;align-items:flex-end;gap:5px;height:34px;margin-top:8px}.pv-vb i{flex:1;border-radius:3px;background:rgba(255,255,255,.26)}
-  @media(max-width:800px){.pk-s{padding:0;align-content:stretch;place-items:stretch}.pk-s .pk-sb{display:flex;flex-direction:column;max-height:100%;width:100%}.pk-s .pk-in{position:sticky;top:0;z-index:2;flex:none;background:inherit;height:60px;padding:0 10px 0 16px;gap:8px}.pk-s .pk-in input{font-size:17px!important;min-width:0;flex:1}.pk-s .pk-in kbd{display:none}.pk-s.v3 .pk-body{max-height:none;flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.pk-s .pk-dates{flex:none}}
-  .pk-clr{flex:none;width:32px;height:32px;border:0;border-radius:99px;background:rgba(255,255,255,.1);color:#ececee;display:grid;place-items:center;cursor:pointer}.pk-clr[hidden]{display:none}.pk-clr svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none}.pk-cancel{display:none;flex:none;border:0;background:none;color:#FF7A1A;font:500 15px/1 Inter,system-ui,sans-serif;padding:8px 4px;cursor:pointer}@media(max-width:800px){.pk-cancel{display:block}}
   @media(prefers-reduced-motion:reduce){.pk,.pk-sheet,.pk-sb{transition:none}}`;
   css.textContent += `
   .pk-i .ic,.pv-h .ic{background:#202024}.pk-i .ic img,.pv-h .ic img{object-fit:contain;box-sizing:border-box;padding:14%;background:transparent}.pk-i .ic .ai-c,.pk-i .ic:has(.ai-c){border-radius:50%!important}.pk-i .ic .ai-c{overflow:hidden}.pk-f{min-height:44px}.pk-i[data-nav^="story:"] b{white-space:normal;line-height:1.4}.pv-go{display:flex;align-items:center;justify-content:center;text-decoration:none}.pk-in input{font-family:Inter,sans-serif!important}
@@ -94,8 +92,8 @@
     jf('assets/globe/markets.json').catch(() => ({ assets: [] })),
     jf('data/crypto-top30.json').catch(() => ({ coins: [] })),
     jf('assets/globe/iso.json').catch(() => ({})),
-    Promise.resolve({ stories: [] }),
-    Promise.resolve({ stories: [] }),
+    jf('assets/globe/news-live.json').catch(() => ({ stories: [] })),
+    jf('assets/globe/news-archive.json').catch(() => ({ stories: [] })),
     window.INV_LIVE_URL && window.InvConsent?.allows('live') ? fetch(window.INV_LIVE_URL, { cache: 'no-store' }).then(r => r.json()).catch(() => null) : Promise.resolve(null)
   ]).then(([importance, m, top30, iso, n, arc, live]) => {
     const by = new Map((m.assets || []).map(a => [a.s, a]));
@@ -113,7 +111,7 @@
   const money = (v, a) => window.InvPrefs ? InvPrefs.fmt(v, a) : v?.toLocaleString('en-US', { maximumFractionDigits: 2 });
   const rank = (q, a) => { const s = label(a).toLowerCase(), n = (a.n || '').toLowerCase(); if (s === q) return 0; if (n === q) return 1; if (s.startsWith(q)) return 2; if (n.startsWith(q)) return 3; if (n.split(/[\s.-]+/).some(w => w.startsWith(q))) return 4; if (n.includes(q) || s.includes(q)) return 5; return 9; };
   const marketsSearch = () => new URLSearchParams(location.search).get('mode') === 'markets';
-  const FILTERS = [['all', 'All'], ['stocks', 'Companies'], ['crypto', 'Crypto'], ['idx', 'Indices'], ['cmd', 'Commodities'], ['fx', 'Currencies'], ['funds', 'Funds'], ['countries', 'Countries'], ['exchanges', 'Exchanges'], ['articles', 'Articles'], ['events', 'Historical events'], ['cities', 'Cities'], ['projects', 'Projects'], ['courses', 'Courses'], ['lessons', 'Lessons'], ['glossary', 'Glossary'], ['resources', 'Library resources']];
+  const FILTERS = [['all', 'All'], ['stocks', 'Companies'], ['crypto', 'Crypto'], ['idx', 'Indices'], ['cmd', 'Commodities'], ['fx', 'Currencies'], ['countries', 'Countries'], ['exchanges', 'Exchanges'], ['articles', 'Articles']];
   const GROUPS = { stocks: ['Companies', a => a.t === 'stocks' && !['Index','Country ETF'].includes(a.g)], idx: ['Indices', a => a.t === 'stocks' && a.g === 'Index'], crypto: ['Crypto', a => a.t === 'crypto' && DATA.cryptoRank[label(a)] != null], cmd: ['Commodities', a => a.t === 'cmd'], fx: ['Currencies', a => a.t === 'fx'] };
   
   const fmtP = d => isFinite(d) ? `<i class="pc ${d > 0.005 ? 'u' : d < -0.005 ? 'd' : 'o'}"><span class="direction-arrow">${d > 0.005 ? '↑' : d < -0.005 ? '↓' : '↔︎'}</span> ${Math.abs(d).toFixed(2)}%</i>` : '';
@@ -121,7 +119,7 @@
   const spark = (v, w = 260, h = 70) => { v = (v || []).filter(isFinite); if (v.length < 2) return ''; const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1, up = v[v.length - 1] >= v[0], c = up ? '#34d399' : '#f87171', pts = v.map((y, i) => `${(i / (v.length - 1) * w).toFixed(1)},${(h - 4 - (y - lo) / r * (h - 8)).toFixed(1)}`).join(' L'); return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="M${pts}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>`; };
   const row = (a, cls = '') => `<button class="pk-i ${cls}" type="button" data-a="${esc(a.s)}"><span class="ic">${window.AssetIcons ? AssetIcons.icon(a) : ''}</span><span><b>${esc(a.n)}</b><small>${esc(label(a))} · ${kind(a)}</small></span>${cls ? `<span class="sp">${spark(a.sp, 120, 40)}</span>` : ''}<span class="pv"><span class="px">${money(a.p, a)}</span>${fmtP(a.d)}</span></button>`;
   const lnk = (href, ic, t, sub, nav = '') => `<a class="pk-i" href="${esc(href)}" ${nav ? `data-nav="${esc(nav)}"` : ''}><span class="ic">${ic}</span><span><b>${esc(t)}</b><small>${esc(sub || '')}</small></span><span></span></a>`;
-  function legacySearch(q) {
+  function search(q) {
     const out = []; if (!DATA) return out;
     const ranked = q ? DATA.assets.map(a => [rank(q, a), a]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || (b[1].m || 0) - (a[1].m || 0)).map(x => x[1]) : [...DATA.assets].sort((a,b) => (DATA.importance[a.s] || 10000) - (DATA.importance[b.s] || 10000) || (b.v || b.m || 0) - (a.v || a.m || 0));
     // one row per company: the same name listed in several places (e.g. Berkshire BRKB and BRK-B, ADR and local line) shows once, the most important listing
@@ -146,29 +144,8 @@
   }
   function searchUI() {
     const V = '3';
-    const l = mount('pk-s ' + [...V].map(c => 'v' + c).join(' '), `<div class="pk-sb" role="dialog" aria-modal="true" aria-label="Search"><div class="pk-in">${SEARCH}<input type="search" autocomplete="off" spellcheck="false" placeholder="${marketsSearch()?'Search countries, exchanges, indices &amp; companies':'Search Investedia'}" aria-label="Search"><kbd>esc</kbd></div><div class="pk-body"><nav class="pk-fl" aria-label="Filters"></nav><div class="pk-r"><div class="pk-none">Loading…</div></div><aside class="pk-pv" aria-live="polite"></aside></div></div>`);
-    const inp = l.querySelector('input'), res = l.querySelector('.pk-r'), fl = l.querySelector('.pk-fl'), pv = l.querySelector('.pk-pv'); inp.focus(); res.setAttribute('aria-live','polite');
-    /* Phone search (owner iPhone feedback, 3 Dec 2026): iOS moves the visual viewport when the keyboard opens, which pushed the fixed
-       search layer (and its input) out of view. The layer now follows the visual viewport; the input stays pinned at the top with a
-       clear button and Cancel; only the results scroll. */
-    { const vv = window.visualViewport, fit = () => { if (layer !== l) { vv && (vv.removeEventListener('resize', fit), vv.removeEventListener('scroll', fit)); return; }
-        if (!vv || innerWidth > 800) { l.style.top = l.style.height = ''; return; } l.style.top = vv.offsetTop + 'px'; l.style.height = vv.height + 'px'; l.style.bottom = 'auto'; };
-      if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); } fit();
-      const box = l.querySelector('.pk-in'), clr = document.createElement('button'), cancel = document.createElement('button');
-      clr.type = 'button'; clr.className = 'pk-clr'; clr.setAttribute('aria-label', 'Clear search'); clr.hidden = true; clr.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-      cancel.type = 'button'; cancel.className = 'pk-cancel'; cancel.textContent = 'Cancel';
-      box.append(clr, cancel);
-      const sync = () => { clr.hidden = !inp.value; }; inp.addEventListener('input', sync);
-      clr.addEventListener('pointerdown', e => e.preventDefault());  // keep the keyboard open
-      clr.addEventListener('click', () => { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); });
-      cancel.addEventListener('click', () => close()); }
- let sel = 0, F = 'all', SEC = [], generation = 0, timer, visibleLimit=12;
-    const dates = document.createElement('div'); dates.className='pk-dates'; dates.innerHTML='<label>From <input type="date" aria-label="Search from date"></label> <label>To <input type="date" aria-label="Search to date"></label>'; l.querySelector('.pk-body').before(dates);
-    const dateInputs = dates.querySelectorAll('input');
-    const recentKey = 'inv-search-recents-v1';
-    const recent = () => { try { const r=JSON.parse(localStorage.getItem(recentKey)||'[]'); return Array.isArray(r)?r.filter(x=>typeof x==='string').slice(0,8):[]; } catch { return []; } };
-    const remember = () => { const q=inp.value.trim().slice(0,256); if(q)try{localStorage.setItem(recentKey,JSON.stringify([q,...recent().filter(x=>x!==q)].slice(0,8)));}catch{} };
-
+    const l = mount('pk-s ' + [...V].map(c => 'v' + c).join(' '), `<div class="pk-sb" role="dialog" aria-modal="true" aria-label="Search"><div class="pk-in">${SEARCH}<input type="search" autocomplete="off" spellcheck="false" placeholder="${marketsSearch()?'Search countries, exchanges, indices &amp; companies':'Search assets, countries &amp; articles'}" aria-label="Search"><kbd>esc</kbd></div><div class="pk-body"><nav class="pk-fl" aria-label="Filters"></nav><div class="pk-r"><div class="pk-none">Loading…</div></div><aside class="pk-pv" aria-live="polite"></aside></div></div>`);
+    const inp = l.querySelector('input'), res = l.querySelector('.pk-r'), fl = l.querySelector('.pk-fl'), pv = l.querySelector('.pk-pv'); inp.focus(); let sel = 0, F = 'all', SEC = [];
     const items = () => [...res.querySelectorAll('.pk-i')], mark = () => { items().forEach((e, i) => e.setAttribute('aria-selected', i === sel ? 'true' : 'false')); preview(); };
     const count = k => k === 'all' ? SEC.reduce((n, s) => n + s.items.length, 0) : SEC.filter(s => s.key === k || s.fk === k).reduce((n, s) => n + s.items.length, 0);
     const HC = {}; const histFor = a => HC[a.s] || (HC[a.s] = fetch(ROOT + 'assets/hist/' + encodeURIComponent(a.s.replace(/-USD$|=F$|^\^/g, '')) + '.json').then(r => r.ok ? r.json() : null).catch(() => null));
@@ -176,10 +153,8 @@
     const cell = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
     const rg = (l, lo, hi, cur, a) => { if (!(isFinite(lo) && isFinite(hi) && hi > lo)) return ''; const f = Math.max(0, Math.min(100, (cur - lo) / (hi - lo) * 100)); return `<div class="pv-rg"><div class="pv-rl"><span>${l}</span><b>${f.toFixed(0)}% of range</b></div><div class="pv-bar"><i style="left:${f.toFixed(0)}%"></i></div><div class="pv-re"><span>${money(lo, a)}</span><span>${money(hi, a)}</span></div></div>`; };
     const preview = () => {
-      const e = items()[sel], a = e && DATA?.assets?.find(x => x.s === e.dataset.a);
+      const e = items()[sel], a = e && DATA?.assets.find(x => x.s === e.dataset.a);
       if (!a) {
-        const doc=e&&!e.dataset.a&&SEC.flatMap(x=>x.items).find(x=>x.url&&e.getAttribute('href')?.endsWith(x.url));
-        if(doc?.id && doc.url){pv.innerHTML='<h3>'+esc(doc.title)+'</h3><small>'+esc(doc.notice||titles[doc.category]||doc.category)+'</small><p>'+esc(doc.summary||'')+'</p><a class="pv-go" href="'+esc(e.href)+'">Open result</a>';return;}
         const nav = e?.dataset.nav || '', key = nav.slice(nav.indexOf(':')+1);
         if (nav.startsWith('country:')) {
           const arts = DATA.stories.filter(s => s.location?.country === key).sort((a,b)=>Date.parse(b.published_at)-Date.parse(a.published_at));
@@ -200,64 +175,22 @@
       };
       draw(null); histFor(a).then(H => { if (H && items()[sel] === e) draw(H); });
     };
-    const client = () => window.InvSearch ? Promise.resolve(window.InvSearch) : (window.__invSearchLoading ||= new Promise((resolve,reject) => {
-      const sc=document.createElement('script');sc.src=ROOT+'assets/search-client.js';sc.onload=()=>resolve(window.InvSearch);sc.onerror=()=>{window.__invSearchLoading=null;reject(Error('Search could not load. Please try again.'));};document.head.appendChild(sc);
-    }));
-    const titles={companies:'Companies',countries:'Countries',cities:'Cities',exchanges:'Exchanges',funds:'Funds',articles:'Articles',events:'Historical events',projects:'Projects',courses:'Courses',lessons:'Lessons',glossary:'Glossary',resources:'Education resources'};
-    const resultRow=x=>lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,ICON[x.category]||ICON.doc,x.title,[x.catalogue||titles[x.category],x.notice,x.date?.slice(0,10),x.summary].filter(Boolean).join(' · '));
-    // Approved presentation (live design) on top of the new engine: market results reuse the live asset rows (logo, price,
-    // change badge, preview card); everything else keeps a category icon; results are grouped under labelled sections.
-    const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="ri">${d}</svg>`;
-    const ICON={articles:ico('<path d="M5 4h11a2 2 0 0 1 2 2v13a1 1 0 0 0 1 1H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1Z"/><path d="M8 8h6M8 12h6M8 16h4"/>'),events:ico('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),cities:ico('<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11Z"/><circle cx="12" cy="10" r="2"/>'),projects:ico('<path d="M4 20h16M6 20V10l6-4 6 4v10M10 20v-5h4v5"/>'),exchanges:ico('<path d="M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M3 20h18M12 3l9 5H3l9-5Z"/>'),courses:ico('<path d="M3 8l9-4 9 4-9 4-9-4Z"/><path d="M7 10v5c3 2 7 2 10 0v-5"/>'),lessons:ico('<path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6"/>'),glossary:ico('<path d="M5 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H5zM19 5h-3"/>'),resources:ico('<path d="M4 6h16M4 12h16M4 18h10"/>'),doc:ico('<circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/>')};
-    const ASSET_CATS={companies:'stocks',funds:'stocks',crypto:'crypto',idx:'idx',cmd:'cmd',fx:'fx'};
-    const SECTION={companies:'Companies',funds:'Funds',crypto:'Crypto',idx:'Indices',cmd:'Commodities',fx:'Currencies',countries:'Countries',cities:'Cities',exchanges:'Exchanges',articles:'Articles',events:'Historical events',projects:'Projects',courses:'Courses',lessons:'Lessons',glossary:'Glossary',resources:'Library resources'};
-    const nk=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/\b(the|corp(oration)?|inc|plc|ltd|limited|co|company|sa|ag|nv|se|group|holdings?)\b/g,'').replace(/[^a-z0-9]/g,'');
-    let AIX=null;const assetFor=r=>{if(!DATA?.assets||!ASSET_CATS[r.category])return null;if(!AIX){AIX=new Map();for(const a of DATA.assets){for(const k of [nk(a.n),nk(label(a))])if(k&&!AIX.has(k))AIX.set(k,a);}}return AIX.get(nk(r.title))||null;};
-    const sections=list=>{const by=new Map();for(const r of list){const k=r.category||'resources';if(!by.has(k))by.set(k,[]);by.get(k).push(r);}
-      return [...by].map(([k,items])=>({key:k,title:SECTION[k]||titles[k]||k,items,type:ASSET_CATS[k]?'asset':'doc',html:(x,c)=>{const a=assetFor(x);if(a)return row(a,c);if(k==='countries'&&DATA?.iso?.[x.title]){const c=x.title,na=(DATA.stories||[]).filter(t=>t.location?.country===c).length;return lnk(ROOT+'assets/globe/news.html?country='+encodeURIComponent(c),`<img src="${ROOT}assets/globe/flags/${DATA.iso[c].toLowerCase()}.svg" alt="">`,c,na?na+' articles':(x.summary||'Country'),'country:'+c);}const d=x.date?new Date(x.date.slice(0,10)+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',year:x.date.slice(0,4)===String(new Date().getFullYear())?undefined:'numeric'}):'';return lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,ICON[k]||ICON.doc,x.title,[x.notice,d,x.summary].filter(Boolean).join(' · '));}}));};
-    const paint = async () => {
-      const request=++generation, q=inp.value.trim(); let h='';
-      try {
-        if(q || F!=='all' || dateInputs[0].value || dateInputs[1].value){
-          res.setAttribute('aria-busy','true');
-          const api=await client();
-          l.classList.toggle('dated',F==='articles'||F==='events');const opts={category:F==='all'?'':F==='stocks'?'companies':F,from:dateInputs[0].value,to:dateInputs[1].value};
-          let finalReady=false;
-          if(visibleLimit===12)api.suggest(q,opts).then(suggested=>{
-            if(finalReady||request!==generation||!l.isConnected||!suggested.length)return;
-            SEC=[{key:F,title:'Suggestions',items:suggested,html:resultRow}];
-            res.innerHTML='<h6>Suggestions</h6>'+suggested.map(resultRow).join('');res.dataset.suggestions='true';sel=0;mark();
-          }).catch(()=>{});
-          const result=await api.search(q,{...opts,limit:F==='all'?Math.max(visibleLimit,40):visibleLimit});finalReady=true;
-          if(request!==generation || !l.isConnected)return;
-          // Keep the engine's cross-category relevance order. Category filters use the same engine.
-          SEC=sections(result.results);
-          const n=k=>k==='all'?result.results.length:result.results.filter(r=>(k==='stocks'?'companies':k)===r.category).length;
-          fl.innerHTML=FILTERS.filter(([k])=>k===F||k==='all'||n(k)).map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}<em>${n(k)}</em></button>`).join('');
-          let first=true;for(const sec of SEC){const lim=F==='all'?(sec.key==='articles'?5:4):40;h+=`<h6>${esc(sec.title)}<em>${sec.items.length}</em></h6>`+sec.items.slice(0,lim).map(x=>{const c=first&&sec.type==='asset'&&F==='all'&&assetFor(x)?'pk-best':'';first=false;return sec.html(x,c);}).join('');}
-          if(result.total>visibleLimit&&visibleLimit<40)h+='<button type="button" class="pk-f" data-more-results>Show more results</button>';
-        }else{
-          const saved=recent();
-          if(saved.length) h='<h6>Recent searches <button type="button" data-clear-recent>Clear</button></h6>'+saved.map(q=>'<button type="button" class="pk-i" data-recent="'+esc(q)+'"><span></span><span><b>'+esc(q)+'</b></span><span></span></button>').join('');
-          if(!DATA){res.innerHTML=h||'<div class="pk-none">Type to search.</div>';return;}
-          SEC=legacySearch('');
-          fl.innerHTML=FILTERS.filter(([k])=>['all','stocks','crypto','idx','cmd','fx','countries','articles'].includes(k)||(k==='exchanges'&&marketsSearch())).map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}</button>`).join('');
-          for(const s of SEC.filter(s=>F==='all'||s.key===F||s.fk===F))h+=`<h6>${esc(s.title)}</h6>`+s.items.slice(0,F==='all'?4:40).map(x=>s.html(x)).join('');
-        }
-        delete res.dataset.suggestions;res.scrollTop=0;res.innerHTML=h||`<div class="pk-none">No result for “${esc(inp.value)}”.</div>`;sel=0;mark();
-      }catch(error){if(request===generation)res.innerHTML=`<div class="pk-none">${esc(error.message)}</div>`;}
-      finally{if(request===generation)res.removeAttribute('aria-busy');}
+    const paint = () => {
+      if (!DATA) return; const q = inp.value.trim().toLowerCase(); let h = '';
+      SEC = search(q);
+      fl.innerHTML = FILTERS.filter(([k]) => (k !== 'exchanges' || marketsSearch()) && (!q || k === 'all' || count(k))).map(([k, t]) => `<button type="button" class="pk-f${k === F ? ' on' : ''}" data-f="${k}">${t}${q ? `<em>${count(k)}</em>` : ''}</button>`).join('');
+      const shown = SEC.filter(s => F === 'all' || s.key === F || s.fk === F || (F === 'stocks' && s.key === 'sectors'));
+      for (const s of shown) { const lim = s.key === 'popular' ? 20 : F === 'all' ? (s.key === 'articles' ? 5 : 4) : 40; h += `<h6>${s.title}${q ? `<em>${s.items.length}</em>` : ''}</h6>` + s.items.slice(0, lim).map((x, i) => s.html(x, i === 0 && s.type === 'asset' && F === 'all' && q ? 'pk-best' : '')).join(''); }
+      res.classList.toggle('popular', false); res.scrollTop = 0;
+      res.innerHTML = h || `<div class="pk-none">No result for “${esc(inp.value)}”.</div>`; sel = 0; mark();
     };
-    client().then(api=>{api.suggest('aapl').catch(()=>{});}).catch(()=>{});
-    load().then(()=>{if(!inp.value.trim())paint();}).catch(()=>{if(!inp.value.trim())res.innerHTML='<div class="pk-none">Popular searches unavailable. Type to search the catalogue.</div>';});
-    inp.addEventListener('input',()=>{++generation;visibleLimit=12;delete res.dataset.suggestions;res.innerHTML='<div class="pk-none">Searching…</div>';res.setAttribute('aria-busy','true');clearTimeout(timer);timer=setTimeout(paint,90);});
-    dates.addEventListener('change',paint);
-    fl.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { F = b.dataset.f; visibleLimit=12; paint(); inp.focus(); } });
+    load().then(async()=>{if(marketsSearch()&&!DATA.exchanges){try{const r=await fetch(ROOT+'data/exchanges.json',{cache:'no-cache'});if(r.ok){const ex=await r.json();DATA.exchanges=Object.entries(ex).map(([mic,e])=>({mic,...e,countryName:DATA.countries.find(c=>DATA.iso[c]===e.country)})).filter(e=>e.countryName);}}catch{}}paint();}); inp.addEventListener('input', () => { F = 'all'; paint(); });
+    fl.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { F = b.dataset.f; paint(); inp.focus(); } });
     const go = s => { close(true); setTimeout(() => open(s), 30); };
-    res.addEventListener('click', e => { if(e.target.closest('[data-more-results]')){visibleLimit=40;paint();return;}if(e.target.closest('[data-clear-recent]')){try{localStorage.removeItem(recentKey)}catch{}paint();return;}const r=e.target.closest('[data-recent]');if(r){inp.value=r.dataset.recent;paint();inp.focus();return;}if(e.target.closest('.pk-i'))remember(); const b = e.target.closest('[data-a]'); if (b) { go(b.dataset.a); return; } const a = e.target.closest('[data-nav]'); if (a && window.InvGlobeNav) { const [k, v] = [a.dataset.nav.split(':')[0], a.dataset.nav.slice(a.dataset.nav.indexOf(':') + 1)]; e.preventDefault(); if (InvGlobeNav[k] && InvGlobeNav[k](v)) close(true); else location.href = a.href; } });
+    res.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) { go(b.dataset.a); return; } const a = e.target.closest('[data-nav]'); if (a && window.InvGlobeNav) { const [k, v] = [a.dataset.nav.split(':')[0], a.dataset.nav.slice(a.dataset.nav.indexOf(':') + 1)]; e.preventDefault(); if (InvGlobeNav[k] && InvGlobeNav[k](v)) close(true); else location.href = a.href; } });
     res.addEventListener('mousemove', e => { const b = e.target.closest('.pk-i'); if (b) { const i = items().indexOf(b); if (i >= 0 && i !== sel) { sel = i; mark(); } } });
     pv.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) go(b.dataset.a); });
-    inp.addEventListener('keydown', e => { const it = items(); if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, it.length - 1); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); if(!res.hasAttribute('aria-busy')||res.dataset.suggestions==='true')it[sel]?.click(); } });
+    inp.addEventListener('keydown', e => { const it = items(); if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, it.length - 1); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); it[sel]?.click(); } });
   }
   // ---- wiring ----
   document.addEventListener('click', e => {

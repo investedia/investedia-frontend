@@ -16,11 +16,11 @@ class ReleaseGate(unittest.TestCase):
   self.assertEqual(legal_check.render('[OWNER: legal name]',{'legal_name':'A&B <Ltd>'}),'A&amp;B &lt;Ltd&gt;')
   self.assertEqual(legal_check.render('[OWNER: legal name]',{},styled=False),'[OWNER: legal name]')
  def test_unknown_source_marker_fails(self):
-  sources=''.join(p.read_text(encoding='utf-8') for p in (ROOT/'src/pages').rglob('*.html') if ' ' not in p.name)
+  sources=''.join(p.read_text() for p in (ROOT/'src/pages').rglob('*.html') if ' ' not in p.name)
   for m in legal_check.MARKER.findall(sources):self.assertIn(m,legal_check.fields())
  def test_redirects_are_lightweight_and_not_indexed(self):
-  for name,dest in json.loads((ROOT/'tests/fixtures/retired-urls.json').read_text(encoding='utf-8')).items():
-   text=(ROOT/f'{name}.html').read_text(encoding='utf-8')
+  for name,dest in json.loads((ROOT/'tests/fixtures/retired-urls.json').read_text()).items():
+   text=(ROOT/f'{name}.html').read_text()
    self.assertIn('content="noindex"',text);self.assertIn(f'url={dest}',text)
-   self.assertIn('location.replace',text);self.assertNotIn(f'https://www.investedia.com/{name}',(ROOT/'sitemap.xml').read_text(encoding='utf-8'))
+   self.assertIn('location.replace',text);self.assertNotIn(f'https://www.investedia.com/{name}',(ROOT/'sitemap.xml').read_text())
 if __name__=='__main__':unittest.main()

@@ -10,7 +10,7 @@
   const range = (a, b) => { const o = { day: 'numeric', month: 'short' }; return new Date(a + 'T12:00Z').toLocaleDateString('en-GB', o) + ' – ' + new Date(b + 'T12:00Z').toLocaleDateString('en-GB', { ...o, year: 'numeric' }); };
   const wk = a => { const d = new Date(a + 'T12:00Z'), t = new Date(d); t.setUTCDate(d.getUTCDate() + 3 - (d.getUTCDay() + 6) % 7); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); return 1 + Math.round(((t - y) / 864e5 - 3 + (y.getUTCDay() + 6) % 7) / 7); };
   const get = f => fetch(B + f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw Error(f); return r.json(); });
-  const PRO = 'pricing.html#waitlist', pro = l => `<a class="br-btn" href="${PRO}" title="Pro · join the waitlist">${l}<span class="br-pro">PRO</span></a>`;
+  const PRO = 'projects.html#waitlist', pro = l => `<a class="br-btn" href="${PRO}" title="Pro · join the waitlist">${l}<span class="br-pro">PRO</span></a>`;
   function spark(pts) {
     const v = pts.map(p => p[1]), lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1;
     return `<svg class="br-spark" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${v.map((x, i) => (i * 100 / (v.length - 1)).toFixed(2) + ',' + (93 - (x - lo) / r * 86).toFixed(2)).join(' ')}"/></svg>`;
