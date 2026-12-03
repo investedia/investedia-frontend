@@ -14,3 +14,9 @@ Each folder has `articles.json`, Globe day files in `events/`, `manifest.json` (
 Written by fixed rules from the cited sources, with no AI-written text. Licence evidence is in the private docs repo.
 
 Not investment advice.
+
+## Release 2 staging (3 Dec 2026, branch claude/zen-ramanujan-u681sz)
+
+- `batch-13-backfill-v3`: 6,976 articles from the historical backfill v3 (backend `claude/intelligent-maxwell-olydby`, 75 packets). 4,929 are Claude-written and passed the evidence checks (`ai_written: true`, need the AI-assisted label); 2,047 are rule-built. 0 duplicates of batches 1–12 by ID, draft ID or headline. World Bank credits get `no_paywall: true`. One record is held because it has only one paragraph.
+- Integration package rebuilt with the existing tool: 33,923 search rows, 14/14 checks pass. Year-precision and month-precision events are left out of the day and week Globe files, so they no longer pile up on 31 Dec or the 1st of the month.
+- Every record stays `published: false` / `awaiting_owner_approval`. Reconciliation: private docs repo, `design/release-2/`.

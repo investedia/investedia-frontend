@@ -1,0 +1,64 @@
+{
+ "count": 6976,
+ "days": 321,
+ "published": false,
+ "held": {
+  "checks:paragraphs": 1
+ },
+ "failed_checks": {},
+ "by_attribution": {
+  "World Bank, Commodity Price Data (The Pink Sheet), CC BY 4.0": 2132,
+  "U.S. Energy Information Administration": 1743,
+  "The World Bank: World Development Indicators (CC BY 4.0)": 2612,
+  "The World Bank: Global Financial Development (CC BY 4.0); The World Bank: World Development Indicators (CC BY 4.0)": 321,
+  "The World Bank: International Debt Statistics (CC BY 4.0); The World Bank: World Development Indicators (CC BY 4.0)": 151,
+  "The World Bank: International Debt Statistics (CC BY 4.0)": 7,
+  "The World Bank: Global Financial Development (CC BY 4.0)": 10
+ },
+ "by_year": {
+  "2000": 259,
+  "2001": 214,
+  "2002": 197,
+  "2003": 252,
+  "2004": 293,
+  "2005": 260,
+  "2006": 293,
+  "2007": 353,
+  "2008": 455,
+  "2009": 394,
+  "2010": 288,
+  "2011": 276,
+  "2012": 221,
+  "2013": 188,
+  "2014": 177,
+  "2015": 272,
+  "2016": 239,
+  "2017": 199,
+  "2018": 162,
+  "2019": 188,
+  "2020": 582,
+  "2021": 296,
+  "2022": 345,
+  "2023": 261,
+  "2024": 180,
+  "2025": 132
+ },
+ "by_region": {
+  "eu": 2407,
+  "na": 735,
+  "asia": 1222,
+  "me": 598,
+  "oc": 291,
+  "af": 1091,
+  "latam": 632
+ },
+ "countries": 208,
+ "writer": {
+  "claude_written_machine_checked": 4929,
+  "rule_built": 2047
+ },
+ "label_required": "AI-written articles (ai_written=true) must carry the AI-assisted label; facts are limited to the cited evidence",
+ "articles_sha256": "3b5461be7df2ef6e3740f204ea1022d373b2a90b9e4f3aba312372011ca7431e",
+ "crosslinked": false,
+ "source": "backend claude/intelligent-maxwell-olydby data/historical/v3 (75 packets)"
+}
