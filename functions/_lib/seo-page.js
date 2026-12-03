@@ -2,11 +2,18 @@ const SITE = 'https://www.investedia.com';
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, ch =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[ch]);
 
+// Cache only fully-read immutable public JSON. Never retain a request, response or pending I/O.
+const snapshots = new Map();
 export async function assetJson(env, origin, path) {
+  const key = new URL(path,origin).href;
+  if (snapshots.has(key)) return snapshots.get(key);
   const response = await env.ASSETS.fetch(new Request(new URL(path, origin)));
   if (response.status === 404) return null;
   if (!response.ok) throw new Error('Public content unavailable');
-  return response.json();
+  const data = await response.json();
+  if (snapshots.size >= 32) snapshots.delete(snapshots.keys().next().value);
+  snapshots.set(key,data);
+  return data;
 }
 
 export function publicRecord(record) {

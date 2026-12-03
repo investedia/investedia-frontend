@@ -137,7 +137,7 @@ test('expanded companies render source-backed content without per-company HTML f
   const events = rewriter(t);
   const record = {name:'Example Company',description:'Source-backed descriptive text.',sources:[{name:'Fixture',url:'https://example.test/record'}]};
   const ctx = context('/company?c=example-company',{
-    '/assets/seo-companies/e.json':{'example-company':{path:'/company?c=example-company',label:'Example Company'}},
+    '/assets/seo-companies/e.json':{'example-company':{path:'/company?c=example-company',label:'Example Company',record}},
     '/data/companies-more/e.json':{'example-company':record},
   });
   const response = await company(ctx);
@@ -147,7 +147,7 @@ test('expanded companies render source-backed content without per-company HTML f
   assert.match(events.head.append, /Organization/);
   const hidden = await company(context('/company?c=example-company',{
     '/data/companies-more/e.json':{'example-company':{...record,private:true}},
-  }));
+  },'https://www.investedia.com:8443'));
   assert.equal(hidden.status,404);
 });
 

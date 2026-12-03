@@ -14,28 +14,33 @@ export async function onRequestGet(context) {
   const [slug] = slugs;
   if (slugs.length !== 1 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return unavailable(404);
   try {
-    const profile = new URL('/companies/' + slug, url);
-    const response = await context.env.ASSETS.fetch(new Request(profile, {method:'HEAD'}));
-    if (response.ok) return Response.redirect(profile, 301);
-    if (response.status !== 404) return unavailable(503);
     const key = /^[a-z]/.test(slug) ? slug[0] : '_';
-    const [manifest, bucket] = await Promise.all([
-      assetJson(context.env, url, '/assets/seo-companies/' + key + '.json'),
-      assetJson(context.env, url, '/data/companies-more/' + key + '.json'),
-    ]);
-    const company = bucket?.[slug];
-    if (!company || !publicRecord(company)) return unavailable(404);
-    const page = await context.next();
-    // Existing expanded profiles remain available to readers even when they fail SEO eligibility.
-    if (!manifest || !Object.hasOwn(manifest, slug)) {
+    const manifest = await assetJson(context.env, url, '/assets/seo-companies/' + key + '.json');
+    const entry = manifest?.[slug];
+    if (/^\/companies\/[a-z0-9-]+$/.test(entry?.redirect || '')) {
+      return Response.redirect(new URL(entry.redirect, url),301);
+    }
+    let company = entry?.record;
+    if (!company) {
+      // Support the pre-SEO build and unselected expanded records without promoting them.
+      const profile = new URL('/companies/' + slug,url);
+      const staticPage = await context.env.ASSETS.fetch(new Request(profile,{method:'HEAD'}));
+      if (staticPage.ok) return Response.redirect(profile,301);
+      if (staticPage.status !== 404) return unavailable(503);
+      const bucket = await assetJson(context.env,url,'/data/companies-more/' + key + '.json');
+      company = bucket?.[slug];
+      if (!publicRecord(company)) return unavailable(404);
+      const page = await context.next();
       const headers = new Headers(page.headers);
       headers.set('X-Robots-Tag','noindex');
       return new Response(page.body,{status:page.status,headers});
     }
+    if (!publicRecord(company)) return unavailable(404);
+    const page = await context.next();
+    if (!page.ok || !(page.headers.get('Content-Type') || '').includes('text/html')) return page;
     const path = '/company?c=' + slug;
     const title = company.name + ' company profile · Investedia';
     const description = String(company.description || '').replace(/\s+/g,' ').slice(0,160);
-    const entry = manifest[slug];
     let body = '<div class="page-head"><h1>' + escape(company.name) + '</h1><p>' + escape(company.description) + '</p></div>';
     body += '<p>' + escape([company.hq,company.sector].filter(Boolean).join(' · ')) + '</p>';
     for (const source of company.sources || []) {

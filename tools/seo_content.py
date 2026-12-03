@@ -134,11 +134,16 @@ def expanded_companies(site, country_names):
             continue
         cc = (full.get('cc') or names.get(full.get('country')) or '').lower()
         path = '/company?c=' + slug
-        manifest[slug] = {'path': path, 'label': full['name']}
+        manifest[slug] = {'path': path, 'label': full['name'], 'record': {key: full.get(key) for key in ('name', 'description', 'hq', 'sector', 'sources')}}
         if cc in country_names:
             manifest[slug]['country'] = {'path': '/countries/' + cc, 'label': country_names[cc] + ' economic indicators'}
         result.append((path, full['name']))
     shards = defaultdict(dict)
+    for company in load(site, 'data/companies.json', {}).get('companies', []):
+        slug = company.get('slug', '')
+        if seo.SLUG.fullmatch(slug) and (site / f'companies/{slug}.html').is_file():
+            key = slug[0] if slug[0].isalpha() else '_'
+            shards[key][slug] = {'redirect': '/companies/' + slug}
     for slug, entry in manifest.items():
         key = slug[0] if slug[0].isalpha() else '_'
         shards[key][slug] = entry

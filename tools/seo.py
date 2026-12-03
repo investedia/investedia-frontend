@@ -397,7 +397,7 @@ def pilot_articles(site):
         if publication.get("schema") != "investedia.seo-publication.v1":
             raise ValueError("Unsupported SEO publication manifest")
         reviewed = {row["id"] for row in publication.get("articles", [])
-                    if row.get("indexable") is True and row.get("reviewed_at") and public_record(row)}
+                    if row.get("indexable") is True and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(row.get("reviewed_at", ""))) and public_record(row)}
         selected = list(dict.fromkeys([*selected, *sorted(reviewed)]))
     for article_id in selected:
         if not ARTICLE_ID.fullmatch(article_id):

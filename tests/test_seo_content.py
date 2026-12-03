@@ -72,6 +72,25 @@ class PublicContentAdapters(unittest.TestCase):
         self.assertIsNone(seo.article_record({**article,'private':True},'article-one',{},reviewed=True))
         self.assertIsNone(seo.article_record({**article,'status':'draft'},'article-one',{},reviewed=True))
 
+    def test_historical_manifest_promotes_only_reviewed_published_exports(self):
+        self.put('assets/globe/iso.json', {})
+        self.put('assets/globe/library-days/ids.json', {})
+        article = {'id':'historical-test', 'status':'published', 'headline':'An existing historical record',
+                   'summary':'A synthetic isolated summary that supplies enough context to exercise the selection rule without producing any public financial content or any numerical claims.',
+                   'why':'This isolated market context is part of a regression fixture with enough text to check complete rendering eligibility.',
+                   'source':{'name':'Fixture','url':'https://example.test/report'}, 'published_at':'2020-01-02T10:00:00Z'}
+        self.put('assets/globe/library/historical-test.json', article)
+        publication={'schema':'investedia.seo-publication.v1', 'articles':[
+            {'id':'historical-test','indexable':True,'reviewed_at':'2026-12-03'}]}
+        self.put('assets/intelligence/seo-publication.json',publication)
+        self.assertEqual([row['id'] for row in seo.pilot_articles(self.site)], ['historical-test'])
+        self.put('assets/globe/library/historical-test.json',{**article,'status':'draft'})
+        self.assertEqual(seo.pilot_articles(self.site), [])
+        self.put('assets/globe/library/historical-test.json',article)
+        publication['articles'][0]['indexable']=False
+        self.put('assets/intelligence/seo-publication.json',publication)
+        self.assertEqual(seo.pilot_articles(self.site), [])
+
     def test_search_console_measurements_are_aggregated_from_exported_values(self):
         file = self.site/'gsc.csv'
         seo.write(file,'Top pages,Clicks,Impressions\nhttps://www.investedia.com/story?id=one,2,100\nhttps://www.investedia.com/story?id=two,3,200\nhttps://www.investedia.com/companies/apple,1,50\n')
