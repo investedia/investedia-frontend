@@ -5,7 +5,7 @@
   const css = document.createElement('style');
   css.textContent = `
   html.embed .hdr,html.embed footer,html.embed #inv-consent-panel,html.embed .palette,html.embed .ap-back,html.embed .ap-bk{display:none!important}html.embed body{padding-top:0!important}html.embed .ap-h{padding-right:210px}@media(max-width:800px){html.embed .ap-h{padding-right:0;padding-top:56px}}
-  .pk{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:rgba(6,6,8,.55);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .22s ease}.pk.on{opacity:1}
+  .pk{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px;background:rgba(6,6,8,.55);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);opacity:0;transition:opacity .22s ease}.pk.on{opacity:1}
   .pk-sheet{position:relative;width:min(1120px,100%);height:min(90vh,980px);border-radius:26px;overflow:hidden;background:#0b0b0d;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 120px rgba(0,0,0,.6);transform:translateY(14px) scale(.985);transition:transform .26s cubic-bezier(.2,.8,.2,1)}.pk.on .pk-sheet{transform:none}.pk-sheet.pk-sector{width:min(600px,100%);height:min(88vh,860px)}
   .pk-sheet iframe{width:100%;height:100%;border:0;display:block;background:transparent;opacity:0;transition:opacity .25s ease}.pk-sheet iframe.ready{opacity:1}.pk-load{position:absolute;inset:0;padding:28px 24px;display:grid;align-content:start;gap:14px;pointer-events:none;transition:opacity .25s}.pk-load.gone{opacity:0}.pk-load i{display:block;border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(255,255,255,.11),rgba(255,255,255,.05));background-size:200% 100%;animation:pkSh 1.2s linear infinite}@keyframes pkSh{to{background-position:-200% 0}}:root[data-theme=light] .pk-sheet{background:#fff}@media(prefers-reduced-motion:reduce){.pk-load i{animation:none}}:root[data-theme=light] .pk-load i{background:linear-gradient(90deg,rgba(0,0,0,.05),rgba(0,0,0,.1),rgba(0,0,0,.05));background-size:200% 100%}
   .pk-x,.pop-x{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(30,30,34,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;cursor:pointer;transition:background .15s,transform .15s}.pk-x:hover,.pop-x:hover{background:rgba(255,255,255,.16);transform:scale(1.06)}.pk-x:focus-visible,.pop-x:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.pk-x svg,.pop-x svg{width:16px;height:16px}
@@ -49,6 +49,8 @@
   .pv-bar{height:8px!important;border-radius:5px!important;margin-top:8px!important;background:linear-gradient(90deg,rgba(248,113,113,.38),rgba(255,255,255,.1) 50%,rgba(52,211,153,.38))!important}.pv-bar i{width:14px!important;height:14px!important;border:3px solid #17171b}
   .pv-rl b{color:#c9c9d1;font-size:12px}.pv-re{display:flex;justify-content:space-between;margin-top:6px;color:var(--fg3);font-size:11.5px;font-variant-numeric:tabular-nums}.pv-rg{margin:0 0 16px!important}
   .pv-vol{display:block!important;margin:0 0 16px!important}.pv-vol .pv-rl{font-size:12px}.pv-vb{display:flex;align-items:flex-end;gap:5px;height:34px;margin-top:8px}.pv-vb i{flex:1;border-radius:3px;background:rgba(255,255,255,.26)}
+  @media(max-width:800px){.pk-s{padding:0;align-content:stretch;place-items:stretch}.pk-s .pk-sb{display:flex;flex-direction:column;max-height:100%;width:100%}.pk-s .pk-in{position:sticky;top:0;z-index:2;flex:none;background:inherit;height:60px;padding:0 10px 0 16px;gap:8px}.pk-s .pk-in input{font-size:17px!important;min-width:0;flex:1}.pk-s .pk-in kbd{display:none}.pk-s.v3 .pk-body{max-height:none;flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}.pk-s .pk-dates{flex:none}}
+  .pk-clr{flex:none;width:32px;height:32px;border:0;border-radius:99px;background:rgba(255,255,255,.1);color:#ececee;display:grid;place-items:center;cursor:pointer}.pk-clr[hidden]{display:none}.pk-clr svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.2;fill:none}.pk-cancel{display:none;flex:none;border:0;background:none;color:#FF7A1A;font:500 15px/1 Inter,system-ui,sans-serif;padding:8px 4px;cursor:pointer}@media(max-width:800px){.pk-cancel{display:block}}
   @media(prefers-reduced-motion:reduce){.pk,.pk-sheet,.pk-sb{transition:none}}`;
   css.textContent += `
   .pk-i .ic,.pv-h .ic{background:#202024}.pk-i .ic img,.pv-h .ic img{object-fit:contain;box-sizing:border-box;padding:14%;background:transparent}.pk-i .ic .ai-c,.pk-i .ic:has(.ai-c){border-radius:50%!important}.pk-i .ic .ai-c{overflow:hidden}.pk-f{min-height:44px}.pk-i[data-nav^="story:"] b{white-space:normal;line-height:1.4}.pv-go{display:flex;align-items:center;justify-content:center;text-decoration:none}.pk-in input{font-family:Inter,sans-serif!important}
@@ -145,7 +147,22 @@
   function searchUI() {
     const V = '3';
     const l = mount('pk-s ' + [...V].map(c => 'v' + c).join(' '), `<div class="pk-sb" role="dialog" aria-modal="true" aria-label="Search"><div class="pk-in">${SEARCH}<input type="search" autocomplete="off" spellcheck="false" placeholder="${marketsSearch()?'Search countries, exchanges, indices &amp; companies':'Search Investedia'}" aria-label="Search"><kbd>esc</kbd></div><div class="pk-body"><nav class="pk-fl" aria-label="Filters"></nav><div class="pk-r"><div class="pk-none">Loading…</div></div><aside class="pk-pv" aria-live="polite"></aside></div></div>`);
-    const inp = l.querySelector('input'), res = l.querySelector('.pk-r'), fl = l.querySelector('.pk-fl'), pv = l.querySelector('.pk-pv'); inp.focus(); res.setAttribute('aria-live','polite'); let sel = 0, F = 'all', SEC = [], generation = 0, timer, visibleLimit=12;
+    const inp = l.querySelector('input'), res = l.querySelector('.pk-r'), fl = l.querySelector('.pk-fl'), pv = l.querySelector('.pk-pv'); inp.focus(); res.setAttribute('aria-live','polite');
+    /* Phone search (owner iPhone feedback, 3 Dec 2026): iOS moves the visual viewport when the keyboard opens, which pushed the fixed
+       search layer (and its input) out of view. The layer now follows the visual viewport; the input stays pinned at the top with a
+       clear button and Cancel; only the results scroll. */
+    { const vv = window.visualViewport, fit = () => { if (layer !== l) { vv && (vv.removeEventListener('resize', fit), vv.removeEventListener('scroll', fit)); return; }
+        if (!vv || innerWidth > 800) { l.style.top = l.style.height = ''; return; } l.style.top = vv.offsetTop + 'px'; l.style.height = vv.height + 'px'; l.style.bottom = 'auto'; };
+      if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); } fit();
+      const box = l.querySelector('.pk-in'), clr = document.createElement('button'), cancel = document.createElement('button');
+      clr.type = 'button'; clr.className = 'pk-clr'; clr.setAttribute('aria-label', 'Clear search'); clr.hidden = true; clr.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      cancel.type = 'button'; cancel.className = 'pk-cancel'; cancel.textContent = 'Cancel';
+      box.append(clr, cancel);
+      const sync = () => { clr.hidden = !inp.value; }; inp.addEventListener('input', sync);
+      clr.addEventListener('pointerdown', e => e.preventDefault());  // keep the keyboard open
+      clr.addEventListener('click', () => { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); inp.focus(); });
+      cancel.addEventListener('click', () => close()); }
+ let sel = 0, F = 'all', SEC = [], generation = 0, timer, visibleLimit=12;
     const dates = document.createElement('div'); dates.className='pk-dates'; dates.innerHTML='<label>From <input type="date" aria-label="Search from date"></label> <label>To <input type="date" aria-label="Search to date"></label>'; l.querySelector('.pk-body').before(dates);
     const dateInputs = dates.querySelectorAll('input');
     const recentKey = 'inv-search-recents-v1';
