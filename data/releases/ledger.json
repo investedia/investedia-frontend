@@ -2,34 +2,193 @@
   "version": 1,
   "about": "Release ledger: the single list of data batches that may appear on the public site. Only 'published' batches may ship. Change a status with tools/release_gate.py (publish / rollback), never by hand. Owner approval is required before publish.",
   "file_budget": 19000,
-  "raw_paths_never_deployed": ["data/historical-articles", "data/company-intel", "data/releases/private"],
+  "raw_paths_never_deployed": [
+    "data/historical-articles",
+    "data/company-intel",
+    "data/releases/private"
+  ],
   "datasets": {
-    "historical-articles": {"owner": "Claude historical session (investedia-frontend#370)", "public_path": "assets/history", "file_budget": 600},
-    "company-registry": {"owner": "Claude company-intelligence session (investedia-backend#154, frontend#374) with Codex (investedia-backend#153)", "public_path": "assets/companies-intel", "file_budget": 600},
-    "facilities": {"owner": "Claude company-intelligence session (investedia-backend#154)", "public_path": "assets/facilities", "file_budget": 300}
+    "historical-articles": {
+      "owner": "Claude historical session (investedia-frontend#370)",
+      "public_path": "assets/history",
+      "file_budget": 600
+    },
+    "company-registry": {
+      "owner": "Claude company-intelligence session (investedia-backend#154, frontend#374) with Codex (investedia-backend#153)",
+      "public_path": "assets/companies-intel",
+      "file_budget": 600
+    },
+    "facilities": {
+      "owner": "Claude company-intelligence session (investedia-backend#154)",
+      "public_path": "assets/facilities",
+      "file_budget": 300
+    }
   },
   "batches": [
-    {"id": "historical/batch-1-core", "dataset": "historical-articles", "count": 2688, "licence": "World Bank CC BY 4.0; BIS terms; US Government public domain; ADB/AfDB/BII IATI CC BY", "no_paywall": true, "status": "pending_review"},
-    {"id": "historical/batch-2-wto", "dataset": "historical-articles", "count": 132, "licence": "WTO documents, free for public use", "status": "pending_review"},
-    {"id": "historical/batch-3-wikidata", "dataset": "historical-articles", "count": 2723, "licence": "Wikidata CC0", "status": "pending_review"},
-    {"id": "historical/batch-4-elections", "dataset": "historical-articles", "count": 46, "licence": "Wikidata CC0 (facts cross-checked)", "status": "pending_review"},
-    {"id": "historical/batch-5-sec-corporate", "dataset": "historical-articles", "count": 2637, "licence": "SEC EDGAR public domain", "status": "pending_review"},
-    {"id": "historical/batch-6-worldbank-2000-2025", "dataset": "historical-articles", "count": 5205, "licence": "World Bank CC BY 4.0", "no_paywall": true, "status": "pending_review"},
-    {"id": "historical/batch-7-rates-bis", "dataset": "historical-articles", "count": 2355, "licence": "BIS terms (tier B)", "no_paywall": true, "status": "pending_review"},
-    {"id": "historical/batch-8-fx-bis", "dataset": "historical-articles", "count": 881, "licence": "BIS terms (tier B)", "no_paywall": true, "status": "pending_review"},
-    {"id": "historical/batch-9-commodities", "dataset": "historical-articles", "count": 600, "licence": "World Bank Pink Sheet CC BY 4.0", "no_paywall": true, "status": "pending_review"},
-    {"id": "historical/batch-10-iati-2000-2025", "dataset": "historical-articles", "count": 4660, "licence": "IATI CC BY; EBRD ODC-BY", "status": "pending_review"},
-    {"id": "historical/batch-11-us-trade-remedies", "dataset": "historical-articles", "count": 122, "licence": "Federal Register public domain", "status": "pending_review"},
-    {"id": "historical/batch-12-wto-disputes", "dataset": "historical-articles", "count": 49, "licence": "WTO documents, free for public use", "status": "pending_review"},
-    {"id": "company/registry-verified", "dataset": "company-registry", "count": 13169, "licence": "GLEIF CC0; Wikidata CC0; SEC public domain; national registries per RIGHTS.md", "status": "pending_review", "note": "13,457 minus 288 provisional (backend#154)"},
-    {"id": "company/registry-provisional", "dataset": "company-registry", "count": 288, "licence": "partly corroborated", "status": "held", "hold": "provisional identity until independently verified"},
-    {"id": "company/descriptions-original", "dataset": "company-registry", "licence": "original Investedia text from CC0/public-domain facts, attributed (owner D4, 3 Dec)", "status": "pending_review", "note": "to be produced; replaces Wikipedia-derived text"},
-    {"id": "company/descriptions-wikipedia", "dataset": "company-registry", "count": 6907, "licence": "CC BY-SA derived (frontend#291)", "status": "held", "hold": "owner D4: use original descriptions instead"},
-    {"id": "facilities/ourairports", "dataset": "facilities", "count": 3269, "licence": "public domain", "status": "pending_review"},
-    {"id": "facilities/usgs-mrds-mines", "dataset": "facilities", "count": 2426, "licence": "US Government public domain", "status": "pending_review", "label": "Historical records, not current operations"},
-    {"id": "facilities/inegi-denue-mexico", "dataset": "facilities", "count": 5718, "licence": "INEGI terms (verify commercial reuse wording)", "status": "pending_review"},
-    {"id": "facilities/wri-power-plants", "dataset": "facilities", "count": 34936, "licence": "WRI Global Power Plant Database CC BY 4.0", "status": "pending_review", "label": "Status reported, not verified"},
-    {"id": "historical/brazil-cvm", "dataset": "historical-articles", "count": 830, "licence": "ODbL share-alike", "status": "held", "hold": "owner: restricted Brazilian data stays on hold"},
-    {"id": "historical/hkex", "dataset": "historical-articles", "licence": "HKEX terms forbid publication", "status": "held", "hold": "excluded"}
+    {
+      "id": "historical/batch-1-core",
+      "dataset": "historical-articles",
+      "count": 2688,
+      "licence": "World Bank CC BY 4.0; BIS terms; US Government public domain; ADB/AfDB/BII IATI CC BY",
+      "no_paywall": true,
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-2-wto",
+      "dataset": "historical-articles",
+      "count": 132,
+      "licence": "WTO documents, free for public use",
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-3-wikidata",
+      "dataset": "historical-articles",
+      "count": 2723,
+      "licence": "Wikidata CC0",
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-4-elections",
+      "dataset": "historical-articles",
+      "count": 46,
+      "licence": "Wikidata CC0 (facts cross-checked)",
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-5-sec-corporate",
+      "dataset": "historical-articles",
+      "count": 4154,
+      "licence": "SEC EDGAR public domain",
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-6-worldbank-2000-2025",
+      "dataset": "historical-articles",
+      "count": 5205,
+      "licence": "World Bank CC BY 4.0",
+      "no_paywall": true,
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-7-rates-bis",
+      "dataset": "historical-articles",
+      "count": 2355,
+      "licence": "BIS terms (tier B)",
+      "no_paywall": true,
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-8-fx-bis",
+      "dataset": "historical-articles",
+      "count": 881,
+      "licence": "BIS terms (tier B)",
+      "no_paywall": true,
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-9-commodities",
+      "dataset": "historical-articles",
+      "count": 600,
+      "licence": "World Bank Pink Sheet CC BY 4.0",
+      "no_paywall": true,
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-10-iati-2000-2025",
+      "dataset": "historical-articles",
+      "count": 4660,
+      "licence": "IATI CC BY; EBRD ODC-BY",
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-11-us-trade-remedies",
+      "dataset": "historical-articles",
+      "count": 122,
+      "licence": "Federal Register public domain",
+      "status": "pending_review"
+    },
+    {
+      "id": "historical/batch-12-wto-disputes",
+      "dataset": "historical-articles",
+      "count": 49,
+      "licence": "WTO documents, free for public use",
+      "status": "pending_review"
+    },
+    {
+      "id": "company/registry-verified",
+      "dataset": "company-registry",
+      "count": 13169,
+      "licence": "GLEIF CC0; Wikidata CC0; SEC public domain; national registries per RIGHTS.md",
+      "status": "pending_review",
+      "note": "13,457 minus 288 provisional (backend#154)"
+    },
+    {
+      "id": "company/registry-provisional",
+      "dataset": "company-registry",
+      "count": 288,
+      "licence": "partly corroborated",
+      "status": "held",
+      "hold": "provisional identity until independently verified"
+    },
+    {
+      "id": "company/descriptions-original",
+      "dataset": "company-registry",
+      "licence": "original Investedia text from CC0/public-domain facts, attributed (owner D4, 3 Dec)",
+      "status": "pending_review",
+      "note": "to be produced; replaces Wikipedia-derived text"
+    },
+    {
+      "id": "company/descriptions-wikipedia",
+      "dataset": "company-registry",
+      "count": 6907,
+      "licence": "CC BY-SA derived (frontend#291)",
+      "status": "held",
+      "hold": "owner D4: use original descriptions instead"
+    },
+    {
+      "id": "facilities/ourairports",
+      "dataset": "facilities",
+      "count": 3269,
+      "licence": "public domain",
+      "status": "pending_review"
+    },
+    {
+      "id": "facilities/usgs-mrds-mines",
+      "dataset": "facilities",
+      "count": 2426,
+      "licence": "US Government public domain",
+      "status": "pending_review",
+      "label": "Historical records, not current operations"
+    },
+    {
+      "id": "facilities/inegi-denue-mexico",
+      "dataset": "facilities",
+      "count": 5718,
+      "licence": "INEGI terms (verify commercial reuse wording)",
+      "status": "pending_review"
+    },
+    {
+      "id": "facilities/wri-power-plants",
+      "dataset": "facilities",
+      "count": 34936,
+      "licence": "WRI Global Power Plant Database CC BY 4.0",
+      "status": "pending_review",
+      "label": "Status reported, not verified"
+    },
+    {
+      "id": "historical/brazil-cvm",
+      "dataset": "historical-articles",
+      "count": 830,
+      "licence": "ODbL share-alike",
+      "status": "held",
+      "hold": "owner: restricted Brazilian data stays on hold"
+    },
+    {
+      "id": "historical/hkex",
+      "dataset": "historical-articles",
+      "licence": "HKEX terms forbid publication",
+      "status": "held",
+      "hold": "excluded"
+    }
   ]
 }
