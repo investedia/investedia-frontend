@@ -32,11 +32,11 @@
   const NAME = { ...MARKETS, ...COMPANIES };
   const PAL = [{ c: '#FF7A1A', w: 2, g: 'rgba(255,122,26,.35)' }, { c: '#F2F2F3', w: 1.4 }, { c: '#A1A1A8', w: 1.4 }, { c: '#A1A1A8', w: 1.4, d: [5, 4] }, { c: '#62626A', w: 1.4, d: [2, 3] }];
   const swatch = i => PAL[i].d ? `repeating-linear-gradient(90deg,${PAL[i].c} 0 4px,transparent 4px 7px)` : PAL[i].c;
-  let IDX, EV, byId = {}, chart = null, filt = null, gen = 0, INTERNAL = false, opts = { drafts: true, country: '', withCo: false, q: '' };
+  let IDX, EV, byId = {}, chart = null, filt = null, gen = 0, INTERNAL = false, opts = { drafts: true, readyOnly: true, country: '', withCo: false, q: '' };
   const DRAFT_TXT = new Map(), CN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
   const cname = c => (CN && CN.of(c)) || c;
   // every filter in one place: categories, drafts on/off, country, company link, text
-  const pass = e => (!filt || filt.has(e.type)) && (opts.drafts || !e.draft) && (!opts.country || (e.countries || []).includes(opts.country)) && (!opts.withCo || (e.companyLinks || []).some(c => c.slug) || (e.companies || []).length > 0) && (!opts.q || e.title.toLowerCase().includes(opts.q));
+  const pass = e => (!filt || filt.has(e.type)) && (opts.drafts || !e.draft) && (!opts.readyOnly || !e.draft || e.ready) && (!opts.country || (e.countries || []).includes(opts.country)) && (!opts.withCo || (e.companyLinks || []).some(c => c.slug) || (e.companies || []).length > 0) && (!opts.q || e.title.toLowerCase().includes(opts.q));
   const shown = () => EV.filter(pass);
   const live = g => g === gen; // newer navigation wins: stale async results are dropped
   const TERM = new Map(), PX = new Map();
@@ -68,7 +68,7 @@
   function parse() { const h = location.hash.slice(1) || 'explore', [path, q] = h.split('?'), [view, arg] = path.split('/'); return { view, arg, q: Object.fromEntries(new URLSearchParams(q || '')) }; }
   function href(view, arg, extra) { const s = parse(), q = new URLSearchParams(); const ctx = { term: s.q.term, from: s.q.from, to: s.q.to, ev: s.view === 'event' ? s.arg : s.q.ev, ...(extra || {}) }; for (const k in ctx) if (ctx[k]) q.set(k, ctx[k]); return '#' + view + (arg ? '/' + arg : '') + (q.toString() ? '?' + q : ''); }
   function path(s) {
-    const t = s.q.term || 'Tariffs', parts = [`<a href="#explore?${new URLSearchParams({ term: t, ...(s.q.from ? { from: s.q.from, to: s.q.to } : {}) })}">Research · ${esc(t)}</a>`];
+    const t = s.q.term || 'Tariffs', parts = [s.view !== 'explore' && !s.q.term ? `<a href="#explore">Research</a>` : `<a href="#explore?${new URLSearchParams({ term: t, ...(s.q.from ? { from: s.q.from, to: s.q.to } : {}) })}">Research · ${esc(t)}</a>`];
     const ev = s.view === 'event' ? s.arg : s.q.ev; if (ev && byId[ev]) parts.push(s.view === 'event' ? `<b>${esc(byId[ev].title)}</b>` : `<a href="${href('event', ev)}">${esc(byId[ev].title)}</a>`);
     if (s.view === 'compare') parts.push('<b>Compare events</b>');
     return `<nav class="path" aria-label="Research path">${parts.join(I.chev)}</nav>`;
@@ -109,7 +109,7 @@
     const p = pop(btn, `<h4>Event categories</h4>` + cats.map(c => `<div class="fi" role="switch" tabindex="0" aria-checked="${on(c)}" data-c="${c}"><span class="sw${on(c) ? ' on' : ''}"></span>${esc(TYPE[c] || c)}<small>${EV.filter(e => e.type === c).length.toLocaleString('en-US')}</small></div>`).join('')
       + `<h4>Connections</h4><label class="fi" style="cursor:default">Country <select id="fco" aria-label="Country" style="margin-left:auto;max-width:150px"><option value="">All countries</option>${ctry.map(([k, l]) => `<option value="${k}"${opts.country === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`
       + sw('withCo', 'Linked to a company', opts.withCo, EV.filter(e => (e.companyLinks || []).some(c => c.slug) || (e.companies || []).length).length)
-      + (EV.some(e => e.draft) ? `<h4>Internal preview</h4>` + sw('drafts', 'Unpublished drafts', opts.drafts, EV.filter(e => e.draft).length.toLocaleString('en-US')) : '')
+      + (EV.some(e => e.draft) ? `<h4>Internal preview</h4>` + sw('drafts', 'Unpublished drafts', opts.drafts, EV.filter(e => e.draft).length.toLocaleString('en-US')) + sw('readyOnly', 'Ready for review only', opts.readyOnly, EV.filter(e => e.draft && e.ready).length.toLocaleString('en-US')) : '')
       + `<p class="t-sm" style="padding:8px 6px 2px;margin:0">Most significant events get labels first. Nearby events group into a count; select it to zoom in.</p>`, 300);
     p.style.maxHeight = Math.min(560, innerHeight - 80) + 'px'; p.style.overflow = 'auto';
     const flip = f => {
@@ -176,8 +176,11 @@
   async function fillDraft(e) {
     const box = root.querySelector(`[data-draft="${CSS.escape(e.id)}"]`); if (!box) return; const t = await draftText(e); if (!box.isConnected) return;
     if (!t) { box.innerHTML = '<p class="warn">Unpublished draft · awaiting owner approval · not on the public site</p><p class="t-sm">The draft text is not available in this build.</p>'; return; }
-    box.innerHTML = `<p class="warn">Unpublished draft · awaiting owner approval · not on the public site</p><article class="rs-draft-body">${t.p.map(x => `<p>${esc(x)}</p>`).join('')}</article>`
-      + (t.s.length ? `<div class="links">${t.s.map(x => `<a href="${esc(x.u)}">${esc(x.n || new URL(x.u).hostname)}<small>Source</small></a>`).join('')}</div>` : '');
+    const LK = { venue: 'Event location', institution: 'Headquarters of the acting institution, not the event site', country: 'Country-level marker, not the exact event site' };
+    const where = e.loc && e.loc.place ? `<p class="t-sm rs-where"><b>${esc(e.loc.place)}</b>${e.locKind && LK[e.locKind] ? ' · ' + esc(LK[e.locKind]) : ''}</p>` : '<p class="t-sm rs-where">No map location</p>';
+    box.innerHTML = `<p class="warn">Unpublished draft · awaiting owner approval · not on the public site${e.ready ? '' : ' · flagged for editorial review'}</p>${where}<article class="rs-draft-body">${t.p.map(x => `<p>${esc(x)}</p>`).join('')}</article>`
+      + (t.oh && t.oh !== e.title ? `<p class="t-sm">Original headline: ${esc(t.oh)}</p>` : '')
+      + (t.s.length ? `<div class="links">${t.s.map(x => `<a href="${esc(x.u)}" rel="noopener">${esc(x.n || new URL(x.u).hostname)}<small>${esc(x.reuse ? 'Reuse: ' + x.reuse : 'Source')}</small></a>${x.basis ? `<p class="t-sm" style="margin:0 0 6px">${esc(x.basis)}</p>` : ''}`).join('')}</div>` : '');
   }
   function panel(e, current) {
     if (e.evidenceOnly) return evidencePanel(e, current);
@@ -348,7 +351,7 @@
           /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(company?.slug ?? '')) : []}));
     // unpublished historical drafts (internal preview only; text loads per year on demand)
     const draft = ((drafts && drafts.events) || []).filter(d => !known.has(d.id) && /^\d{4}-\d{2}-\d{2}$/.test(d.d)).map(d => ({ id: d.id, title: d.t, date: d.d, type: d.ty, family: d.f,
-      desc: '', sources: [], reaction: [], evidenceOnly: true, draft: true, countries: d.c || [],
+      desc: '', sources: [], reaction: [], evidenceOnly: true, draft: true, ready: d.r !== 0, loc: d.loc || null, locKind: d.lk || null, countries: d.c || [],
       companyLinks: (d.co || []).map(c => ({ name: c.name, slug: /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(c.slug || '') ? c.slug : null, relationship: c.how })) }));
     EV = [...e.events, ...evidence, ...draft];
     EV.forEach(x => byId[x.id] = x);

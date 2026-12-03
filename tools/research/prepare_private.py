@@ -61,6 +61,21 @@ def main(docs):
     acq = pathlib.Path(docs) / 'design' / 'historical-evidence' / 'claude-acquisition'
     rows = [json.loads(line) for line in gzip.open(acq / 'checkpoint' / 'queue.jsonl.gz', 'rt', encoding='utf-8')]
     overlay = json.loads((acq / 'phase1' / 'overlay.json').read_text(encoding='utf-8'))
+    # Phase 2 (3 Dec 2026): deterministic corrections, shortened headlines, pin kinds and the QA ready list, when present
+    p2 = acq / 'phase2'
+    load = lambda n: json.loads((p2 / n).read_text(encoding='utf-8')) if (p2 / n).exists() else None
+    corr, heads, kinds, qa = load('corrections.json'), load('headlines.json'), load('loc-kinds.json'), load('qa-report.json')
+    for i, c in ((corr or {}).get('corrections') or {}).items():
+        if i in overlay: overlay[i] = {**overlay[i], **{k: v for k, v in c.items() if k != 'original'}}
+    for i, h in ((heads or {}).get('headlines') or {}).items():
+        if i in overlay: overlay[i] = {**overlay[i], 'headline': h['headline'], 'original_headline': overlay[i].get('original_headline') or h['original']}
+    kinds = (kinds or {}).get('kinds') or {}
+    review = set()
+    if qa:
+        d = qa['details']
+        for k in ('no_map_location', 'hedged_language_review', 'not_polished', 'redundant_commodity_series', 'invalid_country_code'): review |= {x if isinstance(x, str) else x[0] for x in d.get(k, [])}
+        review |= {x[1] for x in d.get('near_duplicate_same_day_country', [])}
+        review |= {x[0] for x in ((heads or {}).get('still_long') or [])} | set((heads or {}).get('french_title_review') or [])
     linked = json.loads((acq / 'phase1' / 'company-links.json').read_text(encoding='utf-8'))
     pages = company_pages()
     corpus = ' '.join(' '.join(o['paragraphs']) for o in overlay.values())
@@ -81,10 +96,12 @@ def main(docs):
         sid = 'h' + hashlib.sha1(event_id.encode()).hexdigest()[:10]
         cos = company_links(o['headline'], linked.get(event_id, []), pages, pattern)
         index.append({'id': event_id, 'a': sid, 't': o['headline'], 'd': o['date'], 'ty': o['type'], 'f': o['family'],
-                      'c': o.get('countries') or [], 'co': cos, 'loc': o.get('loc')})
+                      'c': o.get('countries') or [], 'co': cos, 'loc': o.get('loc'), 'lk': kinds.get(event_id), 'r': 0 if event_id in review else 1})
         text.setdefault(o['date'][:4], {})[event_id] = {
             'p': o['paragraphs'],
-            's': [{'n': r.get('source') or r.get('publisher') or '', 'u': r['url']} for r in a.get('source_refs', []) if str(r.get('url', '')).startswith('https://')],
+            's': [{'n': r.get('source') or r.get('publisher') or '', 'u': r['url'],
+                   'reuse': (r.get('rights') or {}).get('reuse') or ('licence: ' + r['license'] if r.get('license') else 'not recorded'),
+                   'basis': (r.get('rights') or {}).get('basis') or ''} for r in a.get('source_refs', []) if str(r.get('url', '')).startswith('https://')],
             'oh': o.get('original_headline')}
     index.sort(key=lambda x: (x['d'], x['id']))
     (OUT / 'drafts').mkdir(parents=True, exist_ok=True)
@@ -95,7 +112,7 @@ def main(docs):
     has_reaction = reaction.exists()
     if has_reaction:
         (OUT / 'reaction.json').write_bytes(reaction.read_bytes())
-    manifest = {'drafts': len(index), 'unpolished': unpolished, 'years': sorted(text),
+    manifest = {'drafts': len(index), 'ready': sum(x['r'] for x in index), 'needs_review': sum(1 - x['r'] for x in index), 'phase2': qa is not None, 'unpolished': unpolished, 'years': sorted(text),
                 'with_company_page': sum(1 for x in index if any(c['slug'] for c in x['co'])),
                 'with_country': sum(1 for x in index if x['c']), 'reaction': has_reaction}
     (OUT / 'manifest.json').write_text(json.dumps(manifest, indent=1), encoding='utf-8')
