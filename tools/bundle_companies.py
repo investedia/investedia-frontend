@@ -19,10 +19,10 @@ for bid in live:
     rows = [dict({k: v for k, v in c.items() if k not in ("_batch", "release", "private", "status", "source_file")}, batch=bid, published=True)
             for c in json.load(open(f))["companies"] if not c.get("private") and not c.get("duplicate") and c.get("status") == "publication_ready"]
     idx["batches"].append({"id": bid, "rows": len(rows)}); ALL.extend(rows)
-# Release 2b: one lazy-loadable layout for every published batch: 256 buckets by sha1(id)[:2] (about 125 KB each), so a
+# Release 2b: one lazy-loadable layout for every published batch: 128 buckets by sha1(id) first byte >> 1 (about 250 KB each), so a
 # page fetches index.json plus one bucket for one company. Search rows (id, name, country, industry) in names-<n>.json.
 B = collections.defaultdict(dict)
-for r in ALL: B[hashlib.sha1(r["id"].encode()).hexdigest()[:2]][r["id"]] = r
+for r in ALL: B["%02x" % (int(hashlib.sha1(r["id"].encode()).hexdigest()[:2], 16) >> 1)][r["id"]] = r
 def put(stem, obj):
     b = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode(); assert len(b) < 1_000_000, stem
     name = f"{stem}-{hashlib.sha256(b).hexdigest()[:10]}.json"; (OUT / name).parent.mkdir(parents=True, exist_ok=True); (OUT / name).write_bytes(b); return name

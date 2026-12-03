@@ -6,7 +6,7 @@
   const sha1 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
   async function load(id) {
     const idx = await get('assets/companies-intel/index.json'); if (!idx || !idx.buckets) return null;
-    const f = idx.buckets[(await sha1(id)).slice(0, 2)]; if (!f) return null;
+    const f = idx.buckets[(parseInt((await sha1(id)).slice(0, 2), 16) >> 1).toString(16).padStart(2, '0')]; if (!f) return null;
     const b = await get('assets/companies-intel/' + f); return b && b[id] || null;
   }
   async function events(id) {
