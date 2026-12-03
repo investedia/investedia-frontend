@@ -18,8 +18,8 @@ class LegalPages(unittest.TestCase):
     def test_pages_built_and_readable(self):
         for name in PAGES:
             with self.subTest(page=name):
-                root=(ROOT/f'{name}.html').read_text()
-                self.assertEqual(root,(ROOT/'docs'/f'{name}.html').read_text())
+                root=(ROOT/f'{name}.html').read_text(encoding='utf-8')
+                self.assertEqual(root,(ROOT/'docs'/f'{name}.html').read_text(encoding='utf-8'))
                 self.assertRegex(root,r'<h1[^>]*>.+?</h1>')
                 self.assertIn('Last updated',root)
                 self.assertNotIn('TODO',re.sub(r'\[OWNER:[^\]]+\]','',root))
@@ -34,24 +34,24 @@ class LegalPages(unittest.TestCase):
         tree=ET.parse(ROOT/'sitemap.xml')
         urls={n.text for n in tree.findall('.//{*}loc')}
         for name in PAGES:self.assertIn('https://www.investedia.com/'+name,urls)
-        security=(ROOT/'.well-known/security.txt').read_text()
-        self.assertEqual(security,(ROOT/'docs/.well-known/security.txt').read_text())
+        security=(ROOT/'.well-known/security.txt').read_text(encoding='utf-8')
+        self.assertEqual(security,(ROOT/'docs/.well-known/security.txt').read_text(encoding='utf-8'))
         self.assertIn('Contact: mailto:',security);self.assertIn('Policy:',security);self.assertIn('Expires:',security)
 
     def test_footer_links_and_signup_destinations(self):
-        ui=(ROOT/'assets/ui.js').read_text()
+        ui=(ROOT/'assets/ui.js').read_text(encoding='utf-8')
         footer=ui.split('// ---------- footer ----------',1)[1].split('// ---------- charts ----------',1)[0]
         # The footer opens cookie settings; the legal hub and consent panel link to the policy.
         for name in ('legal', 'terms', 'privacy', 'disclaimer', 'contact'):
             self.assertIn(f'href="{name}.html"', footer)
         self.assertRegex(footer, r'<button\b[^>]*\bdata-cookie-settings(?:[\s>])')
-        consent = (ROOT/'assets/consent.js').read_text()
+        consent = (ROOT/'assets/consent.js').read_text(encoding='utf-8')
         self.assertIn('[data-cookie-settings]', consent)
         self.assertIn("new URL('cookies.html',root)", consent)
-        hub = (ROOT/'legal.html').read_text()
+        hub = (ROOT/'legal.html').read_text(encoding='utf-8')
         for name in PAGES:
             if name != 'legal': self.assertIn(f'href="{name}.html"', hub)
-        self.assertIn('data-cookie-settings', (ROOT/'cookies.html').read_text())
+        self.assertIn('data-cookie-settings', (ROOT/'cookies.html').read_text(encoding='utf-8'))
         self.assertNotIn('about.html#terms',ui);self.assertNotIn('about.html#contact',ui)
         parser=Links();parser.feed(footer)
         for href in parser.hrefs:
@@ -61,24 +61,24 @@ class LegalPages(unittest.TestCase):
             self.assertTrue(target.is_file() or (not target.suffix and target.with_suffix('.html').is_file()), href)
 
     def test_storage_inventory_covers_real_literal_keys(self):
-        fixture=json.loads((ROOT/'tests/fixtures/legal-storage.json').read_text())
+        fixture=json.loads((ROOT/'tests/fixtures/legal-storage.json').read_text(encoding='utf-8'))
         inventory=' '.join(row['name'] for row in fixture)
         files=[ROOT/'tools/globe-news/page.html',*list((ROOT/'assets').glob('*.js')),*list((ROOT/'assets/js').glob('*.js')),*list((ROOT/'src/pages').rglob('*.html'))]
         keys=set()
         for path in files:
-            text=path.read_text()
+            text=path.read_text(encoding='utf-8')
             keys.update(re.findall(r"(?:getItem|setItem|removeItem|\bstore|\bss)\(\s*['\"](inv-[a-z-]+)",text))
         keys.update(['inv-watch','inv-follow','inv-follow-topics','inv-follow-items','inv-consent'])
         for key in keys:self.assertIn(key,inventory,key)
-        cookies=(ROOT/'src/pages/legal/cookies.html').read_text()
+        cookies=(ROOT/'src/pages/legal/cookies.html').read_text(encoding='utf-8')
         for row in fixture:self.assertIn(row['name'],cookies)
 
     def test_owner_placeholders_are_collected(self):
-        checklist=(ROOT/'LEGAL-TODO.md').read_text()
+        checklist=(ROOT/'LEGAL-TODO.md').read_text(encoding='utf-8')
         self.assertIn('must be reviewed by a Belgian lawyer',checklist)
         for name in PAGES:
             folder = 'company' if name in ('about', 'contact') else 'legal'
-            text=(ROOT/'src/pages'/folder/f'{name}.html').read_text()
+            text=(ROOT/'src/pages'/folder/f'{name}.html').read_text(encoding='utf-8')
             for placeholder in re.findall(r'\[OWNER:[^\]]+\]',text):self.assertIn(placeholder,checklist)
 
 if __name__=='__main__':unittest.main()
