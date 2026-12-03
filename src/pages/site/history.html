@@ -1,0 +1,24 @@
+{"title": "Historical articles · Investedia", "desc": "29,298 sourced historical articles from 2000 to 2026: central bank decisions, company results, deals, project finance and trade, on a globe and timeline. Not investment advice.", "key": "history"}
+<link rel="stylesheet" href="assets/history-app/history.css?v=r2a1">
+<div id="hx">
+<div class="top">
+  <h1 class="brand" style="margin:0;font-size:17px">Historical articles</h1>
+  <span class="tag" style="color:var(--t2);border-color:var(--hair)">2000–2026 · sourced</span>
+  <div class="sp"></div>
+  <input type="search" id="q" placeholder="Search articles, countries, companies" aria-label="Search historical articles" style="height:32px;width:250px;background:var(--s2);border:1px solid var(--hair);border-radius:10px;padding:0 10px">
+  <div class="seg" id="gran"><button data-g="day">Day</button><button data-g="week">Week</button><button data-g="month" class="on">Month</button><button data-g="year">Year</button></div>
+  <button class="btn" id="prev" aria-label="Previous period">←</button>
+  <div class="period" id="plabel"></div>
+  <button class="btn" id="next" aria-label="Next period">→</button>
+  <input type="date" id="date" min="2000-01-01" max="2026-12-31" aria-label="Go to date">
+</div>
+<div class="wrap">
+  <div class="gl"><canvas id="c" aria-label="Globe of articles in the selected period"></canvas>
+    <div class="stat"><b id="cnt">0</b><span id="cntl">articles in this period</span></div>
+    <div class="legend" id="leg"></div></div>
+  <div class="side" id="side" aria-live="polite"></div>
+</div>
+<p class="foot" style="padding:10px 20px">Facts from the public sources cited on each article; sources and licences are shown with every article. Not investment advice.</p>
+</div>
+<script src="assets/history-app/world.js?v=r2a1"></script>
+<script src="assets/history-app/history.js?v=r2a1"></script>
