@@ -337,6 +337,38 @@
    "tier": "pro-review",
    "evidence": "P",
    "remediation": "Official-only calendar branch claude/calendar-licensed-only."
+  },
+  {
+   "id": "research-explorer",
+   "files": [
+    "assets/research/*.json",
+    "assets/research/**"
+   ],
+   "what": "Historical Explorer (Release 2): historical events, article windows, companies and terms, with publisher headlines, dates and source names",
+   "source": "Investedia article library (GDELT discovery of publisher articles); event metadata written by Investedia",
+   "licence": "Own compilation; publisher headlines remain the publishers' (quoted as titles with source named)",
+   "licence_url": null,
+   "attribution": "Source name shown per headline; link to the publisher",
+   "commercial": "conditional",
+   "tier": "free",
+   "evidence": "V 2026-12-03 review of branch claude/historical-explorer-integration: no prices, no images, no Yahoo price data ('Yahoo Finance' appears only as a news publisher name)",
+   "remediation": "Show headlines only as linked titles with the source named, never full text; EU press publishers' right (DSM Art. 15) allows very short extracts only. Keep Brazil/ODbL data out. No market prices in these files without a licensed feed."
+  },
+  {
+   "id": "intelligence-release2",
+   "files": [
+    "assets/intelligence/*.json",
+    "assets/intelligence/**"
+   ],
+   "what": "Release 2 intelligence: verified events with primary sources, glossary, curriculum, article intelligence",
+   "source": "Official primary sources (e.g. SEC, Bank of England, EIA) cited per event; Investedia-written glossary and curriculum",
+   "licence": "Facts with citations; SEC and EIA US public domain; Bank of England reuse with attribution",
+   "licence_url": "https://www.bankofengland.co.uk/legal",
+   "attribution": "Each event lists its sources (name, url)",
+   "commercial": "conditional",
+   "tier": "free",
+   "evidence": "V 2026-12-03 review of branch claude/corp-charts-release2 (events.json: sources with url, verified_by, verified_at)",
+   "remediation": "Keep the sources array on every event; summaries in Investedia's own words; no copied article text or images."
   }
  ]
 }
