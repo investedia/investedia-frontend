@@ -145,7 +145,7 @@
   function searchUI() {
     const V = '3';
     const l = mount('pk-s ' + [...V].map(c => 'v' + c).join(' '), `<div class="pk-sb" role="dialog" aria-modal="true" aria-label="Search"><div class="pk-in">${SEARCH}<input type="search" autocomplete="off" spellcheck="false" placeholder="${marketsSearch()?'Search countries, exchanges, indices &amp; companies':'Search Investedia'}" aria-label="Search"><kbd>esc</kbd></div><div class="pk-body"><nav class="pk-fl" aria-label="Filters"></nav><div class="pk-r"><div class="pk-none">Loading…</div></div><aside class="pk-pv" aria-live="polite"></aside></div></div>`);
-    const inp = l.querySelector('input'), res = l.querySelector('.pk-r'), fl = l.querySelector('.pk-fl'), pv = l.querySelector('.pk-pv'); inp.focus(); res.setAttribute('aria-live','polite'); let sel = 0, F = 'all', SEC = [], generation = 0, timer;
+    const inp = l.querySelector('input'), res = l.querySelector('.pk-r'), fl = l.querySelector('.pk-fl'), pv = l.querySelector('.pk-pv'); inp.focus(); res.setAttribute('aria-live','polite'); let sel = 0, F = 'all', SEC = [], generation = 0, timer, visibleLimit=12;
     const dates = document.createElement('div'); dates.className='pk-dates'; dates.innerHTML='<label>From <input type="date" aria-label="Search from date"></label> <label>To <input type="date" aria-label="Search to date"></label>'; l.querySelector('.pk-body').before(dates);
     const dateInputs = dates.querySelectorAll('input');
     const recentKey = 'inv-search-recents-v1';
@@ -187,18 +187,26 @@
       const sc=document.createElement('script');sc.src=ROOT+'assets/search-client.js';sc.onload=()=>resolve(window.InvSearch);sc.onerror=()=>{window.__invSearchLoading=null;reject(Error('Search could not load. Please try again.'));};document.head.appendChild(sc);
     }));
     const titles={companies:'Companies',countries:'Countries',cities:'Cities',exchanges:'Exchanges',funds:'Funds',articles:'Articles',events:'Historical events',projects:'Projects',courses:'Courses',lessons:'Lessons',glossary:'Glossary',resources:'Education resources'};
+    const resultRow=x=>lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,'',x.title,[x.catalogue||titles[x.category],x.notice,x.date?.slice(0,10),x.summary].filter(Boolean).join(' · '));
     const paint = async () => {
       const request=++generation, q=inp.value.trim(); let h='';
       try {
         if(q || F!=='all' || dateInputs[0].value || dateInputs[1].value){
           res.setAttribute('aria-busy','true');
           const api=await client();
-          const result=await api.search(q,{category:F==='all'?'':F==='stocks'?'companies':F,from:dateInputs[0].value,to:dateInputs[1].value,limit:40});
+          const opts={category:F==='all'?'':F==='stocks'?'companies':F,from:dateInputs[0].value,to:dateInputs[1].value};
+          let finalReady=false;
+          if(visibleLimit===12)api.suggest(q,opts).then(suggested=>{
+            if(finalReady||request!==generation||!l.isConnected||!suggested.length)return;
+            SEC=[{key:F,title:'Suggestions',items:suggested,html:resultRow}];
+            res.innerHTML='<h6>Suggestions</h6>'+suggested.map(resultRow).join('');res.dataset.suggestions='true';sel=0;mark();
+          }).catch(()=>{});
+          const result=await api.search(q,{...opts,limit:visibleLimit});finalReady=true;
           if(request!==generation || !l.isConnected)return;
           // Keep the engine's cross-category relevance order. Category filters use the same engine.
-          SEC=[{key:F,title:'Results',items:result.results,html:x=>lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,'',x.title,[x.catalogue||titles[x.category],x.notice,x.date?.slice(0,10),x.summary].filter(Boolean).join(' · '))}];
+          SEC=[{key:F,title:'Results',items:result.results,html:resultRow}];
           fl.innerHTML=FILTERS.map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}</button>`).join('');
-          h=result.results.map(SEC[0].html).join('');
+          h=result.results.map(SEC[0].html).join('');if(result.total>visibleLimit&&visibleLimit<40)h+='<button type="button" class="pk-f" data-more-results>Show more results</button>';
         }else{
           const saved=recent();
           if(saved.length) h='<h6>Recent searches <button type="button" data-clear-recent>Clear</button></h6>'+saved.map(q=>'<button type="button" class="pk-i" data-recent="'+esc(q)+'"><span></span><span><b>'+esc(q)+'</b></span><span></span></button>').join('');
@@ -207,19 +215,20 @@
           fl.innerHTML=FILTERS.map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}</button>`).join('');
           for(const s of SEC.filter(s=>F==='all'||s.key===F||s.fk===F))h+=`<h6>${esc(s.title)}</h6>`+s.items.slice(0,F==='all'?4:40).map(x=>s.html(x)).join('');
         }
-        res.scrollTop=0;res.innerHTML=h||`<div class="pk-none">No result for “${esc(inp.value)}”.</div>`;sel=0;mark();
+        delete res.dataset.suggestions;res.scrollTop=0;res.innerHTML=h||`<div class="pk-none">No result for “${esc(inp.value)}”.</div>`;sel=0;mark();
       }catch(error){if(request===generation)res.innerHTML=`<div class="pk-none">${esc(error.message)}</div>`;}
       finally{if(request===generation)res.removeAttribute('aria-busy');}
     };
+    client().then(api=>{api.suggest('aapl').catch(()=>{});api.search('',{limit:1}).catch(()=>{});}).catch(()=>{});
     load().then(()=>{if(!inp.value.trim())paint();}).catch(()=>{if(!inp.value.trim())res.innerHTML='<div class="pk-none">Popular searches unavailable. Type to search the catalogue.</div>';});
-    inp.addEventListener('input',()=>{++generation;res.setAttribute('aria-busy','true');clearTimeout(timer);timer=setTimeout(paint,90);});
+    inp.addEventListener('input',()=>{++generation;visibleLimit=12;delete res.dataset.suggestions;res.innerHTML='<div class="pk-none">Searching…</div>';res.setAttribute('aria-busy','true');clearTimeout(timer);timer=setTimeout(paint,90);});
     dates.addEventListener('change',paint);
-    fl.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { F = b.dataset.f; paint(); inp.focus(); } });
+    fl.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { F = b.dataset.f; visibleLimit=12; paint(); inp.focus(); } });
     const go = s => { close(true); setTimeout(() => open(s), 30); };
-    res.addEventListener('click', e => { if(e.target.closest('[data-clear-recent]')){try{localStorage.removeItem(recentKey)}catch{}paint();return;}const r=e.target.closest('[data-recent]');if(r){inp.value=r.dataset.recent;paint();inp.focus();return;}if(e.target.closest('.pk-i'))remember(); const b = e.target.closest('[data-a]'); if (b) { go(b.dataset.a); return; } const a = e.target.closest('[data-nav]'); if (a && window.InvGlobeNav) { const [k, v] = [a.dataset.nav.split(':')[0], a.dataset.nav.slice(a.dataset.nav.indexOf(':') + 1)]; e.preventDefault(); if (InvGlobeNav[k] && InvGlobeNav[k](v)) close(true); else location.href = a.href; } });
+    res.addEventListener('click', e => { if(e.target.closest('[data-more-results]')){visibleLimit=40;paint();return;}if(e.target.closest('[data-clear-recent]')){try{localStorage.removeItem(recentKey)}catch{}paint();return;}const r=e.target.closest('[data-recent]');if(r){inp.value=r.dataset.recent;paint();inp.focus();return;}if(e.target.closest('.pk-i'))remember(); const b = e.target.closest('[data-a]'); if (b) { go(b.dataset.a); return; } const a = e.target.closest('[data-nav]'); if (a && window.InvGlobeNav) { const [k, v] = [a.dataset.nav.split(':')[0], a.dataset.nav.slice(a.dataset.nav.indexOf(':') + 1)]; e.preventDefault(); if (InvGlobeNav[k] && InvGlobeNav[k](v)) close(true); else location.href = a.href; } });
     res.addEventListener('mousemove', e => { const b = e.target.closest('.pk-i'); if (b) { const i = items().indexOf(b); if (i >= 0 && i !== sel) { sel = i; mark(); } } });
     pv.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) go(b.dataset.a); });
-    inp.addEventListener('keydown', e => { const it = items(); if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, it.length - 1); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); if(!res.hasAttribute('aria-busy'))it[sel]?.click(); } });
+    inp.addEventListener('keydown', e => { const it = items(); if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, it.length - 1); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); if(!res.hasAttribute('aria-busy')||res.dataset.suggestions==='true')it[sel]?.click(); } });
   }
   // ---- wiring ----
   document.addEventListener('click', e => {

@@ -30,22 +30,26 @@ def main():
             page.on('response',lambda r: requests.append(r.url) if '/assets/search/' in r.url else None)
             start=time.perf_counter();page.goto(url,wait_until='domcontentloaded',timeout=45000); page.wait_for_function('!!window.InvPeek',timeout=45000)
             init=(time.perf_counter()-start)*1000; initial=len(requests)
-            page.evaluate('InvPeek.search()'); inp=page.locator('.pk-in input'); inp.wait_for()
+            base_heap=session.send('Runtime.getHeapUsage').get('usedSize');page.evaluate('InvPeek.search()'); inp=page.locator('.pk-in input'); inp.wait_for()
             searches=[]
             for i,q in enumerate(['NVDA','nvidai','Nigeria energy projects','nuclear projects','ASML.AS','Kenya','inflation','NVDA']):
-                start=time.perf_counter(); inp.fill(q); page.wait_for_timeout(120)
+                start=time.perf_counter(); inp.fill(q)
+                page.wait_for_selector('.pk-r .pk-i',timeout=25000)
+                first=(time.perf_counter()-start)*1000
+                first_top=page.locator('.pk-r .pk-i').first.inner_text()
                 page.wait_for_function("!document.querySelector('.pk-r').hasAttribute('aria-busy')", timeout=25000)
                 page.wait_for_selector('.pk-r .pk-i',timeout=25000)
                 elapsed=(time.perf_counter()-start)*1000
                 top=page.locator('.pk-r .pk-i').first.inner_text()
-                searches.append({'query':q,'ms':elapsed,'top':top})
+                searches.append({'query':q,'firstVisibleMs':first,'firstTop':first_top,'ms':elapsed,'top':top})
                 if i in (0,2,4): page.screenshot(path=str(OUT/f'{name}-{i}.png'))
+            search_heap=session.send('Runtime.getHeapUsage').get('usedSize');
             inp.press('ArrowDown'); assert page.locator('.pk-r .pk-i[aria-selected=true]').count()==1
             # Click an internal selected result using keyboard, then check recent history.
             inp.press('ArrowUp'); inp.press('Enter'); page.wait_for_timeout(300)
             recent=page.evaluate("JSON.parse(localStorage.getItem('inv-search-recents-v1')||'[]')")
             heap=session.send('Runtime.getHeapUsage')
-            reports.append({'profile':name,'viewport':viewport,'cpuThrottle':cpu,'latencyMs':lat,'bytesPerSecond':down,'pageReadyMs':init,'searchRequestsBeforeOpen':initial,'searchRequests':len(requests),'pageHeapBytes':heap.get('usedSize'),'recent':recent,'queries':searches,'pageErrors':errors})
+            reports.append({'profile':name,'viewport':viewport,'cpuThrottle':cpu,'latencyMs':lat,'bytesPerSecond':down,'pageReadyMs':init,'searchRequestsBeforeOpen':initial,'searchRequests':len(requests),'pageHeapBeforeSearchBytes':base_heap,'pageHeapDuringSearchBytes':search_heap,'pageHeapAfterNavigationBytes':heap.get('usedSize'),'recent':recent,'queries':searches,'pageErrors':errors})
             ctx.close()
             if video: video.save_as(str(OUT/f'{name}.webm'))
         browser.close()

@@ -149,9 +149,13 @@ def build_rows(docs, aliases, output=None):
     out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items(): (out/descriptors[name]).write_bytes(data)
     (out/'manifest.json').write_bytes(encode(manifest))
+    # Small public entity catalogue for immediate suggestions; no article bodies or private data.
+    suggestions = [[r['id'],r['title'],r['url'],r['category'],r['summary'],r['_aliases'],r['topic']]
+                   for r in docs if r['category'] not in {'articles','events'}]
+    (out/'suggestions.json').write_bytes(encode({'version':manifest['version'],'rows':suggestions}))
     # Remove stale generated search shards only after the new manifest and shards exist.
     for p in out.glob('*.json'):
-        if p.name != 'manifest.json' and p.name not in descriptors.values(): p.unlink()
+        if p.name not in {'manifest.json','suggestions.json'} and p.name not in descriptors.values(): p.unlink()
     return manifest
 if __name__ == '__main__':
     import argparse

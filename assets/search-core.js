@@ -95,11 +95,13 @@
         return scores;
       }).sort((a,b)=>a.size-b.size);
       const exactEntities=new Set(manifest.entities?.[q] || []);
+      const typoEntities=new Set();
+      if(parts.length===1 && !terms[parts[0]])for(const [v,penalty] of groups[0]?.variants||[])if(penalty<=.55)for(const id of manifest.entities?.[v]||[])typoEntities.add(id);
       const candidates = [];
       for (const [id, initial] of (hits[0] || new Map(manifest.facets.map((_,id)=>[id,0])))) {
         let score=initial, match=true;
         for(let i=1;i<hits.length;i++){if(!hits[i].has(id)){match=false;break;}score+=hits[i].get(id);}
-        if(match)candidates.push({id,score:score+(exactEntities.has(id)?160:0)});
+        if(match)candidates.push({id,score:score+(exactEntities.has(id)?160:typoEntities.has(id)?85:0)});
       }
       const fromDay = Number(from.replaceAll('-', '')), toDay = Number(to.replaceAll('-', ''));
       const eligible = candidates.filter(({id}) => {
