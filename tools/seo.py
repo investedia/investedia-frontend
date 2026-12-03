@@ -5,6 +5,7 @@ import html
 import json
 import re
 import subprocess
+import sys
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -126,7 +127,10 @@ def directory(label, rows):
 
 def content_page(template, body):
     """Use the shared site frame on content with no interactive page-specific renderer."""
-    return template.split('<main class="wrap"', 1)[0] + '<main class="wrap" id="main-content" tabindex="-1">' + body + "\n</main>\n</body>\n</html>\n"
+    frame = template.split('<main class="wrap"', 1)[0]
+    if '<base ' not in frame:
+        frame = frame.replace('<head>', '<head>\n<base href="/">', 1)
+    return frame + '<main class="wrap" id="main-content" tabindex="-1">' + body + "\n</main>\n</body>\n</html>\n"
 
 
 def file_url(name):
@@ -311,6 +315,7 @@ def public_education(site, template):
           body, {"@type": "DefinedTermSet", "name": "Investing glossary", "url": canonical(gp), "hasDefinedTerm": terms}))
 
     lessons = []
+    legacy_routes = {}
     for course in data["courses"]:
         if not SLUG.fullmatch(course["id"]) or not public_record(course):
             continue
@@ -340,19 +345,20 @@ def public_education(site, template):
             body += f'<p>{link(gp, "Investing glossary")} · {link("/education", "Investedia Library")}</p>'
             write(site / (path.lstrip("/") + ".html"), page_for(template, path, title, description, body, schema))
             lessons.append((path, title))
+            legacy_routes[f"{course['id']}:{i}"] = {"path": path, "title": title, "description": description}
     ep = site / "education.html"
     page = head(read(ep), "/education", title="Investing courses, lessons and glossary · Investedia",
                 description="Read Investing from Zero lessons, explore the course library and look up investing and financial terms.",
                 schema={"@type": "CollectionPage", "name": "Investedia Library", "url": canonical("/education")})
     write(ep, add_content(page, '<section class="sec"><h2>Read lessons and definitions</h2>' + links([(gp, "Investing glossary"), *lessons]) + "</section>"))
-    return [gp, *(p for p, _ in lessons)], len(glossary)
+    return [gp, *(p for p, _ in lessons)], len(glossary), legacy_routes
 
 
 def story_path(article):
     return "/story?id=" + article["id"]
 
 
-def article_record(data, article_id, iso):
+def article_record(data, article_id, iso, *, reviewed=False):
     if not isinstance(data, dict) or data.get("id") != article_id:
         return None
     if not public_record(data):
@@ -362,7 +368,7 @@ def article_record(data, article_id, iso):
     summary = plain(data.get("summary"))
     context = plain(data.get("why_moved") or data.get("why"))
     published = data.get("published_at") or ""
-    if (not headline or not data.get("market_moving") or len(summary.split()) < 22 or len(context.split()) < 15
+    if (not headline or (not reviewed and not data.get("market_moving")) or len(summary.split()) < 22 or len(context.split()) < 15
             or not source.get("name") or not absolute_http(source.get("url"))
             or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})", published)):
         return None
@@ -372,7 +378,9 @@ def article_record(data, article_id, iso):
         return None
     location = data.get("location") or {}
     return {"id": article_id, "headline": headline, "published": published, "source": source["url"],
-            "country": iso.get(location.get("country")), "country_name": location.get("country")}
+            "country": iso.get(location.get("country")), "country_name": location.get("country"),
+            "text": headline + " " + summary + " " + context,
+            "entities": [item for item in (data.get("entities") or []) + (data.get("impacts") or []) if isinstance(item, dict)]}
 
 
 def pilot_articles(site):
@@ -381,7 +389,17 @@ def pilot_articles(site):
     archive = json.loads(read(globe / "library-days/ids.json"))
     bundles = {}
     articles, sources, headlines = [], set(), set()
-    for article_id in json.loads(read(ROOT / "tools/seo-article-pilot.json")):
+    selected = json.loads(read(ROOT / "tools/seo-article-pilot.json"))
+    publication_file = site / "assets/intelligence/seo-publication.json"
+    reviewed = set()
+    if publication_file.is_file():
+        publication = json.loads(read(publication_file))
+        if publication.get("schema") != "investedia.seo-publication.v1":
+            raise ValueError("Unsupported SEO publication manifest")
+        reviewed = {row["id"] for row in publication.get("articles", [])
+                    if row.get("indexable") is True and row.get("reviewed_at") and public_record(row)}
+        selected = list(dict.fromkeys([*selected, *sorted(reviewed)]))
+    for article_id in selected:
         if not ARTICLE_ID.fullmatch(article_id):
             raise ValueError(f"Invalid pilot article ID: {article_id}")
         single = globe / "library" / (article_id + ".json")
@@ -394,7 +412,9 @@ def pilot_articles(site):
             data = bundles[day].get(article_id)
         else:
             continue
-        row = article_record(data, article_id, iso)
+        if article_id in reviewed and data.get("status") != "published":
+            continue
+        row = article_record(data, article_id, iso, reviewed=article_id in reviewed)
         if not row:
             continue
         u = urlsplit(row["source"])
@@ -410,17 +430,69 @@ def pilot_articles(site):
 
 
 def generate(site):
+    sys.path.insert(0, str(ROOT))
+    from tools import seo_content
     base = base_pages(site)
     template = read(site / "about.html")
     articles = pilot_articles(site)
     country_names = countries(site, template, articles)
     company_profiles = companies(site, country_names)
-    education, glossary_count = public_education(site, template)
+    education, glossary_count, legacy_routes = public_education(site, template)
+    expanded, terms = seo_content.glossary(site, template)
+    courses, module_routes, lesson_links = seo_content.completed_courses(site, template, terms)
+    more_companies = seo_content.expanded_companies(site, country_names)
+    company_profiles.extend(more_companies)
+    project_rows, country_projects, company_projects = seo_content.projects(site, template, country_names, company_profiles)
+    if expanded:
+        education = [url for url in education if url != "/education/glossary"] + expanded
+        glossary_count = len(terms)
+    education.extend(courses)
+    if expanded or courses:
+        ep = site / "education.html"
+        page = read(ep)
+        page = page.replace("<!-- /seo-links -->", directory("Completed courses and glossary", [(url, url.rsplit('/', 1)[-1].replace('-', ' ')) for url in expanded + courses]) + "<!-- /seo-links -->")
+        write(ep, page)
+    for cc, related in country_projects.items():
+        file = site / f"countries/{cc}.html"
+        write(file, add_content(read(file), directory("Source-backed projects", related)))
+    for path, related in company_projects.items():
+        if path.startswith("/companies/") and "directory-" not in path:
+            file = site / (path.lstrip('/') + ".html")
+            write(file, add_content(read(file), directory("Source-backed projects", related)))
+    write(site / "assets/seo-education.json", json.dumps({"modules": module_routes, "legacy": legacy_routes, "terms": terms}, ensure_ascii=False, separators=(",", ":")))
     article_urls = [(story_path(a), a["headline"]) for a in articles]
     lookup = {}
+    companies_data = json.loads(read(site / "data/companies.json"))["companies"]
+    company_routes = {path for path, _ in company_profiles}
+    by_ticker = {}
+    for company in companies_data:
+        route = "/companies/" + company["slug"]
+        if route not in company_routes:
+            continue
+        for listing in company.get("listings", []):
+            by_ticker.setdefault(listing.get("s", "").upper(), []).append((route, company["name"]))
+    term_patterns = [(term, re.compile(r"(?<!\w)" + re.escape(term["label"]) + r"(?!\w)", re.I))
+                     for term in sorted(terms.values(), key=lambda row: -len(row["label"]))]
     for a in articles:
         cc = (a["country"] or "").lower()
-        lookup[a["id"]] = {"country": cc, "country_name": country_names[cc]} if cc in country_names else {}
+        entry = {"country": cc, "country_name": country_names[cc]} if cc in country_names else {}
+        related = list(lesson_links.get(a["id"], []))
+        for entity in a.get("entities", []):
+            matches = by_ticker.get(str(entity.get("ticker") or entity.get("sym") or "").upper(), [])
+            if len(matches) == 1:
+                path, label = matches[0]
+                related.append({"path": path, "label": label + " company profile"})
+        related.extend({"path": path, "label": label + " project intelligence"} for path, label in country_projects.get(cc, [])[:2]
+                       if label.casefold() in a.get("text", "").casefold())
+        term_matches = 0
+        for term, pattern in term_patterns:
+            if pattern.search(a.get("text", "")):
+                related.append({"path": term["path"], "label": term["label"]})
+                term_matches += 1
+                if term_matches == 3:
+                    break
+        entry["links"] = list({item["path"]: item for item in related}.values())[:8]
+        lookup[a["id"]] = entry
     write(site / "assets/seo-articles.json", json.dumps(lookup, ensure_ascii=False, separators=(",", ":")) + "\n")
 
     sections = {
@@ -429,17 +501,21 @@ def generate(site):
         "countries": ["/countries", *("/countries/" + cc for cc in country_names)],
         "education": education,
         "pages": base,
+        "projects": [path for path, _ in project_rows],
     }
+    shards = []
     for section, urls in sections.items():
-        if len(urls) > 50000:
-            raise ValueError(f"The {section} sitemap exceeds 50,000 URLs. Split it before publishing.")
-        sitemap(site / f"sitemap-{section}.xml", urls)
-    sitemap(site / "sitemap.xml", [f"/sitemap-{section}.xml" for section in sections], index=True)
+        for number, at in enumerate(range(0, max(1, len(urls)), 10000), 1):
+            suffix = "" if len(urls) <= 10000 else f"-{number}"
+            name = f"sitemap-{section}{suffix}.xml"
+            sitemap(site / name, urls[at:at + 10000])
+            shards.append("/" + name)
+    sitemap(site / "sitemap.xml", shards, index=True)
 
     for name, additions in {
         "index": '<nav class="sec" aria-label="Explore Investedia">' +
                  links([("/articles", "All articles"), ("/companies", "Company profiles"),
-                        ("/countries", "Countries and economies"), ("/education", "Investedia Library")]) + "</nav>",
+                        ("/countries", "Countries and economies"), ("/projects", "Project intelligence"), ("/education", "Investedia Library")]) + "</nav>",
         "briefings": f'<p>{link("/countries", "Explore country economic indicators")}</p>',
         "articles": directory("Selected market-moving articles", article_urls),
     }.items():

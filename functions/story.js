@@ -134,6 +134,11 @@ export async function onRequestGet(context) {
   const countryLink = eligible && /^[a-z]{2}$/.test(country?.country || '')
     ? '<p><a href="/countries/' + country.country + '">' + escape(country.country_name) + ' economic indicators</a></p>'
     : '';
+  const relatedLinks = eligible && Array.isArray(country?.links)
+    ? country.links.filter(item => /^\/(?:companies\/|countries\/|projects\/|education\/)[a-z0-9/#-]+$/.test(item.path || ''))
+      .slice(0,8).map(item => '<li><a href="' + escape(item.path) + '">' + escape(item.label) + '</a></li>').join('')
+    : '';
+  const related = countryLink + (relatedLinks ? '<nav aria-label="Related content"><ul>' + relatedLinks + '</ul></nav>' : '');
   const set = v => ({ element(e) { e.setAttribute('content', v); } });
   const result = new HTMLRewriter()
     .on('title', { element(e) { e.setInnerContent(title); } })
@@ -152,7 +157,7 @@ export async function onRequestGet(context) {
     } })
     .on('#sp', { element(e) {
       e.setInnerContent(markup, { html: true });
-      if (countryLink) e.after(countryLink, { html: true });
+      if (related) e.after(related, { html: true });
     } })
     .transform(page);
   const headers = new Headers(result.headers);
