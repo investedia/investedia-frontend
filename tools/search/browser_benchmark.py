@@ -20,10 +20,10 @@ def main():
     url = f'http://127.0.0.1:{server.server_port}/index.html'
     reports=[]
     with sync_playwright() as pw:
-        browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM','/usr/bin/chromium'),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
+        browser=pw.chromium.launch(**({'executable_path':os.environ['CHROMIUM']} if os.environ.get('CHROMIUM') else {}),args=['--no-sandbox','--disable-dev-shm-usage','--disable-gpu'])
         for name,viewport,cpu,lat,down in [('desktop',{'width':1440,'height':900},1,20,20_000_000),('mobile-emulated',{'width':390,'height':844},4,80,1_500_000)]:
-            ctx=browser.new_context(viewport=viewport,is_mobile=cpu>1,has_touch=cpu>1,device_scale_factor=1,service_workers='block')
-            page=ctx.new_page(); session=ctx.new_cdp_session(page)
+            ctx=browser.new_context(viewport=viewport,is_mobile=cpu>1,has_touch=cpu>1,device_scale_factor=1,service_workers='block',record_video_dir=str(OUT),record_video_size=viewport)
+            page=ctx.new_page(); video=page.video; session=ctx.new_cdp_session(page)
             session.send('Network.enable'); session.send('Network.emulateNetworkConditions',{'offline':False,'latency':lat,'downloadThroughput':down,'uploadThroughput':down})
             session.send('Emulation.setCPUThrottlingRate',{'rate':cpu})
             errors=[]; requests=[]; page.on('pageerror',lambda e: errors.append(str(e)))
@@ -47,6 +47,7 @@ def main():
             heap=session.send('Runtime.getHeapUsage')
             reports.append({'profile':name,'viewport':viewport,'cpuThrottle':cpu,'latencyMs':lat,'bytesPerSecond':down,'pageReadyMs':init,'searchRequestsBeforeOpen':initial,'searchRequests':len(requests),'pageHeapBytes':heap.get('usedSize'),'recent':recent,'queries':searches,'pageErrors':errors})
             ctx.close()
+            if video: video.save_as(str(OUT/f'{name}.webm'))
         browser.close()
     (OUT/'results.json').write_text(json.dumps(reports,indent=2)); print(json.dumps(reports,indent=2))
 if __name__=='__main__':main()

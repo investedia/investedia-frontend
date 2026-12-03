@@ -111,7 +111,7 @@
   const money = (v, a) => window.InvPrefs ? InvPrefs.fmt(v, a) : v?.toLocaleString('en-US', { maximumFractionDigits: 2 });
   const rank = (q, a) => { const s = label(a).toLowerCase(), n = (a.n || '').toLowerCase(); if (s === q) return 0; if (n === q) return 1; if (s.startsWith(q)) return 2; if (n.startsWith(q)) return 3; if (n.split(/[\s.-]+/).some(w => w.startsWith(q))) return 4; if (n.includes(q) || s.includes(q)) return 5; return 9; };
   const marketsSearch = () => new URLSearchParams(location.search).get('mode') === 'markets';
-  const FILTERS = [['all', 'All'], ['stocks', 'Companies'], ['crypto', 'Crypto'], ['idx', 'Indices'], ['cmd', 'Commodities'], ['fx', 'Currencies'], ['countries', 'Countries'], ['exchanges', 'Exchanges'], ['articles', 'Articles'], ['events', 'Historical events'], ['cities', 'Cities'], ['projects', 'Projects'], ['courses', 'Courses'], ['lessons', 'Lessons'], ['glossary', 'Glossary'], ['resources', 'Library resources']];
+  const FILTERS = [['all', 'All'], ['stocks', 'Companies'], ['crypto', 'Crypto'], ['idx', 'Indices'], ['cmd', 'Commodities'], ['fx', 'Currencies'], ['funds', 'Funds'], ['countries', 'Countries'], ['exchanges', 'Exchanges'], ['articles', 'Articles'], ['events', 'Historical events'], ['cities', 'Cities'], ['projects', 'Projects'], ['courses', 'Courses'], ['lessons', 'Lessons'], ['glossary', 'Glossary'], ['resources', 'Library resources']];
   const GROUPS = { stocks: ['Companies', a => a.t === 'stocks' && !['Index','Country ETF'].includes(a.g)], idx: ['Indices', a => a.t === 'stocks' && a.g === 'Index'], crypto: ['Crypto', a => a.t === 'crypto' && DATA.cryptoRank[label(a)] != null], cmd: ['Commodities', a => a.t === 'cmd'], fx: ['Currencies', a => a.t === 'fx'] };
   
   const fmtP = d => isFinite(d) ? `<i class="pc ${d > 0.005 ? 'u' : d < -0.005 ? 'd' : 'o'}"><span class="direction-arrow">${d > 0.005 ? '↑' : d < -0.005 ? '↓' : '↔︎'}</span> ${Math.abs(d).toFixed(2)}%</i>` : '';
@@ -186,7 +186,7 @@
     const client = () => window.InvSearch ? Promise.resolve(window.InvSearch) : (window.__invSearchLoading ||= new Promise((resolve,reject) => {
       const sc=document.createElement('script');sc.src=ROOT+'assets/search-client.js';sc.onload=()=>resolve(window.InvSearch);sc.onerror=()=>{window.__invSearchLoading=null;reject(Error('Search could not load. Please try again.'));};document.head.appendChild(sc);
     }));
-    const titles={companies:'Companies',countries:'Countries',cities:'Cities',articles:'Articles',events:'Historical events',projects:'Projects',courses:'Courses',lessons:'Lessons',glossary:'Glossary',resources:'Education resources'};
+    const titles={companies:'Companies',countries:'Countries',cities:'Cities',exchanges:'Exchanges',funds:'Funds',articles:'Articles',events:'Historical events',projects:'Projects',courses:'Courses',lessons:'Lessons',glossary:'Glossary',resources:'Education resources'};
     const paint = async () => {
       const request=++generation, q=inp.value.trim(); let h='';
       try {
@@ -212,14 +212,14 @@
       finally{if(request===generation)res.removeAttribute('aria-busy');}
     };
     load().then(()=>{if(!inp.value.trim())paint();}).catch(()=>{if(!inp.value.trim())res.innerHTML='<div class="pk-none">Popular searches unavailable. Type to search the catalogue.</div>';});
-    inp.addEventListener('input',()=>{++generation;clearTimeout(timer);timer=setTimeout(paint,90);});
+    inp.addEventListener('input',()=>{++generation;res.setAttribute('aria-busy','true');clearTimeout(timer);timer=setTimeout(paint,90);});
     dates.addEventListener('change',paint);
     fl.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { F = b.dataset.f; paint(); inp.focus(); } });
     const go = s => { close(true); setTimeout(() => open(s), 30); };
     res.addEventListener('click', e => { if(e.target.closest('[data-clear-recent]')){try{localStorage.removeItem(recentKey)}catch{}paint();return;}const r=e.target.closest('[data-recent]');if(r){inp.value=r.dataset.recent;paint();inp.focus();return;}if(e.target.closest('.pk-i'))remember(); const b = e.target.closest('[data-a]'); if (b) { go(b.dataset.a); return; } const a = e.target.closest('[data-nav]'); if (a && window.InvGlobeNav) { const [k, v] = [a.dataset.nav.split(':')[0], a.dataset.nav.slice(a.dataset.nav.indexOf(':') + 1)]; e.preventDefault(); if (InvGlobeNav[k] && InvGlobeNav[k](v)) close(true); else location.href = a.href; } });
     res.addEventListener('mousemove', e => { const b = e.target.closest('.pk-i'); if (b) { const i = items().indexOf(b); if (i >= 0 && i !== sel) { sel = i; mark(); } } });
     pv.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) go(b.dataset.a); });
-    inp.addEventListener('keydown', e => { const it = items(); if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, it.length - 1); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); it[sel]?.click(); } });
+    inp.addEventListener('keydown', e => { const it = items(); if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, it.length - 1); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); if(!res.hasAttribute('aria-busy'))it[sel]?.click(); } });
   }
   // ---- wiring ----
   document.addEventListener('click', e => {

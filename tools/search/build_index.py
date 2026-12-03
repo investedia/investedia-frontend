@@ -48,7 +48,15 @@ def collect():
             else: continue
         if category not in {'crypto','idx','cmd','fx','funds'}: continue
         add('asset:' + a['s'], category, a['n'], 'asset.html?s=' + quote(a['s']), a.get('g', ''), [a['s']])
-    for country, iso in read('assets/globe/iso.json', {}).items():
+    countries = read('assets/globe/iso.json', {})
+    iso_names = {iso.upper(): country for country, iso in countries.items()}
+    for mic, e in read('data/exchanges.json', {}).items():
+        country = iso_names.get(e.get('country','').upper(), '')
+        if not country or not e.get('name'): continue
+        add('exchange:'+mic, 'exchanges', e.get('short') or e['name'],
+            'assets/globe/news.html?mode=markets&country='+quote(country)+'&exchange='+quote(mic),
+            ' · '.join(filter(None,[e.get('name'), e.get('city'), country])), [mic,e['name']])
+    for country, iso in countries.items():
         add('country:' + iso, 'countries', country, 'assets/globe/app?country=' + quote(country), aliases=[iso, country.removesuffix(' of America')])
     for name, lat, lon, *_ in read('assets/globe/earth/cities.json', []):
         add(f'city:{name}:{lat}:{lon}', 'cities', name, 'news?q=' + quote(name) + '#all', 'City')
@@ -131,7 +139,7 @@ def build_rows(docs, aliases, output=None):
     topic_keys = sorted({r['topic'] for r in docs})
     exact_entities = collections.defaultdict(list)
     for i, r in enumerate(docs):
-        if r['category'] in {'companies','countries','cities','crypto','idx','cmd','fx','funds','glossary'}:
+        if r['category'] in {'companies','countries','cities','crypto','idx','cmd','fx','funds','glossary','exchanges'}:
             for name in set([r['title']] + r['_aliases']):
                 if normalize(name): exact_entities[normalize(name)].append(i)
     manifest = {'documentFormat': 'tuple-v1', 'postingFormat': 'delta-varint-v1', 'entities': dict(exact_entities), 'categoryKeys': category_keys, 'topicKeys': topic_keys, 'schema': SCHEMA, 'count': len(docs), 'categories': dict(collections.Counter(r['category'] for r in docs)),
