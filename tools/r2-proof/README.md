@@ -13,6 +13,12 @@ node tools/r2-proof/run.mjs .local/r2b-collected-verify .local/r2-proof all
 
 The last argument also accepts `archive`, `search` or `facility`. The output contains JSON measurements and a fresh local bucket per archive run. Keep these generated files outside builds. Use a sanitized public artifact as input.
 
+## Consolidation and staging verification
+
+`staging-benchmark.mjs` verifies exact member ranges and Search ranking through the original engine. `browser-benchmark.mjs` exercises cold and memoized Search at 390 px over a throttled loopback connection and records facility draw timings at all three zoom levels. Set `QA_CHROME` to an installed Chrome or Chromium executable. Both runners take the same artifact and report-directory arguments shown above.
+
+The staging controls, baseline evidence and rollback drill are in the [private December Integration plan](https://github.com/investedia/investedia-investedia-docs/pull/85).
+
 ## Archive URLs and SEO
 
 The local reader maps the existing asset URLs to immutable SHA-256 objects. All 149 historical article shards (136,695,228 bytes) and all 3,898 legacy paths including the ID lookup (189,979,669 bytes) round-tripped with matching hashes. Moving both groups would remove 4,047 static files before adding any migration files. Against the 18,465-file Release 2b package, that leaves 14,418 static files before those additions.

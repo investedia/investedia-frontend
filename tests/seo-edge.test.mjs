@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { archiveStore } from '../tools/r2-proof/archive.mjs';
+import { memoryRange, packObjects, readMember } from '../tools/r2-proof/packs.mjs';
 import { onRequestGet as story } from '../functions/story.js';
 import { onRequestGet as company } from '../functions/company.js';
 import { onRequestGet as lesson } from '../functions/lesson.js';
@@ -122,15 +123,22 @@ test('moving a story bundle preserves the public URL, canonical and source-backe
   }
   await store.stage(site, 'baseline', Object.keys(bundled));
   await store.promote('baseline', null);
+  const packs = await packObjects(Object.keys(bundled), path => readFile(join(site, path.slice(1))));
   await rm(site, { recursive: true });
-  const ctx = context('/story?id=public-article', { '/assets/seo-articles.json': pilot });
-  const staticFetch = ctx.env.ASSETS.fetch;
-  ctx.env.ASSETS.fetch = async request => (await store.serve(request)) ?? staticFetch(request);
-  const response = await story(ctx);
-  assert.equal(response.status, 200);
-  assert.equal(response.headers.get('x-robots-tag'), null);
-  assert.equal(events['link[rel="canonical"]'].href, 'https://www.investedia.com/story?id=public-article');
-  assert.match(events['#sp'].inner, /Official publisher/);
+  const readPacked = async request => {
+    const bytes = await readMember(packs.entries, new URL(request.url).pathname, memoryRange(packs.packs));
+    return bytes ? new Response(bytes) : null;
+  };
+  for (const load of [store.serve, readPacked]) {
+    const ctx = context('/story?id=public-article', { '/assets/seo-articles.json': pilot });
+    const staticFetch = ctx.env.ASSETS.fetch;
+    ctx.env.ASSETS.fetch = async request => (await load(request)) ?? staticFetch(request);
+    const response = await story(ctx);
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('x-robots-tag'), null);
+    assert.equal(events['link[rel="canonical"]'].href, 'https://www.investedia.com/story?id=public-article');
+    assert.match(events['#sp'].inner, /Official publisher/);
+  }
 });
 
 test('malformed, missing and restricted articles are excluded with the correct status', async t => {
