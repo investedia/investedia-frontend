@@ -63,7 +63,7 @@ def _records(node):
             yield from _records(v)
 
 
-def site_errors(ledger, site):
+def site_errors(ledger, site, allow_pending=False):
     errors = []
     files = [os.path.normpath(os.path.join(d, f)) for d, _, fs in os.walk(site) for f in fs]
     budget = ledger.get('file_budget', 19000)
@@ -72,7 +72,8 @@ def site_errors(ledger, site):
     for raw in ledger.get('raw_paths_never_deployed', []):
         if os.path.exists(os.path.join(site, raw)):
             errors.append(f'raw data folder must not be deployed: {raw}')
-    live = {b['id'] for b in ledger['batches'] if b.get('status') == 'published'}
+    live = {b['id'] for b in ledger['batches'] if b.get('status') == 'published'
+            or (allow_pending and b.get('status') == 'pending_review')}
     for name, ds in ledger.get('datasets', {}).items():
         folder = os.path.normpath(os.path.join(site, *ds['public_path'].split('/')))
         if not os.path.isdir(folder):
@@ -90,7 +91,7 @@ def site_errors(ledger, site):
                 errors.append(f'{os.path.relpath(p, site)}: not valid JSON ({exc})')
                 continue
             for r in _records(data):
-                if r.get('published') is False:
+                if r.get('published') is False and not allow_pending:
                     errors.append(f'{os.path.relpath(p, site)}: unpublished record {r.get("id", "?")}')
                     break
                 if 'batch' in r and r['batch'] not in live:
@@ -116,7 +117,7 @@ def main(argv):
             print(f"{b['status']:<15} {b['id']:<42} {b.get('count', ''):>6}  {b.get('hold') or b.get('label') or ''}")
         return 0
     if cmd == 'check':
-        errs = ledger_errors(ledger) + (site_errors(ledger, argv[1]) if len(argv) > 1 else [])
+        errs = ledger_errors(ledger) + (site_errors(ledger, argv[1], '--allow-pending' in argv) if len(argv) > 1 else [])
         for e in errs:
             print('FAIL', e)
         n = {s: sum(b['status'] == s for b in ledger['batches']) for s in sorted(STATUSES)}
