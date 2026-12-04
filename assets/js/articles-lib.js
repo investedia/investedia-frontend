@@ -1,5 +1,7 @@
-// All articles library (articles.html). Every filter lives in the URL (?page=2&cat=economy&date=7d&reg=eu&q=oil&sort=old),
-// so each page can be shared and bookmarked. Unfiltered pages load one small file; filters load the compact index once.
+// All articles library (articles.html, news.html#all): news and historical articles in one list, newest first (owner 4 Dec 2026).
+// Every filter lives in the URL (?page=2&cat=economy&date=7d&reg=eu&q=oil&sort=old&kind=news&yr=2008&src=…), so each page
+// can be shared and bookmarked. Unfiltered pages load one small page file (historical shards only where the page reaches
+// them); filters load the compact index once.
 function initArticles() {
   const $ = id => document.getElementById(id), BASE = 'assets/globe/library-index/';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,52 +38,77 @@ function initArticles() {
   const histGt = (days, t) => { let n = 0; for (const [d, c] of days) { if (d + 'T12:00:00Z' > t) n += c; else break; } return n; };
   async function histSlice(j, n) { const i = await histIdx(), out = []; while (out.length < n) { const at = j + out.length, k = Math.floor(at / 1000); if (!i.library[k]) break;
     const rows = await shardRows(k); const part = rows.slice(at % 1000, at % 1000 + n - out.length); if (!part.length) break; out.push(...part); } return out; }
-  const newsAt = async a => (await get('page-' + (Math.floor(a / meta.per_page) + 1) + '.json'))[a % meta.per_page];
+  // News rows a..a+n-1 (newest first) from the page files; when a deep page file is missing (static fallback keeps only
+  // pages 1-100), from the one 15,000-row catalogue part that holds it (tools/news_library_index.py PART), never all parts.
+  const PART = 15000; let deepFail = false;
+  async function newsRows(a, n) {
+    const out = [], PP = meta.per_page;
+    while (out.length < n && a + out.length < meta.total) {
+      const at = a + out.length, p = Math.floor(at / PP);
+      const pg = p >= 100 && deepFail ? null : await get('page-' + (p + 1) + '.json').catch(() => null);
+      let part;
+      if (Array.isArray(pg)) part = pg.slice(at % PP, at % PP + n - out.length);
+      else { if (p >= 100) deepFail = true; if (!meta.all_parts) throw Error('page'); part = (await get('all-' + (Math.floor(at / PART) + 1) + '.json')).slice(at % PART, at % PART + n - out.length); }
+      if (!part.length) break; out.push(...part);
+    }
+    return out;
+  }
+  const newsAt = async a => (await newsRows(a, 1))[0];
+  // historical rows newer than t; pages newer than the newest historical date need no historical file at all
+  const histNewer = async t => (HM && HM.last && t > HM.last ? 0 : histGt(await histDays(), t));
   async function allPage(o, n) {
-    const days = await histDays(), N = meta.total; let lo = 0, hi = N;  // smallest news index a whose merged position a + (historical newer than it) >= o
-    while (lo < hi) { const m = (lo + hi) >> 1, r = await newsAt(m); if (!r) throw Error('page'); if (m + histGt(days, r.t) >= o) hi = m; else lo = m + 1; }
-    const nw = []; for (let a = lo; a < Math.min(N, lo + n); a += meta.per_page - (a % meta.per_page)) { const pg = await get('page-' + (Math.floor(a / meta.per_page) + 1) + '.json'); nw.push(...pg.slice(a % meta.per_page, a % meta.per_page + n - nw.length)); }
+    // smallest news index a whose merged position a + (historical newer than it) >= o; it lies in [o - historical total, o]
+    const N = meta.total; let lo = Math.max(0, o - HM.total), hi = Math.min(N, o);
+    if (hi < N && HM.last) { const r = await newsAt(hi); if (r && r.t > HM.last) lo = hi; }  // newer than every historical article: no search
+    while (lo < hi) { const m = (lo + hi) >> 1, r = await newsAt(m); if (!r) throw Error('page'); if (m + await histNewer(r.t) >= o) hi = m; else lo = m + 1; }
+    const nw = await newsRows(lo, n);
+    if (nw.length === n && HM && HM.last && nw[n - 1].t > HM.last) return nw;
     const hs = await histSlice(o - lo, n);
     return [...nw, ...hs].sort((x, y) => (x.t < y.t ? 1 : x.t > y.t ? -1 : (x.hist ? 1 : 0) - (y.hist ? 1 : 0))).slice(0, n);
   }
-  const isFiltered = s => s.cat || s.date || s.reg || s.q || s.sort !== 'new' || (s.kind && s.kind !== 'news') || s.yr || s.src;
-  // unfiltered = the latest-news pages; any filter searches news and historical together unless a collection is chosen
-  const kindOf = s => s.kind || (isFiltered(s) ? 'all' : 'news');
+  const isFiltered = s => s.cat || s.date || s.reg || s.q || s.sort !== 'new' || s.yr || s.src;
+  // Owner 4 Dec 2026: one library. "All articles" (news and historical together, newest first) is the default collection;
+  // News or Historical only when chosen. Historical articles keep their original dates and never enter the live feed.
+  const kindOf = s => (s.kind === 'news' || s.kind === 'hist' ? s.kind : 'all');
   const day = t => new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(new Date(t).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
   const time = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-  const row = r => `<a class="al-row${img(r) || night(r) ? '' : ' noimg'}" href="${link(r)}">${img(r) ? `<img src="${esc(img(r))}" alt="" loading="lazy" onerror="this.remove();this.parentNode&&this.parentNode.classList.add('noimg')">` : night(r)}<div><div class="al-ct">${esc(nice(r.c))}${r.hist ? '' : ' · ' + time(r.t)}</div><h3>${esc(r.h)}</h3><div class="al-sr">${r.hist ? '<b class="al-hist">Historical</b> · ' : ''}${esc(r.s || '')}${r.n ? ' · ' + esc(r.n) : ''}${r.k > 1 ? ' · ' + r.k + ' sources' : ''}</div></div></a>`;
+  const row = r => `<a class="al-row${img(r) || night(r) ? '' : ' noimg'}" href="${link(r)}">${img(r) ? `<img src="${esc(img(r))}" alt="" loading="lazy" onerror="this.remove();this.parentNode&&this.parentNode.classList.add('noimg')">` : night(r)}<div><div class="al-ct">${esc(nice(r.c))}${r.hist ? '' : ' · ' + time(r.t)}</div><h3>${esc(r.h)}</h3><div class="al-sr">${esc(r.s || '')}${r.n ? ' · ' + esc(r.n) : ''}${r.k > 1 ? ' · ' + r.k + ' sources' : ''}</div></div></a>`;
   function options(s) {
     const opt = (key, val, label, count) => `<button type="button" data-k="${key}" data-v="${esc(val)}" aria-pressed="${s[key] === val}"><i></i>${esc(label)}${count != null ? `<small>${fmt(count)}</small>` : ''}</button>`;
-    $('al-cat').innerHTML = opt('cat', '', 'All', meta.total) + Object.entries(meta.categories).map(([c, n]) => opt('cat', c, nice(c), n)).join('');
+    // counts follow the chosen collection: All = news + historical (one combined count)
+    const K = kindOf(s), H = HM ? HM.total : 0, inN = K !== 'hist', inH = K !== 'news' && HM;
+    const mix = key => { const o = {}; for (const [m, on] of [[meta[key], inN], [HM && HM[key], inH]]) if (on && m) for (const [k, v] of Object.entries(m)) o[k] = (o[k] || 0) + v; return o; };
+    const TOT = (inN ? meta.total + live.length : 0) + (inH ? H : 0), CATS = Object.entries(mix('categories')).sort((a, b) => b[1] - a[1]), REGS = mix('regions');
+    $('al-cat').innerHTML = opt('cat', '', 'All', TOT) + CATS.map(([c, n]) => opt('cat', c, nice(c), n)).join('');
     $('al-date').innerHTML = DATES.map(([v, l]) => opt('date', v, l)).join('');
     // Release 2b: collection (news / historical), year and source filters; sections are added once, styled like the others
     if (!$('al-kind')) { $('al-cat').previousElementSibling.insertAdjacentHTML('beforebegin', '<h2>Collection</h2><div class="al-opts" id="al-kind"></div>');
       $('al-reg').insertAdjacentHTML('afterend', '<h2>Year</h2><label class="al-search"><select id="al-yr" aria-label="Year"></select></label><div class="al-opts" id="al-src"></div>');
       $('al-yr').addEventListener('change', e => go({ yr: e.target.value })); }
-    const H = HM ? HM.total : 0;
-    const ek = kindOf(s), ko = (v, l, n) => `<button type="button" data-k="kind" data-v="${v}" aria-pressed="${ek === v}"><i></i>${l}<small>${fmt(n)}</small></button>`;
-    $('al-kind').innerHTML = ko('all', 'All articles', meta.total + H) + ko('news', 'News', meta.total) + (H ? ko('hist', 'Historical articles', H) : '');
+    // one combined count only (owner 4 Dec 2026): no separate news or historical counters
+    const ko = (v, l, n) => `<button type="button" data-k="kind" data-v="${v}" aria-pressed="${K === (v || 'all')}"><i></i>${l}${n != null ? `<small>${fmt(n)}</small>` : ''}</button>`;
+    $('al-kind').innerHTML = ko('', 'All articles', meta.total + live.length + H) + ko('news', 'News') + (H ? ko('hist', 'Historical') : '');
     const y1 = new Date().getUTCFullYear(), y0 = HM && HM.first ? +HM.first.slice(0, 4) : +String(meta.first).slice(0, 4);
     $('al-yr').innerHTML = '<option value="">Any year</option>' + Array.from({ length: y1 - y0 + 1 }, (_, i) => y1 - i).map(y => `<option${String(y) === s.yr ? ' selected' : ''}>${y}</option>`).join('');
     $('al-src').innerHTML = s.src ? `<button type="button" data-k="src" data-v="" aria-pressed="true"><i></i>Source: ${esc(s.src)} ✕</button>` : '';
     if (!$('al-srcs')) { $('al-src').insertAdjacentHTML('beforebegin', '<h2>Source</h2><label class="al-search"><select id="al-srcs" aria-label="Source"></select></label>'); $('al-srcs').addEventListener('change', e => go({ src: e.target.value })); }
     $('al-srcs').innerHTML = '<option value="">Any source' + (isFiltered(s) ? '' : ' (choose a filter to list sources)') + '</option>' + (s.src && !TOPSRC.some(x => x[0] === s.src) ? `<option selected>${esc(s.src)}</option>` : '') + TOPSRC.map(([n, c]) => `<option value="${esc(n)}"${n === s.src ? ' selected' : ''}>${esc(n.length > 60 ? n.slice(0, 58) + '…' : n)} (${fmt(c)})</option>`).join('');
-    $('al-reg').innerHTML = opt('reg', '', 'All regions') + Object.entries(REG).filter(([k]) => meta.regions[k]).map(([k, l]) => opt('reg', k, l, meta.regions[k])).join('');
-    $('al-chips').innerHTML = [['', 'All', meta.total], ...Object.entries(meta.categories).map(([c, n]) => [c, nice(c), n])].map(([v, l, n]) => `<button type="button" data-k="cat" data-v="${esc(v)}" aria-pressed="${s.cat === v}">${esc(l)} ${fmt(n)}</button>`).join('');
+    $('al-reg').innerHTML = opt('reg', '', 'All regions') + Object.entries(REG).filter(([k]) => REGS[k]).map(([k, l]) => opt('reg', k, l, REGS[k])).join('');
+    $('al-chips').innerHTML = [['', 'All', TOT], ...CATS.map(([c, n]) => [c, nice(c), n])].map(([v, l, n]) => `<button type="button" data-k="cat" data-v="${esc(v)}" aria-pressed="${s.cat === v}">${esc(l)} ${fmt(n)}</button>`).join('');
     if (document.activeElement !== $('al-q')) $('al-q').value = s.q; $('al-sort').value = s.sort; document.querySelectorAll('.al-seg [data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === s.sort));
   }
   async function rows(s) {
-    const filtered = isFiltered(s);
-    // owner 25 Nov 2026: only the first 100 page files are deployed (Cloudflare's 20,000-file limit); deeper pages come from all.json
-    if (!filtered) { const r = await get('page-' + Math.min(s.page, meta.pages) + '.json').catch(() => null);
-      if (Array.isArray(r)) return { list: s.page === 1 ? [...live, ...r] : r, total: meta.total + live.length }; }
-    // owner 25 Nov 2026: the catalog comes in parts (all-1.json …) so no file passes Cloudflare's 25 MB limit
+    // owner 25 Nov 2026: only the first 100 page files are deployed statically (Cloudflare's 20,000-file limit); deeper pages
+    // come from the published index, else from the one catalogue part that holds them (newsRows)
     const plain = s.sort === 'new' && !(s.cat || s.date || s.reg || s.q || s.src), PP = meta.per_page, o = (s.page - 1) * PP;
+    const withLive = L => (s.page === 1 ? [...live, ...L] : L);
+    if (plain && !s.yr && (kindOf(s) === 'news' || !HM)) { try { return { list: withLive(await newsRows(Math.min(o, (meta.pages - 1) * PP), PP)), total: meta.total + live.length }; } catch {} }
+    // owner 25 Nov 2026: the catalog comes in parts (all-1.json …) so no file passes Cloudflare's 25 MB limit
     if (plain && kindOf(s) === 'hist' && HM) {
       if (!s.yr) return { list: await histSlice(o, PP), total: HM.total };
       const days = await histDays(), j0 = histGt(days, s.yr + '-12-31T12:00:00Z'), n = days.filter(([d]) => d.startsWith(s.yr)).reduce((t, [, c]) => t + c, 0);
       return { list: o < n ? await histSlice(j0 + o, Math.min(PP, n - o)) : [], total: n }; }
-    if (plain && !s.yr && kindOf(s) === 'all' && HM) { try { return { list: await allPage(o, PP), total: meta.total + HM.total }; } catch {} }
+    if (plain && !s.yr && kindOf(s) === 'all' && HM) { try { return { list: withLive(await allPage(o, PP)), total: meta.total + live.length + HM.total }; } catch {} }
     const all = kindOf(s) === 'hist' ? [] : meta.all_parts ? (await Promise.all(Array.from({ length: meta.all_parts }, (_, k) => get('all-' + (k + 1) + '.json')))).flat() : await get('all.json');
     const now = Date.now(), win = { '1d': 864e5, '7d': 7 * 864e5, '30d': 30 * 864e5 }[s.date], q = s.q.toLowerCase();
     const hist = kindOf(s) === 'news' ? [] : await histRows();
@@ -140,7 +167,7 @@ function initArticles() {
         live.sort((a, b) => (a.t < b.t ? 1 : -1)); } } catch {}
     try { const hi = await histIdx(); HM = hi && hi.library_meta && hi.library_meta.total ? hi.library_meta : null; } catch {}
     const subN = m.total + live.length + (HM ? HM.total : 0); const since = HM && HM.first && HM.first < m.first ? HM.first : m.first;
-    const sub2 = `${fmt(subN)} articles${HM ? ` (${fmt(HM.total)} historical)` : ''} from ${fmt(m.sources)} news sources and the cited historical sources, since ${new Date(since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+    const sub2 = `${fmt(subN)} articles from ${fmt(m.sources)} news sources${HM ? ' and cited official sources' : ''}, since ${new Date(since).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`;
     $('al-sub').textContent = sub2; $('al-sub2').textContent = sub2; render();
   }).catch(() => { $('al-sub').textContent = 'Articles could not load.'; });
 }

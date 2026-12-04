@@ -116,10 +116,12 @@ def collect():
     for sh in hidx.get('search', []):
         for r in (read('assets/history/' + sh['file'], {}) or {}).get('rows', []):
             if r.get('published') is not True: continue
-            add('history:' + r['id'], 'events', r['title'], 'history?id=' + quote(r['id']), r.get('summary', ''),
+            # owner 4 Dec 2026: one article collection in Search; historical articles are listed under Articles with their
+            # original date and source attribution (the id prefix keeps the backend distinction)
+            add('history:' + r['id'], 'articles', r['title'], 'history?id=' + quote(r['id']), r.get('summary', ''),
                 list(r.get('company_names') or []) + list(r.get('countries') or []) + ([r['place']] if r.get('place') else []),
                 r.get('date', ''), r.get('category', ''))
-            rows['history:' + r['id']].update({'catalogue': 'Historical articles', 'source': r.get('attribution', '')})
+            rows['history:' + r['id']].update({'source': r.get('attribution', '')})
     return sorted(rows.values(), key=lambda r: r['id']), {k: list(v)[0] for k, v in sorted(aliases.items()) if len(v) == 1 and k != next(iter(v))}
 
 def encode(obj):
