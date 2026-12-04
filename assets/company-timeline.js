@@ -32,7 +32,7 @@
     }
     // full financial-history chart (shared module) when the SEC series is available: annual and quarterly views,
     // revenue and net income, growth, margin, diluted EPS, dividends per share, buybacks
-    const finP = d.series && d.series.years ? new Promise(r => { if (window.InvFin) return r(); const t = document.createElement('script'); t.src = 'assets/fin-chart.js?v=1'; t.onload = t.onerror = () => r(); document.head.append(t); }) : Promise.resolve();
+    const finP = d.series && d.series.years ? new Promise(r => { if (window.InvFin) return r(); const t = document.createElement('script'); t.src = 'assets/fin-chart.js?v=2'; t.onload = t.onerror = () => r(); document.head.append(t); }) : Promise.resolve();
     const place = () => finP.then(() => {
       if (document.getElementById('co-timeline')) return;
       if (window.InvFin && d.series && d.series.years) chart = InvFin.chart({ ...d.series, fy: null, qend: null, tab: 'rev' }) || chart;

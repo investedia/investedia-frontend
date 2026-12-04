@@ -190,7 +190,7 @@
   }
   // Annual revenue and net profit from SEC XBRL company facts (as most recently reported); the article's fiscal year is highlighted.
   // shared chart module (assets/fin-chart.js), loaded on first use
-  let _fin; const loadFin = () => _fin || (_fin = new Promise(r => { if (window.InvFin) return r(); const t = document.createElement('script'); t.src = 'assets/fin-chart.js?v=1'; t.onload = t.onerror = () => r(); document.head.appendChild(t); }));
+  let _fin; const loadFin = () => _fin || (_fin = new Promise(r => { if (window.InvFin) return r(); const t = document.createElement('script'); t.src = 'assets/fin-chart.js?v=2'; t.onload = t.onerror = () => r(); document.head.appendChild(t); }));
   const finChart = S => window.InvFin ? InvFin.chart(S) : '', finWire = b => window.InvFin && InvFin.wire(b);
   async function fillDraft(e) {
     const box = root.querySelector(`[data-draft="${CSS.escape(e.id)}"]`); if (!box) return; const t = await draftText(e); if (t && t.ser) await loadFin(); if (!box.isConnected) return;
