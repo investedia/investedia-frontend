@@ -19,7 +19,7 @@
   },
   {
    "id": "historical/batch-14-backfill-v3",
-   "articles": 9768
+   "articles": 6716
   },
   {
    "id": "historical/batch-2-wto",
@@ -56,744 +56,669 @@
  ],
  "articles": [
   {
-   "file": "articles/2000-0-3795614347.json",
+   "file": "articles/2000-0-96371d5927.json",
    "key": "2000",
-   "rows": 452
+   "rows": 430
   },
   {
-   "file": "articles/2000-1-aedce63bcf.json",
+   "file": "articles/2000-1-1b941db5da.json",
    "key": "2000",
-   "rows": 366
-  },
-  {
-   "file": "articles/2000-2-f828a9735d.json",
-   "key": "2000",
-   "rows": 90
-  },
-  {
-   "file": "articles/2001-0-7fe2160271.json",
-   "key": "2001",
-   "rows": 402
-  },
-  {
-   "file": "articles/2001-1-341e72a321.json",
-   "key": "2001",
-   "rows": 292
-  },
-  {
-   "file": "articles/2001-2-8c258bd846.json",
-   "key": "2001",
-   "rows": 220
-  },
-  {
-   "file": "articles/2002-0-cb7d23b9d2.json",
-   "key": "2002",
-   "rows": 389
-  },
-  {
-   "file": "articles/2002-1-f6b1e502cf.json",
-   "key": "2002",
-   "rows": 280
-  },
-  {
-   "file": "articles/2002-2-bd5ec38bf1.json",
-   "key": "2002",
-   "rows": 132
-  },
-  {
-   "file": "articles/2003-0-0ce315ab85.json",
-   "key": "2003",
-   "rows": 414
-  },
-  {
-   "file": "articles/2003-1-10bff69b40.json",
-   "key": "2003",
-   "rows": 289
-  },
-  {
-   "file": "articles/2003-2-73ac78e385.json",
-   "key": "2003",
-   "rows": 222
-  },
-  {
-   "file": "articles/2004-0-3020b5dfce.json",
-   "key": "2004",
-   "rows": 396
-  },
-  {
-   "file": "articles/2004-1-b33de75dbc.json",
-   "key": "2004",
-   "rows": 331
-  },
-  {
-   "file": "articles/2004-2-91059721d7.json",
-   "key": "2004",
-   "rows": 266
-  },
-  {
-   "file": "articles/2004-3-2d1beccc8e.json",
-   "key": "2004",
-   "rows": 83
-  },
-  {
-   "file": "articles/2005-0-7130bec749.json",
-   "key": "2005",
-   "rows": 393
-  },
-  {
-   "file": "articles/2005-1-2e4ad6475a.json",
-   "key": "2005",
-   "rows": 303
-  },
-  {
-   "file": "articles/2005-2-3da5143e99.json",
-   "key": "2005",
-   "rows": 253
-  },
-  {
-   "file": "articles/2005-3-d82c569819.json",
-   "key": "2005",
-   "rows": 55
-  },
-  {
-   "file": "articles/2006-0-dc94d9dfd8.json",
-   "key": "2006",
-   "rows": 331
-  },
-  {
-   "file": "articles/2006-1-e277cb0154.json",
-   "key": "2006",
-   "rows": 377
-  },
-  {
-   "file": "articles/2006-2-b82dea8126.json",
-   "key": "2006",
-   "rows": 272
-  },
-  {
-   "file": "articles/2006-3-b773f5daaa.json",
-   "key": "2006",
-   "rows": 167
-  },
-  {
-   "file": "articles/2007-0-43214910f0.json",
-   "key": "2007",
-   "rows": 317
-  },
-  {
-   "file": "articles/2007-1-cad8616512.json",
-   "key": "2007",
-   "rows": 417
-  },
-  {
-   "file": "articles/2007-2-4e8d3f1ce1.json",
-   "key": "2007",
-   "rows": 274
-  },
-  {
-   "file": "articles/2007-3-5e108b3e60.json",
-   "key": "2007",
-   "rows": 246
-  },
-  {
-   "file": "articles/2007-4-4f5ded8935.json",
-   "key": "2007",
-   "rows": 23
-  },
-  {
-   "file": "articles/2008-0-3f4d7e4531.json",
-   "key": "2008",
-   "rows": 310
-  },
-  {
-   "file": "articles/2008-1-b944810c42.json",
-   "key": "2008",
-   "rows": 480
-  },
-  {
-   "file": "articles/2008-2-eede1c2e42.json",
-   "key": "2008",
-   "rows": 273
-  },
-  {
-   "file": "articles/2008-3-7ecb3f1e74.json",
-   "key": "2008",
-   "rows": 245
-  },
-  {
-   "file": "articles/2008-4-f8cae732a6.json",
-   "key": "2008",
-   "rows": 215
-  },
-  {
-   "file": "articles/2009-0-a3b328d62a.json",
-   "key": "2009",
-   "rows": 263
-  },
-  {
-   "file": "articles/2009-1-64be95a7c4.json",
-   "key": "2009",
-   "rows": 493
-  },
-  {
-   "file": "articles/2009-2-50f1245667.json",
-   "key": "2009",
-   "rows": 304
-  },
-  {
-   "file": "articles/2009-3-01ae063d8c.json",
-   "key": "2009",
-   "rows": 257
-  },
-  {
-   "file": "articles/2009-4-27080f4b19.json",
-   "key": "2009",
-   "rows": 227
-  },
-  {
-   "file": "articles/2010-0-6ca42d5ecc.json",
-   "key": "2010",
-   "rows": 279
-  },
-  {
-   "file": "articles/2010-1-7f9bb7066b.json",
-   "key": "2010",
-   "rows": 447
-  },
-  {
-   "file": "articles/2010-2-9ed3e6600e.json",
-   "key": "2010",
-   "rows": 274
-  },
-  {
-   "file": "articles/2010-3-47c0b26300.json",
-   "key": "2010",
-   "rows": 252
-  },
-  {
-   "file": "articles/2010-4-c965800bb1.json",
-   "key": "2010",
-   "rows": 111
-  },
-  {
-   "file": "articles/2011-0-6d82fe34ab.json",
-   "key": "2011",
-   "rows": 258
-  },
-  {
-   "file": "articles/2011-1-cf66fd4a54.json",
-   "key": "2011",
-   "rows": 451
-  },
-  {
-   "file": "articles/2011-2-eafe32ddaf.json",
-   "key": "2011",
-   "rows": 276
-  },
-  {
-   "file": "articles/2011-3-2d23c767c4.json",
-   "key": "2011",
-   "rows": 240
-  },
-  {
-   "file": "articles/2011-4-e566329848.json",
-   "key": "2011",
-   "rows": 55
-  },
-  {
-   "file": "articles/2012-0-d5224c474f.json",
-   "key": "2012",
-   "rows": 282
-  },
-  {
-   "file": "articles/2012-1-b441e4bc77.json",
-   "key": "2012",
-   "rows": 389
-  },
-  {
-   "file": "articles/2012-2-ef647865d9.json",
-   "key": "2012",
-   "rows": 261
-  },
-  {
-   "file": "articles/2012-3-76046f0521.json",
-   "key": "2012",
-   "rows": 75
-  },
-  {
-   "file": "articles/2013-0-3bf8b4b0de.json",
-   "key": "2013",
-   "rows": 255
-  },
-  {
-   "file": "articles/2013-1-f30b1841b1.json",
-   "key": "2013",
-   "rows": 405
-  },
-  {
-   "file": "articles/2013-2-f7a084d533.json",
-   "key": "2013",
-   "rows": 274
-  },
-  {
-   "file": "articles/2013-3-5a84e9df52.json",
-   "key": "2013",
-   "rows": 148
-  },
-  {
-   "file": "articles/2014-0-d5b5d401e5.json",
-   "key": "2014",
-   "rows": 254
-  },
-  {
-   "file": "articles/2014-1-26c8835118.json",
-   "key": "2014",
-   "rows": 392
-  },
-  {
-   "file": "articles/2014-2-f9a1117354.json",
-   "key": "2014",
-   "rows": 275
-  },
-  {
-   "file": "articles/2014-3-c99b5b4042.json",
-   "key": "2014",
-   "rows": 205
-  },
-  {
-   "file": "articles/2015-0-1f0848d732.json",
-   "key": "2015",
-   "rows": 258
-  },
-  {
-   "file": "articles/2015-1-0ab5e625e7.json",
-   "key": "2015",
-   "rows": 330
-  },
-  {
-   "file": "articles/2015-2-84a3bc4ca5.json",
-   "key": "2015",
-   "rows": 383
-  },
-  {
-   "file": "articles/2015-3-bfad6536bf.json",
-   "key": "2015",
-   "rows": 268
-  },
-  {
-   "file": "articles/2015-4-5e3f563745.json",
-   "key": "2015",
-   "rows": 160
-  },
-  {
-   "file": "articles/2016-0-3c5e4ef21c.json",
-   "key": "2016",
-   "rows": 246
-  },
-  {
-   "file": "articles/2016-1-821457b640.json",
-   "key": "2016",
-   "rows": 256
-  },
-  {
-   "file": "articles/2016-2-7b7eb00393.json",
-   "key": "2016",
-   "rows": 318
-  },
-  {
-   "file": "articles/2016-3-38f133ca69.json",
-   "key": "2016",
-   "rows": 369
-  },
-  {
-   "file": "articles/2016-4-6644ad9922.json",
-   "key": "2016",
-   "rows": 220
-  },
-  {
-   "file": "articles/2016-5-f20acc6b26.json",
-   "key": "2016",
-   "rows": 202
-  },
-  {
-   "file": "articles/2017-0-7bb7231a41.json",
-   "key": "2017",
-   "rows": 257
-  },
-  {
-   "file": "articles/2017-1-ac82be1060.json",
-   "key": "2017",
-   "rows": 253
-  },
-  {
-   "file": "articles/2017-2-97e0a5c7b3.json",
-   "key": "2017",
-   "rows": 259
-  },
-  {
-   "file": "articles/2017-3-6dceaa5ed8.json",
-   "key": "2017",
-   "rows": 411
-  },
-  {
-   "file": "articles/2017-4-1b821b95fb.json",
-   "key": "2017",
-   "rows": 237
-  },
-  {
-   "file": "articles/2017-5-62257053f1.json",
-   "key": "2017",
-   "rows": 210
-  },
-  {
-   "file": "articles/2017-6-2fb06efb16.json",
-   "key": "2017",
-   "rows": 129
-  },
-  {
-   "file": "articles/2018-0-6ae9159fbb.json",
-   "key": "2018",
-   "rows": 254
-  },
-  {
-   "file": "articles/2018-1-01372b12a0.json",
-   "key": "2018",
-   "rows": 252
-  },
-  {
-   "file": "articles/2018-2-001c41a8c5.json",
-   "key": "2018",
-   "rows": 259
-  },
-  {
-   "file": "articles/2018-3-81847c9560.json",
-   "key": "2018",
-   "rows": 395
-  },
-  {
-   "file": "articles/2018-4-cb80aa8974.json",
-   "key": "2018",
-   "rows": 253
-  },
-  {
-   "file": "articles/2018-5-7e81bae722.json",
-   "key": "2018",
-   "rows": 217
-  },
-  {
-   "file": "articles/2018-6-b3aaa40d1c.json",
-   "key": "2018",
-   "rows": 208
-  },
-  {
-   "file": "articles/2018-7-0b6d739ed1.json",
-   "key": "2018",
-   "rows": 63
-  },
-  {
-   "file": "articles/2019-0-ac2005a3eb.json",
-   "key": "2019",
-   "rows": 258
-  },
-  {
-   "file": "articles/2019-1-2e9c2d8362.json",
-   "key": "2019",
-   "rows": 251
-  },
-  {
-   "file": "articles/2019-2-513ea6c019.json",
-   "key": "2019",
-   "rows": 256
-  },
-  {
-   "file": "articles/2019-3-af062f3c83.json",
-   "key": "2019",
-   "rows": 392
-  },
-  {
-   "file": "articles/2019-4-f8c98b6055.json",
-   "key": "2019",
-   "rows": 250
-  },
-  {
-   "file": "articles/2019-5-2b539f3595.json",
-   "key": "2019",
-   "rows": 214
-  },
-  {
-   "file": "articles/2019-6-f71f1ebb23.json",
-   "key": "2019",
-   "rows": 210
-  },
-  {
-   "file": "articles/2019-7-04c0013755.json",
-   "key": "2019",
-   "rows": 119
-  },
-  {
-   "file": "articles/2020-0-9ab68bcf5d.json",
-   "key": "2020",
-   "rows": 246
-  },
-  {
-   "file": "articles/2020-1-733849a213.json",
-   "key": "2020",
-   "rows": 253
-  },
-  {
-   "file": "articles/2020-2-72b00aecbf.json",
-   "key": "2020",
-   "rows": 257
-  },
-  {
-   "file": "articles/2020-3-c4f79f8d73.json",
-   "key": "2020",
-   "rows": 257
-  },
-  {
-   "file": "articles/2020-4-168eb53560.json",
-   "key": "2020",
-   "rows": 435
-  },
-  {
-   "file": "articles/2020-5-d624bc5401.json",
-   "key": "2020",
-   "rows": 475
-  },
-  {
-   "file": "articles/2020-6-a96db7a8d1.json",
-   "key": "2020",
-   "rows": 241
-  },
-  {
-   "file": "articles/2020-7-187b21a6f7.json",
-   "key": "2020",
-   "rows": 210
-  },
-  {
-   "file": "articles/2020-8-1494c5eaaa.json",
-   "key": "2020",
-   "rows": 210
-  },
-  {
-   "file": "articles/2020-9-13c94b241a.json",
-   "key": "2020",
-   "rows": 79
-  },
-  {
-   "file": "articles/2021-0-3a87a38264.json",
-   "key": "2021",
-   "rows": 255
-  },
-  {
-   "file": "articles/2021-1-0b096f8442.json",
-   "key": "2021",
-   "rows": 257
-  },
-  {
-   "file": "articles/2021-2-f24f2fac84.json",
-   "key": "2021",
-   "rows": 458
-  },
-  {
-   "file": "articles/2021-3-16f33890b1.json",
-   "key": "2021",
-   "rows": 299
-  },
-  {
-   "file": "articles/2021-4-3c1a1515dd.json",
-   "key": "2021",
-   "rows": 214
-  },
-  {
-   "file": "articles/2021-5-3ce5f3ba2d.json",
-   "key": "2021",
-   "rows": 210
-  },
-  {
-   "file": "articles/2021-6-9e516e69f9.json",
-   "key": "2021",
-   "rows": 207
-  },
-  {
-   "file": "articles/2021-7-5b593665ac.json",
-   "key": "2021",
-   "rows": 234
-  },
-  {
-   "file": "articles/2021-8-e42b76b42e.json",
-   "key": "2021",
-   "rows": 251
-  },
-  {
-   "file": "articles/2021-9-b0bc6d280b.json",
-   "key": "2021",
-   "rows": 53
-  },
-  {
-   "file": "articles/2022-0-d278239e08.json",
-   "key": "2022",
-   "rows": 255
-  },
-  {
-   "file": "articles/2022-1-aacc7a30cd.json",
-   "key": "2022",
-   "rows": 256
-  },
-  {
-   "file": "articles/2022-2-6dda9062e5.json",
-   "key": "2022",
-   "rows": 440
-  },
-  {
-   "file": "articles/2022-3-30ee8908a4.json",
-   "key": "2022",
    "rows": 346
   },
   {
-   "file": "articles/2022-4-b64d4592f0.json",
-   "key": "2022",
-   "rows": 212
+   "file": "articles/2000-2-aa570f372a.json",
+   "key": "2000",
+   "rows": 23
   },
   {
-   "file": "articles/2022-5-53ebaf027c.json",
-   "key": "2022",
-   "rows": 209
+   "file": "articles/2001-0-354e8ecc6d.json",
+   "key": "2001",
+   "rows": 384
   },
   {
-   "file": "articles/2022-6-290273f0a1.json",
-   "key": "2022",
-   "rows": 204
+   "file": "articles/2001-1-180bb050d8.json",
+   "key": "2001",
+   "rows": 306
   },
   {
-   "file": "articles/2022-7-1bc13788ea.json",
-   "key": "2022",
-   "rows": 264
+   "file": "articles/2001-2-59ecc07cb9.json",
+   "key": "2001",
+   "rows": 125
   },
   {
-   "file": "articles/2022-8-ec00d618aa.json",
-   "key": "2022",
-   "rows": 237
+   "file": "articles/2002-0-5452e07089.json",
+   "key": "2002",
+   "rows": 383
   },
   {
-   "file": "articles/2022-9-ae6c7cc0d9.json",
-   "key": "2022",
-   "rows": 159
+   "file": "articles/2002-1-f342f30c34.json",
+   "key": "2002",
+   "rows": 293
   },
   {
-   "file": "articles/2023-0-2f93cc797e.json",
-   "key": "2023",
-   "rows": 258
+   "file": "articles/2002-2-6cd393847b.json",
+   "key": "2002",
+   "rows": 51
   },
   {
-   "file": "articles/2023-1-533c9c1915.json",
-   "key": "2023",
-   "rows": 255
+   "file": "articles/2003-0-75012d3479.json",
+   "key": "2003",
+   "rows": 391
   },
   {
-   "file": "articles/2023-2-1e58d1ade8.json",
-   "key": "2023",
-   "rows": 445
+   "file": "articles/2003-1-da6c583e89.json",
+   "key": "2003",
+   "rows": 306
   },
   {
-   "file": "articles/2023-3-322f3f68d3.json",
-   "key": "2023",
-   "rows": 249
+   "file": "articles/2003-2-472e266310.json",
+   "key": "2003",
+   "rows": 115
   },
   {
-   "file": "articles/2023-4-9c4b67d272.json",
-   "key": "2023",
-   "rows": 213
+   "file": "articles/2004-0-e87675d6ee.json",
+   "key": "2004",
+   "rows": 413
   },
   {
-   "file": "articles/2023-5-50862cbeb4.json",
-   "key": "2023",
-   "rows": 209
+   "file": "articles/2004-1-3f894adacf.json",
+   "key": "2004",
+   "rows": 317
   },
   {
-   "file": "articles/2023-6-0c2a38bcf4.json",
-   "key": "2023",
-   "rows": 241
+   "file": "articles/2004-2-4e3d042cb3.json",
+   "key": "2004",
+   "rows": 234
   },
   {
-   "file": "articles/2023-7-0e0da664c1.json",
-   "key": "2023",
+   "file": "articles/2005-0-a4f6ad1a67.json",
+   "key": "2005",
+   "rows": 386
+  },
+  {
+   "file": "articles/2005-1-b0361a9f44.json",
+   "key": "2005",
+   "rows": 314
+  },
+  {
+   "file": "articles/2005-2-0a327640c2.json",
+   "key": "2005",
+   "rows": 185
+  },
+  {
+   "file": "articles/2006-0-e15b60236c.json",
+   "key": "2006",
+   "rows": 371
+  },
+  {
+   "file": "articles/2006-1-f80d7bd34c.json",
+   "key": "2006",
+   "rows": 337
+  },
+  {
+   "file": "articles/2006-2-125760c8b2.json",
+   "key": "2006",
+   "rows": 275
+  },
+  {
+   "file": "articles/2006-3-9071521c16.json",
+   "key": "2006",
+   "rows": 34
+  },
+  {
+   "file": "articles/2007-0-ead1bf8577.json",
+   "key": "2007",
+   "rows": 359
+  },
+  {
+   "file": "articles/2007-1-6ff577499e.json",
+   "key": "2007",
+   "rows": 359
+  },
+  {
+   "file": "articles/2007-2-3c773dc3e7.json",
+   "key": "2007",
+   "rows": 298
+  },
+  {
+   "file": "articles/2007-3-0bed3ff505.json",
+   "key": "2007",
+   "rows": 105
+  },
+  {
+   "file": "articles/2008-0-ae0c9d7c33.json",
+   "key": "2008",
+   "rows": 354
+  },
+  {
+   "file": "articles/2008-1-a1066b4244.json",
+   "key": "2008",
+   "rows": 390
+  },
+  {
+   "file": "articles/2008-2-73ca32cff4.json",
+   "key": "2008",
+   "rows": 290
+  },
+  {
+   "file": "articles/2008-3-c7286f96b7.json",
+   "key": "2008",
+   "rows": 252
+  },
+  {
+   "file": "articles/2008-4-39bb1aa5df.json",
+   "key": "2008",
+   "rows": 14
+  },
+  {
+   "file": "articles/2009-0-24dccaaeca.json",
+   "key": "2009",
+   "rows": 318
+  },
+  {
+   "file": "articles/2009-1-c84917ba19.json",
+   "key": "2009",
+   "rows": 424
+  },
+  {
+   "file": "articles/2009-2-937902bafa.json",
+   "key": "2009",
+   "rows": 305
+  },
+  {
+   "file": "articles/2009-3-7a1f87e64c.json",
+   "key": "2009",
    "rows": 250
   },
   {
-   "file": "articles/2023-8-955972aa36.json",
-   "key": "2023",
-   "rows": 92
+   "file": "articles/2009-4-0bdbd7f9c3.json",
+   "key": "2009",
+   "rows": 32
   },
   {
-   "file": "articles/2024-0-7734783651.json",
-   "key": "2024",
-   "rows": 262
+   "file": "articles/2010-0-5482f6cb5c.json",
+   "key": "2010",
+   "rows": 329
   },
   {
-   "file": "articles/2024-1-6a03364587.json",
-   "key": "2024",
-   "rows": 260
+   "file": "articles/2010-1-7008df7201.json",
+   "key": "2010",
+   "rows": 399
   },
   {
-   "file": "articles/2024-2-c21fb5792f.json",
-   "key": "2024",
-   "rows": 343
+   "file": "articles/2010-2-7d7f3f7d0d.json",
+   "key": "2010",
+   "rows": 306
   },
   {
-   "file": "articles/2024-3-67434ca300.json",
-   "key": "2024",
-   "rows": 272
+   "file": "articles/2010-3-7c5736bae9.json",
+   "key": "2010",
+   "rows": 212
   },
   {
-   "file": "articles/2024-4-17ed9e03e6.json",
-   "key": "2024",
-   "rows": 215
+   "file": "articles/2011-0-4756cd18dd.json",
+   "key": "2011",
+   "rows": 311
   },
   {
-   "file": "articles/2024-5-cdb8f5a83d.json",
-   "key": "2024",
-   "rows": 209
+   "file": "articles/2011-1-5a4ca41914.json",
+   "key": "2011",
+   "rows": 402
   },
   {
-   "file": "articles/2024-6-2730f9a091.json",
-   "key": "2024",
-   "rows": 264
+   "file": "articles/2011-2-888c4538a5.json",
+   "key": "2011",
+   "rows": 295
   },
   {
-   "file": "articles/2024-7-e44a3a5de3.json",
-   "key": "2024",
-   "rows": 194
+   "file": "articles/2011-3-57f3d635ac.json",
+   "key": "2011",
+   "rows": 146
   },
   {
-   "file": "articles/2025-0-4d584746b1.json",
-   "key": "2025",
-   "rows": 266
+   "file": "articles/2012-0-decadceb23.json",
+   "key": "2012",
+   "rows": 330
   },
   {
-   "file": "articles/2025-1-f8566f79b2.json",
-   "key": "2025",
-   "rows": 267
+   "file": "articles/2012-1-1ec9e8a5ed.json",
+   "key": "2012",
+   "rows": 355
   },
   {
-   "file": "articles/2025-2-9571c3ce3e.json",
-   "key": "2025",
-   "rows": 333
-  },
-  {
-   "file": "articles/2025-3-a262651d62.json",
-   "key": "2025",
-   "rows": 226
-  },
-  {
-   "file": "articles/2025-4-54700b4fe2.json",
-   "key": "2025",
+   "file": "articles/2012-2-0c5083a050.json",
+   "key": "2012",
    "rows": 222
   },
   {
-   "file": "articles/2025-5-caf89582d5.json",
+   "file": "articles/2013-0-76815a0a9f.json",
+   "key": "2013",
+   "rows": 293
+  },
+  {
+   "file": "articles/2013-1-18f5a327f6.json",
+   "key": "2013",
+   "rows": 388
+  },
+  {
+   "file": "articles/2013-2-37aef31a3c.json",
+   "key": "2013",
+   "rows": 285
+  },
+  {
+   "file": "articles/2013-3-51b07e84cc.json",
+   "key": "2013",
+   "rows": 22
+  },
+  {
+   "file": "articles/2014-0-2ddc50b1f0.json",
+   "key": "2014",
+   "rows": 287
+  },
+  {
+   "file": "articles/2014-1-484064941b.json",
+   "key": "2014",
+   "rows": 388
+  },
+  {
+   "file": "articles/2014-2-7d4710eedc.json",
+   "key": "2014",
+   "rows": 297
+  },
+  {
+   "file": "articles/2014-3-a81449a01e.json",
+   "key": "2014",
+   "rows": 74
+  },
+  {
+   "file": "articles/2015-0-97ad542e8e.json",
+   "key": "2015",
+   "rows": 291
+  },
+  {
+   "file": "articles/2015-1-4bb5623258.json",
+   "key": "2015",
+   "rows": 392
+  },
+  {
+   "file": "articles/2015-2-2e17bfe829.json",
+   "key": "2015",
+   "rows": 327
+  },
+  {
+   "file": "articles/2015-3-3c44f7cadc.json",
+   "key": "2015",
+   "rows": 269
+  },
+  {
+   "file": "articles/2015-4-fb22347892.json",
+   "key": "2015",
+   "rows": 3
+  },
+  {
+   "file": "articles/2016-0-63f015afd9.json",
+   "key": "2016",
+   "rows": 277
+  },
+  {
+   "file": "articles/2016-1-23d0c24d82.json",
+   "key": "2016",
+   "rows": 288
+  },
+  {
+   "file": "articles/2016-2-e6b409164f.json",
+   "key": "2016",
+   "rows": 393
+  },
+  {
+   "file": "articles/2016-3-ee54df5987.json",
+   "key": "2016",
+   "rows": 284
+  },
+  {
+   "file": "articles/2016-4-9483816cc6.json",
+   "key": "2016",
+   "rows": 230
+  },
+  {
+   "file": "articles/2016-5-f71e281d39.json",
+   "key": "2016",
+   "rows": 54
+  },
+  {
+   "file": "articles/2017-0-8cdbdf95fd.json",
+   "key": "2017",
+   "rows": 287
+  },
+  {
+   "file": "articles/2017-1-165eadee3c.json",
+   "key": "2017",
+   "rows": 284
+  },
+  {
+   "file": "articles/2017-2-36064cac14.json",
+   "key": "2017",
+   "rows": 343
+  },
+  {
+   "file": "articles/2017-3-6b5aa23dae.json",
+   "key": "2017",
+   "rows": 335
+  },
+  {
+   "file": "articles/2017-4-5124d337eb.json",
+   "key": "2017",
+   "rows": 232
+  },
+  {
+   "file": "articles/2017-5-a46883f36b.json",
+   "key": "2017",
+   "rows": 193
+  },
+  {
+   "file": "articles/2018-0-6060d17918.json",
+   "key": "2018",
+   "rows": 285
+  },
+  {
+   "file": "articles/2018-1-e354d77149.json",
+   "key": "2018",
+   "rows": 280
+  },
+  {
+   "file": "articles/2018-2-220d8ef809.json",
+   "key": "2018",
+   "rows": 308
+  },
+  {
+   "file": "articles/2018-3-a281a41fc3.json",
+   "key": "2018",
+   "rows": 378
+  },
+  {
+   "file": "articles/2018-4-58cd4ed6fe.json",
+   "key": "2018",
+   "rows": 235
+  },
+  {
+   "file": "articles/2018-5-f849d503b4.json",
+   "key": "2018",
+   "rows": 232
+  },
+  {
+   "file": "articles/2018-6-6c214db725.json",
+   "key": "2018",
+   "rows": 107
+  },
+  {
+   "file": "articles/2019-0-03018dd281.json",
+   "key": "2019",
+   "rows": 289
+  },
+  {
+   "file": "articles/2019-1-a7bf30477d.json",
+   "key": "2019",
+   "rows": 280
+  },
+  {
+   "file": "articles/2019-2-db0fa14f05.json",
+   "key": "2019",
+   "rows": 295
+  },
+  {
+   "file": "articles/2019-3-c549ce2787.json",
+   "key": "2019",
+   "rows": 385
+  },
+  {
+   "file": "articles/2019-4-1ba6a6d290.json",
+   "key": "2019",
+   "rows": 233
+  },
+  {
+   "file": "articles/2019-5-d8df58bc3a.json",
+   "key": "2019",
+   "rows": 231
+  },
+  {
+   "file": "articles/2019-6-9525c00e9f.json",
+   "key": "2019",
+   "rows": 162
+  },
+  {
+   "file": "articles/2020-0-903a23a18e.json",
+   "key": "2020",
+   "rows": 276
+  },
+  {
+   "file": "articles/2020-1-c891867d78.json",
+   "key": "2020",
+   "rows": 284
+  },
+  {
+   "file": "articles/2020-2-9936193ea1.json",
+   "key": "2020",
+   "rows": 288
+  },
+  {
+   "file": "articles/2020-3-cf44c7bffe.json",
+   "key": "2020",
+   "rows": 330
+  },
+  {
+   "file": "articles/2020-4-3fb4cb5667.json",
+   "key": "2020",
+   "rows": 473
+  },
+  {
+   "file": "articles/2020-5-dcb028ee85.json",
+   "key": "2020",
+   "rows": 255
+  },
+  {
+   "file": "articles/2020-6-ab33b21d45.json",
+   "key": "2020",
+   "rows": 231
+  },
+  {
+   "file": "articles/2020-7-045d1e0cff.json",
+   "key": "2020",
+   "rows": 225
+  },
+  {
+   "file": "articles/2021-0-e077285d82.json",
+   "key": "2021",
+   "rows": 289
+  },
+  {
+   "file": "articles/2021-1-5a66e3a1ad.json",
+   "key": "2021",
+   "rows": 308
+  },
+  {
+   "file": "articles/2021-2-18b2bf110a.json",
+   "key": "2021",
+   "rows": 450
+  },
+  {
+   "file": "articles/2021-3-34e7e41d39.json",
+   "key": "2021",
+   "rows": 241
+  },
+  {
+   "file": "articles/2021-4-978fce146c.json",
+   "key": "2021",
+   "rows": 231
+  },
+  {
+   "file": "articles/2021-5-cb7313740a.json",
+   "key": "2021",
+   "rows": 228
+  },
+  {
+   "file": "articles/2021-6-21ff33981b.json",
+   "key": "2021",
+   "rows": 253
+  },
+  {
+   "file": "articles/2021-7-8b0217c337.json",
+   "key": "2021",
+   "rows": 282
+  },
+  {
+   "file": "articles/2021-8-64a208229e.json",
+   "key": "2021",
+   "rows": 39
+  },
+  {
+   "file": "articles/2022-0-4c32782f57.json",
+   "key": "2022",
+   "rows": 288
+  },
+  {
+   "file": "articles/2022-1-5f0f297e1f.json",
+   "key": "2022",
+   "rows": 290
+  },
+  {
+   "file": "articles/2022-2-8bdeddaf60.json",
+   "key": "2022",
+   "rows": 482
+  },
+  {
+   "file": "articles/2022-3-2649a34fe2.json",
+   "key": "2022",
+   "rows": 247
+  },
+  {
+   "file": "articles/2022-4-e97bed6450.json",
+   "key": "2022",
+   "rows": 230
+  },
+  {
+   "file": "articles/2022-5-441455d14e.json",
+   "key": "2022",
+   "rows": 225
+  },
+  {
+   "file": "articles/2022-6-1673544312.json",
+   "key": "2022",
+   "rows": 285
+  },
+  {
+   "file": "articles/2022-7-13a72df83a.json",
+   "key": "2022",
+   "rows": 266
+  },
+  {
+   "file": "articles/2022-8-081d2a8006.json",
+   "key": "2022",
+   "rows": 147
+  },
+  {
+   "file": "articles/2023-0-ecf9f94321.json",
+   "key": "2023",
+   "rows": 290
+  },
+  {
+   "file": "articles/2023-1-49b2ed9637.json",
+   "key": "2023",
+   "rows": 296
+  },
+  {
+   "file": "articles/2023-2-a8de664530.json",
+   "key": "2023",
+   "rows": 414
+  },
+  {
+   "file": "articles/2023-3-e1ec9039db.json",
+   "key": "2023",
+   "rows": 231
+  },
+  {
+   "file": "articles/2023-4-7a524ab1f6.json",
+   "key": "2023",
+   "rows": 230
+  },
+  {
+   "file": "articles/2023-5-262418fac1.json",
+   "key": "2023",
+   "rows": 251
+  },
+  {
+   "file": "articles/2023-6-4a59567be0.json",
+   "key": "2023",
+   "rows": 286
+  },
+  {
+   "file": "articles/2023-7-f6fecbad26.json",
+   "key": "2023",
+   "rows": 109
+  },
+  {
+   "file": "articles/2024-0-a949c8595b.json",
+   "key": "2024",
+   "rows": 295
+  },
+  {
+   "file": "articles/2024-1-e7304a8362.json",
+   "key": "2024",
+   "rows": 290
+  },
+  {
+   "file": "articles/2024-2-55b44e62b0.json",
+   "key": "2024",
+   "rows": 372
+  },
+  {
+   "file": "articles/2024-3-a5ae34317b.json",
+   "key": "2024",
+   "rows": 232
+  },
+  {
+   "file": "articles/2024-4-ba3610b126.json",
+   "key": "2024",
+   "rows": 233
+  },
+  {
+   "file": "articles/2024-5-9db1c9ee1d.json",
+   "key": "2024",
+   "rows": 267
+  },
+  {
+   "file": "articles/2024-6-6c9bbec413.json",
+   "key": "2024",
+   "rows": 267
+  },
+  {
+   "file": "articles/2025-0-56e064e41d.json",
    "key": "2025",
-   "rows": 217
+   "rows": 297
+  },
+  {
+   "file": "articles/2025-1-75ee44aefc.json",
+   "key": "2025",
+   "rows": 298
+  },
+  {
+   "file": "articles/2025-2-fb6f429dc8.json",
+   "key": "2025",
+   "rows": 316
+  },
+  {
+   "file": "articles/2025-3-bbe2f7df96.json",
+   "key": "2025",
+   "rows": 236
+  },
+  {
+   "file": "articles/2025-4-1dc7c26724.json",
+   "key": "2025",
+   "rows": 231
+  },
+  {
+   "file": "articles/2025-5-fbfc7ecc94.json",
+   "key": "2025",
+   "rows": 111
   },
   {
    "file": "articles/2026-0-c98f7fc96c.json",
@@ -803,209 +728,184 @@
  ],
  "search": [
   {
-   "file": "search/2000-0-20b89ad2e9.json",
+   "file": "search/2000-0-207a4f8aca.json",
    "key": "2000",
-   "rows": 908
+   "rows": 799
   },
   {
-   "file": "search/2001-0-c5e1beddd4.json",
+   "file": "search/2001-0-a6e17afd26.json",
    "key": "2001",
-   "rows": 914
+   "rows": 815
   },
   {
-   "file": "search/2002-0-08e4eb5ef1.json",
+   "file": "search/2002-0-818f4595d2.json",
    "key": "2002",
-   "rows": 801
+   "rows": 727
   },
   {
-   "file": "search/2003-0-a8de14cb64.json",
+   "file": "search/2003-0-15e9a2c6b3.json",
    "key": "2003",
-   "rows": 925
+   "rows": 812
   },
   {
-   "file": "search/2004-0-94b21e2488.json",
+   "file": "search/2004-0-86dc54a0c0.json",
    "key": "2004",
-   "rows": 1076
+   "rows": 964
   },
   {
-   "file": "search/2005-0-d1fa54dc85.json",
+   "file": "search/2005-0-4aeed05552.json",
    "key": "2005",
-   "rows": 1004
+   "rows": 885
   },
   {
-   "file": "search/2006-0-cb3b4864b3.json",
+   "file": "search/2006-0-5b8c3988ba.json",
    "key": "2006",
-   "rows": 1147
+   "rows": 1017
   },
   {
-   "file": "search/2007-0-89b4f3b6f7.json",
+   "file": "search/2007-0-3a6e2f6c04.json",
    "key": "2007",
-   "rows": 1277
+   "rows": 1121
   },
   {
-   "file": "search/2008-0-54b200f677.json",
+   "file": "search/2008-0-e7bf38a8e7.json",
    "key": "2008",
-   "rows": 1345
+   "rows": 1300
   },
   {
-   "file": "search/2008-1-630803694d.json",
-   "key": "2008",
-   "rows": 178
-  },
-  {
-   "file": "search/2009-0-711b09e834.json",
+   "file": "search/2009-0-28ddaff528.json",
    "key": "2009",
-   "rows": 1344
+   "rows": 1329
   },
   {
-   "file": "search/2009-1-f1d16bb1c0.json",
-   "key": "2009",
-   "rows": 200
-  },
-  {
-   "file": "search/2010-0-64f3628c9d.json",
+   "file": "search/2010-0-9120a5f4f4.json",
    "key": "2010",
-   "rows": 1363
+   "rows": 1246
   },
   {
-   "file": "search/2011-0-32ebe85e5e.json",
+   "file": "search/2011-0-486836002b.json",
    "key": "2011",
-   "rows": 1280
+   "rows": 1154
   },
   {
-   "file": "search/2012-0-e7a36b64d4.json",
+   "file": "search/2012-0-48def7a2d4.json",
    "key": "2012",
-   "rows": 1007
+   "rows": 907
   },
   {
-   "file": "search/2013-0-75afe6ea26.json",
+   "file": "search/2013-0-1dd9176f51.json",
    "key": "2013",
-   "rows": 1082
+   "rows": 988
   },
   {
-   "file": "search/2014-0-089aa16e91.json",
+   "file": "search/2014-0-f536251c18.json",
    "key": "2014",
-   "rows": 1126
+   "rows": 1046
   },
   {
-   "file": "search/2015-0-5a9ef892bf.json",
+   "file": "search/2015-0-6282c33065.json",
    "key": "2015",
-   "rows": 1348
+   "rows": 1282
   },
   {
-   "file": "search/2015-1-97efe96b71.json",
-   "key": "2015",
-   "rows": 51
-  },
-  {
-   "file": "search/2016-0-9d51f3efc1.json",
+   "file": "search/2016-0-44bbc1ff3f.json",
    "key": "2016",
-   "rows": 1324
+   "rows": 1310
   },
   {
-   "file": "search/2016-1-d12c0fdf0f.json",
+   "file": "search/2016-1-2ef70aa738.json",
    "key": "2016",
-   "rows": 287
+   "rows": 216
   },
   {
-   "file": "search/2017-0-99c7b0607c.json",
+   "file": "search/2017-0-72d6362a8d.json",
    "key": "2017",
-   "rows": 1333
+   "rows": 1321
   },
   {
-   "file": "search/2017-1-335ec9c290.json",
+   "file": "search/2017-1-aa2a66eb7b.json",
    "key": "2017",
-   "rows": 423
+   "rows": 353
   },
   {
-   "file": "search/2018-0-5b29e62a90.json",
+   "file": "search/2018-0-743c58e035.json",
    "key": "2018",
-   "rows": 1340
+   "rows": 1329
   },
   {
-   "file": "search/2018-1-1f603a0810.json",
+   "file": "search/2018-1-982f823f03.json",
    "key": "2018",
-   "rows": 561
+   "rows": 496
   },
   {
-   "file": "search/2019-0-99e6d064e2.json",
+   "file": "search/2019-0-302eea6c1d.json",
    "key": "2019",
-   "rows": 1334
+   "rows": 1323
   },
   {
-   "file": "search/2019-1-a7347d8fae.json",
+   "file": "search/2019-1-67f098a05f.json",
    "key": "2019",
-   "rows": 616
+   "rows": 552
   },
   {
-   "file": "search/2020-0-e0bf04cd28.json",
+   "file": "search/2020-0-4901fbc9c4.json",
    "key": "2020",
-   "rows": 1324
+   "rows": 1326
   },
   {
-   "file": "search/2020-1-2e64ca4f83.json",
+   "file": "search/2020-1-bca1193194.json",
    "key": "2020",
-   "rows": 1251
+   "rows": 1036
   },
   {
-   "file": "search/2020-2-b5ea531988.json",
-   "key": "2020",
-   "rows": 88
-  },
-  {
-   "file": "search/2021-0-4643d2a520.json",
+   "file": "search/2021-0-35dcff1406.json",
    "key": "2021",
-   "rows": 1301
+   "rows": 1286
   },
   {
-   "file": "search/2021-1-dcd18c7519.json",
+   "file": "search/2021-1-3bc582d74a.json",
    "key": "2021",
-   "rows": 1137
+   "rows": 1035
   },
   {
-   "file": "search/2022-0-6f5c034cb8.json",
+   "file": "search/2022-0-7c853a8c89.json",
    "key": "2022",
-   "rows": 1302
+   "rows": 1284
   },
   {
-   "file": "search/2022-1-c10d36ea49.json",
+   "file": "search/2022-1-4b373b2bb1.json",
    "key": "2022",
-   "rows": 1235
+   "rows": 1176
   },
   {
-   "file": "search/2022-2-208fdff740.json",
-   "key": "2022",
-   "rows": 45
-  },
-  {
-   "file": "search/2023-0-6bda004d33.json",
+   "file": "search/2023-0-d5be94bd29.json",
    "key": "2023",
-   "rows": 1274
+   "rows": 1261
   },
   {
-   "file": "search/2023-1-d9ff461e21.json",
+   "file": "search/2023-1-e10dc19251.json",
    "key": "2023",
-   "rows": 938
+   "rows": 846
   },
   {
-   "file": "search/2024-0-31881439e7.json",
+   "file": "search/2024-0-277ee142ec.json",
    "key": "2024",
-   "rows": 1263
+   "rows": 1255
   },
   {
-   "file": "search/2024-1-aaebbfc729.json",
+   "file": "search/2024-1-ebd68f18b1.json",
    "key": "2024",
-   "rows": 756
+   "rows": 701
   },
   {
-   "file": "search/2025-0-9647b97599.json",
+   "file": "search/2025-0-95c5a9498c.json",
    "key": "2025",
-   "rows": 1244
+   "rows": 1236
   },
   {
-   "file": "search/2025-1-395e5b492f.json",
+   "file": "search/2025-1-c2ea2eb34a.json",
    "key": "2025",
-   "rows": 287
+   "rows": 253
   },
   {
    "file": "search/2026-0-5f9002f330.json",
@@ -1015,169 +915,169 @@
  ],
  "explorer": [
   {
-   "file": "explorer/2000-0-3337307f2e.json",
+   "file": "explorer/2000-0-4985f389a9.json",
    "key": "2000",
-   "rows": 908
+   "rows": 799
   },
   {
-   "file": "explorer/2001-0-2e0f6faa42.json",
+   "file": "explorer/2001-0-bed76f7ea6.json",
    "key": "2001",
-   "rows": 914
+   "rows": 815
   },
   {
-   "file": "explorer/2002-0-49814a845a.json",
+   "file": "explorer/2002-0-c4a5cf0ee2.json",
    "key": "2002",
-   "rows": 801
+   "rows": 727
   },
   {
-   "file": "explorer/2003-0-01d4f60f52.json",
+   "file": "explorer/2003-0-29e47fd838.json",
    "key": "2003",
-   "rows": 925
+   "rows": 812
   },
   {
-   "file": "explorer/2004-0-2d01992d53.json",
+   "file": "explorer/2004-0-41890f6b3e.json",
    "key": "2004",
-   "rows": 1076
+   "rows": 964
   },
   {
-   "file": "explorer/2005-0-8f695ec867.json",
+   "file": "explorer/2005-0-4af3f74cfa.json",
    "key": "2005",
-   "rows": 1004
+   "rows": 885
   },
   {
-   "file": "explorer/2006-0-634a6901ac.json",
+   "file": "explorer/2006-0-a1d9240844.json",
    "key": "2006",
-   "rows": 1147
+   "rows": 1017
   },
   {
-   "file": "explorer/2007-0-f790487ddc.json",
+   "file": "explorer/2007-0-4ee870f513.json",
    "key": "2007",
-   "rows": 1277
+   "rows": 1121
   },
   {
-   "file": "explorer/2008-0-4b5bb5db3e.json",
+   "file": "explorer/2008-0-2f16c03cb0.json",
    "key": "2008",
-   "rows": 1523
+   "rows": 1300
   },
   {
-   "file": "explorer/2009-0-e376009350.json",
+   "file": "explorer/2009-0-7aa342299e.json",
    "key": "2009",
-   "rows": 1544
+   "rows": 1329
   },
   {
-   "file": "explorer/2010-0-80c60ed16b.json",
+   "file": "explorer/2010-0-b7ec11f17a.json",
    "key": "2010",
-   "rows": 1363
+   "rows": 1246
   },
   {
-   "file": "explorer/2011-0-7971c3883a.json",
+   "file": "explorer/2011-0-a8ab9915a4.json",
    "key": "2011",
-   "rows": 1280
+   "rows": 1154
   },
   {
-   "file": "explorer/2012-0-aeaa502441.json",
+   "file": "explorer/2012-0-47a25752e8.json",
    "key": "2012",
-   "rows": 1007
+   "rows": 907
   },
   {
-   "file": "explorer/2013-0-a1b94dd013.json",
+   "file": "explorer/2013-0-17d54e40c1.json",
    "key": "2013",
-   "rows": 1082
+   "rows": 988
   },
   {
-   "file": "explorer/2014-0-1154d2cc28.json",
+   "file": "explorer/2014-0-f12f0b47a3.json",
    "key": "2014",
-   "rows": 1126
+   "rows": 1046
   },
   {
-   "file": "explorer/2015-0-7229dc4d06.json",
+   "file": "explorer/2015-0-723f311688.json",
    "key": "2015",
-   "rows": 1399
+   "rows": 1282
   },
   {
-   "file": "explorer/2016-0-ac687d56b9.json",
+   "file": "explorer/2016-0-71da677394.json",
    "key": "2016",
-   "rows": 1611
+   "rows": 1526
   },
   {
-   "file": "explorer/2017-0-470fa0c575.json",
+   "file": "explorer/2017-0-f039943f63.json",
    "key": "2017",
-   "rows": 1756
+   "rows": 1674
   },
   {
-   "file": "explorer/2018-0-426124a1e8.json",
+   "file": "explorer/2018-0-fb77eb2f4e.json",
    "key": "2018",
-   "rows": 1821
+   "rows": 1802
   },
   {
-   "file": "explorer/2018-1-198ca99da3.json",
+   "file": "explorer/2018-1-4dbf9fa37d.json",
    "key": "2018",
-   "rows": 80
+   "rows": 23
   },
   {
-   "file": "explorer/2019-0-620fe66b67.json",
+   "file": "explorer/2019-0-9f9fa58a30.json",
    "key": "2019",
-   "rows": 1821
+   "rows": 1802
   },
   {
-   "file": "explorer/2019-1-cb6a61aadf.json",
+   "file": "explorer/2019-1-b7f14675d0.json",
    "key": "2019",
-   "rows": 129
+   "rows": 73
   },
   {
-   "file": "explorer/2020-0-6842105315.json",
+   "file": "explorer/2020-0-42595bed85.json",
    "key": "2020",
-   "rows": 1983
+   "rows": 1913
   },
   {
-   "file": "explorer/2020-1-56ec69506d.json",
+   "file": "explorer/2020-1-4fd3fa79a3.json",
    "key": "2020",
-   "rows": 680
+   "rows": 449
   },
   {
-   "file": "explorer/2021-0-44faeb16d3.json",
+   "file": "explorer/2021-0-624b1b0ef5.json",
    "key": "2021",
-   "rows": 1826
+   "rows": 1795
   },
   {
-   "file": "explorer/2021-1-a1baf22809.json",
+   "file": "explorer/2021-1-e3c347b5f4.json",
    "key": "2021",
-   "rows": 612
+   "rows": 526
   },
   {
-   "file": "explorer/2022-0-86ef9dfce7.json",
+   "file": "explorer/2022-0-8beadaec1d.json",
    "key": "2022",
-   "rows": 1839
+   "rows": 1806
   },
   {
-   "file": "explorer/2022-1-b377cc3894.json",
+   "file": "explorer/2022-1-3e1ac155b0.json",
    "key": "2022",
-   "rows": 743
+   "rows": 654
   },
   {
-   "file": "explorer/2023-0-b65d15b70b.json",
+   "file": "explorer/2023-0-11f9f69dd0.json",
    "key": "2023",
-   "rows": 1807
+   "rows": 1791
   },
   {
-   "file": "explorer/2023-1-1aee4b79e7.json",
+   "file": "explorer/2023-1-21ba36344d.json",
    "key": "2023",
-   "rows": 405
+   "rows": 316
   },
   {
-   "file": "explorer/2024-0-3a1092745d.json",
+   "file": "explorer/2024-0-2161e59003.json",
    "key": "2024",
-   "rows": 1784
+   "rows": 1776
   },
   {
-   "file": "explorer/2024-1-d298166d21.json",
+   "file": "explorer/2024-1-2f7d645b3b.json",
    "key": "2024",
-   "rows": 235
+   "rows": 180
   },
   {
-   "file": "explorer/2025-0-c53156b663.json",
+   "file": "explorer/2025-0-2e50e0dae9.json",
    "key": "2025",
-   "rows": 1531
+   "rows": 1489
   },
   {
    "file": "explorer/2026-0-7f53548a79.json",
@@ -1300,32 +1200,28 @@
  "note": "Only batches the release ledger marks published. Not investment advice.",
  "find": [
   {
-   "file": "find/all-0-ea01f327ab.json",
-   "rows": 6489
+   "file": "find/all-0-f5e65ddc9c.json",
+   "rows": 6385
   },
   {
-   "file": "find/all-1-845ef6cd1c.json",
-   "rows": 6544
+   "file": "find/all-1-726201e56b.json",
+   "rows": 6409
   },
   {
-   "file": "find/all-2-4843cde319.json",
-   "rows": 6393
+   "file": "find/all-2-7bbb6f7106.json",
+   "rows": 6263
   },
   {
-   "file": "find/all-3-969292dd0e.json",
-   "rows": 6083
+   "file": "find/all-3-e6c6ee9af4.json",
+   "rows": 6121
   },
   {
-   "file": "find/all-4-7074c08364.json",
-   "rows": 6314
+   "file": "find/all-4-845837e05c.json",
+   "rows": 6168
   },
   {
-   "file": "find/all-5-6be12e4066.json",
-   "rows": 6153
-  },
-  {
-   "file": "find/all-6-06e445c7d1.json",
-   "rows": 1076
+   "file": "find/all-5-1c5d78cedb.json",
+   "rows": 4654
   }
  ],
  "companies": {
@@ -1353,185 +1249,169 @@
  },
  "library": [
   {
-   "file": "library/all-0-f9f70e637e.json",
+   "file": "library/all-0-f4299b9014.json",
    "rows": 1000
   },
   {
-   "file": "library/all-1-96130fa0e3.json",
+   "file": "library/all-1-b5ba80ed21.json",
    "rows": 1000
   },
   {
-   "file": "library/all-2-17bb4f63db.json",
+   "file": "library/all-2-75c28cdb29.json",
    "rows": 1000
   },
   {
-   "file": "library/all-3-60d7fc60b7.json",
+   "file": "library/all-3-eb8904aaae.json",
    "rows": 1000
   },
   {
-   "file": "library/all-4-5e09526d7e.json",
+   "file": "library/all-4-c934cddfd9.json",
    "rows": 1000
   },
   {
-   "file": "library/all-5-e18b699863.json",
+   "file": "library/all-5-1ea8edc7d4.json",
    "rows": 1000
   },
   {
-   "file": "library/all-6-7206274328.json",
+   "file": "library/all-6-af543bd141.json",
    "rows": 1000
   },
   {
-   "file": "library/all-7-7a769b7085.json",
+   "file": "library/all-7-1b938276db.json",
    "rows": 1000
   },
   {
-   "file": "library/all-8-450ead8837.json",
+   "file": "library/all-8-758001d188.json",
    "rows": 1000
   },
   {
-   "file": "library/all-9-295fee0e00.json",
+   "file": "library/all-9-1263eb1204.json",
    "rows": 1000
   },
   {
-   "file": "library/all-10-dd6295fee5.json",
+   "file": "library/all-10-303babe09d.json",
    "rows": 1000
   },
   {
-   "file": "library/all-11-0bd918023e.json",
+   "file": "library/all-11-8caf5930ad.json",
    "rows": 1000
   },
   {
-   "file": "library/all-12-34e7a738ef.json",
+   "file": "library/all-12-5c0ddd20a4.json",
    "rows": 1000
   },
   {
-   "file": "library/all-13-0abf222d55.json",
+   "file": "library/all-13-c94dd4abb7.json",
    "rows": 1000
   },
   {
-   "file": "library/all-14-48449e0bdc.json",
+   "file": "library/all-14-12d8ed6432.json",
    "rows": 1000
   },
   {
-   "file": "library/all-15-34201dd48c.json",
+   "file": "library/all-15-f63da8dd9f.json",
    "rows": 1000
   },
   {
-   "file": "library/all-16-1dd5560930.json",
+   "file": "library/all-16-7da56b3ce4.json",
    "rows": 1000
   },
   {
-   "file": "library/all-17-79df18892c.json",
+   "file": "library/all-17-e0a96c3e11.json",
    "rows": 1000
   },
   {
-   "file": "library/all-18-be55c33c42.json",
+   "file": "library/all-18-a78c2e5797.json",
    "rows": 1000
   },
   {
-   "file": "library/all-19-72906337e9.json",
+   "file": "library/all-19-cc821b7c5b.json",
    "rows": 1000
   },
   {
-   "file": "library/all-20-84ae7a0b18.json",
+   "file": "library/all-20-8a34ac61dd.json",
    "rows": 1000
   },
   {
-   "file": "library/all-21-917dbb34a0.json",
+   "file": "library/all-21-4e9c8db8ff.json",
    "rows": 1000
   },
   {
-   "file": "library/all-22-e4ac2411d3.json",
+   "file": "library/all-22-9cb034ce27.json",
    "rows": 1000
   },
   {
-   "file": "library/all-23-7377ffc02c.json",
+   "file": "library/all-23-169b7487b9.json",
    "rows": 1000
   },
   {
-   "file": "library/all-24-fa8e26a67e.json",
+   "file": "library/all-24-9c65cf0000.json",
    "rows": 1000
   },
   {
-   "file": "library/all-25-5ef5b2d81e.json",
+   "file": "library/all-25-44f9321f21.json",
    "rows": 1000
   },
   {
-   "file": "library/all-26-197af14251.json",
+   "file": "library/all-26-b99a2c9677.json",
    "rows": 1000
   },
   {
-   "file": "library/all-27-342cd0d5bb.json",
+   "file": "library/all-27-844674fa8f.json",
    "rows": 1000
   },
   {
-   "file": "library/all-28-7778aa5ae2.json",
+   "file": "library/all-28-094a86af1a.json",
    "rows": 1000
   },
   {
-   "file": "library/all-29-df8cda493c.json",
+   "file": "library/all-29-3abfdfdc4a.json",
    "rows": 1000
   },
   {
-   "file": "library/all-30-6da88e1140.json",
+   "file": "library/all-30-a845fecbcb.json",
    "rows": 1000
   },
   {
-   "file": "library/all-31-f7cde42d74.json",
+   "file": "library/all-31-a1c969ae22.json",
    "rows": 1000
   },
   {
-   "file": "library/all-32-c33068d206.json",
+   "file": "library/all-32-93814259e4.json",
    "rows": 1000
   },
   {
-   "file": "library/all-33-cea9b49d3d.json",
+   "file": "library/all-33-7b15c0b220.json",
    "rows": 1000
   },
   {
-   "file": "library/all-34-28c8189f0a.json",
+   "file": "library/all-34-ea52338031.json",
    "rows": 1000
   },
   {
-   "file": "library/all-35-c3e1388e7d.json",
+   "file": "library/all-35-92a708877d.json",
    "rows": 1000
-  },
-  {
-   "file": "library/all-36-3e3aaa0616.json",
-   "rows": 1000
-  },
-  {
-   "file": "library/all-37-520b6e98ee.json",
-   "rows": 1000
-  },
-  {
-   "file": "library/all-38-f51e3e57f1.json",
-   "rows": 1000
-  },
-  {
-   "file": "library/all-39-95534427ba.json",
-   "rows": 52
   }
  ],
- "library_days": "library/days-2f9adf6454.json",
+ "library_days": "library/days-c5c49c8d92.json",
  "library_meta": {
-  "total": 39052,
+  "total": 36000,
   "categories": {
    "companies": 10498,
-   "economy": 20007,
+   "economy": 19156,
    "commodities": 3035,
-   "markets": 4736,
+   "markets": 2535,
    "geopolitics": 225,
    "technology": 551
   },
   "regions": {
-   "asia": 9097,
-   "af": 7126,
-   "eu": 6511,
-   "me": 1578,
-   "latam": 3457,
-   "na": 1011,
-   "oc": 1025
+   "asia": 8551,
+   "af": 6546,
+   "eu": 5818,
+   "me": 1263,
+   "latam": 3124,
+   "na": 993,
+   "oc": 930
   },
   "first": "2000-01-01T12:00:00Z"
  }
