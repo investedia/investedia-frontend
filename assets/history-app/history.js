@@ -25,9 +25,11 @@ function draw(list){cx.clearRect(0,0,W,H);const g=cx.createRadialGradient(W/2-R*
   if(c.n===1){cx.beginPath();cx.arc(x,y,sel?6:4,0,7);cx.fillStyle=sel?"#FF7A1A":col;cx.shadowColor=col;cx.shadowBlur=8;cx.fill();cx.shadowBlur=0}
   else{const r=Math.min(18,8+Math.sqrt(c.n)*2);cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=sel?"rgba(255,122,26,.9)":"rgba(32,32,38,.92)";cx.fill();cx.strokeStyle=col;cx.lineWidth=1.2;cx.stroke();cx.fillStyle="#F4F4F2";cx.font="600 11px Inter";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(c.n>999?"999+":c.n,x,y)}
   hits.push({x,y,r:c.n===1?8:18,e:c.e})}}
+// Keep the initial article's crawlable links when the interactive panel takes over.
+const initialLinks = document.querySelector('#side [data-history-id]');
 // side panel
 function side(list){const el=document.getElementById("side");const[a,b]=range();
- if(S.sel){const e=BYID[S.sel];if(!e){S.sel=null;return side(list)}if(!e.p){el.innerHTML=`<p class="k">Loading article…</p>`;loadShard(e.f).then(()=>render());return}const L=inRange(),i=L.findIndex(x=>x.i===e.i);
+ if(S.sel){const e=BYID[S.sel];if(!e){S.sel=null;return side(list)}if(!e.p){if(initialLinks?.dataset.historyId!==e.i)el.innerHTML=`<p class="k">Loading article…</p>`;loadShard(e.f).then(()=>render());return}const L=inRange(),i=L.findIndex(x=>x.i===e.i);
   el.innerHTML=`<button class="btn" data-back>← ${label()}</button><div class="det"><p class="k" style="margin-top:14px"><span class="dot"></span>${CATN[e.c]||e.c} · ${fd(e.d)} · ${e.cn||""}</p><h2>${e.h}</h2>${e.p.map(p=>`<p>${p}</p>`).join("")}${e.x?`<h3>Why it matters</h3><p>${e.x}</p>`:e.bg?`<h3>Background</h3><p class="t-sm">${e.bg} <i>General background by Investedia, not from the cited source.</i></p>`:""}${e.ch?spark(e.ch):""}${e.rl.length?`<h3>Related events</h3>${e.rl.map(id=>BYID[id]).filter(Boolean).map(r=>`<button class="ev" data-go="${r.i}" data-jump="${r.d}"><small>${fd(r.d)}</small><b>${r.h}</b></button>`).join("")}`:""}
    <div class="nav">${i>0?`<button class="btn" data-go="${L[i-1].i}">← Earlier</button>`:""}<span class="k" style="align-self:center">${i+1} of ${L.length} in ${label()}</span>${i<L.length-1?`<button class="btn" data-go="${L[i+1].i}">Later →</button>`:""}</div>
    ${e.co.length?`<h3>Companies</h3><div class="chips">${e.co.map(c=>`<span class="chip" data-co="${c[0]}" title="${c[2]}">${c[1]}</span>`).join("")}</div>`:""}
@@ -46,7 +48,10 @@ function spark(c){const v=c.pt.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),
 function companyHistory(){const all=EV.filter(e=>e.co.some(c=>c[0]===S.co));return `<h3>Corporate history · ${HN.cos[S.co]||S.co}</h3>${all.map(e=>`<button class="ev" data-go="${e.i}" data-jump="${e.d}"><small>${fd(e.d)}</small><b>${e.h}</b></button>`).join("")}`}
 function render(){if(S.sel&&S._last!==S.sel){const e=BYID[S.sel];if(e)e.la!=null&&(S.rot=[-e.lo,-e.la*.6])}S._last=S.sel;if(S.co&&!S.sel&&S._lco!==S.co){const e=EV.find(x=>x.co.some(c=>c[0]===S.co));if(e)e.la!=null&&(S.rot=[-e.lo,-e.la*.6])}S._lco=S.co;const list=inRange();document.getElementById("plabel").textContent=label();document.getElementById("date").value=S.d;
  document.getElementById("cnt").textContent=list.length.toLocaleString("en-US");document.querySelectorAll("#gran button").forEach(b=>b.classList.toggle("on",b.dataset.g===S.g));
- draw(list);side(list)}
+ draw(list);side(list);
+ if(initialLinks&&initialLinks.dataset.historyId===S.sel&&!initialLinks.isConnected){
+  document.getElementById("side").append(initialLinks)
+ }}
 document.getElementById("leg").innerHTML=Object.entries(CATN).map(([k,v])=>`<span><i style="background:${COL[k]}"></i>${v}</span>`).join("");
 document.getElementById("gran").onclick=e=>{const g=e.target.dataset.g;if(g){S.g=g;S.sel=null;render()}};
 document.getElementById("prev").onclick=()=>step(-1);document.getElementById("next").onclick=()=>step(1);
@@ -90,18 +95,18 @@ function loadShard(f) {
  });
 }
 let IDX=null;
-async function start(){const el=document.getElementById("side");el.innerHTML='<p class="k">Loading historical articles…</p>';
+async function start(){const el=document.getElementById("side");if(!initialLinks)el.innerHTML='<p class="k">Loading historical articles…</p>';
  try{IDX=await getJSON("index.json");if(!IDX.find||!IDX.find.length){el.innerHTML='<p class="k">Historical articles are not available yet.</p>';return}
   const [parts, countries] = await Promise.all([
    Promise.all(IDX.find.map(x=>getJSON(x.file))), getJSON("relationships/article-countries.json").catch(() => null)
   ]);
-  for(const p of parts)for(const r of p.rows){const e={i:r[0],d:r[1],h:esc(r[2]),la:r[3],lo:r[4],c:r[5],cn:esc(r[6]||""),cc:r[7],ccs:countries?.[r[0]]?.countries || (r[7] ? [r[7]] : []),co:(r[8]||[]).map(c=>[c[0],esc(c[1]),"company"]),f:r[9]};EV.push(e);BYID[e.i]=e;for(const c of e.co)HN.cos[c[0]]=HN.cos[c[0]]||c[1]}
+  for(const p of parts)for(const r of p.rows){const e={i:r[0],d:r[1],t:r[2],h:esc(r[2]),la:r[3],lo:r[4],c:r[5],cn:esc(r[6]||""),cc:r[7],ccs:countries?.[r[0]]?.countries || (r[7] ? [r[7]] : []),co:(r[8]||[]).map(c=>[c[0],esc(c[1]),"company"]),f:r[9]};EV.push(e);BYID[e.i]=e;for(const c of e.co)HN.cos[c[0]]=HN.cos[c[0]]||c[1]}
   EV.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);mkQ();
- }catch(err){el.innerHTML='<p class="k">Historical articles could not be loaded. Please try again later.</p>';return}
+ }catch(err){if(!initialLinks)el.innerHTML='<p class="k">Historical articles could not be loaded. Please try again later.</p>';return}
  S.d=EV.length?EV[EV.length-1].d:S.d;
  const u=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
  const id=u.get("id")||h.get("ev");if(h.get("d"))S.d=h.get("d");if(h.get("g"))S.g=h.get("g");if(h.get("cc"))S.cc=h.get("cc");
  if(id&&BYID[id]){const e=BYID[id];S.sel=id;S.d=e.d;e.la!=null&&(S.rot=[-e.lo,-e.la*.6])}
  size();render()}
-const _render=render;render=function(){_render();try{const e=S.sel&&BYID[S.sel];const url=e?"history?id="+e.i:"history";if(location.pathname.split("/").pop()+location.search!==url)history.replaceState(null,"",url+(e?"":location.hash));document.title=e&&e.p?e.h.replace(/&[a-z]+;/g,"")+" · Investedia":"Historical articles · Investedia"}catch(_){}};
+const _render=render;render=function(){_render();try{const e=S.sel&&BYID[S.sel];const url=e?"history?id="+e.i:"history";if(location.pathname.split("/").pop()+location.search!==url)history.replaceState(null,"",url+(e?"":location.hash));document.title=e?e.t+" · Investedia":"Historical articles · Investedia"}catch(_){}};
 start();

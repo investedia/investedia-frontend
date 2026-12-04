@@ -46,7 +46,7 @@ jobs:
           mkdir -p site
           tar -cf - \
             --exclude='./.git' --exclude='./.github' --exclude='./site' \
-            --exclude='./.local' --exclude='./data/historical-articles' --exclude='./data/company-intel' --exclude='./data/releases' --exclude='./docs' --exclude='./tests' --exclude='./tools' --exclude='./src' \
+            --exclude='./.local' --exclude='./data/historical-articles' --exclude='./data/company-intel' --exclude='./data/releases' --exclude='./data/facilities' --exclude='./docs' --exclude='./tests' --exclude='./tools' --exclude='./src' \
             --exclude='./scripts' --exclude='./config' --exclude='./graphify-out' --exclude='./functions' \
             --exclude='*.md' --exclude='*.py' --exclude='./package.json' \
             --exclude='./.gitignore' --exclude='./.nojekyll' . | tar -xf - -C site
