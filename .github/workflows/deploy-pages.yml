@@ -38,6 +38,9 @@ jobs:
       - name: Build current pages and the content-hashed search index
         run: python3 build.py
 
+      - name: Build verified links from released snapshots
+        run: python3 tools/build_relationships.py
+
       - name: Collect the public site (no source, tests, tools or GitHub Pages copy)
         run: |
           mkdir -p site

@@ -10,8 +10,18 @@
     const b = await get('assets/companies-intel/' + f); return b && b[id] || null;
   }
   async function events(id) {
-    const i = await get('assets/history/index.json'); const c = i && i.companies; if (!c) return [];
-    const f = c.buckets[(await sha1(id))[0]]; const b = f && await get('assets/history/' + f); return (b && b[id] && b[id].events) || [];
+    const [index, relationships] = await Promise.all([
+      get('assets/history/index.json'), get('assets/history/relationships/companies.json')
+    ]);
+    const bucket = index?.companies?.buckets[(await sha1(id))[0]];
+    const base = bucket && await get('assets/history/' + bucket);
+    const eventsById = new Map((base?.[id]?.events || []).map(event => [event[1], event]));
+    for (const event of relationships?.events?.[id] || []) {
+      if (!eventsById.has(event.id)) {
+        eventsById.set(event.id, [event.date, event.id, event.title, event.type]);
+      }
+    }
+    return [...eventsById.values()].sort((a, b) => a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
   }
   const txt = v => Array.isArray(v) ? v.filter(x => typeof x === 'string').join(', ') : v && typeof v === 'object' ? (v.name || v.text || '') : (v || '');
   window.InvCompanyIntel = async function (root, id) {

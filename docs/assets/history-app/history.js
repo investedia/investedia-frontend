@@ -11,7 +11,7 @@ function range(){const t=new Date(S.d+"T00:00:00Z");let a,b;
  else{a=S.d.slice(0,4)+"-01-01";b=S.d.slice(0,4)+"-12-31"}return[a,b]}
 function label(){const[a,b]=range();if(S.g==="day")return fd(a);if(S.g==="week")return `${fd(a)} – ${fd(b)}`;if(S.g==="month")return MON[+a.slice(5,7)-1]+" "+a.slice(0,4);return a.slice(0,4)}
 function step(n){const t=new Date(S.d+"T00:00:00Z");if(S.g==="day")t.setUTCDate(t.getUTCDate()+n);else if(S.g==="week")t.setUTCDate(t.getUTCDate()+7*n);else if(S.g==="month")t.setUTCMonth(t.getUTCMonth()+n,1);else t.setUTCFullYear(t.getUTCFullYear()+n,0,1);S.d=iso(t);S.sel=null;render()}
-function inRange(){const[a,b]=range();return EV.filter(e=>e.d>=a&&e.d<=b&&(!S.cat||e.c===S.cat)&&(!S.cc||e.cc===S.cc)&&(!S.co||e.co.some(c=>c[0]===S.co)))}
+function inRange(){const[a,b]=range();return EV.filter(e=>e.d>=a&&e.d<=b&&(!S.cat||e.c===S.cat)&&(!S.cc||e.ccs.includes(S.cc))&&(!S.co||e.co.some(c=>c[0]===S.co)))}
 // globe
 const cv=document.getElementById("c"),cx=cv.getContext("2d");let W,H,R,dpr=Math.min(2,devicePixelRatio||1);
 function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);R=Math.min(W,H)*.42}
@@ -31,7 +31,7 @@ function side(list){const el=document.getElementById("side");const[a,b]=range();
   el.innerHTML=`<button class="btn" data-back>← ${label()}</button><div class="det"><p class="k" style="margin-top:14px"><span class="dot"></span>${CATN[e.c]||e.c} · ${fd(e.d)} · ${e.cn||""}</p><h2>${e.h}</h2>${e.p.map(p=>`<p>${p}</p>`).join("")}${e.x?`<h3>Why it matters</h3><p>${e.x}</p>`:e.bg?`<h3>Background</h3><p class="t-sm">${e.bg} <i>General background by Investedia, not from the cited source.</i></p>`:""}${e.ch?spark(e.ch):""}${e.rl.length?`<h3>Related events</h3>${e.rl.map(id=>BYID[id]).filter(Boolean).map(r=>`<button class="ev" data-go="${r.i}" data-jump="${r.d}"><small>${fd(r.d)}</small><b>${r.h}</b></button>`).join("")}`:""}
    <div class="nav">${i>0?`<button class="btn" data-go="${L[i-1].i}">← Earlier</button>`:""}<span class="k" style="align-self:center">${i+1} of ${L.length} in ${label()}</span>${i<L.length-1?`<button class="btn" data-go="${L[i+1].i}">Later →</button>`:""}</div>
    ${e.co.length?`<h3>Companies</h3><div class="chips">${e.co.map(c=>`<span class="chip" data-co="${c[0]}" title="${c[2]}">${c[1]}</span>`).join("")}</div>`:""}
-   <h3>Explore</h3><div class="chips">${e.cc?`<span class="chip" data-cc="${e.cc}">All of ${e.cn||e.cc}</span>`:""}<span class="chip" data-day="${e.d}">That day</span><span class="chip" data-yr="${e.d}">That year</span></div>
+   <h3>Explore</h3><div class="chips">${e.ccs.map(cc=>`<span class="chip" data-cc="${cc}">${cc===e.cc ? e.cn||cc : esc(cc)}</span>`).join("")}<span class="chip" data-day="${e.d}">That day</span><span class="chip" data-yr="${e.d}">That year</span></div>
    <div class="src">Source: <a href="${e.u}" target="_blank" rel="noopener">${e.s}</a><br>${e.at}${e.ai?`<br><span class="ai-note">${e.ai}</span>`:""}</div></div><p class="foot">Not investment advice.</p>`;return}
  const cats={};for(const e of list)cats[e.c]=(cats[e.c]||0)+1;
  const filt=(S.cc?`<span class="chip on" data-cc="">Country: ${S.cc} ×</span>`:"")+(S.co?`<span class="chip on" data-co="">Company: ${HN.cos[S.co]||S.co} ×</span>`:"");
@@ -69,19 +69,33 @@ let qt;document.getElementById("q").addEventListener("input",ev=>{clearTimeout(q
  const n=hits.length;document.getElementById("side").innerHTML=`<h3>Search · ${n>=200?"200+":n} result${n===1?"":"s"} for “${ev.target.value.replace(/[<>&]/g,"")}”</h3>`+(n?hits.map(e=>`<button class="ev" data-go="${e.i}" data-jump="${e.d}"><small>${fd(e.d)}${e.cn?" · "+e.cn:""}</small><b>${e.h}</b></button>`).join(""):`<p class="k">No articles match. Try a company, country or event word.</p>`)+`<p class="foot">Not investment advice.</p>`},150)});
 
 const BASE="assets/history/";const shardCache={};
+let relationshipLinks;
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function getJSON(u){const r=await fetch(BASE+u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
-function loadShard(f){if(shardCache[f])return shardCache[f];return shardCache[f]=getJSON(IDX.articles[f].file).then(d=>{for(const a of d.rows){const e=BYID[a.id];if(!e)continue;
- const ch=a.chart||((a.macro_charts||[])[0]);
- e.p=(a.body||[]).slice(0,3).map(esc);e.s=esc((a.sources&&a.sources[0]&&a.sources[0].name)||"Source");e.u=esc((a.sources&&a.sources[0]&&a.sources[0].url)||"#");e.at=esc(a.attribution||"");e.ai=a.ai_written?esc(a.disclosure||"Prepared with AI assistance using cited source data."):"";
- e.x=a.context&&a.context.text?esc(a.context.text):null;e.bg=a.background&&a.background.text?esc(a.background.text):null;
- e.ch=ch&&ch.points&&ch.points.length?{t:esc(ch.title),pt:ch.points,em:ch.event_month||String(ch.event_year),cr:esc(ch.credit)}:null;
- e.rl=(a.related||[]).map(r=>r.id).filter(id=>BYID[id]).slice(0,4)}})}
+function loadShard(f) {
+ const file = IDX.articles[f].file;
+ if (shardCache[f]) return shardCache[f];
+ return shardCache[f] = Promise.all([
+  getJSON(file), relationshipLinks ||= getJSON("relationships/related.json").catch(() => null)
+ ]).then(([data, relationships]) => {
+  for (const a of data.rows) {
+   const e = BYID[a.id]; if (!e) continue;
+   const ch = a.chart || (a.macro_charts || [])[0];
+   e.p=(a.body||[]).slice(0,3).map(esc);e.s=esc((a.sources&&a.sources[0]&&a.sources[0].name)||"Source");e.u=esc((a.sources&&a.sources[0]&&a.sources[0].url)||"#");e.at=esc(a.attribution||"");e.ai=a.ai_written?esc(a.disclosure||"Prepared with AI assistance using cited source data."):"";
+   e.x=a.context&&a.context.text?esc(a.context.text):null;e.bg=a.background&&a.background.text?esc(a.background.text):null;
+   e.ch=ch&&ch.points&&ch.points.length?{t:esc(ch.title),pt:ch.points,em:ch.event_month||String(ch.event_year),cr:esc(ch.credit)}:null;
+   const related = [...(relationships?.[a.id]?.rows || []), ...(a.related || [])];
+   e.rl = [...new Set(related.map(row => row.id))].filter(id => id !== a.id && BYID[id]).slice(0, 4);
+  }
+ });
+}
 let IDX=null;
 async function start(){const el=document.getElementById("side");el.innerHTML='<p class="k">Loading historical articles…</p>';
  try{IDX=await getJSON("index.json");if(!IDX.find||!IDX.find.length){el.innerHTML='<p class="k">Historical articles are not available yet.</p>';return}
-  const parts=await Promise.all(IDX.find.map(x=>getJSON(x.file)));
-  for(const p of parts)for(const r of p.rows){const e={i:r[0],d:r[1],h:esc(r[2]),la:r[3],lo:r[4],c:r[5],cn:esc(r[6]||""),cc:r[7],co:(r[8]||[]).map(c=>[c[0],esc(c[1]),"company"]),f:r[9]};EV.push(e);BYID[e.i]=e;for(const c of e.co)HN.cos[c[0]]=HN.cos[c[0]]||c[1]}
+  const [parts, countries] = await Promise.all([
+   Promise.all(IDX.find.map(x=>getJSON(x.file))), getJSON("relationships/article-countries.json").catch(() => null)
+  ]);
+  for(const p of parts)for(const r of p.rows){const e={i:r[0],d:r[1],h:esc(r[2]),la:r[3],lo:r[4],c:r[5],cn:esc(r[6]||""),cc:r[7],ccs:countries?.[r[0]]?.countries || (r[7] ? [r[7]] : []),co:(r[8]||[]).map(c=>[c[0],esc(c[1]),"company"]),f:r[9]};EV.push(e);BYID[e.i]=e;for(const c of e.co)HN.cos[c[0]]=HN.cos[c[0]]||c[1]}
   EV.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);mkQ();
  }catch(err){el.innerHTML='<p class="k">Historical articles could not be loaded. Please try again later.</p>';return}
  S.d=EV.length?EV[EV.length-1].d:S.d;

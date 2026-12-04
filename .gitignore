@@ -17,3 +17,6 @@ qa/
 # Search artifacts are regenerated deterministically by build.py.
 /assets/search/
 /docs/assets/search/
+
+# Verified relationship overlays are generated from the released snapshots.
+/assets/history/relationships/
