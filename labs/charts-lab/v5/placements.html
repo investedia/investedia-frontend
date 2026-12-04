@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Style 1 placements · Charts lab (Prototype)</title>
+<style>
+/* Charts lab v5 (owner picked Style 1 · Vercel-inspired, 4 Dec 2026). Placement choices before anything is built into the site:
+   Companies B financial timeline (C1/C2/C3) and /history charts (H1/H2). Site colours (assets/css/app.css tokens), dark and light. */
+@font-face { font-family: Inter; src: url(/assets/fonts/inter-var.woff2) format('woff2'); font-weight: 100 900; }
+:root { --bg:#0A0A0B; --bg-2:#111113; --card:#171719; --card-hi:#1d1d20; --line:#29292D; --line-soft:#1f1f23; --fg:#FFFFFF; --fg-2:#A1A1AA; --fg-3:#8B8B94; --accent:#FF7A1A; --up:#22C55E; --down:#ff7373; color-scheme: dark; }
+:root[data-theme=light] { --bg:#F7F7F8; --bg-2:#FFFFFF; --card:#FFFFFF; --card-hi:#F3F3F5; --line:#E4E4E7; --line-soft:#EEEEF0; --fg:#0A0A0B; --fg-2:#52525B; --fg-3:#6B6B74; --up:#15803D; --down:#DC2626; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 400 14px/1.45 Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; }
+a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; } a:hover { text-decoration-color: var(--accent); }
+button { font: inherit; color: inherit; }
+.top { position: sticky; top: 0; z-index: 10; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 24px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.top .wm { font-weight: 700; letter-spacing: -.02em; font-size: 16px; text-decoration: none; } .top .wm i { font-style: normal; color: var(--accent); }
+.top .proto { font-size: 11px; color: var(--fg-3); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; }
+.top .sp { flex: 1; }
+.pick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; } .pick small { color: var(--fg-3); font-size: 12px; }
+.seg { display: inline-flex; gap: 2px; border: 1px solid var(--line); border-radius: 8px; padding: 2px; background: var(--bg-2); }
+.seg button { border: 0; background: none; color: var(--fg-2); font-size: 12.5px; padding: 5px 10px; cursor: pointer; border-radius: 6px; white-space: nowrap; } .seg button.on { color: var(--fg); background: var(--card-hi); } .seg button:disabled { opacity: .35; cursor: default; }
+.btn { border: 1px solid var(--line); background: var(--bg-2); color: var(--fg-2); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12.5px; }
+select.btn { appearance: none; padding-right: 26px; background-image: linear-gradient(45deg, transparent 50%, var(--fg-3) 50%), linear-gradient(135deg, var(--fg-3) 50%, transparent 50%); background-position: right 12px top 50%, right 8px top 50%; background-size: 4px 4px; background-repeat: no-repeat; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px; }
+.opt { display: flex; gap: 10px; align-items: baseline; margin-bottom: 16px; color: var(--fg-2); font-size: 13px; flex-wrap: wrap; }
+.opt b { color: var(--fg); font-size: 16px; } .opt .tag { font-size: 11px; font-weight: 700; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 99px; padding: 2px 8px; }
+.co { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; } .co .lg { width: 40px; height: 40px; border-radius: 10px; background: var(--card-hi); display: grid; place-items: center; font-weight: 700; }
+.co h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; } .co small { color: var(--fg-3); } .co .sp { flex: 1; }
+.src { color: var(--fg-3); font-size: 11.5px; margin-top: 10px; }
+.ab { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 700; color: #0a0a0b; vertical-align: 1px; font-style: normal; margin-right: 4px; } .ab.up { background: var(--up); } .ab.dn { background: var(--down); }
+/* Style 1 card */
+.card { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); }
+.tabs { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.tabs > div { padding: 14px 18px; border-right: 1px solid var(--line); cursor: pointer; text-align: left; transition: background .15s; } .tabs > div:last-child { border-right: 0; } .tabs > div:hover { background: color-mix(in srgb, var(--card-hi) 60%, transparent); }
+.tabs > div.on { box-shadow: inset 0 -2px 0 var(--fg); } .tabs > div.static { cursor: default; } .tabs > div.static:hover { background: none; }
+.tabs small { color: var(--fg-3); font-size: 12.5px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tabs b { font-size: 24px; letter-spacing: -.02em; font-weight: 600; display: block; line-height: 1.25; }
+.tabs .d { font-size: 12px; color: var(--fg-2); white-space: nowrap; }
+.body { padding: 14px 18px 16px; }
+.bar1 { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--fg-2); flex-wrap: wrap; } .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.ctl { display: flex; gap: 6px; flex-wrap: wrap; }
+.note { font-size: 12px; color: var(--fg-3); margin-top: 8px; } .note b { color: var(--fg-2); font-weight: 600; }
+.drawer { border-top: 1px solid var(--line); padding: 14px 18px; display: none; } .drawer.on { display: block; }
+.drawer small, .feed small { color: var(--fg-3); font-size: 12px; } .drawer h4 { margin: 4px 0 6px; font-size: 15px; letter-spacing: -.01em; } .drawer p { color: var(--fg-2); margin: 0 0 6px; }
+.drawer .srcs a, .feed .srcs a { margin-right: 10px; font-size: 12.5px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; } .chips button { border: 1px solid var(--line); background: none; color: var(--fg-2); border-radius: 99px; padding: 3px 10px; font-size: 12px; cursor: pointer; } .chips button.on { color: var(--fg); background: var(--card-hi); }
+.chips button i { font-style: normal; display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 9px; font-weight: 700; margin-right: 5px; vertical-align: 1px; }
+/* C2: timeline + feed side by side (Companies B layout) */
+.duo { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.feed { max-height: 640px; overflow: auto; } .feed .hd { padding: 14px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--bg-2); z-index: 1; border-radius: 12px 12px 0 0; } .feed .hd b { font-size: 14px; }
+.feed .it { padding: 12px 16px; border-bottom: 1px solid var(--line-soft); cursor: pointer; } .feed .it:hover { background: color-mix(in srgb, var(--card-hi) 60%, transparent); } .feed .it.on { background: var(--card-hi); box-shadow: inset 2px 0 0 var(--accent); }
+.feed .it .h { font-weight: 500; margin: 2px 0; line-height: 1.35; } .feed .it .x { display: none; color: var(--fg-2); font-size: 13px; margin-top: 6px; } .feed .it.on .x { display: block; }
+.fam { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--fg); color: var(--bg); font-size: 9.5px; font-weight: 700; margin-right: 6px; vertical-align: 0; }
+/* C3: small multiples */
+.rowlab { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.5px; color: var(--fg-2); margin: 4px 0 0; } .rowlab b { color: var(--fg); font-weight: 600; font-size: 14px; } .multi + .multi { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; }
+/* /history mocks */
+.hx { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.globe { border: 1px solid var(--line); border-radius: 12px; background: radial-gradient(circle at 40% 38%, #17171b, #0d0d10 62%, transparent 63%), var(--bg-2); aspect-ratio: 1.25; display: grid; place-items: center; color: var(--fg-3); font-size: 12px; position: relative; }
+:root[data-theme=light] .globe { background: radial-gradient(circle at 40% 38%, #fff, #ececf0 62%, transparent 63%), var(--bg-2); }
+.globe .per { position: absolute; left: 14px; top: 12px; font-size: 13px; color: var(--fg-2); } .globe .per b { color: var(--fg); font-size: 18px; display: block; letter-spacing: -.01em; }
+.side { padding: 16px 18px; } .side h3 { margin: 4px 0 8px; font-size: 17px; letter-spacing: -.015em; line-height: 1.3; } .side p { color: var(--fg-2); margin: 0 0 10px; }
+.side .card { margin: 12px 0 0; } .side .tabs b { font-size: 20px; } .side .tabs > div { padding: 11px 14px; } .side .body { padding: 10px 12px 12px; }
+.alist { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; } .alist button { text-align: left; border: 1px solid transparent; background: none; color: var(--fg-2); padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; } .alist button.on { border-color: var(--line); background: var(--bg-2); color: var(--fg); } .alist button small { color: var(--fg-3); display: block; font-size: 11.5px; }
+.hide { padding: 14px; color: var(--fg-2); font-size: 13px; } .hide b { color: var(--fg); }
+.h2g { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 16px; align-items: start; }
+/* engine pieces (as v3) */
+.ivc { display: flex; flex-direction: column; } .ivc-top { display: none; } .ivc-meta { display: none; }
+.ivc-plot { position: relative; height: var(--h, 380px); cursor: crosshair; touch-action: pan-y; outline: none; user-select: none; }
+.ivc-c { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ivc-x { position: absolute; inset: 0; pointer-events: none; z-index: 2; } .ivc-x i, .ivc-x > span { position: absolute; left: 0; top: 0; }
+.ivc-xl { width: 1px; background: var(--ivc-cross); } .ivc-yl { height: 0; border-top: 1px dashed var(--ivc-cross); }
+.ivc-dots i { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 2px solid var(--ivc-bg); }
+.ivc-xc, .ivc-yc { background: var(--ivc-chip); color: var(--ivc-chipink); font-size: 10.5px; font-weight: 600; border-radius: 3px; padding: 2px 6px; white-space: nowrap; line-height: 14px; }
+.ivc-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; min-width: 170px; max-width: 280px; z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.ivc-th { color: var(--fg-3); font-size: 11px; margin-bottom: 3px; } .ivc-tr { display: grid; grid-template-columns: 8px 1fr auto; gap: 8px; align-items: center; } .ivc-tr i { width: 8px; height: 8px; border-radius: 50%; } .ivc-tr span { color: var(--fg-2); } .ivc-tr b { font-weight: 600; }
+.ivc-te { color: var(--accent); margin-top: 4px; font-weight: 500; white-space: normal; } .ivc-ti, .ivc-ohlc { display: none; } .ivc-state, .ivc-sr { display: none; }
+.ivc-nav { position: relative; height: 30px; margin-top: 6px; } .ivc-nav canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .ivc-win { position: absolute; top: 0; bottom: 0; left: 0; background: color-mix(in srgb, var(--accent) 10%, transparent); border-left: 1px solid var(--accent); border-right: 1px solid var(--accent); } .ivc-win i { display: none; }
+@media (max-width: 900px) { .duo, .hx, .h2g { grid-template-columns: minmax(0, 1fr); } .h2g .globe { display: none; } .feed { max-height: 420px; } .alist { flex-direction: row; overflow-x: auto; } .alist button { flex: 0 0 auto; max-width: 220px; } }
+@media (max-width: 600px) {
+  .wrap { padding: 16px; } .top { padding: 8px 16px; } .top .proto, .pick small { display: none; } .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tabs > div { padding: 10px 12px; border-bottom: 1px solid var(--line); } .tabs > div:nth-child(2n) { border-right: 0; }
+  .tabs b { font-size: 19px; } .tabs small { font-size: 11.5px; } .body { padding: 12px; } .drawer { padding: 12px; } .co h1 { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="wm" href="../v4/index.html">Invested<i>i</i>a</a><span class="proto">Prototype · Style 1 placements</span>
+  <span class="sp"></span>
+  <div class="pick"><small>Company timeline</small><div class="seg" id="pc"><button data-v="c1">C1</button><button data-v="c2">C2</button><button data-v="c3">C3</button></div>
+    <small>/history</small><div class="seg" id="ph"><button data-v="h1">H1</button><button data-v="h2">H2</button></div>
+    <button class="btn" id="themeBtn" type="button">Light</button></div>
+</header>
+<main class="wrap" id="root"></main>
+<script src="../engine/inv-chart.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search);
+  let theme = q.get('theme'); try { theme = theme || localStorage.getItem('v5-theme'); } catch (e) {}
+  document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+  const $ = id => document.getElementById(id), DAY = InvChart.DAY, YEAR = InvChart.YEAR, MONTH = 30.44 * DAY;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], MONL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const fd = x => { const d = new Date(x); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+  const badge = v => v == null || !isFinite(v) ? '<span style="color:var(--fg-3)">no comparable year</span>' : `<i class="ab ${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '↑' : '↓'}</i>${Math.abs(v).toFixed(1)}%`;
+  const usd = v => (v < 0 ? '−' : '') + '$' + InvChart.fmtBig(Math.abs(v)), ps = v => (v < 0 ? '−$' : '$') + Math.abs(v).toFixed(2);
+  const load = p => fetch('../data/' + p).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
+  const [D, HM, HS] = await Promise.all([load('v4/companies.json'), load('v5/history-monthly.json'), load('v5/history-samples.json')]);
+  const CO = D.companies;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  let C, charts = [];
+  const pal = () => (C = { bg: css('--bg-2'), card: css('--card'), cardHi: css('--card-hi'), line: css('--line'), soft: css('--line-soft'), fg: css('--fg'), fg2: css('--fg-2'), fg3: css('--fg-3'), acc: css('--accent') });
+  const FAM = { split: ['÷', 'Stock split', .9], spin_off: ['↗', 'Spin-off', .95], acquisition: ['A', 'Acquisition', .85], dividend: ['D', 'Dividend', .45], earnings: ['E', 'Earnings', .4], buyback: ['B', 'Buyback', .4] };
+  const T = o => Object.assign({ bg: C.bg, grid: C.line, gridDash: [3, 4], gridX: 'rgba(0,0,0,0)', zero: C.line, axis: C.fg3, axisStrong: C.fg2, cross: C.fg3, accent: C.acc, labelHi: C.fg, guide: C.line, chip: C.cardHi, chipInk: C.fg, pillBg: C.cardHi, endInk: C.bg,
+    font: 'Inter, system-ui, sans-serif', fs: 11.5, lw: 1.6, area: true, areaA: .12, axisSide: 'left', xTicks: 'none', crossH: false, heatLo: [0, 0, 0],
+    marker: 'pin', noteHi: C.acc, noteInk: '#0a0a0b', noteRing: C.line, noteText: rep => (FAM[rep.family] || ['•'])[0] }, o || {});
+  const units = { usd: { name: 'US$', axis: v => usd(v), fmt: usd }, ps: { name: 'US$ per share', axis: v => ps(v), fmt: ps }, pct: { name: '%', axis: v => v.toFixed(v < 10 ? 1 : 0) + '%', fmt: v => v.toFixed(2) + '%' }, n: { name: 'articles', axis: v => String(Math.round(v)), fmt: v => Math.round(v) + ' articles' } };
+  const mk = (el, o) => { const ch = InvChart.create(el, Object.assign({ units, padX: .01, meta: false, note: false, endLabels: false }, o)); charts.push(ch); return ch; };
+  const narrow = () => innerWidth < 600;
+
+  // ---------------- company data rules (same as Signal: split-adjusted by default, breaks at spin-offs, no mixed periods) ----------------
+  const MET = { rev: ['Revenue', 'usd', true], ni: ['Net income', 'usd', true], eps: ['Diluted EPS', 'ps', true], dps: ['Dividends per share', 'ps', false] };
+  const later = (c, end) => c.splits.filter(s => Date.parse(s.from) > Date.parse(end) + 60 * DAY).reduce((a, s) => a * s.factor, 1);
+  const spins = c => c.events.filter(e => e.family === 'spin_off').map(e => Date.parse(e.d));
+  function points(c, m, step, basis) { const isPS = MET[m][1] === 'ps', src = step === '1Q' ? c.quarters : c.years;
+    const P = src.filter(p => p[m] != null).map(p => ({ x: Date.parse(p.end), v: p[m] * (isPS && basis === 'rep' ? later(c, p.end) : 1) }));
+    const brk = spins(c).concat(isPS && basis === 'rep' ? c.splits.map(s => Date.parse(s.from)) : []);
+    const X = [], Y = [], seg = []; let sg = 0;
+    P.forEach((p, i) => { const pr = P[i - 1]; if (pr) { const cr = brk.some(b => pr.x < b && p.x >= b), gap = step === '1Q' && p.x - pr.x > 120 * DAY; if (cr || gap) { X.push((pr.x + p.x) / 2); Y.push(NaN); seg.push(-1); } if (cr) sg++; } X.push(p.x); Y.push(p.v); seg.push(sg); });
+    return { x: X, y: Y, seg }; }
+  function series(c, m, st, extra) { const step = MET[m][2] ? st.res : '1Y', p = points(c, m, step, st.basis), bars = m === 'dps' || step === '1Q';
+    let { x, y, seg } = p; if (bars) { const k = y.map(v => !isNaN(v)); x = x.filter((_, i) => k[i]); seg = seg.filter((_, i) => k[i]); y = y.filter((_, i) => k[i]); }
+    return Object.assign({ id: m, name: MET[m][0], unit: MET[m][1], color: C.fg, kind: bars ? 'bar' : 'line', area: !bars, dots: false, width: 1.6, fmt: MET[m][1] === 'ps' ? ps : usd,
+      res: [{ step, label: step === '1Q' ? 'Quarterly (fiscal)' : 'Annual (fiscal years)', dateStep: step === '1Q' ? 'FQ' : 'FY', slot: step === '1Q' ? 91.3 * DAY : YEAR, x, y, seg }] }, extra || {}); }
+  function latest(c, m, basis) { const p = points(c, m, '1Y', basis); let i = p.y.length - 1; while (i >= 0 && isNaN(p.y[i])) i--; if (i < 0) return null;
+    let j = i - 1; while (j >= 0 && isNaN(p.y[j])) j--; const same = j >= 0 && p.seg[j] === p.seg[i] && Math.abs((p.x[i] - p.x[j]) / DAY - 365) < 25;
+    return { v: p.y[i], x: p.x[i], yoy: same && p.y[j] ? (p.y[i] / p.y[j] - 1) * 100 : null }; }
+  function events(c, on) { const out = [];
+    for (const s of c.splits) out.push({ id: 'split-' + s.from, x: Date.parse(s.from), family: 'split', p: .9, label: `${s.factor}-for-1 stock split`, short: 'Split', split: s });
+    for (const e of c.events) { const f = FAM[e.family] || ['•', e.family, .4]; out.push({ id: e.id, x: Date.parse(e.d), family: e.family, p: f[2], label: e.headline, short: f[1], a: e }); }
+    return out.filter(e => !on || on.has(e.family)).sort((a, b) => a.x - b.x); }
+  const spunName = e => { const m = /spin-off of ([^(]+?)\s*\(/.exec(e.headline || ''); return m ? m[1] : 'the spun-off business'; };
+  function article(e, c) { if (e.split) return `<small>${fd(e.x)} · Stock split · SEC filings</small><h4>${esc(c.name)}: ${esc(e.label)}</h4><p>Per-share values before this date are shown split-adjusted (today’s share basis) unless you choose “As reported”.</p><div class="srcs"><span class="note">No published article for this split yet. Source: SEC EDGAR XBRL company facts.</span></div>`;
+    const a = e.a; return `<small>${fd(e.x)} · ${esc((FAM[a.family] || [0, a.family])[1])} · Investedia historical article</small><h4>${esc(a.headline)}</h4>${(a.body && a.body.length ? a.body.slice(0, 2) : [a.summary]).map(p => `<p>${esc(p)}</p>`).join('')}
+      ${a.family === 'spin_off' ? `<p><b>Accounting scope:</b> periods before this date include ${esc(spunName(a))}; the line breaks here and growth is not computed across it.</p>` : ''}
+      <div class="srcs">${(a.sources || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('')}<a href="${esc(a.url)}">Open the article</a></div>`; }
+
+  // ---------------- state + routing ----------------
+  const st = { v: (location.hash.match(/v=(c1|c2|c3|h1|h2)/) || [])[1] || 'c1', co: 'nvidia', m: 'rev', res: '1Y', basis: 'adj', per: 'All', on: new Set(Object.keys(FAM)), hm: null, cat: -1, art: 0 };
+  const coHead = c => `<div class="co"><span class="lg">${esc(c.name[0])}</span><div><h1>${esc(c.name)}</h1><small>${esc(c.ticker)} · fiscal periods · US$ · SEC EDGAR filings</small></div><span class="sp"></span><select class="btn" id="coSel" aria-label="Company">${Object.entries(CO).map(([k, x]) => `<option value="${k}" ${k === st.co ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></div>`;
+  const metTabs = (c, sel, click) => `<div class="tabs" style="--n:4">${Object.keys(MET).map(m => { const L = latest(c, m, st.basis); return `<div class="${m === sel ? 'on' : ''} ${click ? '' : 'static'}" data-m="${m}"><small>${MET[m][0]}${L ? ' · FY ' + new Date(L.x).getUTCFullYear() : ''}</small><b>${L ? (MET[m][1] === 'ps' ? ps(L.v) : usd(L.v)) : '—'}</b><span class="d">${L ? badge(L.yoy) : 'not reported'}</span></div>`; }).join('')}</div>`;
+  const PER = [['3Y', 3], ['5Y', 5], ['10Y', 10], ['All', 0]];
+  const ctl = (c, m) => `<div class="ctl"><div class="seg" id="per">${PER.map(([l]) => `<button data-p="${l}" class="${l === st.per ? 'on' : ''}">${l}</button>`).join('')}</div>
+    <div class="seg">${['1Q', '1Y'].map(r => `<button data-r="${r}" class="${st.res === r ? 'on' : ''}" ${MET[m][2] ? '' : 'disabled'}>${r === '1Q' ? 'Quarterly' : 'Annual'}</button>`).join('')}</div>
+    <div class="seg">${[['adj', 'Split-adjusted'], ['rep', 'As reported']].map(([b, l]) => `<button data-b="${b}" class="${st.basis === b ? 'on' : ''}" ${MET[m][1] === 'ps' ? '' : 'disabled'}>${l}</button>`).join('')}</div></div>`;
+  const chips = () => `<div class="chips">${Object.entries(FAM).map(([k, f]) => `<button data-f="${k}" class="${st.on.has(k) ? 'on' : ''}"><i>${f[0]}</i>${f[1]}</button>`).join('')}</div>`;
+  const basisNote = m => MET[m][1] === 'ps' ? (st.basis === 'adj' ? '<b>Split-adjusted</b>: every per-share value on today’s share basis.' : '<b>As reported</b>: values as filed at the time; the line breaks at each split so the bases are never joined.') : '<b>As reported</b> totals (US$).';
+  const homeOf = c => { const end = Date.parse((c.quarters.at(-1) || c.years.at(-1)).end), y = PER.find(p => p[0] === st.per)[1]; return y ? [end - y * YEAR, end + 50 * DAY] : null; };
+  const srcLine = `<p class="src">Source: SEC EDGAR XBRL company facts, split-adjusted series (Corporate Intelligence ${esc(D.series_commit.slice(0, 7))}); events are Investedia’s published historical articles with their original sources. Spin-offs break the line (accounting scope changes). Not investment advice.</p>`;
+
+  function render() {
+    charts.forEach(ch => ch.destroy && ch.destroy()); charts = []; pal();
+    document.querySelectorAll('#pc button,#ph button').forEach(b => b.classList.toggle('on', b.dataset.v === st.v));
+    $('themeBtn').textContent = document.documentElement.dataset.theme === 'light' ? 'Dark' : 'Light';
+    ({ c1, c2, c3, h1, h2 })[st.v]();
+  }
+  // C1 · tabs switch the measure, pins on the line, article opens in a drawer inside the card
+  function c1() { const c = CO[st.co], m = st.m;
+    $('root').innerHTML = `<div class="opt"><span class="tag">C1</span><b>Tabs + pins + drawer</b><span>one card: the metric tabs switch the measure; event pins sit on the line; the article opens inside the card</span></div>` + coHead(c) +
+      `<div class="card">${metTabs(c, m, true)}<div class="body"><div class="bar1">${chips()}${ctl(c, m)}</div><div id="m" style="--h:${narrow() ? 300 : 400}px"></div><div class="note">${basisNote(m)} Click a pin to read the article.</div></div><div class="drawer" id="dr"></div></div>` + srcLine;
+    mk($('m'), { series: [series(c, m, st)], events: events(c, st.on), theme: T(), home: homeOf(c), zero: true, onEvent: e => { const d = $('dr'); if (!e) return; d.innerHTML = article(e, c); d.classList.add('on'); } }); }
+  // C2 · Companies B layout: timeline card + events feed side by side; pins and feed are linked both ways
+  function c2() { const c = CO[st.co], m = st.m, ev = events(c, st.on);
+    $('root').innerHTML = `<div class="opt"><span class="tag">C2</span><b>Timeline + events feed</b><span>Companies B layout: chart card beside a feed of events; click a pin or a feed item and the other follows</span></div>` + coHead(c) +
+      `<div class="duo"><div><div class="card">${metTabs(c, m, true)}<div class="body"><div class="bar1"><div class="legend"><span><i style="background:${C.fg}"></i>${MET[m][0]}</span><span><i style="background:${C.acc}"></i>Events</span></div>${ctl(c, m)}</div><div id="m" style="--h:${narrow() ? 300 : 430}px"></div><div class="note">${basisNote(m)}</div></div></div>${srcLine}</div>
+      <div class="card feed"><div class="hd"><b>Events</b> <small>${ev.length} · newest first</small><div style="margin-top:8px">${chips()}</div></div>${ev.slice().reverse().map(e => `<div class="it" data-e="${esc(e.id)}"><small><span class="fam">${(FAM[e.family] || ['•'])[0]}</span>${fd(e.x)} · ${esc(e.short)}</small><div class="h">${esc(e.split ? c.name + ': ' + e.label : e.a.headline)}</div><div class="x">${article(e, c).replace(/<h4>.*?<\/h4>/s, '').replace(/^<small>.*?<\/small>/s, '')}</div></div>`).join('')}</div></div>`;
+    const ch = mk($('m'), { series: [series(c, m, st)], events: ev, theme: T(), home: homeOf(c), zero: true, onEvent: e => { if (!e) return; focus(e.id, false); } });
+    const focus = (id, fromFeed) => { document.querySelectorAll('.feed .it').forEach(n => n.classList.toggle('on', n.dataset.e === id)); const n = document.querySelector(`.feed .it[data-e="${CSS.escape(id)}"]`);
+      if (n && !fromFeed) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      if (fromFeed) { const e = ev.find(x => x.id === id); const v = ch.view; if (e && (e.x < v[0] || e.x > v[1])) { const w = v[1] - v[0]; ch.setView(e.x - w / 2, e.x + w / 2); } ch.select(id); } };
+    document.querySelectorAll('.feed .it').forEach(n => n.addEventListener('click', ev2 => { if (ev2.target.closest('a')) return; focus(n.dataset.e, true); })); }
+  // C3 · synced small multiples: revenue, net income and EPS share one time axis and crosshair; pins only on the top chart
+  function c3() { const c = CO[st.co];
+    $('root').innerHTML = `<div class="opt"><span class="tag">C3</span><b>Synced small multiples</b><span>revenue, net income and EPS stacked on one time axis; one crosshair across all three; pins on the top chart</span></div>` + coHead(c) +
+      `<div class="card">${metTabs(c, null, false)}<div class="body"><div class="bar1">${chips()}${ctl(c, 'eps')}</div>${['rev', 'ni', 'eps'].map(m => `<div class="multi"><div class="rowlab"><b>${MET[m][0]}</b><span id="v-${m}"></span></div><div id="m-${m}" style="--h:${m === 'rev' ? (narrow() ? 200 : 250) : (narrow() ? 120 : 150)}px"></div></div>`).join('')}<div class="note">${basisNote('eps')} Hover any chart: all three follow.</div></div><div class="drawer" id="dr"></div></div>` + srcLine;
+    ['rev', 'ni', 'eps'].forEach((m, i) => mk($('m-' + m), { series: [series(c, m, st, { color: i ? C.fg2 : C.fg, area: i === 0 })], events: i ? [] : events(c, st.on), theme: T({ lane: 0 }), home: homeOf(c), zero: true, group: 'c3',
+      onHover: (x, rows) => { const r = rows && rows[0]; $('v-' + m).textContent = r ? r.n + ' ' + (MET[m][1] === 'ps' ? ps(r.raw) : usd(r.raw)) : ''; },
+      onEvent: e => { const d = $('dr'); if (!e) return; d.innerHTML = article(e, c); d.classList.add('on'); } })); }
+
+  // H1 · article-volume strip: monthly published articles by category; clicking a month sets the globe's period
+  function h1() { const cats = HM.cats, NAME = { economy: 'Economy & projects', companies: 'Companies', commodities: 'Commodities', markets: 'Markets', technology: 'Technology', geopolitics: 'Geopolitics & trade' };
+    const x = HM.months.map(m => Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 1, 15)), tot = HM.n.map(r => r.reduce((a, b) => a + b, 0));
+    const show = [0, 1, 2, 3], sel = st.hm ?? HM.months.indexOf('2018-06');
+    const tabs = [[-1, 'All articles', HM.total]].concat(show.map(i => [i, NAME[cats[i]], HM.n.reduce((a, r) => a + r[i], 0)]));
+    $('root').innerHTML = `<div class="opt"><span class="tag">H1</span><b>Period strip under the globe</b><span>articles published per month on /history; the tabs filter by category; click a month to move the globe there</span></div>
+      <div class="hx" style="grid-template-columns:minmax(0,1fr)"><div class="globe" style="aspect-ratio:3.4"><div class="per"><span>Globe period (Month)</span><b id="gp"></b><span id="gn"></span></div><span>Globe (existing /history view)</span></div></div>
+      <div class="card" style="margin-top:12px"><div class="tabs" style="--n:5">${tabs.map(([i, l, n]) => `<div class="${i === st.cat ? 'on' : ''}" data-cat="${i}"><small>${l}</small><b>${n.toLocaleString('en-GB')}</b><span class="d">2000–2026 · published</span></div>`).join('')}</div>
+      <div class="body"><div class="bar1"><div class="legend"><span><i style="background:${C.fg3}"></i>All articles</span>${st.cat >= 0 ? `<span><i style="background:${C.acc}"></i>${NAME[cats[st.cat]]}</span>` : ''}</div><div class="ctl"><div class="seg" id="hper"><button data-hp="5">5Y</button><button data-hp="10">10Y</button><button data-hp="0" class="on">All</button></div></div></div>
+      <div id="m" style="--h:${narrow() ? 180 : 220}px"></div><div class="note">Click a bar to set the globe to that month. Scroll or pinch to zoom, drag to pan.</div></div></div>
+      <p class="src">Source: Investedia’s published historical articles (${HM.total.toLocaleString('en-GB')} on /history today, after the 4 Dec licence holds). Counted by event date.</p>`;
+    const S = [{ id: 'all', name: 'All articles', unit: 'n', color: C.fg3, kind: 'bar', fmt: units.n.fmt, res: [{ step: '1M', label: 'Monthly', dateStep: '1M', slot: MONTH, x, y: tot }] }];
+    if (st.cat >= 0) S.push({ id: 'cat', name: NAME[cats[st.cat]], unit: 'n', color: C.acc, kind: 'bar', fmt: units.n.fmt, res: [{ step: '1M', label: 'Monthly', dateStep: '1M', slot: MONTH, x, y: HM.n.map(r => r[st.cat]) }] });
+    let hx = null; const setP = i => { st.hm = i; const m = HM.months[i]; $('gp').textContent = MONL[+m.slice(5, 7) - 1] + ' ' + m.slice(0, 4); $('gn').textContent = tot[i].toLocaleString('en-GB') + ' articles' + (st.cat >= 0 ? ' · ' + HM.n[i][st.cat] + ' ' + NAME[cats[st.cat]] : ''); ch.setBands([{ x0: x[i] - MONTH / 2, x1: x[i] + MONTH / 2, fill: 'rgba(255,122,26,.16)' }]); };
+    const ch = mk($('m'), { series: S, events: [], theme: T({ area: false }), zero: true, minSpan: 12 * MONTH, onHover: (xx) => { hx = xx; } });
+    $('m').addEventListener('click', () => { if (hx == null) return; let b = 0; for (let i = 0; i < x.length; i++) if (Math.abs(x[i] - hx) < Math.abs(x[b] - hx)) b = i; setP(b); });
+    setP(sel);
+    document.querySelectorAll('[data-hp]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-hp]').forEach(n => n.classList.toggle('on', n === b)); const y = +b.dataset.hp; y ? ch.setView(x.at(-1) - y * YEAR, x.at(-1) + MONTH) : ch.reset(); })); }
+
+  // H2 · the article's own context chart, drawn in Style 1 inside the /history side panel
+  function h2() { const A = HS.articles, a = A[st.art] || A[0], c = a.chart;
+    const pt = s => s.length === 4 ? Date.UTC(+s, 6, 1) : Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, 15);
+    const annual = c.points[0][0].length === 4, ev = c.event_month ? pt(c.event_month) : Date.UTC(c.event_year, 6, 1);
+    const isUsd = c.unit === 'USD', isPct = c.unit === '%';
+    const fmtV = v => isUsd ? usd(v) : isPct ? v.toFixed(2) + '%' : v.toLocaleString('en-GB', { maximumFractionDigits: v < 10 ? 3 : 2 }) + ' ' + c.unit;
+    const X = c.points.map(p => pt(p[0])), Y = c.points.map(p => p[1]);
+    const ei = X.reduce((b, v, i) => Math.abs(v - ev) < Math.abs(X[b] - ev) ? i : b, 0), first = Y[0], last = Y.at(-1);
+    const kindName = { 'policy-rate': 'Central bank decision', fx: 'Currency move', 'commodity-monthly': 'Commodity prices', 'company-results': 'Company results' };
+    const hidden = c.kind === 'company-results' && !a.fy_ok;
+    $('root').innerHTML = `<div class="opt"><span class="tag">H2</span><b>Article context card</b><span>each article’s own chart (BIS, World Bank Pink Sheet, SEC) in Style 1 inside the /history side panel; the event month is pinned on the line</span></div>
+      <div class="h2g"><div class="alist" id="al">${A.map((x, i) => `<button data-a="${i}" class="${i === st.art ? 'on' : ''}"><small>${esc(kindName[x.chart.kind] || x.chart.kind)} · ${fd(Date.parse(x.date))}</small>${esc(x.headline.length > 80 ? x.headline.slice(0, 78) + '…' : x.headline)}</button>`).join('')}</div>
+      <div class="hx"><div class="globe"><div class="per"><span>Globe (existing /history view)</span></div></div>
+      <div class="card side"><small style="color:var(--fg-3)">${fd(Date.parse(a.date))} · ${esc(kindName[c.kind] || c.kind)}</small><h3>${esc(a.headline)}</h3><p>${esc(a.summary || '')}</p>
+        ${hidden ? `<div class="card"><div class="hide"><b>Chart not shown.</b> This article’s revenue series mixes quarterly and annual values, so the periods are not comparable (owner rule, 4 Dec). It will return when the series is rebuilt from annual (10-K) figures only.</div></div>` :
+        `<div class="card"><div class="tabs" style="--n:2"><div class="static on"><small>${esc(c.title)}</small><b>${fmtV(Y[ei])}</b><span class="d">${annual ? new Date(X[ei]).getUTCFullYear() : MONL[new Date(X[ei]).getUTCMonth()] + ' ' + new Date(X[ei]).getUTCFullYear()} · event</span></div><div class="static"><small>Over the chart window</small><b>${isPct ? ((last - first >= 0 ? '+' : '−') + Math.abs(last - first).toFixed(2) + ' pp') : (first ? ((last / first - 1) >= 0 ? '+' : '−') + Math.abs((last / first - 1) * 100).toFixed(1) + '%' : '—')}</b><span class="d">${esc(c.points[0][0])} → ${esc(c.points.at(-1)[0])}</span></div></div>
+          <div class="body"><div id="m" style="--h:200px"></div><div class="note">${esc(c.note || '')} ${esc(c.credit || '')}${c.url ? ` · <a href="${esc(c.url)}" target="_blank" rel="noopener">data</a>` : ''}</div></div></div>`}
+        ${a.macro && a.macro.length ? `<div class="card"><div class="body"><div class="rowlab" style="margin:0 0 4px"><b>${esc(a.macro[0].title)}</b><span>${esc((a.macro[0].source || '').replace(/ \(.*/, ''))}</span></div><div id="mm" style="--h:110px"></div></div></div>` : ''}
+        <div class="srcs" style="margin-top:12px">${(a.sources || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener" style="margin-right:10px;font-size:12.5px">${esc(s.name || s.publisher || 'Source')}</a>`).join('')}</div></div></div></div>
+      <p class="src">Charts of series on the 4 Dec licence-hold list (${HS.held_series.length} World Bank/IMF series, e.g. FP.CPI.TOTL.ZG inflation) are never drawn. Not investment advice.</p>`;
+    if (!hidden) mk($('m'), { series: [{ id: 'v', name: c.title, unit: isUsd ? 'usd' : isPct ? 'pct' : 'v', color: C.fg, kind: annual && isUsd ? 'bar' : c.kind === 'policy-rate' ? 'line' : 'line', area: !(annual && isUsd), dots: false, width: 1.6, step: c.kind === 'policy-rate', fmt: fmtV,
+      res: [{ step: annual ? '1Y' : '1M', label: annual ? 'Annual' : 'Monthly', dateStep: annual ? '1Y' : '1M', slot: annual ? YEAR : MONTH, x: X, y: Y }] }], units: Object.assign({}, units, { v: { name: c.unit, axis: v => v.toLocaleString('en-GB', { maximumFractionDigits: v < 10 ? 2 : 0 }), fmt: fmtV } }),
+      events: [{ id: a.id, x: X[ei], family: 'earnings', p: .5, label: a.headline, short: 'This article' }], theme: T({ noteText: () => '●', fs: 10.5 }), zero: isUsd, padX: .03,
+      bands: [{ x0: X[ei] - (annual ? YEAR : MONTH) / 2, x1: X[ei] + (annual ? YEAR : MONTH) / 2, fill: 'rgba(255,122,26,.10)' }] });
+    if (a.macro && a.macro.length) { const M = a.macro[0]; mk($('mm'), { series: [{ id: 'g', name: 'GDP growth', unit: 'pct', color: C.fg3, kind: 'bar', fmt: v => v.toFixed(1) + '%', res: [{ step: '1Y', label: 'Annual', dateStep: '1Y', slot: YEAR, x: M.points.map(p => Date.UTC(+p[0], 6, 1)), y: M.points.map(p => p[1]) }] }], theme: T({ area: false, fs: 10.5 }), zero: true, padX: .04,
+      bands: [{ x0: Date.UTC(M.event_year, 0, 1), x1: Date.UTC(M.event_year + 1, 0, 1), fill: 'rgba(255,122,26,.10)' }] }); } }
+
+  // ---------------- controls ----------------
+  document.addEventListener('click', e => { const t = e.target.closest('[data-v],[data-m],[data-p],[data-r],[data-b],[data-f],[data-cat],[data-a]'); if (!t || t.disabled) return;
+    if (t.dataset.v) { st.v = t.dataset.v; history.replaceState(null, '', '#v=' + st.v); render(); scrollTo(0, 0); return; }
+    if (t.dataset.m) { if (t.classList.contains('static')) return; st.m = t.dataset.m; if (!MET[st.m][2]) st.res = '1Y'; }
+    else if (t.dataset.p) { st.per = t.dataset.p; const c = CO[st.co], h = homeOf(c); charts.forEach(ch => h ? ch.setView(h[0], h[1]) : ch.reset()); document.querySelectorAll('#per button').forEach(b => b.classList.toggle('on', b === t)); return; }
+    else if (t.dataset.r) st.res = t.dataset.r; else if (t.dataset.b) st.basis = t.dataset.b;
+    else if (t.dataset.f) { st.on.has(t.dataset.f) ? st.on.delete(t.dataset.f) : st.on.add(t.dataset.f); }
+    else if (t.dataset.cat) st.cat = +t.dataset.cat; else if (t.dataset.a) st.art = +t.dataset.a; else return;
+    render(); });
+  document.addEventListener('change', e => { if (e.target.id === 'coSel') { st.co = e.target.value; render(); } });
+  $('themeBtn').addEventListener('click', () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = t; try { localStorage.setItem('v5-theme', t); } catch (e) {} render(); });
+  let rw = innerWidth; addEventListener('resize', () => { if ((rw < 600) !== (innerWidth < 600)) { rw = innerWidth; render(); } });
+  render();
+  window.__lab = { st, render, get charts() { return charts; } };
+})();
+</script>
+</body>
+</html>
