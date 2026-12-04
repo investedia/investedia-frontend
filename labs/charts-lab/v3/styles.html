@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Chart styles · Charts lab v3 (Prototype)</title>
+<style>
+/* Charts lab round 3 (owner, 4 Dec): same colours as the site (assets/css/app.css tokens, dark and light), only the STYLE changes.
+   Five styles inspired by Vercel, Linear, TradingView, Bloomberg and Apple. Same company chart, same SEC data. */
+@font-face { font-family: Inter; src: url(/assets/fonts/inter-var.woff2) format('woff2'); font-weight: 100 900; }
+:root { --bg:#0A0A0B; --bg-2:#111113; --card:#171719; --card-hi:#1d1d20; --line:#29292D; --line-soft:#1f1f23; --fg:#FFFFFF; --fg-2:#A1A1AA; --fg-3:#8B8B94; --accent:#FF7A1A; --up:#22C55E; --down:#ff7373; }
+:root[data-theme=light] { --bg:#F7F7F8; --bg-2:#FFFFFF; --card:#FFFFFF; --card-hi:#F3F3F5; --line:#E4E4E7; --line-soft:#EEEEF0; --fg:#0A0A0B; --fg-2:#52525B; --fg-3:#6B6B74; --up:#15803D; --down:#DC2626; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; background: var(--bg); color: var(--fg); font: 400 14px/1.45 Inter, system-ui, sans-serif; font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px; }
+.opt { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; color: var(--fg-2); font-size: 13px; }
+.opt b { color: var(--fg); font-size: 15px; } .opt .tag { font-size: 11px; font-weight: 600; color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); border-radius: 99px; padding: 2px 8px; }
+.co { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; } .co .lg { width: 40px; height: 40px; border-radius: 10px; background: var(--card-hi); display: grid; place-items: center; font-weight: 700; }
+.co h1 { margin: 0; font-size: 22px; letter-spacing: -.02em; } .co small { color: var(--fg-3); }
+.src { color: var(--fg-3); font-size: 11.5px; margin-top: 10px; }
+.ab { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; font-weight: 700; color: #0a0a0b; vertical-align: 1px; } .ab.up { background: var(--up); } .ab.dn { background: var(--down); }
+/* engine pieces */
+.ivc { display: flex; flex-direction: column; } .ivc-top { display: none; } .ivc-meta { display: none; }
+.ivc-plot { position: relative; height: var(--h, 420px); cursor: crosshair; touch-action: pan-y; outline: none; user-select: none; }
+.ivc-c { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ivc-x { position: absolute; inset: 0; pointer-events: none; z-index: 2; } .ivc-x i, .ivc-x > span { position: absolute; left: 0; top: 0; }
+.ivc-xl { width: 1px; background: var(--ivc-cross); } .ivc-yl { height: 0; border-top: 1px dashed var(--ivc-cross); }
+.ivc-dots i { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; border: 2px solid var(--ivc-bg); }
+.ivc-xc, .ivc-yc { background: var(--ivc-chip); color: var(--ivc-chipink); font-size: 10.5px; font-weight: 600; border-radius: 3px; padding: 2px 6px; white-space: nowrap; line-height: 14px; }
+.ivc-tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; min-width: 170px; z-index: 3; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+.ivc-th { color: var(--fg-3); font-size: 11px; margin-bottom: 3px; } .ivc-tr { display: grid; grid-template-columns: 8px 1fr auto; gap: 8px; align-items: center; } .ivc-tr i { width: 8px; height: 8px; border-radius: 50%; } .ivc-tr span { color: var(--fg-2); } .ivc-tr b { font-weight: 600; }
+.ivc-te { color: var(--accent); margin-top: 4px; font-weight: 500; } .ivc-ti, .ivc-ohlc { display: none; } .ivc-state, .ivc-sr { display: none; }
+.ivc-nav { position: relative; height: 30px; margin-top: 6px; } .ivc-nav canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .ivc-win { position: absolute; top: 0; bottom: 0; left: 0; background: color-mix(in srgb, var(--accent) 10%, transparent); border-left: 1px solid var(--accent); border-right: 1px solid var(--accent); } .ivc-win i { display: none; }
+.seg { display: inline-flex; gap: 2px; } .seg button { border: 0; background: none; color: var(--fg-2); font: inherit; font-size: 12.5px; padding: 5px 10px; cursor: pointer; } .seg button.on { color: var(--fg); }
+
+/* 1 Vercel-inspired: card with border, metric header, tabs, dashed grid, soft area, legend dots */
+.s-vercel .card { border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); }
+.s-vercel .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--line); }
+.s-vercel .tabs div { padding: 16px 20px; border-right: 1px solid var(--line); } .s-vercel .tabs div:last-child { border: 0; }
+.s-vercel .tabs div.on { box-shadow: inset 0 -2px 0 var(--fg); }
+.s-vercel .tabs small { color: var(--fg-3); font-size: 12.5px; display: block; } .s-vercel .tabs b { font-size: 26px; letter-spacing: -.02em; font-weight: 600; }
+.s-vercel .tabs .d { font-size: 12px; color: var(--fg-2); margin-left: 6px; }
+.s-vercel .body { padding: 16px 20px 18px; } .s-vercel .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--fg-2); margin-bottom: 8px; } .s-vercel .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.s-vercel .seg { border: 1px solid var(--line); border-radius: 8px; padding: 2px; } .s-vercel .seg button { border-radius: 6px; } .s-vercel .seg button.on { background: var(--card-hi); }
+/* 2 Linear-inspired: no card chrome, hairlines, rounded monochrome bars, compact controls, quiet labels */
+.s-linear .hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.s-linear .hd h2 { font-size: 13px; font-weight: 500; color: var(--fg-2); margin: 0; } .s-linear .big { font-size: 30px; font-weight: 600; letter-spacing: -.03em; margin: 2px 0 14px; } .s-linear .big small { font-size: 13px; color: var(--fg-3); font-weight: 500; margin-left: 8px; letter-spacing: 0; }
+.s-linear .seg { background: var(--card); border-radius: 7px; padding: 2px; } .s-linear .seg button { border-radius: 5px; font-size: 12px; padding: 4px 9px; } .s-linear .seg button.on { background: var(--card-hi); box-shadow: 0 0 0 1px var(--line); }
+.s-linear .rule { border-top: 1px solid var(--line-soft); margin: 14px 0 0; padding-top: 10px; display: flex; gap: 22px; font-size: 12px; color: var(--fg-3); } .s-linear .rule b { color: var(--fg); font-weight: 500; margin-left: 6px; }
+/* 3 TradingView-inspired: full panel, tool rail, legend line top-left, both-axis grid, price-axis chip, sub-pane, range bar */
+.s-tv .panel { display: grid; grid-template-columns: 44px minmax(0, 1fr); border: 1px solid var(--line); background: var(--bg); }
+.s-tv .rail { border-right: 1px solid var(--line); display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 12px 0; color: var(--fg-3); }
+.s-tv .rail svg { width: 18px; height: 18px; }
+.s-tv .top { display: flex; gap: 16px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--fg-2); } .s-tv .top b { color: var(--fg); }
+.s-tv .lgd { position: absolute; left: 12px; top: 8px; z-index: 2; font-size: 12px; color: var(--fg-2); display: flex; gap: 14px; pointer-events: none; } .s-tv .lgd b { color: var(--fg); font-weight: 600; } .s-tv .lgd .o { color: var(--accent); }
+.s-tv .bot { display: flex; gap: 6px; padding: 6px 10px; border-top: 1px solid var(--line); font-size: 12px; } .s-tv .bot button { border: 0; background: none; color: var(--fg-2); font: inherit; padding: 3px 7px; border-radius: 4px; } .s-tv .bot button.on { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.s-tv .pane-l { font-size: 11px; color: var(--fg-3); padding: 2px 12px; border-top: 1px solid var(--line); }
+/* 4 Bloomberg-inspired: dense grid of panes, accent headers, numbers everywhere, data table, function strip */
+.s-bbg .wrap { max-width: none; padding: 10px 12px; }
+.s-bbg .strip { display: flex; gap: 0; border: 1px solid var(--line); font-size: 11.5px; margin-bottom: 6px; } .s-bbg .strip div { padding: 5px 10px; border-right: 1px solid var(--line); color: var(--fg-2); white-space: nowrap; } .s-bbg .strip b { color: var(--fg); font-weight: 600; margin-left: 6px; } .s-bbg .strip .fn { color: var(--accent); font-weight: 700; }
+.s-bbg .g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 330px; gap: 6px; }
+.s-bbg .p { border: 1px solid var(--line); padding: 4px 6px 2px; } .s-bbg .p h3 { margin: 0; font-size: 11px; font-weight: 700; color: var(--accent); display: flex; justify-content: space-between; } .s-bbg .p h3 span { color: var(--fg-2); font-weight: 500; }
+.s-bbg table { width: 100%; border-collapse: collapse; font-size: 11px; } .s-bbg td, .s-bbg th { padding: 2px 4px; text-align: right; border-bottom: 1px solid var(--line-soft); white-space: nowrap; } .s-bbg th { color: var(--accent); font-weight: 700; } .s-bbg td:first-child, .s-bbg th:first-child { text-align: left; color: var(--fg-2); }
+.s-bbg .co h1 { font-size: 15px; } .s-bbg .co { margin-bottom: 6px; } .s-bbg .co .lg { width: 26px; height: 26px; border-radius: 4px; font-size: 12px; }
+/* 5 Apple-inspired: big number, single bold line with gradient, no grid, pills under the chart */
+.s-apple .hero small { color: var(--fg-2); font-size: 15px; display: block; } .s-apple .hero .v { font-size: 52px; font-weight: 700; letter-spacing: -.04em; line-height: 1.05; } .s-apple .hero .d { font-size: 15px; color: var(--fg-2); margin-top: 4px; }
+.s-apple .pills { display: flex; justify-content: center; gap: 4px; margin-top: 14px; } .s-apple .pills button { border: 0; background: none; color: var(--fg-2); font: inherit; font-weight: 600; font-size: 13px; padding: 6px 14px; border-radius: 99px; } .s-apple .pills button.on { background: var(--card-hi); color: var(--fg); }
+.s-apple .ivc-tip { border-radius: 14px; }
+.s-apple .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 22px; border-top: 1px solid var(--line); } .s-apple .stats div { padding: 12px 0; border-bottom: 1px solid var(--line); } .s-apple .stats small { color: var(--fg-3); display: block; font-size: 12px; } .s-apple .stats b { font-size: 17px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap" id="root"></div>
+<script src="../engine/inv-chart.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search), S = q.get('s') || 'vercel', TH = q.get('theme') === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = TH; document.body.className = 's-' + S;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = { bg: css('--bg'), bg2: css('--bg-2'), card: css('--card'), cardHi: css('--card-hi'), line: css('--line'), soft: css('--line-soft'), fg: css('--fg'), fg2: css('--fg-2'), fg3: css('--fg-3'), acc: css('--accent') };
+  const SEC = await (await fetch('../data/sec.json')).json(); const c = SEC.companies.apple, DAY = 864e5, YEAR = InvChart.YEAR;
+  const usd = v => '$' + InvChart.fmtBig(v), ps = v => '$' + v.toFixed(2), fd = InvChart.fmtDate;
+  const Q = c.quarterly.filter(p => p.rev != null), A = c.annual.filter(p => p.rev != null), L = Q.at(-1), Lp = Q.find(p => p.end.slice(5, 7) === L.end.slice(5, 7) && +p.end.slice(0, 4) === +L.end.slice(0, 4) - 1);
+  const yoy = Lp ? (L.rev / Lp.rev - 1) * 100 : null, yoyNi = Lp && Lp.ni ? (L.ni / Lp.ni - 1) * 100 : null;
+  const badge = v => v == null ? '' : `<i class="ab ${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '↑' : '↓'}</i> ${Math.abs(v).toFixed(1)}%`;
+  const res = (k, slot) => [{ step: '1Q', label: 'Quarterly', dateStep: 'FQ', slot: 91.3 * DAY, x: Q.filter(p => p[k] != null).map(p => Date.parse(p.end)), y: Q.filter(p => p[k] != null).map(p => p[k]) }, { step: '1Y', label: 'Annual', dateStep: 'FY', slot: YEAR, x: A.map(p => Date.parse(p.end)), y: A.map(p => p[k]) }];
+  const ev = c.filings.filter(f => f.k === 'results').map(f => ({ id: f.url, x: Date.parse(f.d), label: 'Earnings release · 8-K item 2.02 · filed ' + f.d, short: 'Earnings', p: .5, k: 'results' }));
+  const units = { usd: { name: 'US$', axis: v => '$' + InvChart.fmtBig(v), fmt: usd }, pct: { name: '%', axis: v => v.toFixed(0) + '%', fmt: v => v.toFixed(1) + '%' }, usdps: { name: 'US$/sh', axis: v => '$' + v.toFixed(2), fmt: ps } };
+  const home = [Date.UTC(2018, 0, 1), Date.parse(L.end) + 50 * DAY];
+  const base = { bg: C.bg, grid: C.soft, gridX: 'rgba(0,0,0,0)', zero: C.line, axis: C.fg3, axisStrong: C.fg2, cross: C.fg3, accent: C.acc, labelHi: C.fg, guide: C.line, chip: C.cardHi, chipInk: C.fg, pillBg: C.cardHi, endInk: C.bg, font: 'Inter, system-ui, sans-serif', heatLo: [0, 0, 0] };
+  const T = o => Object.assign({}, base, o);
+  const root = document.getElementById('root'); const charts = [];
+  const head = (tag, name, note) => `<div class="opt"><span class="tag">${tag}</span><b>${name}</b><span>${note}</span></div>`;
+  const co = `<div class="co"><span class="lg">A</span><div><h1>Apple</h1><small>AAPL · fiscal quarters · US$ · SEC EDGAR filings</small></div></div>`;
+  const srcLine = `<p class="src">Source: SEC EDGAR XBRL company facts (values as most recently reported; the fourth fiscal quarter appears only in the annual report). Earnings releases: 8-K item 2.02 filing dates. Not investment advice.</p>`;
+  const mk = (el, o) => { const ch = InvChart.create(el, Object.assign({ units, zero: true, home, padX: .01, meta: false, note: false }, o)); charts.push(ch); return ch; };
+  const rev = (o) => Object.assign({ id: 'rev', name: 'Revenue', unit: 'usd', color: C.fg, res: res('rev'), fmt: usd }, o || {});
+  const ni = (o) => Object.assign({ id: 'ni', name: 'Net income', unit: 'usd', color: C.acc, res: res('ni'), fmt: usd }, o || {});
+  if (S === 'vercel') {
+    root.innerHTML = head('1', 'Vercel-inspired', 'metric tabs on a bordered card, dashed grid, soft area, quiet legend') + co + `<div class="card"><div class="tabs"><div class="on"><small>Revenue · quarter ended ${fd(Date.parse(L.end))}</small><b>${usd(L.rev)}</b><span class="d">${badge(yoy)} vs year earlier</span></div><div><small>Net income</small><b>${usd(L.ni)}</b><span class="d">${badge(yoyNi)}</span></div><div><small>Net margin</small><b>${(L.ni / L.rev * 100).toFixed(1)}%</b><span class="d">quarter</span></div></div>
+      <div class="body"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div class="legend"><span><i style="background:${C.fg}"></i>Revenue</span><span><i style="background:${C.acc}"></i>Net income</span></div><div class="seg"><button>1Y</button><button>5Y</button><button class="on">All</button><button style="margin-left:6px" class="on">Quarterly</button><button>Annual</button></div></div><div id="m" style="--h:400px"></div></div></div>` + srcLine;
+    mk(document.getElementById('m'), { series: [rev({ area: true, width: 1.5, dots: false }), ni({ area: true, width: 1.5, dots: false })], events: [], theme: T({ lw: 1.5, gridDash: [3, 4], grid: C.line, axisSide: 'left', xTicks: 'none', areaA: .12, fs: 11.5, crossH: false }), endLabels: false });
+  } else if (S === 'linear') {
+    root.innerHTML = head('2', 'Linear-inspired', 'no card chrome, hairlines, rounded monochrome bars, orange only for the selected measure') + co + `<div class="hd"><h2>Revenue and net income per fiscal quarter</h2><div class="seg"><button class="on">Quarterly</button><button>Annual</button></div></div><div class="big">${usd(L.rev)}<small>revenue, quarter ended ${fd(Date.parse(L.end))} · ${badge(yoy)}</small></div><div id="m" style="--h:380px"></div>
+      <div class="rule"><span>Net income<b>${usd(L.ni)}</b></span><span>Net margin<b>${(L.ni / L.rev * 100).toFixed(1)}%</b></span><span>Diluted EPS<b>${ps(L.eps)}</b></span><span>Quarters shown<b>${Q.length}</b></span></div>` + srcLine;
+    mk(document.getElementById('m'), { series: [rev({ kind: 'bar', group: [0, 2], color: C.fg3 }), ni({ kind: 'bar', group: [1, 2] })], events: [], theme: T({ grid: C.soft, xTicks: 'none', fs: 11, gridGap: 64, crossH: false }), endLabels: false });
+  } else if (S === 'tv') {
+    const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">${d}</svg>`;
+    root.innerHTML = head('3', 'TradingView-inspired', 'tool rail, legend line, grid on both axes, value chip on the price axis, sub-pane, range bar, E markers for earnings') + `<div class="panel"><div class="rail">${[ '<path d="M12 3v18M3 12h18"/>', '<path d="M4 20 20 4"/>', '<path d="M4 18h16M4 12h10M4 6h16"/>', '<circle cx="12" cy="12" r="7"/>', '<path d="M5 19 12 5l7 14z"/>', '<path d="M4 7h16v10H4z"/>', '<path d="M11 4a7 7 0 1 0 7 7M21 21l-4.3-4.3"/>' ].map(ico).join('')}</div>
+      <div><div class="top"><b>AAPL</b><span>Apple · Fundamentals · Quarterly</span><span style="margin-left:auto">Source: SEC EDGAR</span></div>
+      <div style="position:relative"><div class="lgd"><span>Revenue <b>${usd(L.rev)}</b></span><span class="o">Net income <b>${usd(L.ni)}</b></span><span>${fd(Date.parse(L.end))}</span></div><div id="m" style="--h:340px"></div></div>
+      <div class="pane-l">Net margin, % (own pane, own scale)</div><div id="m2" style="--h:110px"></div>
+      <div class="bot"><button>1Y</button><button>3Y</button><button>5Y</button><button class="on">All</button><span style="flex:1"></span><button class="on">Q</button><button>Y</button><button>%</button><button>log</button></div></div></div>` + srcLine;
+    const tt = T({ grid: C.soft, gridX: C.soft, xTicks: 'grid', lw: 1.6, fs: 11, marker: 'footnote', noteText: () => 'E', noteHi: C.cardHi, noteInk: C.fg2, noteRing: C.line, yChip: true, chip: C.fg, chipInk: C.bg, crossH: true });
+    mk(document.getElementById('m'), { series: [rev({ dots: false }), ni({ dots: false })], events: ev.map(e => Object.assign({}, e, { p: .4 })), theme: tt, group: 'tv', tooltip: false, padT: 34 });
+    mk(document.getElementById('m2'), { series: [{ id: 'mg', name: 'Net margin', unit: 'pct', color: C.acc, kind: 'bar', res: [{ step: '1Q', dateStep: 'FQ', slot: 91.3 * DAY, x: Q.map(p => Date.parse(p.end)), y: Q.map(p => p.ni != null ? p.ni / p.rev * 100 : NaN) }] }], events: [], theme: Object.assign({}, tt, { yChip: false }), group: 'tv', tooltip: false });
+  } else if (S === 'bbg') {
+    const rows = A.slice(-12).reverse();
+    root.innerHTML = head('4', 'Bloomberg-inspired', 'dense panes with accent headers, numbers on every panel, data table, function strip') + `<div class="strip"><div class="fn">AAPL</div><div>Revenue Q<b>${usd(L.rev)}</b></div><div>YoY<b>${yoy.toFixed(1)}%</b></div><div>Net income Q<b>${usd(L.ni)}</b></div><div>Margin<b>${(L.ni / L.rev * 100).toFixed(1)}%</b></div><div>Net income YoY<b>${yoyNi.toFixed(1)}%</b></div><div>FY revenue<b>${usd(A.at(-1).rev)}</b></div><div>FY buybacks<b>${usd(A.at(-1).bb)}</b></div><div style="flex:1;color:var(--fg-3)">SEC EDGAR XBRL · values as most recently reported</div></div>
+      <div class="g"><div class="p"><h3>REVENUE <span>quarterly, US$</span></h3><div id="b1" style="--h:250px"></div></div><div class="p"><h3>NET INCOME <span>quarterly, US$</span></h3><div id="b2" style="--h:250px"></div></div>
+      <div class="p" style="grid-row:span 2"><h3>FISCAL YEARS <span>US$</span></h3><table><tr><th>FY</th><th>Revenue</th><th>YoY</th><th>Net inc.</th><th>Margin</th><th>Buybacks</th></tr>${rows.map((p, i) => { const b = rows[i + 1]; return `<tr><td>${p.end.slice(0, 7)}</td><td>${usd(p.rev)}</td><td>${b ? ((p.rev / b.rev - 1) * 100).toFixed(1) + '%' : '—'}</td><td>${usd(p.ni)}</td><td>${(p.ni / p.rev * 100).toFixed(1)}%</td><td>${p.bb != null ? usd(p.bb) : '—'}</td></tr>`; }).join('')}</table></div>
+      <div class="p"><h3>REVENUE GROWTH <span>vs same quarter a year earlier, %</span></h3><div id="b3" style="--h:200px"></div></div><div class="p"><h3>NET MARGIN <span>quarterly, %</span></h3><div id="b4" style="--h:200px"></div></div></div>` + `<p class="src">Earnings releases marked on the revenue pane (8-K item 2.02). Not investment advice.</p>`;
+    const tb = T({ grid: C.soft, gridX: C.soft, xTicks: 'grid', fs: 10, lw: 1.2, gridGap: 28, crossH: true, yChip: true, chip: C.acc, chipInk: '#0a0a0b', lane: 0, marker: 'flag', flagMinP: .9, guide: C.line });
+    const g = { group: 'bbg', theme: tb, tooltip: false, padT: 4 };
+    mk(document.getElementById('b1'), Object.assign({}, g, { series: [rev({ kind: 'bar', color: C.fg2 })], events: ev }));
+    mk(document.getElementById('b2'), Object.assign({}, g, { series: [ni({ kind: 'bar' })], events: [] }));
+    const gr = Q.map(p => { const b = Q.find(o => Math.abs((Date.parse(p.end) - Date.parse(o.end)) / DAY - 364) <= 20); return b ? (p.rev / b.rev - 1) * 100 : NaN; });
+    mk(document.getElementById('b3'), Object.assign({}, g, { series: [{ id: 'gr', name: 'Growth', unit: 'pct', color: C.fg, kind: 'bar', res: [{ step: '1Q', dateStep: 'FQ', slot: 91.3 * DAY, x: Q.map(p => Date.parse(p.end)), y: gr }] }], events: [] }));
+    mk(document.getElementById('b4'), Object.assign({}, g, { series: [{ id: 'mg', name: 'Margin', unit: 'pct', color: C.acc, step: true, dots: false, res: [{ step: '1Q', dateStep: 'FQ', x: Q.map(p => Date.parse(p.end)), y: Q.map(p => p.ni != null ? p.ni / p.rev * 100 : NaN) }] }], events: [] }));
+  } else {
+    root.innerHTML = head('5', 'Apple-inspired', 'one big number, one bold line with a soft fill, no grid, pills under the chart') + co + `<div class="hero"><small>Revenue · quarter ended ${fd(Date.parse(L.end))}</small><div class="v">${usd(L.rev)}</div><div class="d">${badge(yoy)} vs the same quarter a year earlier</div></div>
+      <div id="m" style="--h:380px;margin-top:18px"></div><div class="pills"><button>1Y</button><button>3Y</button><button>5Y</button><button class="on">All</button></div>
+      <div class="stats"><div><small>Net income</small><b>${usd(L.ni)}</b></div><div><small>Net margin</small><b>${(L.ni / L.rev * 100).toFixed(1)}%</b></div><div><small>Diluted EPS</small><b>${ps(L.eps)}</b></div><div><small>FY revenue</small><b>${usd(A.at(-1).rev)}</b></div></div>` + srcLine;
+    mk(document.getElementById('m'), { series: [rev({ color: C.acc, area: true, width: 2.6, dots: false })], events: [], theme: T({ grid: 'rgba(0,0,0,0)', zero: 'rgba(0,0,0,0)', xTicks: 'none', axisSide: 'inside', lw: 2.6, areaA: .22, fs: 12, crossH: false, chip: C.acc, chipInk: '#0a0a0b' }), endLabels: false, zero: false });
+  }
+  window.__charts = charts;
+})();
+</script>
+</body>
+</html>
