@@ -4691,22 +4691,24 @@ vec4 c=t<.35?mix(c0,c1,t/.35):mix(c1,c2,(t-.35)/.65);float a=c.a*va;gl_FragColor
   /* Release 2b facilities layer (off by default; ?layer=facilities or E.facilities(true)). WebGL points, one draw call;
      precomputed clusters from assets/facilities (8 / 2 / 0.5 degree grids by zoom), loaded only when switched on. */
   const G3 = (() => { try {
-    const vs = `attribute vec4 c;uniform vec2 view;uniform vec3 g;uniform vec2 rot;uniform float dpr;varying float vk;varying float va;
+    const vs = `attribute vec4 c;uniform vec2 view;uniform vec3 g;uniform vec2 rot;uniform float dpr;uniform float ps;varying float vk;varying float va;
 void main(){float ph=c.x,l2=c.y,cp=cos(ph);float d=l2-rot.x;float z=sin(rot.y)*sin(ph)+cos(rot.y)*cp*cos(d);
 if(z<.05){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}va=min(1.,z*4.);vk=c.w;
-float x=g.x+g.z*cp*sin(d),y=g.y-g.z*(cos(rot.y)*sin(ph)-sin(rot.y)*cp*cos(d));gl_Position=vec4(x/view.x*2.-1.,1.-y/view.y*2.,0.,1.);gl_PointSize=c.z*dpr;}`;
+float x=g.x+g.z*cp*sin(d),y=g.y-g.z*(cos(rot.y)*sin(ph)-sin(rot.y)*cp*cos(d));gl_Position=vec4(x/view.x*2.-1.,1.-y/view.y*2.,0.,1.);gl_PointSize=c.z*dpr*ps;}`;
     const fs = `precision mediump float;varying float vk;varying float va;
-void main(){float t=length(gl_PointCoord-.5)*2.;if(t>1.)discard;vec3 col=vk<.5?vec3(1.,.48,.1):vk<1.5?vec3(.35,.75,1.):vk<2.5?vec3(.85,.85,.9):vk<3.5?vec3(.95,.75,.3):vec3(.6,.9,.6);
-float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
+void main(){float t=length(gl_PointCoord-.5)*2.;if(t>1.)discard;float ap=step(7.5,vk),k=vk-8.*ap;vec3 col=k<.5?vec3(1.,.48,.1):k<1.5?vec3(.35,.75,1.):k<2.5?vec3(.85,.85,.9):k<3.5?vec3(.95,.75,.3):vec3(.6,.9,.6);
+float a=va*(t>.72?(1.-t)/.28:.85);if(ap>.5)a=va*.6*smoothstep(.45,.62,t)*(1.-smoothstep(.86,1.,t));gl_FragColor=vec4(col*a,a);}`;
     const p3 = gl.createProgram(); gl.attachShader(p3, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p3, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p3);
     if (!gl.getProgramParameter(p3, gl.LINK_STATUS)) return null;
     const L = n => gl.getUniformLocation(p3, n);
     return { p: p3, a: gl.getAttribLocation(p3, 'c'), buf: gl.createBuffer(), n: 0, z: -1, lv: {}, idx: null, maxPt: gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64,
-      u: { view: L('view'), g: L('g'), rot: L('rot'), dpr: L('dpr') } };
+      u: { view: L('view'), g: L('g'), rot: L('rot'), dpr: L('dpr'), ps: L('ps') } };
   } catch (e) { return null; } })();
   const FAC_BASE = location.pathname.includes('/assets/globe/') ? '../facilities/' : 'assets/facilities/';
   E.facilities = on => { E.fac = !!on; if (on && G3 && !G3.idx) G3.idx = fetch(FAC_BASE + 'index.json').then(r => r.ok ? r.json() : null).catch(() => null);
     let cr = document.getElementById('fac-credit'); if (!on) { if (cr) cr.remove(); return; }
+    let inApp = false; try { inApp = parent !== window && !!parent.document.getElementById('facBtn'); } catch (e) {}
+    if (inApp) return;  // Globe app: the app shows the source line itself, clear of its panels and phone sheet (4 Dec 2026)
     if (G3 && G3.idx) G3.idx.then(i => { if (!i || !i.sources || !i.sources.length || !E.fac || document.getElementById('fac-credit')) return; cr = document.createElement('div'); cr.id = 'fac-credit';
       cr.style.cssText = 'position:fixed;left:12px;bottom:8px;z-index:30;max-width:min(330px,calc(100vw - 24px));padding:5px 9px;border-radius:9px;background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:10.5px/1.4 Inter,system-ui,sans-serif;color:rgba(232,232,234,.78);pointer-events:none';
       cr.textContent = 'Facilities (' + i.points.toLocaleString('en-US') + '): ' + i.sources.map(x => x.attribution).join(' · ') + '. Locations as reported by each source.'; document.body.append(cr); }); };
@@ -4721,9 +4723,11 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
      at a time, kept for the tab) instead of the 0.5-degree cluster grid, which looked like a dot matrix. Clusters stay for the world view. */
   const FAC_PTS_R = 2.2, facTiles = {}, facPend = { n: 0 };
   const facTile = (i, key) => { const T = facTiles[key] = { st: 'loading', a: null }; facPend.n++;
-    Promise.all((i.pos ? [i.pos[key]] : i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
-      const rows = []; for (const d of parts) { for (const x of d.rows || []) rows.push([x.la, x.lo, x.k]); for (const g of d.groups || []) { if (g.xy) for (let q = 0; q < g.xy.length; q += 3) rows.push([g.xy[q], g.xy[q + 1], g.xy[q + 2]]); else for (const x of g.rows) rows.push([x[3], x[4], x[2]]); } }
-      const r = Math.PI / 180, a = new Float32Array(rows.length * 4); let j = 0; for (const [la, lo, k] of rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = 4; a[j++] = k; } T.a = a; T.st = 'ok'; G3.sig = ''; })
+    Promise.all((i.pos ? [].concat(i.pos[key] || []) : i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
+      const rows = []; for (const d of parts) { const st = (d.cols && d.cols.length) || 3, sc = d.scale || 1; for (const x of d.rows || []) rows.push([x.la, x.lo, x.k, 0]);
+        for (const g of d.groups || []) { if (g.xy) for (let q = 0; q < g.xy.length; q += st) rows.push([g.xy[q] / sc, g.xy[q + 1] / sc, g.xy[q + 2], st > 4 ? g.xy[q + 4] : 0]); else for (const x of g.rows) rows.push([x[3], x[4], x[2], x[8] || 0]); } }
+      // 4th value: kind + 8 when the location is approximate (drawn as a fainter, hollow ring)
+      const r = Math.PI / 180, a = new Float32Array(rows.length * 4); let j = 0; for (const [la, lo, k, f] of rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = f & 1 ? 5 : 4; a[j++] = k + (f & 1 ? 8 : 0); } T.a = a; T.st = 'ok'; G3.sig = ''; })
       .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; }); };
   const facPoints = (i, W, H, R, lon0, lat0) => {  // which 15-degree tiles the view covers; returns the merged buffer once they are in
     const ang = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) / Math.PI * 180 + 2, dl = ang / Math.max(.15, Math.cos(Math.min(75, Math.abs(lat0) + ang * .4) * Math.PI / 180));
@@ -4745,7 +4749,7 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
     for (const k in facTiles) { const a = facTiles[k].a; if (!a) continue;
       for (let i = 0; i < a.length; i += 4) { const ph = a[i], d = a[i + 1] - rx, cp = Math.cos(ph), z = Math.sin(ry) * Math.sin(ph) + Math.cos(ry) * cp * Math.cos(d); if (z < .05) continue;
         const px = cx + R * cp * Math.sin(d), py = cy - R * (Math.cos(ry) * Math.sin(ph) - Math.sin(ry) * cp * Math.cos(d)), q = (px - x) ** 2 + (py - y) ** 2;
-        if (q < bd) { bd = q; best = { la: ph / r, lo: a[i + 1] / r, k: a[i + 3], px, py }; } } }
+        if (q < bd) { bd = q; best = { la: ph / r, lo: a[i + 1] / r, k: a[i + 3] % 8, ap: a[i + 3] >= 8, px, py }; } } }
     if (!best) return false;
     const key = Math.floor((best.la + 90) / 15) + '_' + Math.floor((best.lo + 180) / 15), files = G3.info.tiles[key] || [];
     let card = document.getElementById('fac-card'); if (!card) { card = document.createElement('div'); card.id = 'fac-card'; card.setAttribute('role', 'dialog'); document.body.append(card);
@@ -4755,10 +4759,10 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
     const place = () => { card.hidden = false; const w = card.offsetWidth, h = card.offsetHeight; card.style.left = Math.max(8, Math.min(innerWidth - w - 8, best.px + 14)) + 'px'; card.style.top = Math.max(8, Math.min(innerHeight - h - 8, best.py - h / 2)) + 'px'; };
     card.innerHTML = `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Loading…</div>`; place();
     Promise.all(files.map(f => fetch(FAC_BASE + f).then(q => q.ok ? q.json() : {}).catch(() => ({})))).then(parts => { let hit = null, hd = 1e-6;
-      for (const d of parts) { for (const g of d.groups || []) for (const x of g.rows) { const q = (x[3] - best.la) ** 2 + (x[4] - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x[1], k: x[2], c: x[5], i: x[6], s: x[7] }; } }
+      for (const d of parts) { for (const g of d.groups || []) for (const x of g.rows) { const q = (x[3] - best.la) ** 2 + (x[4] - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x[1], k: x[2], c: x[5], i: x[6], s: x[7], f: x[8] || 0 }; } }
         for (const x of d.rows || []) { const q = (x.la - best.la) ** 2 + (x.lo - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x.n, k: x.k, c: x.c, i: x.i, s: x.s }; } } }
       if (card.hidden) return; const src = hit && G3.info.sources && G3.info.sources[hit.s];
-      card.innerHTML = hit ? `<b style="font-weight:600">${esc(hit.n || FAC_KIND[hit.k])}</b><div style="color:rgba(232,232,234,.7)">${esc(FAC_KIND[hit.k] || 'Site')}${hit.c ? ' · ' + esc(hit.c) : ''}</div>${hit.i ? `<div>${esc(hit.i)}</div>` : ''}<div style="margin-top:6px;font-size:10.5px;color:rgba(232,232,234,.55)">${esc(src ? src.attribution : '')}. Location as reported by the source.</div>`
+      card.innerHTML = hit ? `<b style="font-weight:600">${esc(hit.n || FAC_KIND[hit.k])}</b><div style="color:rgba(232,232,234,.7)">${esc(FAC_KIND[hit.k] || 'Site')}${hit.c ? ' · ' + esc(hit.c) : ''}</div>${hit.i ? `<div>${esc(hit.i)}</div>` : ''}${(hit.f & 1) || best.ap ? `<div style="margin-top:6px;display:flex;align-items:center;gap:6px;color:#f5b25c"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;border:1.5px dashed currentColor"></span>Approximate location</div>` : hit.f & 4 ? `<div style="margin-top:6px;display:flex;align-items:center;gap:6px;color:rgba(232,232,234,.7)"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:currentColor"></span>Exact location</div>` : ''}${hit.f & 2 ? '<div style="color:rgba(232,232,234,.7)">Owner verified</div>' : ''}<div style="margin-top:6px;font-size:10.5px;color:rgba(232,232,234,.55)">${esc(src ? src.attribution : '')}. Location as reported by the source.</div>`
         : `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Details unavailable</div>`; place(); });
     return true;
   };
@@ -4776,6 +4780,8 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
     }
     gl.useProgram(G3.p); gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.enableVertexAttribArray(G3.a); gl.vertexAttribPointer(G3.a, 4, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G3.u.view, W, H); gl.uniform3f(G3.u.g, cx, cy, R); gl.uniform2f(G3.u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(G3.u.dpr, dpr);
+    // dense views (GEM scale): dots shrink a little so neighbours stay apart; clusters keep their size
+    gl.uniform1f(G3.u.ps, G3.z === 'p' ? Math.max(.65, Math.min(1, 1 - (G3.n - 30000) / 200000)) : 1);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, G3.n); gl.disable(gl.BLEND);
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
   };

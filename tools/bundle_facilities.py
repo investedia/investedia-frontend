@@ -32,7 +32,11 @@ for bid in live:
         k = "power" if bid.endswith("power-plants") else r.get("kind") if r.get("kind") in KINDS else "other"
         info = r.get("fuel") or ", ".join(r.get("commodities") or []) or r.get("activity") or r.get("size") or ""
         cap = r.get("capacity_mw")
-        pts.append({"id": r["id"], "n": r.get("name") or "", "k": KINDS.index(k), "la": round(la, 4), "lo": round(lo, 4), "c": r.get("iso2"),
+        # flags (agreed with Company Intelligence, 3 Dec 2026): bit 1 = approximate location, bit 2 = owner verified, bit 4 = source says exact; status o/c/a/x -> 0/1/2/3
+        pr = str(r.get("precision") or r.get("location_precision") or "").lower()
+        fl = (1 if pr.startswith("approx") or r.get("approx") is True else 0) | (2 if r.get("owners_verified") or r.get("v") is True else 0) | (4 if pr.startswith("exact") else 0)
+        sc = str(r.get("status_code") or r.get("status") or "o")[:1].lower()
+        pts.append({"f": fl, "st": "ocax".index(sc) if sc in "ocax" else 0, "id": r["id"], "n": r.get("name") or "", "k": KINDS.index(k), "la": round(la, 4), "lo": round(lo, 4), "c": r.get("iso2"),
                     "i": (f"{info} · {cap:g} MW" if cap else info)[:80], "s": len(src), "batch": bid, "published": True}); n += 1
     src.append({"id": bid, "attribution": ATTR[bid], "licence": meta[bid].get("licence"), "points": n})
 idx = {"schema": "investedia.facilities-bundle/v1", "note": "Only batches the release ledger marks published. Locations as reported by each source.",
@@ -51,12 +55,19 @@ if pts:
         # Positions only (lat, lon, kind), all the globe needs to draw; names and details stay in t/ for a later click.
         for i in range(0, len(rows), 5000):
             part, groups = rows[i:i + 5000], {}
-            for p in part: groups.setdefault(p["batch"], []).append([p["id"], p["n"], p["k"], p["la"], p["lo"], p["c"], p["i"], p["s"]])
-            idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i // 5000}", {"cols": ["id", "name", "kind", "lat", "lon", "country", "info", "source"],
+            for p in part: groups.setdefault(p["batch"], []).append([p["id"], p["n"], p["k"], p["la"], p["lo"], p["c"], p["i"], p["s"], p["f"]])
+            idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i // 5000}", {"cols": ["id", "name", "kind", "lat", "lon", "country", "info", "source", "flags"],
                 "groups": [{"batch": b, "published": True, "rows": g} for b, g in groups.items()]}))
-    # Positions only (lat, lon, kind) per 30-degree tile: all the globe needs to draw; names and details stay in t/ for a later click.
+    # Positions only (lat, lon, kind, status, flags) per 30-degree tile: all the globe needs to draw; names and details stay in t/ for a later click.
     idx["pos_deg"], ptiles = 30, collections.defaultdict(dict)
-    for p in pts: ptiles[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].setdefault(p["batch"], []).extend([p["la"], p["lo"], p["k"]])
-    idx["pos"] = {t: put(f"p/{t}", {"cols": ["lat", "lon", "kind"], "groups": [{"batch": b, "published": True, "xy": v} for b, v in g.items()]}) for t, g in sorted(ptiles.items())}
+    for p in pts: ptiles[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].setdefault(p["batch"], []).extend([round(p["la"] * 1000), round(p["lo"] * 1000), p["k"], p["st"], p["f"]])
+    # a dense area (China, Europe with GEM) is split into files of at most 30,000 sites (~600 KB), listed under the same key
+    idx["pos"] = {}
+    for t, g in sorted(ptiles.items()):
+        flat = [(b, v[i:i + 5]) for b, v in g.items() for i in range(0, len(v), 5)]
+        for n, i in enumerate(range(0, len(flat), 30000)):
+            part = {}
+            for b, x in flat[i:i + 30000]: part.setdefault(b, []).extend(x)
+            idx["pos"].setdefault(t, []).append(put(f"p/{t}-{n}", {"cols": ["lat", "lon", "kind", "status", "flags"], "scale": 1000, "groups": [{"batch": b, "published": True, "xy": v} for b, v in part.items()]}))
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps({"points": len(pts), "sources": [s["id"] for s in src], "files": sum(1 for _ in OUT.rglob("*.json"))}))

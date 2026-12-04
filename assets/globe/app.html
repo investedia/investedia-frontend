@@ -997,10 +997,16 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
 /* Infrastructure layer in the Globe app (Globe session 3 Dec 2026): the same published facilities as the /globe page menu, applied to every globe
    screen and to screens opened later; shown only when the bundle has points. Session-only, like the other layers. */
 (() => { const b = document.getElementById('facBtn'); if (!b) return; let on = new URLSearchParams(location.search).get('layer')?.split(',').includes('facilities') || false;
-  const apply = () => { b.setAttribute('aria-checked', String(on)); document.getElementById('facTg')?.classList.toggle('on', on);
+  let credit = '', cr = null;
+  const place = () => { if (!cr) return; const ch = document.getElementById('chips'), r = ch && ch.getBoundingClientRect(); cr.style.top = Math.round((r && r.height ? r.bottom : 64) + 6) + 'px'; };
+  const showCredit = () => { if (!on || !credit) { if (cr) cr.hidden = true; return; } if (!cr) { cr = document.createElement('div'); cr.id = 'facCredit'; document.body.append(cr);
+      cr.style.cssText = 'position:fixed;left:12px;z-index:60;max-width:min(360px,calc(100vw - 96px));padding:5px 9px;border-radius:9px;background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:10.5px/1.4 Inter,system-ui,sans-serif;color:rgba(232,232,234,.8);pointer-events:none';
+      addEventListener('resize', place); } cr.textContent = credit; cr.hidden = false; place(); };
+  const apply = () => { b.setAttribute('aria-checked', String(on)); document.getElementById('facTg')?.classList.toggle('on', on); showCredit();
     document.querySelectorAll('#screens iframe').forEach(f => { try { const E = f.contentWindow.EarthGL; if (E && E.facilities && !!E.fac !== on) E.facilities(on); } catch (e) {} }); };
   fetch('../facilities/index.json').then(r => r.ok ? r.json() : null).then(i => { if (!i || !i.points) return; b.hidden = false;
-    document.getElementById('facSub').textContent = i.points.toLocaleString('en-US') + ' sites'; apply(); }).catch(() => {});
+    document.getElementById('facSub').textContent = i.points.toLocaleString('en-US') + ' sites';
+    credit = 'Infrastructure (' + i.points.toLocaleString('en-US') + '): ' + (i.sources || []).map(x => x.attribution).join(' · ') + '. Locations as reported by each source.'; apply(); }).catch(() => {});
   b.addEventListener('click', e => { e.stopPropagation(); on = !on; apply(); });
   new MutationObserver(() => { if (on) document.querySelectorAll('#screens iframe').forEach(f => f.addEventListener('load', () => setTimeout(apply, 300), { once: true })); })
     .observe(document.getElementById('screens') || document.body, { childList: true, subtree: true });
