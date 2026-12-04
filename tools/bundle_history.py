@@ -151,7 +151,8 @@ if live:
     dc = collections.Counter(r["t"][:10] for r in lib)
     idx["library_days"] = write("library/days", sorted(dc.items(), reverse=True))[0]
     cats = collections.Counter(r["c"] for r in lib); regs = collections.Counter(r["g"] for r in lib if r["g"])
-    idx["library_meta"] = {"total": len(lib), "categories": dict(cats), "regions": dict(regs), "first": lib[-1]["t"] if lib else None}
+    idx["library_meta"] = {"total": len(lib), "categories": dict(cats), "regions": dict(regs), "first": lib[-1]["t"] if lib else None,
+                          "last": lib[0]["t"] if lib else None}  # newest date: the All collection skips historical files for newer pages
 idx["batches"] = [{"id": k, "articles": v} for k, v in sorted(counts.items())]
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1)); files.append("index.json")
 assert len(files) <= BUDGET, f"{len(files)} files exceeds the {BUDGET}-file budget"

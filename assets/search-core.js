@@ -50,7 +50,7 @@
       if (from && to && from > to) throw Error('Start date must precede end date');
       const year = /\b(since|before|after|until)\b/.test(q) ? null : parts.find(t => /^(19|20)\d{2}$/.test(t));
       if (year && !from && !to) { from = year+'-01-01'; to = year+'-12-31'; parts = parts.filter(t => t !== year); }
-      const intents = {projects:'projects', companies:'companies', courses:'courses', lessons:'lessons', glossary:'glossary', articles:'articles', events:'events', cities:'cities', countries:'countries', resources:'resources'};
+      const intents = {projects:'projects', companies:'companies', courses:'courses', lessons:'lessons', glossary:'glossary', articles:'articles', events:'articles', cities:'cities', countries:'countries', resources:'resources'};
       for (const p of parts) if (intents[p] && (!category || category === intents[p])) { category = intents[p]; parts = parts.filter(t => t !== p); break; }
       if (!parts.length && !category && !from && !to) return {results: [], total: 0, category, from, to, version: manifest.version};
       const groups = parts.map((p, index) => {
