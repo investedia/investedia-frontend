@@ -91,7 +91,7 @@ def site_errors(ledger, site, allow_pending=False):
                 errors.append(f'{os.path.relpath(p, site)}: not valid JSON ({exc})')
                 continue
             for r in _records(data):
-                if r.get('published') is False:
+                if r.get('published') is False and not allow_pending:
                     errors.append(f'{os.path.relpath(p, site)}: unpublished record {r.get("id", "?")}')
                     break
                 if 'batch' in r and r['batch'] not in live:
