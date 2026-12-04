@@ -3,7 +3,7 @@
 Sources
 - SEC EDGAR XBRL company facts + submissions (US government work, public domain): revenue, net income, diluted EPS,
   dividends per share, buybacks; 8-K filing dates by item (2.02 results, 2.01 completed acquisitions/disposals, 1.01 agreements).
-- World Bank WDI (CC BY 4.0): annual GDP growth, inflation, unemployment, GDP (current US$).
+- World Bank WDI (CC BY 4.0): annual GDP growth, unemployment (inflation FP.CPI.TOTL.ZG is on licence hold, 4 Dec 2026), GDP (current US$).
 - BIS (free reuse with attribution, bis.org/terms_statistics.htm): central bank policy rates, daily and monthly as published;
   USD exchange rates, daily and monthly as published.
 - Investedia article archive (assets/globe/library-days, our own summaries): per-day counts and per-year headline shards.
@@ -138,7 +138,7 @@ def sec():
 
 
 # ---------------------------------------------------------------- World Bank
-WB = {'growth': ('NY.GDP.MKTP.KD.ZG', 'GDP growth', '% per year'), 'infl': ('FP.CPI.TOTL.ZG', 'Inflation (CPI)', '% per year'),
+WB = {'growth': ('NY.GDP.MKTP.KD.ZG', 'GDP growth', '% per year'), 
       'unemp': ('SL.UEM.TOTL.ZS', 'Unemployment', '% of labour force'), 'gdp': ('NY.GDP.MKTP.CD', 'GDP', 'current US$')}
 COUNTRIES = {'US': 'United States', 'DE': 'Germany', 'JP': 'Japan', 'CN': 'China', 'GB': 'United Kingdom', 'IN': 'India',
              'BR': 'Brazil', 'FR': 'France', 'UA': 'Ukraine', 'RU': 'Russia'}

@@ -9,7 +9,7 @@
 </head>
 <body>
 <main class="main">
-  <div class="head"><h1 id="nm">Economy</h1><span class="sub">central bank rate, currency, growth and inflation on one time axis</span>
+  <div class="head"><h1 id="nm">Economy</h1><span class="sub">central bank rate, currency and GDP growth on one time axis</span>
     <label class="pick"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--fg-3)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><select id="cty" aria-label="Country"></select></label></div>
   <section class="card">
     <div class="tabs" id="tabs" style="--n:4"></div>
@@ -19,7 +19,7 @@
       <div id="p1"></div><div class="detail" id="detail"></div>
     </div>
     <div class="pane"><div class="pane-h"><b id="fxh">Currency</b><span id="fxs"></span><span class="val" id="fxv"></span></div><div id="p2"></div></div>
-    <div class="pane"><div class="pane-h"><b>Growth and inflation</b><span>World Bank · annual · % · bars = GDP growth, line = inflation (CPI)</span><span class="val" id="wbv"></span></div><div id="p3"></div></div>
+    <div class="pane"><div class="pane-h"><b>GDP growth</b><span>World Bank · annual · % per year</span><span class="val" id="wbv"></span></div><div id="p3"></div></div>
   </section>
   <p class="hint" id="hint"></p>
   <p class="src">Sources: BIS central bank policy rates and US dollar exchange rates (daily as published; monthly when zoomed out); World Bank WDI (CC BY 4.0); rate-decision markers are Investedia historical articles (published batch 7, BIS policy rates) with their original sources; other markers are Historical Explorer events. Values are shown as published: nothing is interpolated. Not investment advice.</p>
@@ -64,7 +64,7 @@
     const fxSer = ct[2] ? (fx[ct[2]] || (fx[ct[2]] = await load('bis/fx-' + ct[2] + '.json'))) : null;
     $('tabs').innerHTML = [['Policy rate', lastRate[1].toFixed(2) + '%', prevYear ? (lastRate[1] - prevYear[1] >= 0 ? '+' : '') + (lastRate[1] - prevYear[1]).toFixed(2) + ' pp vs a year earlier' : ct[4]],
       ['Currency per US$', fxSer ? fxSer.v.at(-1).toFixed(ct[2] === 'JPY' ? 2 : 4) + ' ' + ct[2] : '—', fxSer ? 'BIS daily · ' + fd((fxSer.t0 + fxSer.t.at(-1)) * DAY) : st.c === 'US' ? 'base currency' : 'not loaded in this prototype'],
-      ['GDP growth', wbLast('growth') ? wbLast('growth')[1].toFixed(1) + '%' : '—', wbLast('growth') ? 'World Bank · ' + wbLast('growth')[0] : 'no World Bank series here'], ['Inflation', wbLast('infl') ? wbLast('infl')[1].toFixed(1) + '%' : '—', wbLast('infl') ? 'World Bank · ' + wbLast('infl')[0] : 'no World Bank series here']]
+      ['GDP growth', wbLast('growth') ? wbLast('growth')[1].toFixed(1) + '%' : '—', wbLast('growth') ? 'World Bank · ' + wbLast('growth')[0] : 'no World Bank series here']]
       .map(([l, v, d], i) => `<div class="tab ${i ? '' : 'on'}" style="cursor:default"><small>${l}</small><b>${v}</b><span class="d">${d}</span></div>`).join('');
     const end = polLast.last_day * DAY, y = PER.find(p => p[0] === st.per)[1], home = y ? [end - y * YEAR, end + 20 * DAY] : null;
     document.querySelectorAll('#per button').forEach(b => b.classList.toggle('on', b.dataset.p === st.per));
@@ -77,8 +77,8 @@
     $('fxh').textContent = 'Currency'; $('fxs').textContent = !fxs.length ? (st.c === 'US' ? 'the US dollar is the base currency of these series; add a country to compare its currency' : 'no exchange-rate series loaded for this country yet') : fxs.length > 1 ? 'BIS · per US dollar · rebased: first value in view = 100 (different currencies)' : 'BIS · units of ' + ct[2] + ' per US dollar · higher = weaker ' + ct[2];
     $('p2').style.setProperty('--h', fxs.length ? (N ? 150 : 170) + 'px' : '0px');
     if (fxs.length) { p2 = InvChart.create($('p2'), { series: fxs, mode: fxs.length > 1 ? 'rebased' : 'abs', theme: Object.assign(Sig.theme(), { area: fxs.length === 1, marker: 'dot', lane: 0 }), group: 'eco', units: units(), home, minSpan: 20 * DAY, padX: .01, endLabels: true, note: false, onHover: (x, rows) => { $('fxv').textContent = rows.length ? rows.map(r => (fxs.length > 1 ? r.v.toFixed(1) : r.raw.toFixed(4))).join(' · ') : ''; } }); charts.push(p2); }
-    // growth (bars) and inflation (line) share % units; peers add their growth bars
-    const w = [wbS(st.c, 'growth', C.fg3, { kind: 'bar', group: [0, 1 + peers.length] }), wbS(st.c, 'infl', C.acc, { dots: true })].concat(peers.map((k, i) => wbS(k, 'growth', pc(k), { kind: 'bar', group: [i + 1, 1 + peers.length] }))).filter(Boolean);
+    // GDP growth bars; peers add theirs (inflation FP.CPI.TOTL.ZG is on licence hold)
+    const w = [wbS(st.c, 'growth', C.fg3, { kind: 'bar', group: [0, 1 + peers.length] })].concat(peers.map((k, i) => wbS(k, 'growth', pc(k), { kind: 'bar', group: [i + 1, 1 + peers.length] }))).filter(Boolean);
     $('p3').style.setProperty('--h', w.length ? (N ? 160 : 180) + 'px' : '0px');
     if (w.length) { p3 = InvChart.create($('p3'), { series: w, theme: Object.assign(Sig.theme(), { area: false, marker: 'dot', lane: 0 }), group: 'eco', units: units(), home, minSpan: 20 * DAY, padX: .01, endLabels: false, zero: true, onHover: (x, rows) => { $('wbv').textContent = rows.map(r => r.n.split(' · ')[1] + ' ' + r.raw.toFixed(1) + '%').slice(0, 3).join(' · '); } }); charts.push(p3); }
     hero(null, []); $('detail').classList.remove('on');
