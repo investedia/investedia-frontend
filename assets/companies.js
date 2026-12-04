@@ -49,8 +49,7 @@ const coStart = () => {
       <h1>Companies</h1><p class="lede">The businesses behind the stocks, by sector and by place. ${cos.length} companies so far.</p>
       <label class="co-search cog-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="co-q" type="search" placeholder="Try &quot;Nvidia&quot;" autocomplete="off" aria-label="Search companies or tickers"></label>
       ${popular.length ? `<p class="cog-pop">Popular: ${popular.map(c => `<a href="${C.href(c)}">${esc(c.name)}</a>`).join('')}</p>` : ''}
-      <div class="cog-secs" id="cog-secs" role="group" aria-label="Sector"><button type="button" data-s="" aria-pressed="true">All</button>${secs.map(k => `<button type="button" data-s="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('')}</div>
-      <div class="cog-box" id="cog-box"></div><p class="cog-hint">Drag to turn the globe · hover a logo · click to open the company</p></div>
+      <div class="cog-secs" id="cog-secs" role="group" aria-label="Sector"><button type="button" data-s="" aria-pressed="true">All</button>${secs.map(k => `<button type="button" data-s="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('')}</div></div>
       ${Object.keys(inNews).length ? `<section class="sec"><div class="sec-head"><div><h2>In the news today</h2><p>Companies named in today’s Investedia articles.</p></div></div><div class="co-row">${cos.filter(c => inNews[c.slug]).sort((a, b) => inNews[b.slug] - inNews[a.slug]).slice(0, 14).map(c => C.chip(c, { label: `${c.name} · ${inNews[c.slug]}` })).join('')}</div></section>` : ''}
       <section class="sec"><div class="co-tools card">
         <select id="co-country" aria-label="Country">${opts(count('country'), 'All countries')}</select>
@@ -99,8 +98,7 @@ const coStart = () => {
     for (const k of ['country', 'status', 'sort']) on('#co-' + k, 'change', e => { st[k] = e.target.value; st.n = 48; draw(); });
     on('#co-letters', 'click', e => { const b = e.target.closest('button'); if (!b) return; st.letter = b.dataset.l; st.n = 48; root.querySelectorAll('#co-letters button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); draw(); });
     on('#co-more', 'click', () => { st.n += 48; draw(); });
-    const globe = window.InvCoGlobe ? InvCoGlobe(root.querySelector('#cog-box'), { items: C.points(cos), lon: 15, lat: 22 }) : null;
-    const setSec = v => { st.sector = v; st.n = 48; root.querySelector('#co-sector').value = v; root.querySelectorAll('#cog-secs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === v))); if (globe) globe.setSector(v); draw(); };
+    const setSec = v => { st.sector = v; st.n = 48; root.querySelector('#co-sector').value = v; root.querySelectorAll('#cog-secs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === v))); draw(); };
     on('#cog-secs', 'click', e => { const b = e.target.closest('button'); if (b) setSec(b.dataset.s); });
     on('#co-sector', 'change', e => setSec(e.target.value === '-' ? '' : e.target.value));
     const ex = ['Try "Nvidia"', 'Try "Safaricom"', 'Try "HSBC"', 'Try a ticker, e.g. "ASML"', 'Try "Petrobras"'], qi = root.querySelector('#co-q'); let k = 0;
