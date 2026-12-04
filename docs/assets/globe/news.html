@@ -4617,7 +4617,10 @@ void main(){
       setTimeout(next, 400); };
     next();
   };
-  setTimeout(preload, 6000);  // after the page and globe have loaded
+  /* Globe session 4 Dec 2026 (first load under 5 MB): the hot-spot tiles (about 4.5 MB on desktop) are fetched once the person first touches,
+     drags, scrolls or zooms the globe, not 6 s after every visit; zooming in still finds them in the cache. Skipped with Data Saver on. */
+  const wake = () => { ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => removeEventListener(t, wake, true)); if (!(navigator.connection && navigator.connection.saveData)) setTimeout(preload, 300); };
+  ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, wake, { capture: true, passive: true }));
   // city names when zoomed in (Natural Earth, public domain): small, grey, below the orange markers; more cities the closer you get
   let CITIES = null; fetch(`${BASE}cities.json`).then(r => r.ok ? r.json() : null).then(d => { CITIES = d; }).catch(() => {});
   const labels = (ctx, W, H, cx, cy, R, lon0, lat0) => {
