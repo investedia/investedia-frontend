@@ -302,14 +302,14 @@
         const ps = series.find(s => s.id === o.pinSeries) || series.find(s => s.visible !== false && s.kind !== 'hist' && s.kind !== 'heat'); const lanes = [[], []]; ctx.font = `600 ${T.fs - .5}px ${T.font}`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
         [...G].sort((a, b) => (b.sel - a.sel) || ((b.rep.p || 0) - (a.rep.p || 0))).forEach(g => { let py = P.t + 14;
           if (ps && ps.kind === 'hist' && ps._bins) { const q = ps._bins.bins.find(b => b[0] <= g.rep.x && g.rep.x < b[1]); if (q) py = Y(hv(q[2]), 'hist'); }
-          else if (ps) { const r = S.cur[ps.id] || pickRes(ps); let k = lb(r.x, g.rep.x); if (k >= r.x.length) k = r.x.length - 1; if (k > 0 && (ps.step === true ? r.x[k] > g.rep.x : Math.abs(r.x[k - 1] - g.rep.x) < Math.abs(r.x[k] - g.rep.x))) k--; const v = r.y[k]; if (!isNaN(v)) py = Y(tv(ps, r, v, baseVal(ps, r)), ps.ax); }
+          else if (ps) { const at = onLine(ps, g.rep.x); if (at) { py = at[1]; g.cx = at[0]; } }
           py = Math.max(P.t + 4, Math.min(H - P.b - 4, py)); g.pt = [g.cx, py, 10]; const on = g.sel || g.hot;
           const t = (g.rep.short || g.rep.label) + (g.items.length > 1 ? ' +' + (g.items.length - 1) : ''), w = Math.min(170, ctx.measureText(t).width + 14); let placed = false;
           for (let L = 0; L < 2 && !placed; L++) { const ly = Math.max(P.t + 2, py - 26 - L * 20), lx = Math.max(P.l, Math.min(W - P.r - w, g.cx - w / 2)); if (lanes.flat().every(([a, b, y0]) => lx + w + 6 < a || lx > b + 6 || Math.abs(y0 - ly) > 20)) { lanes[L].push([lx, lx + w, ly]); g.lab = [lx, ly, w, t]; placed = true; } }
           if (!placed && !on) g.lab = null; });
         for (const g of G) { const on = g.sel || g.hot, [x, y] = g.pt; if (g.lab) { const [lx, ly, w, t] = g.lab; ctx.strokeStyle = on ? T.accent : T.guide; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, y - 5); ctx.lineTo(Math.round(x) + .5, ly + 8); ctx.stroke();
             ctx.fillStyle = on ? T.accent : (T.pillBg || 'rgba(255,255,255,.1)'); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, ly - 9, w, 18, 9) : ctx.rect(lx, ly - 9, w, 18); ctx.fill(); ctx.fillStyle = on ? (T.noteInk || '#0a0a0b') : (g.rep.p >= .7 ? (T.labelHi || '#f4f4f2') : T.axisStrong); ctx.fillText(fit(t, w - 12), lx + 7, ly + .5); g.labRect = [lx, ly - 9, w, 18]; } else g.labRect = null;
-          ctx.beginPath(); ctx.arc(x, y, on ? 5.5 : 4, 0, 7); ctx.fillStyle = on || g.rep.p >= .7 ? T.accent : (T.labelHi || '#f4f4f2'); ctx.fill(); ctx.strokeStyle = T.bg; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; }
+          ctx.beginPath(); ctx.arc(x, y, on ? 5 : 3.6, 0, 7); ctx.fillStyle = on || g.rep.p >= .7 ? T.accent : (T.labelHi || '#f4f4f2'); ctx.fill(); ctx.strokeStyle = T.bg; ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1; }
       } else {
       const lanes = Array.from({ length: S.laneN }, () => []); ctx.font = `600 ${T.fs - .5}px ${T.font}`;
       [...G].sort((a, b) => (b.sel - a.sel) || ((b.rep.p || 0) - (a.rep.p || 0))).forEach(g => { g.lane = -1; const t = g.rep.short || g.rep.label; const w = Math.min(170, ctx.measureText(t).width + 4);
@@ -326,6 +326,17 @@
       S.G = G; ctx.font = `500 ${T.fs}px ${T.font}`;
       }
     }
+    // the exact point on the drawn mark at time x: interpolated along a line, the held value on a step line, the top of the bar that covers x;
+    // inside a gap (a break) it snaps to the nearest end of the line, so a pin never floats off the drawing
+    function onLine(sr, x) { const r = S.cur[sr.id] || pickRes(sr), xs = r.x, ys = r.y, n = xs.length; if (!n) return null; const bv = baseVal(sr, r), YY = v => Y(tv(sr, r, v, bv), sr.ax);
+      if (sr.kind === 'bar') { const slot = r.slot || YEAR; let k = lb(xs, x); if (k >= n) k = n - 1; if (xs[k] - slot > x && k > 0) k--; let j = k; while (j >= 0 && isNaN(ys[j])) j--; if (j < 0) return null; const wpx = slot / (S.x1 - S.x0) * pw(), g = sr.group || [0, 1], bw = Math.max(1, wpx * .72 / g[1]); return [X(xs[j]) - wpx * .86 + bw * g[0] + bw / 2, YY(ys[j])]; }
+      let k = lb(xs, x); if (k <= 0) { let j = 0; while (j < n && isNaN(ys[j])) j++; return j < n ? [X(xs[j]), YY(ys[j])] : null; }
+      if (k >= n) { let j = n - 1; while (j >= 0 && isNaN(ys[j])) j--; return j >= 0 ? [X(xs[j]), YY(ys[j])] : null; }
+      const a = k - 1, b = k;
+      if (sr.step === true) { let j = xs[b] <= x ? b : a; while (j >= 0 && isNaN(ys[j])) j--; return j >= 0 ? [X(x), YY(ys[j])] : null; }
+      if (!isNaN(ys[a]) && !isNaN(ys[b])) { const t = (x - xs[a]) / (xs[b] - xs[a] || 1); return [X(x), YY(ys[a] + (ys[b] - ys[a]) * t)]; }
+      let L = a; while (L >= 0 && isNaN(ys[L])) L--; let Rr = b; while (Rr < n && isNaN(ys[Rr])) Rr++; const dl = L >= 0 ? x - xs[L] : Infinity, dr = Rr < n ? xs[Rr] - x : Infinity;
+      if (!isFinite(dl) && !isFinite(dr)) return null; const j = dl <= dr ? L : Rr; return [X(xs[j]), YY(ys[j])]; }
     function fit(t, w) { if (ctx.measureText(t).width <= w) return t; while (t.length > 3 && ctx.measureText(t + '…').width > w) t = t.slice(0, -1); return t + '…'; }
     function endLabels() { const L = series.filter(s => s.visible !== false && s._end && s.kind !== 'hist' && s.kind !== 'bar' && s.ax === 'R').map(s => ({ s, y: s._end[0], v: s._end[1] })).sort((a, b) => a.y - b.y);
       for (let i = 1; i < L.length; i++) if (L[i].y - L[i - 1].y < 17) L[i].y = L[i - 1].y + 17; const fm = axisFmt('R'); ctx.font = `600 ${T.fs - .5}px ${T.font}`;

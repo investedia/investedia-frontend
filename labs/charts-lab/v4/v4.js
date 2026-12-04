@@ -14,7 +14,7 @@
   const theme_ = () => ({ bg: css('--bg-2'), grid: css('--line-soft'), gridX: 'rgba(0,0,0,0)', zero: css('--line'), axis: css('--fg-3'), axisStrong: css('--fg-2'), cross: css('--fg-3'),
     accent: css('--accent'), labelHi: css('--fg'), guide: css('--line'), chip: css('--fg'), chipInk: css('--bg'), pillBg: css('--card-hi'), endInk: css('--bg'),
     font: 'Inter, system-ui, sans-serif', fs: 11.5, lw: 1.8, area: true, areaA: .13, axisSide: 'right', xTicks: 'none', yChip: true, crossH: true, gridGap: 60,
-    marker: 'footnote', noteHi: css('--accent'), noteInk: '#0a0a0b', noteRing: css('--line'), navFill: css('--fg-3'), ...(q.get('t') ? JSON.parse(q.get('t')) : {}) }); /* ?t={...}: preview variants */
+    marker: 'pin', pillBg: css('--card-hi'), noteHi: css('--accent'), noteInk: '#0a0a0b', noteRing: css('--line'), navFill: css('--fg-3'), ...(q.get('t') ? JSON.parse(q.get('t')) : {}) }); /* ?t={...}: preview variants */
   const C = () => ({ fg: css('--fg'), fg2: css('--fg-2'), fg3: css('--fg-3'), acc: css('--accent'), line: css('--line'), soft: css('--line-soft') });
   const PEER = ['#8E9BB0', '#C9B38C', '#A1A1AA', '#B39DDB'];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
