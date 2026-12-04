@@ -51,7 +51,7 @@
     const [a, b] = range(), x0 = Date.parse(a + 'T00:00:00Z'), x1 = Date.parse(b + 'T00:00:00Z') + DAY;
     ch.setBands([{ x0, x1: Math.max(x1, x0 + 6 * DAY), fill: 'rgba(255,122,26,.18)', edge: 'rgba(255,122,26,.6)' }]);
     const k = a.slice(0, 7), r = host._m.get(k);
-    host.querySelector('.ps-now').innerHTML = S.g === 'month' ? `<b>${MONL[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}</b> · ${(r ? r.t : 0).toLocaleString('en-GB')} articles${S.cat ? ' · ' + ((r && r[S.cat]) || 0) + ' ' + (NAME[S.cat] || S.cat) : ''}` : '';
+    host.querySelector('.ps-now').innerHTML = S.g === 'month' ? `<b>${MONL[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}</b><span>${(r ? r.t : 0).toLocaleString('en-GB')} articles${S.cat ? ' · ' + ((r && r[S.cat]) || 0) + ' ' + (NAME[S.cat] || S.cat) : ''}</span>` : '';
     const v = ch.view; if (x0 < v[0] || x1 > v[1]) { const w = v[1] - v[0]; ch.setView(Math.max(X[0] - MONTH, x0 - w / 2), x0 + w / 2); }
   }
   // phone: the strip sits directly under the globe (before the article list); desktop: under the globe + list row
