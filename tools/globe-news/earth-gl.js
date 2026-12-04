@@ -388,8 +388,10 @@ void main(){float ph=c.x,l2=c.y,cp=cos(ph);float d=l2-rot.x;float z=sin(rot.y)*s
 if(z<.05){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}va=min(1.,z*4.);vk=c.w;
 float x=g.x+g.z*cp*sin(d),y=g.y-g.z*(cos(rot.y)*sin(ph)-sin(rot.y)*cp*cos(d));gl_Position=vec4(x/view.x*2.-1.,1.-y/view.y*2.,0.,1.);gl_PointSize=c.z*dpr*ps;}`;
     const fs = `precision mediump float;varying float vk;varying float va;
-void main(){float t=length(gl_PointCoord-.5)*2.;if(t>1.)discard;float ap=step(7.5,vk),k=vk-8.*ap;vec3 col=k<.5?vec3(1.,.48,.1):k<1.5?vec3(.35,.75,1.):k<2.5?vec3(.85,.85,.9):k<3.5?vec3(.95,.75,.3):vec3(.6,.9,.6);
-float a=va*(t>.72?(1.-t)/.28:.85);if(ap>.5)a=va*.6*smoothstep(.45,.62,t)*(1.-smoothstep(.86,1.,t));gl_FragColor=vec4(col*a,a);}`;
+void main(){vec2 d=gl_PointCoord-.5;float w=vk,rt=step(63.5,w);w-=64.*rt;float vf=step(31.5,w);w-=32.*vf;float pl=step(15.5,w);w-=16.*pl;float ap=step(7.5,w),k=w-8.*ap;
+float t=pl>.5?max(abs(d.x),abs(d.y))*2.:length(d)*2.;if(t>1.)discard;vec3 col=k<.5?vec3(1.,.48,.1):k<1.5?vec3(.35,.75,1.):k<2.5?vec3(.85,.85,.9):k<3.5?vec3(.95,.75,.3):vec3(.6,.9,.6);
+float a=va*(t>.72?(1.-t)/.28:.85);if(pl>.5)a=va*.95*smoothstep(.5,.6,t)*(1.-smoothstep(.9,1.,t));if(ap>.5)a=va*(pl>.5?.55:.6)*smoothstep(.45,.62,t)*(1.-smoothstep(.86,1.,t))*(pl>.5?step(.5,fract((d.x+d.y)*4.)):1.);
+if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5){col=mix(col,vec3(.55),.6);a*=.45;}gl_FragColor=vec4(col*a,a);}`;
     const p3 = gl.createProgram(); gl.attachShader(p3, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p3, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p3);
     if (!gl.getProgramParameter(p3, gl.LINK_STATUS)) return null;
     const L = n => gl.getUniformLocation(p3, n);
@@ -413,24 +415,51 @@ float a=va*(t>.72?(1.-t)/.28:.85);if(ap>.5)a=va*.6*smoothstep(.45,.62,t)*(1.-smo
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', facSwitch); else facSwitch();
   /* Globe session 3 Dec 2026: close in, real facility positions from the position tiles (30 degrees; lat, lon, kind only) (only tiles in view, at most 6 fetches
      at a time, kept for the tab) instead of the 0.5-degree cluster grid, which looked like a dot matrix. Clusters stay for the world view. */
-  const FAC_PTS_R = 2.2, facTiles = {}, facPend = { n: 0 };
-  const facTile = (i, key) => { const T = facTiles[key] = { st: 'loading', a: null }; facPend.n++;
+  const FAC_PTS_R = 2.2, facTiles = {}, facPend = { n: 0 }, FAC_ST = { o: 0, c: 1, a: 2, x: 3 };
+  /* Release 2c (Globe session 4 Dec 2026): each point keeps status (operating / under construction / planned / retired) and flags (approximate, owner verified);
+     the style code sent to the shader is kind + 8 approximate + 16 planned or under construction + 32 owner verified + 64 retired.
+     Filters (E.facFilter) need every position tile; country, ownership class and capacity also need the s/ sidecar, fetched only when such a filter is set. */
+  E.facF = null; E.facFv = 0;
+  const facNeedSide = F => !!(F && (F.own || F.cc || F.mw));
+  const facPass = (T, j, F) => { if (F.kinds && !F.kinds.includes(T.k[j])) return false; if (F.st && !F.st.includes(T.s[j])) return false; if (F.approx === false && (T.f[j] & 1)) return false;
+    if (!facNeedSide(F)) return true; const S = T.side; if (!S) return false;
+    if (F.own && S.ow[j] < F.own) return false; if (F.cc && S.ctry[S.cc[j]] !== F.cc) return false; if (F.mw && !(S.mw[j] >= F.mw)) return false; return true; };
+  const facEnc = T => { const F = E.facF, r = Math.PI / 180, a = new Float32Array(T.n * 4); let j = 0, m = 0;
+    for (let q = 0; q < T.n; q++) { if (F && !facPass(T, q, F)) continue; const f = T.f[q], st = T.s[q], pl = st === 1 || st === 2;
+      a[j++] = T.la[q] * r; a[j++] = T.lo[q] * r; a[j++] = (f & 1 ? 5 : 4) + (pl ? .5 : 0); a[j++] = T.k[q] + (f & 1 ? 8 : 0) + (pl ? 16 : 0) + (f & 2 ? 32 : 0) + (st === 3 ? 64 : 0); m++; }
+    T.a = a.subarray(0, j); T.fv = E.facFv; T.shown = m; return T.a; };
+  const facTile = (i, key) => { const T = facTiles[key] = { st: 'loading', a: null, n: 0 }; facPend.n++;
     Promise.all((i.pos ? [].concat(i.pos[key] || []) : i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
-      const rows = []; for (const d of parts) { const st = (d.cols && d.cols.length) || 3, sc = d.scale || 1; for (const x of d.rows || []) rows.push([x.la, x.lo, x.k, 0]);
-        for (const g of d.groups || []) { if (g.xy) for (let q = 0; q < g.xy.length; q += st) rows.push([g.xy[q] / sc, g.xy[q + 1] / sc, g.xy[q + 2], st > 4 ? g.xy[q + 4] : 0]); else for (const x of g.rows) rows.push([x[3], x[4], x[2], x[8] || 0]); } }
-      // 4th value: kind + 8 when the location is approximate (drawn as a fainter, hollow ring)
-      const r = Math.PI / 180, a = new Float32Array(rows.length * 4); let j = 0; for (const [la, lo, k, f] of rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = f & 1 ? 5 : 4; a[j++] = k + (f & 1 ? 8 : 0); } T.a = a; T.st = 'ok'; G3.sig = ''; })
+      const rows = []; for (const d of parts) { const cols = d.cols || ['lat', 'lon', 'kind'], st = cols.length, sc = d.scale || 1, iS = cols.indexOf('status'), iF = cols.indexOf('flags');
+        for (const x of d.rows || []) rows.push([x.la, x.lo, x.k, 0, 0]);
+        for (const g of d.groups || []) { if (g.xy) for (let q = 0; q < g.xy.length; q += st) rows.push([g.xy[q] / sc, g.xy[q + 1] / sc, g.xy[q + 2], iS >= 0 ? FAC_ST[g.xy[q + iS]] ?? 0 : 0, iF >= 0 ? g.xy[q + iF] : st > 4 ? g.xy[q + 4] : 0]);
+          else for (const x of g.rows) rows.push([x[3], x[4], x[2], 0, x[8] || 0]); } }
+      const n = T.n = rows.length; T.la = new Float32Array(n); T.lo = new Float32Array(n); T.k = new Uint8Array(n); T.s = new Uint8Array(n); T.f = new Uint8Array(n);
+      rows.forEach((x, q) => { T.la[q] = x[0]; T.lo[q] = x[1]; T.k[q] = x[2]; T.s[q] = x[3]; T.f[q] = x[4]; }); facEnc(T); T.st = 'ok'; G3.sig = ''; })
       .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; }); };
-  const facPoints = (i, W, H, R, lon0, lat0) => {  // which 15-degree tiles the view covers; returns the merged buffer once they are in
+  const facSide = (i, key) => { const T = facTiles[key]; if (!T || T.sst || !i.side || !i.side[key]) { if (T && !T.sst && !(i.side && i.side[key])) T.sst = 'none'; return; } T.sst = 'loading'; facPend.n++;
+    Promise.all([].concat(i.side[key]).map(f => fetch(FAC_BASE + f).then(r => r.json()))).then(parts => { const cc = [], ow = [], mw = []; let ctry = null;
+      for (const d of parts) { ctry = ctry || d.countries; for (const g of d.groups || []) { cc.push(...g.cc); ow.push(...g.ow); mw.push(...g.mw); } }
+      if (cc.length === T.n) { T.side = { ctry: ctry || [], cc, ow, mw }; T.sst = 'ok'; if (!E.facCountryList) E.facCountryList = ctry; } else T.sst = 'err';  // misaligned: such filters show nothing here rather than wrong points
+      T.fv = -1; G3.sig = ''; }).catch(() => { T.sst = 'err'; T.fv = -1; G3.sig = ''; }).finally(() => { facPend.n--; }); };
+  E.facFilter = F => { E.facF = F || null; E.facFv++; if (G3) G3.sig = ''; };
+  E.facStats = () => { let shown = 0, loaded = 0, keys = 0; const i = G3 && G3.info; if (!i) return { shown: 0, loading: true };
+    const src = i.pos || i.tiles; for (const k in src) { keys++; const T = facTiles[k]; if (T && T.st === 'ok') { loaded++; shown += T.shown || 0; } }
+    return { shown, total: i.points, loading: loaded < keys || Object.values(facTiles).some(T => T.st === 'ok' && (T.fv !== E.facFv || (facNeedSide(E.facF) && (!T.sst || T.sst === 'loading')))) }; };
+  const facPoints = (i, W, H, R, lon0, lat0) => {  // which tiles the view covers (all of them while a filter is on); returns the merged buffer once they are in
     const ang = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) / Math.PI * 180 + 2, dl = ang / Math.max(.15, Math.cos(Math.min(75, Math.abs(lat0) + ang * .4) * Math.PI / 180));
     const D = i.pos ? i.pos_deg || 30 : 15, src = i.pos || i.tiles, r0 = Math.max(0, Math.floor((lat0 - ang + 90) / D)), r1 = Math.min(180 / D - 1, Math.floor((lat0 + ang + 90) / D)), keys = [];
+    if (E.facF) keys.push(...Object.keys(src)); else
     for (let rr = r0; rr <= r1; rr++) for (let lo = lon0 - Math.min(180, dl); lo <= lon0 + Math.min(180, dl) + D - .01; lo += D) {
       const cc = ((Math.floor((lo + 180) / D) % (360 / D)) + 360 / D) % (360 / D), k = rr + '_' + cc; if (src[k] && !keys.includes(k)) keys.push(k); }
     for (const k of keys) if (!facTiles[k] && facPend.n < 6) facTile(i, k);
-    const ready = keys.filter(k => facTiles[k] && facTiles[k].st === 'ok'), sig = ready.sort().join(',');
+    if (facNeedSide(E.facF)) for (const k of keys) if (facTiles[k] && facTiles[k].st === 'ok' && !facTiles[k].sst && facPend.n < 6) facSide(i, k);
+    const ready = keys.filter(k => facTiles[k] && facTiles[k].st === 'ok');
+    for (const k of ready) if (facTiles[k].fv !== E.facFv) { facEnc(facTiles[k]); G3.sig = ''; }
+    const sig = ready.sort().join(',') + '|' + E.facFv;
     if (sig !== G3.sig || G3.z !== 'p') { G3.sig = sig; G3.z = 'p'; let n = 0; for (const k of ready) n += facTiles[k].a.length; const a = new Float32Array(n); n = 0;
       for (const k of ready) { a.set(facTiles[k].a, n); n += facTiles[k].a.length; } gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = n / 4; }
-    return ready.length > 0 && ready.length >= keys.length * .5;  // until half the view is in, the clusters keep showing (no empty globe)
+    return !!E.facF || (ready.length > 0 && ready.length >= keys.length * .5);  // until half the view is in, the clusters keep showing (no empty globe); filtered: never the unfiltered clusters
   };
   /* Globe session 3 Dec 2026: click a facility (zoomed in, real positions) -> small card with name, type, details and source,
      read from the detail tile that holds it */
@@ -441,9 +470,9 @@ float a=va*(t>.72?(1.-t)/.28:.85);if(ap>.5)a=va*.6*smoothstep(.45,.62,t)*(1.-smo
     for (const k in facTiles) { const a = facTiles[k].a; if (!a) continue;
       for (let i = 0; i < a.length; i += 4) { const ph = a[i], d = a[i + 1] - rx, cp = Math.cos(ph), z = Math.sin(ry) * Math.sin(ph) + Math.cos(ry) * cp * Math.cos(d); if (z < .05) continue;
         const px = cx + R * cp * Math.sin(d), py = cy - R * (Math.cos(ry) * Math.sin(ph) - Math.sin(ry) * cp * Math.cos(d)), q = (px - x) ** 2 + (py - y) ** 2;
-        if (q < bd) { bd = q; best = { la: ph / r, lo: a[i + 1] / r, k: a[i + 3] % 8, ap: a[i + 3] >= 8, px, py }; } } }
+        if (q < bd) { bd = q; best = { la: ph / r, lo: a[i + 1] / r, k: a[i + 3] % 8, ap: Math.floor(a[i + 3] / 8) % 2 === 1, px, py }; } } }
     if (!best) return false;
-    const key = Math.floor((best.la + 90) / 15) + '_' + Math.floor((best.lo + 180) / 15), files = G3.info.tiles[key] || [];
+    const TD = G3.info.pos_deg || 15, key = Math.floor((best.la + 90) / TD) + '_' + Math.floor((best.lo + 180) / TD), files = G3.info.tiles[key] || [];
     let card = document.getElementById('fac-card'); if (!card) { card = document.createElement('div'); card.id = 'fac-card'; card.setAttribute('role', 'dialog'); document.body.append(card);
       card.style.cssText = 'position:fixed;z-index:40;max-width:260px;padding:10px 12px;border-radius:12px;background:rgba(14,14,16,.92);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:12px/1.45 Inter,system-ui,sans-serif;color:#e8e8ea;box-shadow:0 8px 28px rgba(0,0,0,.45)';
       addEventListener('pointerdown', e => { if (!card.contains(e.target)) card.hidden = true; }, true); }
@@ -451,16 +480,28 @@ float a=va*(t>.72?(1.-t)/.28:.85);if(ap>.5)a=va*.6*smoothstep(.45,.62,t)*(1.-smo
     const place = () => { card.hidden = false; const w = card.offsetWidth, h = card.offsetHeight; card.style.left = Math.max(8, Math.min(innerWidth - w - 8, best.px + 14)) + 'px'; card.style.top = Math.max(8, Math.min(innerHeight - h - 8, best.py - h / 2)) + 'px'; };
     card.innerHTML = `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Loading…</div>`; place();
     Promise.all(files.map(f => fetch(FAC_BASE + f).then(q => q.ok ? q.json() : {}).catch(() => ({})))).then(parts => { let hit = null, hd = 1e-6;
-      for (const d of parts) { for (const g of d.groups || []) for (const x of g.rows) { const q = (x[3] - best.la) ** 2 + (x[4] - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x[1], k: x[2], c: x[5], i: x[6], s: x[7], f: x[8] || 0 }; } }
-        for (const x of d.rows || []) { const q = (x.la - best.la) ** 2 + (x.lo - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x.n, k: x.k, c: x.c, i: x.i, s: x.s }; } } }
-      if (card.hidden) return; const src = hit && G3.info.sources && G3.info.sources[hit.s];
-      card.innerHTML = hit ? `<b style="font-weight:600">${esc(hit.n || FAC_KIND[hit.k])}</b><div style="color:rgba(232,232,234,.7)">${esc(FAC_KIND[hit.k] || 'Site')}${hit.c ? ' · ' + esc(hit.c) : ''}</div>${hit.i ? `<div>${esc(hit.i)}</div>` : ''}${(hit.f & 1) || best.ap ? `<div style="margin-top:6px;display:flex;align-items:center;gap:6px;color:#f5b25c"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;border:1.5px dashed currentColor"></span>Approximate location</div>` : hit.f & 4 ? `<div style="margin-top:6px;display:flex;align-items:center;gap:6px;color:rgba(232,232,234,.7)"><span aria-hidden="true" style="width:9px;height:9px;border-radius:50%;background:currentColor"></span>Exact location</div>` : ''}${hit.f & 2 ? '<div style="color:rgba(232,232,234,.7)">Owner verified</div>' : ''}<div style="margin-top:6px;font-size:10.5px;color:rgba(232,232,234,.55)">${esc(src ? src.attribution : '')}. Location as reported by the source.</div>`
+      for (const d of parts) { const C = d.cols || [], ix = n => C.indexOf(n), I = { n: ix('name'), k: ix('kind'), la: ix('lat'), lo: ix('lon'), c: ix('country'), i: ix('info'), s: ix('source'), st: ix('status'), f: ix('flags'),
+          ov: ix('owners_verified'), op: ix('operators_reported'), ou: ix('ownership_unconfirmed'), sr: ix('status_reported'), u: ix('url') }, g_ = (x, k) => I[k] >= 0 ? x[I[k]] : undefined;
+        if (I.la < 0) { I.la = 3; I.lo = 4; I.n = 1; I.k = 2; I.c = 5; I.i = 6; I.s = 7; I.f = 8; }  // older tiles without column names
+        for (const g of d.groups || []) for (const x of g.rows) { const q = (x[I.la] - best.la) ** 2 + (x[I.lo] - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q;
+          hit = { n: g_(x, 'n'), k: g_(x, 'k'), c: g_(x, 'c'), i: g_(x, 'i'), s: g_(x, 's'), st: g_(x, 'st'), f: g_(x, 'f') || 0, ov: g_(x, 'ov') || [], op: g_(x, 'op') || [], ou: g_(x, 'ou') || [], sr: g_(x, 'sr'), u: g_(x, 'u') }; } }
+        for (const x of d.rows || []) { const q = (x.la - best.la) ** 2 + (x.lo - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x.n, k: x.k, c: x.c, i: x.i, s: x.s, f: 0, ov: [], op: [], ou: [] }; } } }
+      if (card.hidden) return; const src = hit && G3.info.sources && G3.info.sources[hit.s], dim = 'color:rgba(232,232,234,.7)';
+      const row = (dot, color, text) => `<div style="margin-top:5px;display:flex;align-items:center;gap:6px;color:${color}"><span aria-hidden="true" style="flex:none;width:9px;height:9px;${dot}"></span>${text}</div>`;
+      const ST = { o: ['Operating', 'border-radius:50%;background:currentColor', 'rgba(232,232,234,.75)'], c: ['Under construction', 'border:1.5px solid currentColor', '#8fd3ff'], a: ['Planned (announced)', 'border:1.5px solid currentColor', '#8fd3ff'], x: ['Retired or closed', 'border-radius:50%;background:currentColor;opacity:.5', 'rgba(232,232,234,.5)'] };
+      const st = hit && ST[hit.st], list = (label, a, c) => a.length ? `<div style="margin-top:4px;${c}"><span style="color:rgba(232,232,234,.55)">${label}:</span> ${a.map(esc).join(', ')}</div>` : '';
+      card.innerHTML = hit ? `<b style="font-weight:600">${esc(hit.n || FAC_KIND[hit.k])}</b><div style="${dim}">${esc(FAC_KIND[hit.k] || 'Site')}${hit.c ? ' · ' + esc(hit.c) : ''}</div>${hit.i ? `<div>${esc(hit.i)}</div>` : ''}`
+        + (st ? row(st[1], st[2], st[0]) + (hit.sr ? `<div style="font-size:10.5px;color:rgba(232,232,234,.5)">${esc(hit.sr)}</div>` : '') : '')
+        + ((hit.f & 1) || best.ap ? row('border-radius:50%;border:1.5px dashed currentColor', '#f5b25c', 'Approximate location') : hit.f & 4 ? row('border-radius:50%;background:currentColor', 'rgba(232,232,234,.7)', 'Exact location') : '')
+        + (hit.ov.length ? row('border-radius:50%;border:2px solid #fff', '#fff', 'Owner verified') + list('Verified owner' + (hit.ov.length > 1 ? 's' : ''), hit.ov, 'color:#fff') : hit.f & 2 ? row('border-radius:50%;border:2px solid #fff', '#fff', 'Owner verified') : '')
+        + list('Operator (as reported)', hit.op, dim) + list('Ownership not confirmed', hit.ou, 'color:rgba(232,232,234,.6)')
+        + `<div style="margin-top:6px;font-size:10.5px;color:rgba(232,232,234,.55)">${esc(src ? src.attribution : '')}${src && src.reported ? ' (' + esc(src.reported) + ')' : ''}. Location as reported by the source.</div>`
         : `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Details unavailable</div>`; place(); });
     return true;
   };
   const facGL = (W, H, cx, cy, R, lon0, lat0, dpr) => {
     if (!G3 || !G3.idx) return; G3.view = [W, H, cx, cy, R, lon0, lat0]; let z = R < 700 ? 0 : 1;
-    if (R >= FAC_PTS_R * Math.min(W, H) && G3.info && G3.info.tiles && facPoints(G3.info, W, H, R, lon0, lat0)) z = 'p';
+    if ((R >= FAC_PTS_R * Math.min(W, H) || E.facF) && G3.info && G3.info.tiles && facPoints(G3.info, W, H, R, lon0, lat0)) z = 'p';
     if (!G3.info) G3.idx.then(i => { G3.info = i; });
     if (z !== 'p') {
       if (!G3.lv[z]) { G3.lv[z] = 'loading'; G3.idx.then(i => i && i.clusters && i.clusters[z] ? fetch(FAC_BASE + i.clusters[z]).then(r => r.json()) : null).then(d => {
