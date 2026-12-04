@@ -6,18 +6,27 @@ Source: data/facilities/<file>.json (copied from investedia-backend data/facilit
   c<z>-<hash>.json              precomputed clusters per zoom level z (grid 8 / 2 / 0.5 degrees): [lat, lon, count, kind]
   t/<row>_<col>-<hash>.json     full points per 15-degree tile, fetched only when the view zooms in there
 Every point carries batch + published for the release gate; every source carries its attribution."""
-import collections, hashlib, json, pathlib, shutil
+import collections, hashlib, json, os, pathlib, shutil, sys
+# Release 2c preview (python3 tools/bundle_facilities.py --preview-2c): GEM power (facilities/gem-power-2c) plus only the WRI plants
+# that GEM does not cover replace the full WRI layer; pending_review batches in scope are drawn with published:false.
+# Never deploy a --preview-2c build to production; the plain build keeps the published-only gate.
+PREVIEW_2C = "--preview-2c" in sys.argv
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT, SRC = ROOT / "assets" / "facilities", ROOT / "data" / "facilities"
-FILES = {"facilities/wri-power-plants": "power-plants", "facilities/inegi-denue-mexico": "denue-mx",
+FILES = {"facilities/gem-power-2c": "gem-power", "facilities/wri-power-plants": "power-plants", "facilities/inegi-denue-mexico": "denue-mx",
          "facilities/ourairports": "sites-airports", "facilities/usgs-mrds-mines": "sites-mines-mrds"}
-ATTR = {"facilities/wri-power-plants": "Global Power Plant Database, World Resources Institute (CC BY 4.0)",
+ATTR = {"facilities/gem-power-2c": "Global Energy Monitor, Global Integrated Power Tracker, September 2026 (CC BY 4.0); ownership: Global Energy Monitor, Global Energy Ownership Tracker, November 2026 (CC BY 4.0)",
+        "facilities/wri-power-plants": "Global Power Plant Database, World Resources Institute (CC BY 4.0)",
         "facilities/inegi-denue-mexico": "DENUE, INEGI (Mexico)", "facilities/ourairports": "OurAirports (public domain)",
         "facilities/usgs-mrds-mines": "Mineral Resources Data System, USGS (public domain)"}
 KINDS = ["power", "factory", "airport", "mine", "other"]
 ledger = json.load(open(ROOT / "data/releases/ledger.json"))
 meta = {b["id"]: b for b in ledger["batches"] if b.get("dataset") == "facilities"}
-live = [b for b in FILES if meta.get(b, {}).get("status") == "published"]
+live = [b for b in FILES if meta.get(b, {}).get("status") == "published" and b != "facilities/gem-power-2c"]
+if PREVIEW_2C:
+    live = [b for b in FILES if meta.get(b, {}).get("status") in ("published", "pending_review")]
+    gppd_keep = set(json.load(open(SRC / "dedupe-gem-gppd.json"))["gppd_kept"])
+STATUS = {"operational": "o", "under_construction": "c", "announced": "a", "closed": "x", "historical_record": "x", "historical": "x"}
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir(parents=True)
 def put(stem, obj):
@@ -29,13 +38,24 @@ for bid in live:
     for r in rows:
         la, lo = r.get("la", r.get("lat", r.get("latitude"))), r.get("lo", r.get("lon", r.get("longitude")))
         if la is None or lo is None or r.get("private"): continue
-        k = "power" if bid.endswith("power-plants") else r.get("kind") if r.get("kind") in KINDS else "other"
+        if PREVIEW_2C and bid == "facilities/wri-power-plants" and r["id"] not in gppd_keep: continue
+        k = "power" if bid.endswith("power-plants") or bid.endswith("gem-power-2c") else r.get("kind") if r.get("kind") in KINDS else "other"
         info = r.get("fuel") or ", ".join(r.get("commodities") or []) or r.get("activity") or r.get("size") or ""
         cap = r.get("capacity_mw")
         pts.append({"id": r["id"], "n": r.get("name") or "", "k": KINDS.index(k), "la": round(la, 4), "lo": round(lo, 4), "c": r.get("iso2"),
-                    "i": (f"{info} · {cap:g} MW" if cap else info)[:80], "s": len(src), "batch": bid, "published": True}); n += 1
-    src.append({"id": bid, "attribution": ATTR[bid], "licence": meta[bid].get("licence"), "points": n})
-idx = {"schema": "investedia.facilities-bundle/v1", "note": "Only batches the release ledger marks published. Locations as reported by each source.",
+                    "i": (f"{info} · {cap:g} MW" if cap else info)[:80], "s": len(src), "batch": bid,
+                    "published": meta[bid].get("status") == "published",
+                    "st": STATUS.get(r.get("status_code"), "o"),
+                    "fl": (1 if r.get("location_accuracy") not in (None, "exact") else 0) | (2 if r.get("owners_verified") else 0),
+                    "ov": [[o["id"], o.get("name") or o["id"]] for o in r.get("owners_verified") or []],
+                    "op": r.get("operators_reported") or ([r["operator_name"]] if r.get("operator_name") else []),
+                    "ou": [] if r.get("owners_verified") else (r.get("owner_names_unverified") or ([r["owner_name"]] if r.get("owner_name") else [])),
+                    "sl": r.get("status_display") or r.get("status"), "u": r.get("source_url")}); n += 1
+    src.append({"id": bid, "attribution": ATTR[bid], "licence": meta[bid].get("licence"), "points": n,
+                "published": meta[bid].get("status") == "published", "reported": meta[bid].get("reported")})
+idx = {"schema": "investedia.facilities-bundle/v1", "preview_2c": PREVIEW_2C,
+       "status_codes": {"o": "operational", "c": "under construction", "a": "announced / planned", "x": "retired, closed or historical"},
+       "flags": {"1": "approximate coordinates", "2": "owner verified by LEI or Wikidata ID"}, "note": "Only batches the release ledger marks published. Locations as reported by each source.",
        "kinds": KINDS, "sources": src, "points": len(pts), "clusters": {}, "tiles": {}}
 if pts:
     for z, g in ((0, 8), (1, 2), (2, .5)):
@@ -44,19 +64,27 @@ if pts:
             c = cell[(int((p["la"] + 90) // g), int((p["lo"] + 180) // g))]; c[0] += p["la"]; c[1] += p["lo"]; c[2] += 1; c[3][p["k"]] += 1
         idx["clusters"][z] = put(f"c{z}", {"cols": ["lat", "lon", "count", "kind"], "rows": [[round(a / n, 3), round(b / n, 3), n, k.most_common(1)[0][0]] for a, b, n, k in cell.values()]})
     tiles = collections.defaultdict(list)
-    for p in pts: tiles[f"{int((p['la'] + 90) // 15)}_{int((p['lo'] + 180) // 15)}"].append(p)
+    for p in pts: tiles[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].append(p)
+    COLS = ["id", "name", "kind", "lat", "lon", "country", "info", "source", "status", "flags", "owners_verified", "operators_reported",
+            "ownership_unconfirmed", "status_reported", "url"]
+    def chunk(t, i, part):
+        groups = {}
+        for p in part: groups.setdefault((p["batch"], p["published"]), []).append(
+            [p["id"], p["n"], p["k"], p["la"], p["lo"], p["c"], p["i"], p["s"], p["st"], p["fl"], p["ov"], p["op"], p["ou"], p["sl"], p["u"]])
+        return {"cols": COLS, "groups": [{"batch": b, "published": pub, "rows": g} for (b, pub), g in groups.items()]}
+    # Detail tiles per 30-degree tile in tile order (same order as p/), cut at about 900 KB (Globe session, 4 Dec 2026).
     for t, rows in sorted(tiles.items()):
-        # Compact tiles (Globe session, 3 Dec 2026): one header per batch, then plain arrays [id, name, kind, lat, lon, country, info, source],
-        # about 2.5x smaller than one object per point; the release gate still sees every batch id and published flag.
-        # Positions only (lat, lon, kind), all the globe needs to draw; names and details stay in t/ for a later click.
-        for i in range(0, len(rows), 5000):
-            part, groups = rows[i:i + 5000], {}
-            for p in part: groups.setdefault(p["batch"], []).append([p["id"], p["n"], p["k"], p["la"], p["lo"], p["c"], p["i"], p["s"]])
-            idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i // 5000}", {"cols": ["id", "name", "kind", "lat", "lon", "country", "info", "source"],
-                "groups": [{"batch": b, "published": True, "rows": g} for b, g in groups.items()]}))
+        part, size, i = [], 0, 0
+        for p in rows:
+            n = len(json.dumps([p["id"], p["n"], p["i"], p["ov"], p["op"], p["ou"], p["sl"], p["u"]], ensure_ascii=False).encode()) + 40
+            if part and size + n > 900_000:
+                idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i}", chunk(t, i, part))); part, size, i = [], 0, i + 1
+            part.append(p); size += n
+        if part: idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i}", chunk(t, i, part)))
     # Positions only (lat, lon, kind) per 30-degree tile: all the globe needs to draw; names and details stay in t/ for a later click.
     idx["pos_deg"], ptiles = 30, collections.defaultdict(dict)
-    for p in pts: ptiles[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].setdefault(p["batch"], []).extend([p["la"], p["lo"], p["k"]])
-    idx["pos"] = {t: put(f"p/{t}", {"cols": ["lat", "lon", "kind"], "groups": [{"batch": b, "published": True, "xy": v} for b, v in g.items()]}) for t, g in sorted(ptiles.items())}
+    # xy per point: lat, lon, kind, status (o/c/a/x), flags (bit 1 approximate, bit 2 owner verified), as agreed with the Globe session.
+    for p in pts: ptiles[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].setdefault((p["batch"], p["published"]), []).extend([p["la"], p["lo"], p["k"], p["st"], p["fl"]])
+    idx["pos"] = {t: put(f"p/{t}", {"cols": ["lat", "lon", "kind", "status", "flags"], "groups": [{"batch": b, "published": pub, "xy": v} for (b, pub), v in g.items()]}) for t, g in sorted(ptiles.items())}
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps({"points": len(pts), "sources": [s["id"] for s in src], "files": sum(1 for _ in OUT.rglob("*.json"))}))

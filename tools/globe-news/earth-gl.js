@@ -408,7 +408,7 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
   const FAC_PTS_R = 2.2, facTiles = {}, facPend = { n: 0 };
   const facTile = (i, key) => { const T = facTiles[key] = { st: 'loading', a: null }; facPend.n++;
     Promise.all((i.pos ? [i.pos[key]] : i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
-      const rows = []; for (const d of parts) { for (const x of d.rows || []) rows.push([x.la, x.lo, x.k]); for (const g of d.groups || []) { if (g.xy) for (let q = 0; q < g.xy.length; q += 3) rows.push([g.xy[q], g.xy[q + 1], g.xy[q + 2]]); else for (const x of g.rows) rows.push([x[3], x[4], x[2]]); } }
+      const rows = []; for (const d of parts) { for (const x of d.rows || []) rows.push([x.la, x.lo, x.k]); for (const g of d.groups || []) { const w = (d.cols || [0, 0, 0]).length; if (g.xy) for (let q = 0; q < g.xy.length; q += w) rows.push([g.xy[q], g.xy[q + 1], g.xy[q + 2], g.xy[q + 3], g.xy[q + 4]]); else for (const x of g.rows) rows.push([x[3], x[4], x[2]]); } }
       const r = Math.PI / 180, a = new Float32Array(rows.length * 4); let j = 0; for (const [la, lo, k] of rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = 4; a[j++] = k; } T.a = a; T.st = 'ok'; G3.sig = ''; })
       .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; }); };
   const facPoints = (i, W, H, R, lon0, lat0) => {  // which 15-degree tiles the view covers; returns the merged buffer once they are in
