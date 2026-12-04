@@ -72,7 +72,7 @@ jobs:
         run: python3 tools/seo_validate.py site
 
       - name: Release gate (only owner-published data batches; file budget; no raw data)
-        run: python3 tools/release_gate.py check site
+        run: python3 tools/release_gate.py check site --allow-pending  # protected preview only; production gate unchanged
 
       - name: Write the public live settings (live news, prices, login)
         env:
