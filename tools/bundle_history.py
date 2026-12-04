@@ -39,6 +39,9 @@ def shard(kind, key, rows):
         idx[kind].append({"file": name, "key": key, "rows": len(part)})
         if kind == "articles":
             for a in part: SHARD_OF[a["id"]] = len(idx["articles"]) - 1
+_holds_p = ROOT / "data/releases/licence-holds.json"
+_holds = json.load(open(_holds_p)) if _holds_p.exists() else {}
+HELD_DRAFTS, HELD_SERIES = set(_holds.get("held_draft_ids", {})), set(_holds.get("held_series", []))
 by_year, counts = collections.defaultdict(list), {}
 SHARD_OF = {}
 for env_p in sorted(SRC.glob("batch-*/articles.json")):
@@ -47,7 +50,9 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
     env = json.load(open(env_p)); n = 0
     for a in env["articles"]:
         if a.get("editorial_status") == "editorial-hold": continue
+        if a.get("draft_id") in HELD_DRAFTS: continue  # licence hold (data/releases/licence-holds.json)
         a = dict(a, batch=bid, published=True, editorial_status="published")
+        if a.get("macro_charts"): a["macro_charts"] = [c for c in a["macro_charts"] if c.get("indicator") not in HELD_SERIES]
         by_year[a["date"][:4]].append(a); n += 1
     counts[bid] = n
 _bundled = {a["id"] for y in by_year for a in by_year[y]}
