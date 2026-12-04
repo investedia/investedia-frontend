@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Company · Signal · Charts lab (Prototype)</title>
+<link rel="stylesheet" href="v4.css">
+</head>
+<body>
+<main class="main">
+  <div class="head"><h1 id="nm">Company</h1><span class="sub" id="tk"></span>
+    <label class="pick"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--fg-3)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><select id="co" aria-label="Company"></select></label></div>
+  <section class="card">
+    <div class="tabs" id="tabs" style="--n:5"></div>
+    <div class="body">
+      <div class="hero" id="hero"></div>
+      <div class="bar"><div class="seg" id="per"></div><div class="seg" id="res"><button data-r="1Y">Annual</button><button data-r="1Q">Quarterly</button></div><div class="seg" id="basis"><button data-b="adj">Split-adjusted</button><button data-b="rep">As reported</button></div><span class="sp"></span><div class="chips" id="evf"></div></div>
+      <div id="m"></div>
+      <div class="detail" id="detail"></div>
+      <p class="hint" id="hint"></p>
+    </div>
+    <div class="pane"><div class="pane-h"><b>Compare</b><span id="cmpsub">fiscal years · % change from the first value in view · same metric · zoom and crosshair synchronised</span></div>
+      <div class="chips" id="peers" style="margin:8px 0 4px"></div><div id="c"></div></div>
+  </section>
+  <p class="src" id="src"></p>
+</main>
+<script src="v4.js"></script>
+<script src="../engine/inv-chart.js"></script>
+<script>
+(async function () {
+  const { esc, fd, fm, badge, load, DAY } = Sig; const YEAR = InvChart.YEAR, $ = id => document.getElementById(id);
+  const D = await load('v4/companies.json'), CO = D.companies;
+  const st = { co: (location.hash.match(/co=([a-z-]+)/) || [])[1] || 'nvidia', m: 'rev', res: '1Y', basis: 'adj', per: 'All', peers: [], ev: new Set(['split', 'spin_off', 'acquisition', 'dividend', 'earnings', 'buyback']), sel: null };
+  $('co').innerHTML = Object.entries(CO).map(([k, c]) => `<option value="${k}" ${k === st.co ? 'selected' : ''}>${esc(c.name)} · ${c.ticker}</option>`).join('');
+  const MET = { rev: ['Revenue', 'usd', true], ni: ['Net income', 'usd', true], eps: ['Diluted EPS', 'ps', true], dps: ['Dividends per share', 'ps', false], buyback: ['Share buybacks', 'usd', false] };
+  const FAM = { split: ['÷', 'Stock split', .9], spin_off: ['↗', 'Spin-off', .95], acquisition: ['A', 'Acquisition', .85], dividend: ['D', 'Dividend', .45], earnings: ['E', 'Earnings', .4], buyback: ['B', 'Buyback', .4], restructuring: ['R', 'Restructuring', .6], 'corporate-restructuring': ['R', 'Restructuring', .6], investment: ['I', 'Investment', .5] };
+  const usd = v => (v < 0 ? '−' : '') + '$' + InvChart.fmtBig(Math.abs(v)), ps = v => (v < 0 ? '−$' : '$') + Math.abs(v).toFixed(2);
+  const F = m => MET[m][1] === 'ps' ? ps : usd;
+  const PER = [['1Y', 1], ['3Y', 3], ['5Y', 5], ['10Y', 10], ['All', 0]];
+  $('per').innerHTML = PER.map(([l]) => `<button data-p="${l}">${l}</button>`).join('');
+  // ---------- comparability rules ----------
+  // per-share values: the series is split-adjusted; "as reported" multiplies back by every split that came after the filing (≈ period end + 60 days)
+  const later = (c, end) => c.splits.filter(s => Date.parse(s.from) > Date.parse(end) + 60 * DAY).reduce((a, s) => a * s.factor, 1);
+  const spins = c => c.events.filter(e => e.family === 'spin_off').map(e => Date.parse(e.d));
+  // breaks: a line never runs across a spin-off (scope change) or, on the as-reported basis, across a split; quarterly lines also break where Q4 is missing
+  function points(c, m, step, basis) { const isPS = MET[m][1] === 'ps'; const src = step === '1Q' ? c.quarters : c.years; const key = m;
+    const P = src.filter(p => p[key] != null).map(p => ({ x: Date.parse(p.end), v: p[key] * (isPS && basis === 'rep' ? later(c, p.end) : 1), end: p.end, fy: p.fy }));
+    const brk = spins(c).concat(isPS && basis === 'rep' ? c.splits.map(s => Date.parse(s.from)) : []);
+    const X = [], Y = [], seg = []; let sg = 0;
+    P.forEach((p, i) => { const prev = P[i - 1];
+      if (prev) { const crosses = brk.some(b => prev.x < b && p.x >= b); const gap = step === '1Q' && p.x - prev.x > 120 * DAY;
+        if (crosses || gap) { X.push((prev.x + p.x) / 2); Y.push(NaN); seg.push(-1); } if (crosses) sg++; }
+      X.push(p.x); Y.push(p.v); seg.push(sg); });
+    return { x: X, y: Y, seg, P }; }
+  function series(c, slug, m, color, extra) { const res = [];
+    for (const step of MET[m][2] ? ['1Q', '1Y'] : ['1Y']) { const p = points(c, m, step, st.basis); if (p.P.length < 2) continue; res.push({ step, label: step === '1Q' ? 'Quarterly (fiscal)' : 'Annual (fiscal years)', dateStep: step === '1Q' ? 'FQ' : 'FY', slot: step === '1Q' ? 91.3 * DAY : YEAR, x: p.x, y: p.y, seg: p.seg }); }
+    const bars = m === 'dps' || m === 'buyback' || (MET[m][2] && st.res === '1Q');
+    if (bars) res.forEach(r => { const keep = r.y.map((v, i) => !isNaN(v)); r.x = r.x.filter((_, i) => keep[i]); r.seg = r.seg.filter((_, i) => keep[i]); r.y = r.y.filter((_, i) => keep[i]); });
+    return Object.assign({ id: slug + '-' + m, name: c.name, unit: MET[m][1], color, kind: bars ? 'bar' : 'line', area: !bars, dots: false, res: MET[m][2] ? res.filter(r => r.step === st.res) : res, fmt: F(m) }, extra || {}); }
+  // year-on-year change, only within one comparable segment (never across a spin-off or a basis change)
+  function yoy(r, i) { const x = r.x[i], s = r.seg[i]; let best = -1; for (let j = i - 1; j >= 0; j--) { if (isNaN(r.y[j])) continue; const dd = (x - r.x[j]) / DAY; if (dd > 400) break; if (Math.abs(dd - 365) <= 25) { best = j; break; } }
+    if (best < 0 || r.seg[best] !== s || !r.y[best]) return null; return (r.y[i] / r.y[best] - 1) * 100; }
+  // ---------- events ----------
+  function events(c) { const out = [];
+    for (const s of c.splits) out.push({ id: 'split-' + s.from, x: Date.parse(s.from), family: 'split', p: FAM.split[2], label: s.factor >= 1 ? `${s.factor}-for-1 stock split` : `1-for-${Math.round(1 / s.factor)} reverse stock split`, short: 'Split', split: s });
+    for (const e of c.events) { const f = FAM[e.family] || ['•', e.family, .4]; out.push({ id: e.id, x: Date.parse(e.d), family: e.family, p: f[2], label: e.headline, short: f[1], a: e }); }
+    return out.filter(e => st.ev.has(e.family) || !['split', 'spin_off', 'acquisition', 'dividend', 'earnings', 'buyback'].includes(e.family)); }
+  // ---------- build ----------
+  let charts = [], main, cmp;
+  function theme() { return Object.assign(Sig.theme(), { noteText: rep => (FAM[rep.family] || ['•'])[0] }); }
+  function build() {
+    charts.forEach(ch => ch.destroy()); charts = []; const c = CO[st.co], C = Sig.C(), N = Sig.narrow();
+    $('nm').textContent = c.name; $('tk').textContent = `${c.ticker} · fiscal periods · ${c.unit} · SEC EDGAR`;
+    const isPS = MET[st.m][1] === 'ps', hasQ = MET[st.m][2];
+    // metric tabs: latest annual value + change vs prior year (same segment only)
+    $('tabs').innerHTML = Object.entries(MET).map(([k, [l]]) => { const r = points(c, k, '1Y', 'adj'); let i = r.y.length - 1; while (i > 0 && isNaN(r.y[i])) i--; const ch = i >= 0 ? yoy(r, i) : null;
+      return `<button class="tab ${k === st.m ? 'on' : ''}" data-m="${k}"><small>${l}${r.P.length ? ' · FY' + (r.P.at(-1).fy || r.P.at(-1).end.slice(0, 4)) : ''}</small><b>${i >= 0 ? F(k)(r.y[i]) : '—'}</b><span class="d">${ch != null ? badge(ch) + ' vs prior year' : k === 'dps' && !r.P.length ? 'no dividend reported' : '&nbsp;'}</span></button>`; }).join('');
+    document.querySelectorAll('#res button').forEach(b => { b.classList.toggle('on', b.dataset.r === (hasQ ? st.res : '1Y')); b.disabled = !hasQ && b.dataset.r === '1Q'; });
+    document.querySelectorAll('#basis button').forEach(b => { b.classList.toggle('on', b.dataset.b === st.basis); b.disabled = !isPS; });
+    document.querySelectorAll('#per button').forEach(b => b.classList.toggle('on', b.dataset.p === st.per));
+    const ev = events(c), cnt = f => f === 'split' ? c.splits.length : c.events.filter(e => e.family === f).length;
+    $('evf').innerHTML = ['split', 'spin_off', 'acquisition', 'dividend', 'earnings', 'buyback'].map(f => `<button class="chip ${st.ev.has(f) ? 'on' : 'off'}" data-f="${f}"><b style="font-weight:700;min-width:10px;text-align:center">${FAM[f][0]}</b>${FAM[f][1]} <span style="color:var(--fg-3)">${cnt(f)}</span></button>`).join('');
+    // spin-off scope bands: periods before a spin-off include the spun-off business
+    const sp = c.events.filter(e => e.family === 'spin_off'); const x0 = Date.parse((c.quarters[0] || c.years[0]).end) - YEAR;
+    const bands = sp.map((e, k) => ({ x0: k ? Date.parse(sp[k - 1].d) : x0, x1: Date.parse(e.d), fill: C.fg === '#FFFFFF' ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.035)', edge: C.acc, ink: C.fg2, label: 'Before the spin-off: includes ' + spunName(e) + ' · not comparable' }));
+    const s0 = series(c, st.co, st.m, C.fg, { areaColor: null });
+    const end = Date.parse((c.quarters.at(-1) || c.years.at(-1)).end), yrs = (PER.find(p => p[0] === st.per) || [0, 0])[1];
+    const home = yrs ? [end - yrs * YEAR, end + 50 * DAY] : null;
+    $('m').style.setProperty('--h', (N ? 300 : 380) + 'px');
+    main = InvChart.create($('m'), { series: [s0], events: ev, bands, theme: theme(), group: 'sig', zero: !isPS || st.m === 'dps', units: { usd: { axis: v => usd(v), fmt: usd }, ps: { axis: v => ps(v), fmt: ps } }, home, padX: .02, navigator: true, label: c.name + ' ' + MET[st.m][0], onEvent: showEvent, onHover: (x, rows) => hero(rows), endLabels: false });
+    charts.push(main);
+    // comparison pane: same metric for peers, % change from the first value in view (scale-free), breaks respected per company
+    const peers = Object.keys(CO).filter(k => k !== st.co); st.peers = st.peers.filter(p => peers.includes(p)); if (!st.peers.length) st.peers = peers.slice(0, 2);
+    const spNote = k => spins(CO[k]).length ? ' <span style="color:var(--fg-3)">from ' + fm(Math.max(...spins(CO[k]))) + '</span>' : '';
+    $('peers').innerHTML = `<span class="chip on"><i style="background:${C.fg}"></i>${esc(c.name)}${spNote(st.co)}</span>` + peers.map((k, i) => `<button class="chip ${st.peers.includes(k) ? 'on' : 'off'}" data-peer="${k}"><i style="background:${Sig.PEER[i % 4]}"></i>${esc(CO[k].name)}${spNote(k)}</button>`).join('');
+    const resKeep = st.res, basisKeep = st.basis; st.res = '1Y'; st.basis = 'adj'; /* comparisons: fiscal years, split-adjusted */
+    const cs = [series(c, st.co, st.m, C.fg, { area: false, id: 'cmp-' + st.co })].concat(st.peers.map(k => series(CO[k], k, st.m, Sig.PEER[peers.indexOf(k) % 4], { area: false, id: 'cmp-' + k }))).filter(s => s.res.length);
+    st.res = resKeep; st.basis = basisKeep; cs.forEach(s => { s.kind = 'line'; s.dots = true; s.force = null; });
+    // % change needs one comparable base: a company with a spin-off is compared only on its periods after the latest spin-off
+    const allCos = [st.co].concat(st.peers); cs.forEach((s, i) => { const sp2 = spins(CO[allCos[i]]); if (!sp2.length) return; const cut = Math.max(...sp2); s.res.forEach(r => { const k = r.x.findIndex(x => x >= cut); if (k > 0) { r.x = r.x.slice(k); r.y = r.y.slice(k); r.seg = r.seg.slice(k); } }); s.name += ' (after ' + fm(cut) + ' spin-off)'; });
+    $('c').style.setProperty('--h', (N ? 190 : 220) + 'px');
+    cmp = InvChart.create($('c'), { series: cs, mode: 'pct', theme: Object.assign(theme(), { area: false, marker: 'dot', lane: 0, yChip: true }), group: 'sig', home, padX: .02, units: { usd: { fmt: usd }, ps: { fmt: ps } }, label: 'Comparison', endLabels: true });
+    charts.push(cmp);
+    hero(null); $('detail').classList.remove('on');
+    $('hint').textContent = (hasQ && st.res === '1Q' ? 'Quarters are three-month periods from 10-Q reports; the fourth fiscal quarter is reported only inside the annual figure, so it is left empty rather than estimated. ' : '') +
+      (sp.length ? `Scope change: ${c.name} completed the spin-off of ${spunName(sp[0])} on ${fd(Date.parse(sp[0].d))}. Lines and growth figures never run across that date. ` : '') +
+      (isPS ? (st.basis === 'adj' ? 'Split-adjusted: all periods on today’s share basis. ' : 'As reported: the per-share value on the share basis of its own filing; the line breaks at each split. ') : '') +
+      'Scroll or pinch to zoom · drag to pan · click a marker for the article and its source.';
+    $('src').innerHTML = `Financials: SEC EDGAR XBRL company facts (public domain), values as most recently reported; per-share values split-adjusted from filing evidence (Corporate Intelligence series, docs commit ${D.series_commit.slice(0, 7)}). “As reported” per-share values are reconstructed by multiplying back each later split. Events: Investedia historical articles (published batches) with their original sources; stock splits from the same filing evidence. Not investment advice.`;
+  }
+  function spunName(e) { const m = /spin-off of ([^(]+?)\s*\(/.exec(e.headline || ''); return m ? m[1] : 'the spun-off business'; }
+  // ---------- hero: follows the crosshair ----------
+  function hero(rows) { const c = CO[st.co], r0 = rows && rows.find(r => r.id === st.co + '-' + st.m); const s = main && main.series[0]; if (!s) return; const isPS = MET[st.m][1] === 'ps';
+    let r, i; if (r0) { r = r0.r; i = r0.i; } else { r = s.res.find(q => q.step === (MET[st.m][2] ? st.res : '1Y')) || s.res[0]; i = r.y.length - 1; while (i > 0 && isNaN(r.y[i])) i--; }
+    if (!r || i < 0) { $('hero').innerHTML = '<span class="l">No reported values for this measure.</span>'; return; }
+    const end = new Date(r.x[i]).toISOString().slice(0, 10), ch = yoy(r, i), f = F(st.m), k = later(c, end);
+    let basis = ''; if (isPS) { const adj = st.basis === 'adj' ? r.y[i] : r.y[i] / k, rep = adj * k; basis = k !== 1 ? ` · split-adjusted <b>${ps(adj)}</b> · as reported then <b>${ps(rep)}</b> (before ${c.splits.filter(s => Date.parse(s.from) > Date.parse(end) + 60 * DAY).map(s => (s.factor >= 1 ? s.factor + '-for-1' : '1-for-' + Math.round(1 / s.factor)) + ' split ' + fm(Date.parse(s.from))).join(', ')})` : ' · no split since this period'; }
+    $('hero').innerHTML = `<span class="v">${f(r.y[i])}</span><span class="l">${MET[st.m][0]} · ${r.step === '1Q' ? 'quarter' : 'fiscal year'} ended <b>${fd(r.x[i])}</b>${ch != null ? ' · ' + badge(ch) + ' vs a year earlier' : ''}${basis}</span>`; }
+  // ---------- event detail: original article and source ----------
+  function showEvent(e) { if (!e) return; st.sel = e.id; const d = $('detail'); d.classList.add('on'); const c = CO[st.co];
+    if (e.split) { d.innerHTML = `<small>${fd(e.x)} · Stock split · evidence from SEC filings</small><h4>${esc(c.name)}: ${esc(e.label)}</h4><p style="color:var(--fg-2);margin:0 0 8px">Later filings re-report earlier periods at a ${e.split.factor >= 1 ? e.split.factor + ':1' : '1:' + Math.round(1 / e.split.factor)} ratio. Per-share values before this date are shown split-adjusted (today’s share basis) unless you choose “As reported”.</p><span style="color:var(--fg-3);font-size:12px">No published article for this split yet. Source: SEC EDGAR XBRL company facts (Corporate Intelligence series ${D.series_commit.slice(0, 7)}).</span>`; return; }
+    const a = e.a; d.innerHTML = `<small>${fd(e.x)} · ${esc((FAM[a.family] || [0, a.family])[1])} · Investedia historical article</small><h4>${esc(a.headline)}</h4>${(a.body && a.body.length ? a.body : [a.summary]).map(p => `<p style="color:var(--fg-2);margin:0 0 6px">${esc(p)}</p>`).join('')}
+      ${a.family === 'spin_off' ? `<p style="margin:0 0 6px"><b>Accounting scope:</b> periods before this date include ${esc(spunName(a))}; the chart breaks here and growth is not computed across it.</p>` : ''}
+      <div style="margin:8px 0 6px">${a.sources.map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(' ')}</div><a href="${esc(a.url)}">Open the article</a>`; }
+  // ---------- controls ----------
+  document.addEventListener('click', e => { const t = e.target.closest('[data-m],[data-p],[data-r],[data-b],[data-f],[data-peer]'); if (!t || t.disabled) return;
+    if (t.dataset.m) { st.m = t.dataset.m; build(); } else if (t.dataset.p) { st.per = t.dataset.p; const c = CO[st.co], end = Date.parse((c.quarters.at(-1) || c.years.at(-1)).end), y = PER.find(p => p[0] === st.per)[1]; document.querySelectorAll('#per button').forEach(b => b.classList.toggle('on', b === t)); y ? main.setView(end - y * YEAR, end + 50 * DAY) : main.reset(); }
+    else if (t.dataset.r) { st.res = t.dataset.r; build(); } else if (t.dataset.b) { st.basis = t.dataset.b; build(); }
+    else if (t.dataset.f) { st.ev.has(t.dataset.f) ? st.ev.delete(t.dataset.f) : st.ev.add(t.dataset.f); t.classList.toggle('on'); t.classList.toggle('off'); main.setEvents(events(CO[st.co])); }
+    else if (t.dataset.peer) { const k = t.dataset.peer, i = st.peers.indexOf(k); i >= 0 ? st.peers.splice(i, 1) : st.peers.push(k); const v = main.view; build(); main.setView(v[0], v[1], true); } });
+  $('co').addEventListener('change', e => { st.co = e.target.value; st.peers = []; history.replaceState(null, '', '#co=' + st.co); build(); });
+  Sig.onTheme(() => { const v = main && main.view; build(); if (v) main.setView(v[0], v[1], true); });
+  build();
+  window.__lab = { get main() { return main; }, get charts() { return charts; }, st, build, events: () => events(CO[st.co]) };
+})();
+</script>
+</body>
+</html>

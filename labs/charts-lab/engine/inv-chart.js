@@ -177,7 +177,7 @@
     function draw() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); const PW = pw(), PH = ph();
       ctx.font = `500 ${T.fs}px ${T.font}`; ctx.textBaseline = 'middle';
-      for (const b of bands) { const a = Math.max(P.l, X(b.x0)), c = Math.min(W - P.r, X(b.x1)); if (c <= a) continue; ctx.fillStyle = b.fill || 'rgba(255,122,26,.06)'; ctx.fillRect(a, P.t, c - a, PH); }
+      for (const b of bands) { const a = Math.max(P.l, X(b.x0)), c = Math.min(W - P.r, X(b.x1)); if (c <= a) continue; ctx.fillStyle = b.fill || 'rgba(255,122,26,.06)'; ctx.fillRect(a, P.t, c - a, PH); if (b.edge) { ctx.strokeStyle = b.edge; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(Math.round(c) + .5, P.t); ctx.lineTo(Math.round(c) + .5, H - P.b); ctx.stroke(); ctx.setLineDash([]); } if (b.label && c - a > 90) { ctx.fillStyle = b.ink || T.axis; ctx.textAlign = 'right'; ctx.font = `500 ${T.fs - .5}px ${T.font}`; ctx.fillText(b.label, c - 8, P.t + 17); ctx.font = `500 ${T.fs}px ${T.font}`; } } /* labelled bands: e.g. 'before spin-off' scope */
       // y grid + right axis
       const R = S.ys.R || S.ys.hist; const axR = S.ys.R ? 'R' : 'hist';
       if (R && o.axis !== false) { const st = axR === 'hist' && S.hlog ? (R[1] - R[0] > 2.5 ? 1 : .5) : niceStep(R[1] - R[0], Math.max(2, Math.floor(PH / (T.gridGap || 52)))); ctx.textAlign = 'left';
@@ -232,7 +232,8 @@
         ctx.globalAlpha = 1; return; }
       const dec = (i1 - i0) > pw() * 1.5; const step = s.step === true;
       ctx.beginPath(); let started = false, col = -1e9, lo = 0, hi = 0, lastY = 0, fx = 0, lx = 0;
-      for (let i = i0; i <= i1; i++) { const v = ys[i]; if (isNaN(v)) { if (started && dec) { ctx.lineTo(col, lo); ctx.lineTo(col, hi); } started = false; col = -1e9; continue; }
+      let gapped = false;
+      for (let i = i0; i <= i1; i++) { const v = ys[i]; if (isNaN(v)) { if (started && dec) { ctx.lineTo(col, lo); ctx.lineTo(col, hi); } if (started) gapped = true; started = false; col = -1e9; continue; }
         const x = X(xs[i]), y = Y(tv(s, r, v, bv), ax);
         if (!started) { ctx.moveTo(x, y); started = true; fx = x; col = Math.round(x); lo = hi = y; lastY = y; lx = x; continue; }
         if (dec) { const c = Math.round(x); if (c !== col) { ctx.lineTo(col, lo); ctx.lineTo(col, hi); if (step) ctx.lineTo(c, lastY); col = c; lo = hi = y; ctx.lineTo(x, y); } else { if (y < lo) lo = y; if (y > hi) hi = y; } }
@@ -240,7 +241,7 @@
         lastY = y; lx = x; }
       if (dec && started) { ctx.lineTo(col, lo); ctx.lineTo(col, hi); }
       if (step && started && s.extendLast) ctx.lineTo(Math.min(X(S.x1), X(xs[n - 1] + (s.extendLast === true ? 0 : s.extendLast))), lastY);
-      if ((s.area ?? T.area) && started && i1 > i0) { ctx.save(); const g = ctx.createLinearGradient(0, P.t, 0, H - P.b); g.addColorStop(0, s.areaColor || hexA(s.color, T.areaA || .18)); g.addColorStop(1, hexA(s.color, 0)); ctx.lineTo(lx, H - P.b); ctx.lineTo(fx, H - P.b); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+      if ((s.area ?? T.area) && started && i1 > i0 && !gapped) { /* no fill across a break: pieces must never be joined */ ctx.save(); const g = ctx.createLinearGradient(0, P.t, 0, H - P.b); g.addColorStop(0, s.areaColor || hexA(s.color, T.areaA || .18)); g.addColorStop(1, hexA(s.color, 0)); ctx.lineTo(lx, H - P.b); ctx.lineTo(fx, H - P.b); ctx.closePath(); ctx.fillStyle = g; ctx.fill(); ctx.restore();
         // re-stroke path (area closed it)
         ctx.globalAlpha = a; drawLineOnly(s, r, i0, i1, bv, ax, dec, step); }
       else { ctx.strokeStyle = s.color; ctx.lineWidth = s.width || T.lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.setLineDash(s.dash || []); ctx.stroke(); ctx.setLineDash([]); }

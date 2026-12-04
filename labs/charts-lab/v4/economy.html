@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Economy · Signal · Charts lab (Prototype)</title>
+<link rel="stylesheet" href="v4.css">
+</head>
+<body>
+<main class="main">
+  <div class="head"><h1 id="nm">Economy</h1><span class="sub">central bank rate, currency, growth and inflation on one time axis</span>
+    <label class="pick"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--fg-3)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><select id="cty" aria-label="Country"></select></label></div>
+  <section class="card">
+    <div class="tabs" id="tabs" style="--n:4"></div>
+    <div class="body">
+      <div class="hero" id="hero"></div>
+      <div class="bar"><div class="seg" id="per"></div><span class="lbl" style="margin-left:6px">Compare</span><div class="chips" id="peers"></div></div>
+      <div id="p1"></div><div class="detail" id="detail"></div>
+    </div>
+    <div class="pane"><div class="pane-h"><b id="fxh">Currency</b><span id="fxs"></span><span class="val" id="fxv"></span></div><div id="p2"></div></div>
+    <div class="pane"><div class="pane-h"><b>Growth and inflation</b><span>World Bank · annual · % · bars = GDP growth, line = inflation (CPI)</span><span class="val" id="wbv"></span></div><div id="p3"></div></div>
+  </section>
+  <p class="hint" id="hint"></p>
+  <p class="src">Sources: BIS central bank policy rates and US dollar exchange rates (daily as published; monthly when zoomed out); World Bank WDI (CC BY 4.0); rate-decision markers are Investedia historical articles (published batch 7, BIS policy rates) with their original sources; other markers are Historical Explorer events. Values are shown as published: nothing is interpolated. Not investment advice.</p>
+</main>
+<script src="v4.js"></script>
+<script src="../engine/inv-chart.js"></script>
+<script>
+(async function () {
+  const { esc, fd, fm, badge, load, DAY } = Sig; const YEAR = InvChart.YEAR, $ = id => document.getElementById(id);
+  const [BIS, WB, RA, EV] = await Promise.all([load('bis/index.json'), load('worldbank.json'), load('v4/rates-articles.json'), load('events.json')]);
+  const CT = { US: ['United States', 'US', null, 'US', 'Federal Reserve'], XM: ['Euro area', 'DE', 'EUR', 'EU', 'European Central Bank'], GB: ['United Kingdom', 'GB', 'GBP', 'GB', 'Bank of England'], JP: ['Japan', 'JP', 'JPY', 'JP', 'Bank of Japan'],
+    BR: ['Brazil', 'BR', 'BRL', 'BR', 'Banco Central do Brasil'], IN: ['India', 'IN', null, 'IN', 'Reserve Bank of India'], CH: ['Switzerland', null, 'CHF', 'CH', 'Swiss National Bank'], CN: ['China', 'CN', 'CNY', 'CN', 'People’s Bank of China'] };
+  const st = { c: (location.hash.match(/c=([A-Z]{2})/) || [])[1] || 'GB', per: '10Y', peers: ['US'] };
+  $('cty').innerHTML = Object.entries(CT).map(([k, v]) => `<option value="${k}" ${k === st.c ? 'selected' : ''}>${v[0]}</option>`).join('');
+  const PER = [['1Y', 1], ['5Y', 5], ['10Y', 10], ['20Y', 20], ['All', 0]];
+  $('per').innerHTML = PER.map(([l]) => `<button data-p="${l}">${l}</button>`).join('');
+  const pol = {}, fx = {}, mms = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, 15);
+  async function polS(code, color, extra) { const p = pol[code] || (pol[code] = await load('bis/pol-' + code + '.json')), m = BIS.policy[code];
+    return Object.assign({ id: 'pol-' + code, name: CT[code][0], unit: 'pct', step: true, extendLast: true, color, dots: false,
+      res: [{ step: '1D', label: 'Daily (as published)', x: p.changes.map(q => q[0] * DAY).concat([p.last_day * DAY]), y: p.changes.map(q => q[1]).concat([p.changes.at(-1)[1]]) }] }, extra || {}); }
+  async function fxS(code, color, extra) { const cur = CT[code][2]; if (!cur) return null; const d = fx[cur] || (fx[cur] = await load('bis/fx-' + cur + '.json')), m = BIS.fx[cur];
+    return Object.assign({ id: 'fx-' + code, name: CT[code][0] + ' (' + cur + ' per US$)', unit: 'fx' + cur, color, dots: false,
+      res: [{ step: '1D', label: 'Daily', x: d.t.map(t => (d.t0 + t) * DAY), y: d.v }, { step: '1M', label: 'Monthly average', x: m.monthly.map(q => mms(q[0])), y: m.monthly.map(q => q[1]) }] }, extra || {}); }
+  const wbS = (code, k, color, extra) => { const iso = CT[code][1]; if (!iso || !WB.data[iso]) return null; const v = WB.data[iso][k];
+    return Object.assign({ id: 'wb-' + k + '-' + code, name: CT[code][0] + ' · ' + (k === 'growth' ? 'GDP growth' : 'Inflation'), unit: 'pct', color, res: [{ step: '1Y', label: 'Annual', dateStep: '1Y', slot: YEAR, x: v.map(p => Date.UTC(p[0], 11, 31)), y: v.map(p => p[1]) }] }, extra || {}); };
+  // markers: published rate-decision articles for this central bank; Historical Explorer events where none are published
+  function events(code) { const cc = CT[code][3]; const arts = RA.articles.filter(a => a.countries.includes(cc)).map(a => ({ id: a.id, x: Date.parse(a.d), label: a.headline, short: /raised|hike|increase/i.test(a.headline) ? '↑' : /cut|lower|reduc/i.test(a.headline) ? '↓' : '=', p: /raised|cut|lower|reduc|increase/i.test(a.headline) ? .75 : .35, a }));
+    const cur = EV.events.filter(e => !arts.length || (e.countries || []).some(c => c[0] === CT[code][0])).map(e => ({ id: e.id, x: Date.parse(e.date), label: e.title, short: 'H', p: .9, ev: e }));
+    return arts.concat(cur); }
+  let charts = [], p1, p2, p3;
+  const units = () => { const u = { pct: { axis: (v, s) => InvChart.fmtNum(v, s) + '%', fmt: v => v.toFixed(2) + '%' } }; for (const [c, m] of Object.entries(BIS.fx)) u['fx' + c] = { axis: (v, s) => InvChart.fmtNum(v, s), fmt: v => v.toFixed(4) + ' ' + c }; return u; };
+  async function build() {
+    charts.forEach(ch => ch.destroy()); charts = []; const C = Sig.C(), N = Sig.narrow(), ct = CT[st.c], T = Sig.theme();
+    $('nm').textContent = ct[0];
+    const peers = st.peers.filter(p => p !== st.c), col = i => Sig.PEER[i % 4];
+    $('peers').innerHTML = Object.entries(CT).filter(([k]) => k !== st.c).map(([k, v], i) => `<button class="chip ${peers.includes(k) ? 'on' : 'off'}" data-peer="${k}"><i style="background:${col(Object.keys(CT).filter(q => q !== st.c).indexOf(k))}"></i>${esc(v[0])}</button>`).join('');
+    const pc = k => col(Object.keys(CT).filter(q => q !== st.c).indexOf(k));
+    // tabs: latest values
+    const pm = BIS.policy[st.c], polLast = (await load('bis/pol-' + st.c + '.json')), lastRate = polLast.changes.at(-1);
+    const prevYear = polLast.changes.filter(q => q[0] <= polLast.last_day - 365).at(-1);
+    const wbLast = k => { const v = ct[1] && WB.data[ct[1]] ? WB.data[ct[1]][k] : []; return v.at(-1); };
+    const fxSer = ct[2] ? (fx[ct[2]] || (fx[ct[2]] = await load('bis/fx-' + ct[2] + '.json'))) : null;
+    $('tabs').innerHTML = [['Policy rate', lastRate[1].toFixed(2) + '%', prevYear ? (lastRate[1] - prevYear[1] >= 0 ? '+' : '') + (lastRate[1] - prevYear[1]).toFixed(2) + ' pp vs a year earlier' : ct[4]],
+      ['Currency per US$', fxSer ? fxSer.v.at(-1).toFixed(ct[2] === 'JPY' ? 2 : 4) + ' ' + ct[2] : '—', fxSer ? 'BIS daily · ' + fd((fxSer.t0 + fxSer.t.at(-1)) * DAY) : st.c === 'US' ? 'base currency' : 'not loaded in this prototype'],
+      ['GDP growth', wbLast('growth') ? wbLast('growth')[1].toFixed(1) + '%' : '—', wbLast('growth') ? 'World Bank · ' + wbLast('growth')[0] : 'no World Bank series here'], ['Inflation', wbLast('infl') ? wbLast('infl')[1].toFixed(1) + '%' : '—', wbLast('infl') ? 'World Bank · ' + wbLast('infl')[0] : 'no World Bank series here']]
+      .map(([l, v, d], i) => `<div class="tab ${i ? '' : 'on'}" style="cursor:default"><small>${l}</small><b>${v}</b><span class="d">${d}</span></div>`).join('');
+    const end = polLast.last_day * DAY, y = PER.find(p => p[0] === st.per)[1], home = y ? [end - y * YEAR, end + 20 * DAY] : null;
+    document.querySelectorAll('#per button').forEach(b => b.classList.toggle('on', b.dataset.p === st.per));
+    const S1 = [await polS(st.c, C.fg, { area: true })].concat(await Promise.all(peers.map(k => polS(k, pc(k), { area: false }))));
+    $('p1').style.setProperty('--h', (N ? 260 : 330) + 'px');
+    p1 = InvChart.create($('p1'), { series: S1, events: events(st.c), theme: Object.assign(T, { noteText: rep => rep.short === 'H' ? '★' : rep.short, noteHi: C.acc }), group: 'eco', units: units(), home, minSpan: 20 * DAY, padX: .01, navigator: true, endLabels: true, onEvent: showEvent, onHover: (x, rows) => hero(x, rows), label: ct[0] + ' policy rate' });
+    charts.push(p1);
+    // currency pane: own currency in absolute terms; with peers, every currency rebased (=100 at the start of the view) because units differ
+    const fxs = [await fxS(st.c, C.fg)].concat(await Promise.all(peers.map(k => fxS(k, pc(k))))).filter(Boolean);
+    $('fxh').textContent = 'Currency'; $('fxs').textContent = !fxs.length ? (st.c === 'US' ? 'the US dollar is the base currency of these series; add a country to compare its currency' : 'no exchange-rate series loaded for this country yet') : fxs.length > 1 ? 'BIS · per US dollar · rebased: first value in view = 100 (different currencies)' : 'BIS · units of ' + ct[2] + ' per US dollar · higher = weaker ' + ct[2];
+    $('p2').style.setProperty('--h', fxs.length ? (N ? 150 : 170) + 'px' : '0px');
+    if (fxs.length) { p2 = InvChart.create($('p2'), { series: fxs, mode: fxs.length > 1 ? 'rebased' : 'abs', theme: Object.assign(Sig.theme(), { area: fxs.length === 1, marker: 'dot', lane: 0 }), group: 'eco', units: units(), home, minSpan: 20 * DAY, padX: .01, endLabels: true, note: false, onHover: (x, rows) => { $('fxv').textContent = rows.length ? rows.map(r => (fxs.length > 1 ? r.v.toFixed(1) : r.raw.toFixed(4))).join(' · ') : ''; } }); charts.push(p2); }
+    // growth (bars) and inflation (line) share % units; peers add their growth bars
+    const w = [wbS(st.c, 'growth', C.fg3, { kind: 'bar', group: [0, 1 + peers.length] }), wbS(st.c, 'infl', C.acc, { dots: true })].concat(peers.map((k, i) => wbS(k, 'growth', pc(k), { kind: 'bar', group: [i + 1, 1 + peers.length] }))).filter(Boolean);
+    $('p3').style.setProperty('--h', w.length ? (N ? 160 : 180) + 'px' : '0px');
+    if (w.length) { p3 = InvChart.create($('p3'), { series: w, theme: Object.assign(Sig.theme(), { area: false, marker: 'dot', lane: 0 }), group: 'eco', units: units(), home, minSpan: 20 * DAY, padX: .01, endLabels: false, zero: true, onHover: (x, rows) => { $('wbv').textContent = rows.map(r => r.n.split(' · ')[1] + ' ' + r.raw.toFixed(1) + '%').slice(0, 3).join(' · '); } }); charts.push(p3); }
+    hero(null, []); $('detail').classList.remove('on');
+    const nArt = RA.articles.filter(a => a.countries.includes(ct[3])).length;
+    $('hint').textContent = (nArt ? `${nArt} published rate-decision articles for the ${ct[4]} are marked on the rate chart (↑ raise, ↓ cut, = hold); click one for the article and its source.` : `No published rate-decision articles for the ${ct[4]} yet; Historical Explorer events (★) are marked instead.`) + ' Scroll or pinch to zoom, drag to pan; all three charts move together.';
+  }
+  function hero(x, rows) { const r = rows && rows.find(r => r.id === 'pol-' + st.c); const ct = CT[st.c];
+    if (r) { $('hero').innerHTML = `<span class="v">${r.raw.toFixed(2)}%</span><span class="l">${esc(ct[4])} policy rate on <b>${fd(x)}</b>${rows.length > 1 ? ' · ' + rows.filter(q => q !== r).map(q => esc(q.n) + ' <b>' + q.raw.toFixed(2) + '%</b>').join(' · ') : ''}</span>`; return; }
+    const p = pol[st.c]; if (!p) return; const L = p.changes.at(-1); $('hero').innerHTML = `<span class="v">${L[1].toFixed(2)}%</span><span class="l">${esc(ct[4])} policy rate · since <b>${fd(L[0] * DAY)}</b> · BIS, daily as published</span>`; }
+  function showEvent(e) { if (!e) return; const d = $('detail'); d.classList.add('on');
+    if (e.a) { const a = e.a; d.innerHTML = `<small>${fd(e.x)} · rate decision · Investedia historical article</small><h4>${esc(a.headline)}</h4><p style="color:var(--fg-2);margin:0 0 8px">${esc(a.summary || '')}</p><div style="margin:0 0 6px">${(a.sources || []).map(s => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join(' ')}</div><a href="${esc(a.url)}">Open the article</a>`; }
+    else d.innerHTML = `<small>${fd(e.x)} · Historical Explorer event</small><h4>${esc(e.ev.title)}</h4><p style="color:var(--fg-2);margin:0">${esc(e.ev.desc || '')}</p>`; }
+  document.addEventListener('click', e => { const t = e.target.closest('[data-p],[data-peer]'); if (!t) return;
+    if (t.dataset.p) { st.per = t.dataset.p; const p = pol[st.c], end = p.last_day * DAY, y = PER.find(q => q[0] === st.per)[1]; document.querySelectorAll('#per button').forEach(b => b.classList.toggle('on', b === t)); y ? p1.setView(end - y * YEAR, end + 20 * DAY) : p1.reset(); }
+    else { const k = t.dataset.peer, i = st.peers.indexOf(k); i >= 0 ? st.peers.splice(i, 1) : st.peers.push(k); const v = p1.view; build().then(() => p1.setView(v[0], v[1], true)); } });
+  $('cty').addEventListener('change', e => { st.c = e.target.value; history.replaceState(null, '', '#c=' + st.c); build(); });
+  Sig.onTheme(() => { const v = p1 && p1.view; build().then(() => v && p1.setView(v[0], v[1], true)); });
+  await build();
+  window.__lab = { get main() { return p1; }, get charts() { return charts; }, st, build };
+})();
+</script>
+</body>
+</html>
