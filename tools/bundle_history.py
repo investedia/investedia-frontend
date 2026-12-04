@@ -42,6 +42,17 @@ def shard(kind, key, rows):
 _holds_p = ROOT / "data/releases/licence-holds.json"
 _holds = json.load(open(_holds_p)) if _holds_p.exists() else {}
 HELD_DRAFTS, HELD_SERIES = set(_holds.get("held_draft_ids", {})), set(_holds.get("held_series", []))
+_fy_p = ROOT / "data/releases/corp-fy-revenue.json"
+FY_REV = json.load(open(_fy_p))["revenue"] if _fy_p.exists() else {}
+def fix_company_chart(a):
+    """Annual revenue charts must use fiscal-year (10-K) figures only; quarterly drafts used to overwrite years."""
+    c = a.get("chart")
+    if not c or c.get("kind") != "company-results": return a
+    cos = a.get("companies") or []
+    rev = FY_REV.get(((cos[0] if cos else {}) or {}).get("page") or "") or {}
+    pts = [[y, rev[y]] for y, _ in c.get("points") or [] if y in rev]
+    if len(pts) < 2 or len(pts) != len(c.get("points") or []): return dict(a, chart=None)
+    return dict(a, chart=dict(c, points=pts, title="Annual revenue (fiscal year, as reported)", source="US SEC EDGAR, XBRL company facts, annual reports (public domain)"))
 by_year, counts = collections.defaultdict(list), {}
 SHARD_OF = {}
 for env_p in sorted(SRC.glob("batch-*/articles.json")):
@@ -53,6 +64,7 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
         if a.get("draft_id") in HELD_DRAFTS: continue  # licence hold (data/releases/licence-holds.json)
         a = dict(a, batch=bid, published=True, editorial_status="published")
         if a.get("macro_charts"): a["macro_charts"] = [c for c in a["macro_charts"] if c.get("indicator") not in HELD_SERIES]
+        a = fix_company_chart(a)
         by_year[a["date"][:4]].append(a); n += 1
     counts[bid] = n
 _bundled = {a["id"] for y in by_year for a in by_year[y]}
