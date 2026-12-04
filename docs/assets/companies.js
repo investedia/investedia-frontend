@@ -2,6 +2,7 @@
 // with their own asset pages. Everything comes from cached files (data/companies.json, markets.json, the news feed): no live API calls.
 window.InvCompany = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ticker = listing => listing?.official_symbol || listing?.s;
   let data = null, bySym = {};
   const load = () => data ? Promise.resolve(data) : Promise.all([fetch('data/companies.json').then(r => r.json()),
     fetch('assets/globe/company-hq.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, hq]) => {
@@ -11,16 +12,16 @@ window.InvCompany = (() => {
     data = d; for (const c of d.companies) for (const l of c.listings) bySym[l.s.toUpperCase()] = c; return d; });
   const href = c => `companies/${c.slug}`;
   // owner 25 Nov 2026: globe points for the company globe (head office known only)
-  const points = cos => cos.filter(c => Number.isFinite(c.lat)).map(c => ({ key: c.slug, name: c.name, ticker: (c.listings[0] || {}).s, place: [c.city, c.country].filter(Boolean).join(', '), sector: c.sector || '', lat: c.lat, lon: c.lon, logo: c.logo || '', href: href(c) }));
+  const points = cos => cos.filter(c => Number.isFinite(c.lat)).map(c => ({ key: c.slug, name: c.name, ticker: ticker(c.listings[0]), place: [c.city, c.country].filter(Boolean).join(', '), sector: c.sector || '', lat: c.lat, lon: c.lon, logo: c.logo || '', href: href(c) }));
   const flag = cc => cc ? `<img class="co-flag" src="assets/globe/flags/${esc(cc)}.svg" alt="" width="18" height="13" loading="lazy">` : '';
   const arrow = d => d === 'up' || d > 0 ? '<span class="co-dir up" aria-label="up">↑</span>' : d === 'down' || d < 0 ? '<span class="co-dir down" aria-label="down">↓</span>' : '';
   // The one Company Entity chip used across the site: flag, optional direction, name. The whole chip opens the company page.
   const chip = (c, o = {}) => `<a class="co-chip" href="${href(c)}" title="${esc(c.name)} · company">${flag(c.cc)}${o.dir ? arrow(o.dir) : ''}<span>${esc(o.label || c.name)}</span></a>`;
-  return { load, chip, href, flag, esc, arrow, points, of: sym => bySym[String(sym || '').toUpperCase()] || null, get data() { return data; } };
+  return { load, chip, href, flag, esc, arrow, points, ticker, of: sym => bySym[String(sym || '').toUpperCase()] || null, get data() { return data; } };
 })();
 
 const coStart = () => {
-  const C = window.InvCompany, esc = C.esc, root = document.getElementById('co');
+  const C = window.InvCompany, { esc, ticker } = C, root = document.getElementById('co');
   if (!root) return;
   const get = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null);
   const ago = t => { const m = Math.max(1, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
@@ -62,13 +63,13 @@ const coStart = () => {
     root.querySelector('#co-letters').innerHTML = `<button data-l="" aria-pressed="true">All</button>` + letters.map(l => `<button data-l="${l}" aria-pressed="false">${l}</button>`).join('') + `<button data-l="#" aria-pressed="false">#</button>`;
     const draw = () => {
       const q = st.q.toLowerCase();
-      let r = cos.filter(c => (!q || c.name.toLowerCase().includes(q) || c.legal_name.toLowerCase().includes(q) || c.listings.some(l => l.s.toLowerCase().startsWith(q)))
+      let r = cos.filter(c => (!q || c.name.toLowerCase().includes(q) || c.legal_name.toLowerCase().includes(q) || c.listings.some(l => ticker(l).toLowerCase().startsWith(q) || l.s.toLowerCase().startsWith(q)))
         && (!st.country || c.country === st.country) && (!st.sector || (st.sector === '-' ? !c.sector : c.sector === st.sector))
         && (!st.status || (st.status === 'pub') === c.public)
         && (!st.letter || (st.letter === '#' ? !/[A-Z]/i.test(c.name[0]) : c.name[0].toUpperCase() === st.letter)));
       r = st.sort === 'news' ? r.sort((a, b) => (inNews[b.slug] || 0) - (inNews[a.slug] || 0) || a.name.localeCompare(b.name)) : r.sort((a, b) => a.name.localeCompare(b.name));
       root.querySelector('#co-count').textContent = `${r.length} ${r.length === 1 ? 'company' : 'companies'}`;
-      root.querySelector('#co-grid').innerHTML = r.slice(0, st.n).map(c => `<a class="co-card" href="${C.href(c)}">${logo(c)}<span class="co-card-b"><b>${esc(c.name)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${c.sector ? ' · ' + esc(c.sector) : ''}</small><span class="co-tk">${c.listings.slice(0, 3).map(l => `<i>${esc(l.s)}</i>`).join('')}${inNews[c.slug] ? `<em>In the news · ${inNews[c.slug]}</em>` : ''}</span></span></a>`).join('') || '<p class="co-empty">No companies match these filters.</p>';
+      root.querySelector('#co-grid').innerHTML = r.slice(0, st.n).map(c => `<a class="co-card" href="${C.href(c)}">${logo(c)}<span class="co-card-b"><b>${esc(c.name)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${c.sector ? ' · ' + esc(c.sector) : ''}</small><span class="co-tk">${[...new Set(c.listings.map(ticker))].slice(0, 3).map(s => `<i>${esc(s)}</i>`).join('')}${inNews[c.slug] ? `<em>In the news · ${inNews[c.slug]}</em>` : ''}</span></span></a>`).join('') || '<p class="co-empty">No companies match these filters.</p>';
       root.querySelector('#co-more').hidden = r.length <= st.n;
       regDraw();
     };
@@ -115,7 +116,8 @@ const coStart = () => {
     document.title = `${c.name}: company profile · Investedia`;
     /* owner 21 Nov 2026: cleaner company page. Price up top, only facts we have, no empty sections, articles back to 2022 */
     const px = Object.fromEntries((m?.assets || []).map(a => [a.s, a])), syms = new Set(c.listings.map(l => l.s.toUpperCase()));
-    const main = c.listings.find(l => l.tracked && px[l.s]) || c.listings.find(l => l.tracked), a = main && px[main.s];
+    const tracked = c.listings.find(l => l.tracked && px[l.s]) || c.listings.find(l => l.tracked);
+    const main = tracked || c.listings[0], a = tracked && px[tracked.s];
     const live = all.filter(s => involves(s, syms)).map(s => ({ id: s.id, h: s.headline, t: s.published_at, src: s.source?.name || '' }));
     const impl = all.flatMap(s => (s.impacts || []).filter(i => syms.has(String(i.ticker || '').toUpperCase()) && i.why).map(i => ({ s, i }))).slice(0, 4);
     const related = c.sector ? d.companies.filter(x => x !== c && x.sector === c.sector).sort((a, b) => (b.country === c.country) - (a.country === c.country) || a.name.localeCompare(b.name)).slice(0, 8) : [];
@@ -128,9 +130,9 @@ const coStart = () => {
     const sec = (h, p, body) => `<section class="sec co2-sec"><div class="sec-head"><div><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}</div></div>${body}</section>`;
     const artList = L => `<div class="card co2-news">${L.map(x => `<a href="story?id=${encodeURIComponent(x.id)}"><b>${esc(x.h)}</b><small>${esc(x.src)}${x.src ? ' · ' : ''}${Date.now() - Date.parse(x.t) < 7 * 864e5 ? ago(x.t) : new Date(x.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</small></a>`).join('')}</div>`;
     root.innerHTML = `<div class="page-head co2-head"><div class="crumbs"><a href="index.html">Home</a><span>/</span><a href="companies">Companies</a><span>/</span><span>${esc(c.name)}</span></div>
-      <div class="card co2-hero"><div class="co2-id">${logo(c)}<div><h1>${esc(c.name)}</h1><p class="co2-sub">${main ? `<span class="co2-tk">${esc(main.s)}</span>` : ''}${esc([c.city, c.country].filter(Boolean).join(', '))}${c.sector ? ' · ' + esc(c.sector) : ''} · ${c.public ? 'Public company' : 'Private company'}</p></div></div>
+      <div class="card co2-hero"><div class="co2-id">${logo(c)}<div><h1>${esc(c.name)}</h1><p class="co2-sub">${main ? `<span class="co2-tk">${esc(ticker(main))}</span>` : ''}${esc([c.city, c.country].filter(Boolean).join(', '))}${c.sector ? ' · ' + esc(c.sector) : ''} · ${c.public ? 'Public company' : 'Private company'}</p></div></div>
       ${a ? `<div class="co2-px"><div><b class="co2-p">${money(a.p, a.cur)}</b><span class="co2-mv ${cl(a.d)}">${sgn(a.d)} <small>today</small></span>${Number.isFinite(a.w) ? `<span class="co2-mv ${cl(a.w)}">${sgn(a.w)} <small>week</small></span>` : ''}</div>${spark(a.sp)}</div>` : ''}
-      ${main && main.tracked ? `<a class="btn btn-primary co2-cta" href="asset.html?s=${encodeURIComponent(main.s)}">Open ${esc(main.s)} chart →</a>` : ''}</div></div>
+      ${main && main.tracked ? `<a class="btn btn-primary co2-cta" href="asset.html?s=${encodeURIComponent(main.s)}">Open ${esc(ticker(main))} chart →</a>` : ''}</div></div>
       <div class="co-layout"><div class="co-main">
       ${c.description || facts.length || c.website ? sec('About', '', `<div class="card co-pad">${c.description ? `<p class="co-desc">${esc(c.description)}</p>` : ''}${facts.length || c.website ? `<div class="co2-facts">${facts.map(([k, v]) => `<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}${c.website ? `<div><span>Website</span><b><a href="${esc(c.website)}" rel="noopener nofollow" target="_blank">${esc(c.website.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a></b></div>` : ''}</div>` : ''}</div>`) : ''}
       <div id="co2-news"></div>
@@ -139,8 +141,12 @@ const coStart = () => {
       ${c.sources.length ? `<p class="co-sources">Sources: ${c.sources.map(s => `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.name)}</a>`).join(' · ')}</p>` : ''}
       </div><aside class="co-side">
       ${Number.isFinite(c.lat) ? `<section class="card co-pad cog-card"><div class="card-head"><h3>Head office</h3></div><div class="cog-box cog-small" id="cog-one"></div><p class="cog-hint">${esc(c.city || c.country || '')}${c.sector ? ` · dots: other ${esc(c.sector.toLowerCase())} companies` : ''} · drag to move, scroll or +/− to zoom</p></section>` : ''}
-      ${c.listings.length > 1 ? `<section class="card co-pad"><div class="card-head"><h3>Stocks of ${esc(c.name)}</h3></div>${c.listings.map(l => { const q = px[l.s]; return `<a class="co2-lst" href="asset.html?s=${encodeURIComponent(l.s)}"><span><b>${esc(l.s)}</b><small>${esc(l.exchange)}</small></span>${q ? `<span><b>${money(q.p, q.cur)}</b><small class="${cl(q.d)}">${sgn(q.d)}</small></span>` : '<small>Price not tracked yet</small>'}</a>`; }).join('')}</section>` : ''}
-      ${related.length ? `<section class="card co-pad"><div class="card-head"><h3>Similar companies</h3></div><div class="co2-rel">${related.map(x => { const l = x.listings.find(l => px[l.s]), q = l && px[l.s]; return `<a href="${C.href(x)}">${logo(x)}<span><b>${esc(x.name)}</b><small>${l ? esc(l.s) : esc(x.country)}</small></span>${q ? `<small class="${cl(q.d)}">${sgn(q.d)}</small>` : ''}</a>`; }).join('')}</div></section>` : ''}
+      ${c.listings.length > 1 ? `<section class="card co-pad"><div class="card-head"><h3>Stocks of ${esc(c.name)}</h3></div>${c.listings.map(l => {
+        const q = l.tracked && px[l.s], tag = l.tracked ? 'a' : 'div';
+        const link = l.tracked ? ` href="asset.html?s=${encodeURIComponent(l.s)}"` : '';
+        return `<${tag} class="co2-lst"${link}><span><b>${esc(ticker(l))}</b><small>${esc([l.exchange, l.kind].filter(Boolean).join(' · '))}</small></span>${q ? `<span><b>${money(q.p, q.cur)}</b><small class="${cl(q.d)}">${sgn(q.d)}</small></span>` : '<small>Price not tracked yet</small>'}</${tag}>`;
+      }).join('')}</section>` : ''}
+      ${related.length ? `<section class="card co-pad"><div class="card-head"><h3>Similar companies</h3></div><div class="co2-rel">${related.map(x => { const l = x.listings.find(l => l.tracked && px[l.s]), q = l && px[l.s]; return `<a href="${C.href(x)}">${logo(x)}<span><b>${esc(x.name)}</b><small>${l ? esc(ticker(l)) : esc(x.country)}</small></span>${q ? `<small class="${cl(q.d)}">${sgn(q.d)}</small>` : ''}</a>`; }).join('')}</div></section>` : ''}
       <section class="card co-pad"><div class="card-head"><h3>Learn</h3></div>${[['valuation', 'Valuing a company', 'How investors judge what a business is worth.'], ['charts', 'Reading a stock chart', 'Candles, trends and volume.']].map(([id, t, s]) => `<a class="co-art" href="lesson.html?c=${id}"><b>${t}</b><small>${s}</small></a>`).join('')}</section>
       </aside></div><p class="co-disc">Prices may be delayed. Company facts are updated periodically. Not investment advice.</p>`;
     { const el = root.querySelector('#cog-one'); if (el && window.InvCoMap) InvCoMap(el, { items: C.points(d.companies.filter(x => x === c || (c.sector && x.sector === c.sector))), focus: c.slug, lon: c.lon, lat: Math.max(-40, Math.min(50, c.lat)) }); }
@@ -149,12 +155,12 @@ const coStart = () => {
       const seen = new Set(), L = [...live, ...sh.flatMap(o => [...syms].flatMap(t => (o && o[t]) || []).map(r => ({ id: r[0], h: r[1], t: r[2], src: r[3] })))]
         .filter(x => !seen.has(x.id) && seen.add(x.id)).sort((p, q) => Date.parse(q.t) - Date.parse(p.t)).slice(0, 8);
       const el = root.querySelector('#co2-news'); if (el && L.length) el.outerHTML = sec('In the news', `Investedia articles that name ${esc(c.name)}.`, artList(L));
-      if (main) alertCard(L[0]);
+      if (tracked) alertCard(L[0]);
     });
     /* owner 21 Nov 2026 (design C): email alerts card that shows what the email looks like. Uses the existing watchlist alerts (email when a followed name is in the news). */
     function alertCard(top) {
       const it = { kind: 'asset', src: 'site', s: main.s }, W = window.INVWATCH, PK = 'inv-pending-watch';
-      const mv = a && Number.isFinite(a.d) ? `<span class="co2-am ${cl(a.d)}">${esc(main.s)} ${sgn(a.d)} today</span>` : '';
+      const mv = a && Number.isFinite(a.d) ? `<span class="co2-am ${cl(a.d)}">${esc(ticker(main))} ${sgn(a.d)} today</span>` : '';
       const box = document.createElement('section'); box.className = 'sec co2-sec';
       const paint = () => { const on = W && W.has(it);
         box.innerHTML = `<div class="card co2-alert"><h3>${on ? `You get ${esc(c.name)} alerts` : `Get emails like this for ${esc(c.name)}`}</h3>
