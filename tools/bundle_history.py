@@ -39,6 +39,9 @@ def shard(kind, key, rows):
         idx[kind].append({"file": name, "key": key, "rows": len(part)})
         if kind == "articles":
             for a in part: SHARD_OF[a["id"]] = len(idx["articles"]) - 1
+_holds_p = ROOT / "data/releases/licence-holds.json"
+_holds = json.load(open(_holds_p)) if _holds_p.exists() else {}
+HELD_DRAFTS, HELD_SERIES = set(_holds.get("held_draft_ids", {})), set(_holds.get("held_series", []))
 by_year, counts = collections.defaultdict(list), {}
 SHARD_OF = {}
 for env_p in sorted(SRC.glob("batch-*/articles.json")):
@@ -47,7 +50,9 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
     env = json.load(open(env_p)); n = 0
     for a in env["articles"]:
         if a.get("editorial_status") == "editorial-hold": continue
+        if a.get("draft_id") in HELD_DRAFTS: continue  # licence hold (data/releases/licence-holds.json)
         a = dict(a, batch=bid, published=True, editorial_status="published")
+        if a.get("macro_charts"): a["macro_charts"] = [c for c in a["macro_charts"] if c.get("indicator") not in HELD_SERIES]
         by_year[a["date"][:4]].append(a); n += 1
     counts[bid] = n
 _bundled = {a["id"] for y in by_year for a in by_year[y]}
@@ -121,6 +126,32 @@ if live:
     pages = {slug: v["id"] for slug, v in cp.items() if v.get("id") in tl}
     idx["companies"]["pages"] = write("companies/pages", pages)[0]
     idx["companies"]["entities"] = len(tl); idx["companies"]["slugs"] = len(pages)
+# Release 2b: News article library rows (articles.html / news.html), same compact shape as library-index/all-*.json
+# {id, h, c, t, s, n, g, la, lo} plus hist: 1. Original publication dates; never merged into the live feed.
+# Region (g) follows the news library's own country -> region assignment (library-index), else none.
+if live:
+    REGN = collections.defaultdict(collections.Counter)
+    for f in sorted((ROOT / "assets/globe/library-index").glob("all-*.json")):
+        try:
+            for r in json.load(open(f)):
+                if r.get("n") and r.get("g"): REGN[r["n"]][r["g"]] += 1
+        except Exception: pass
+    reg = {k: v.most_common(1)[0][0] for k, v in REGN.items()}
+    lib = []
+    for y in sorted(by_year, reverse=True):
+        for a in sorted(by_year[y], key=lambda a: a["date"], reverse=True):
+            L = a.get("location") or {}; cn = L.get("country")
+            lib.append({"id": a["id"], "h": a["headline"], "c": a["category"], "t": a["date"] + "T12:00:00Z", "s": a.get("attribution") or "",
+                        "n": cn, "g": reg.get(cn), "la": L.get("lat"), "lo": L.get("lon"), "p": L.get("place"), "hist": 1})
+    # 1,000-row shards in date order (newest first) so a page needs one or two small files; plus per-date counts
+    # (days: [[date, rows], ...], newest first) so the All collection can place historical rows among news pages exactly.
+    idx["library"] = []
+    for i in range(0, len(lib), 1000):
+        name, sz = write(f"library/all-{i // 1000}", lib[i:i + 1000]); assert sz <= MAX, (name, sz); idx["library"].append({"file": name, "rows": len(lib[i:i + 1000])})
+    dc = collections.Counter(r["t"][:10] for r in lib)
+    idx["library_days"] = write("library/days", sorted(dc.items(), reverse=True))[0]
+    cats = collections.Counter(r["c"] for r in lib); regs = collections.Counter(r["g"] for r in lib if r["g"])
+    idx["library_meta"] = {"total": len(lib), "categories": dict(cats), "regions": dict(regs), "first": lib[-1]["t"] if lib else None}
 idx["batches"] = [{"id": k, "articles": v} for k, v in sorted(counts.items())]
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1)); files.append("index.json")
 assert len(files) <= BUDGET, f"{len(files)} files exceeds the {BUDGET}-file budget"

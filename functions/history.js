@@ -61,7 +61,7 @@ export async function onRequestGet(context) {
     body += '<nav class="det" data-history-id="' + id + '" aria-label="Related reading"><h3>Related reading</h3><ul>' +
       entry.links.map(([href, label]) => '<li><a href="' + escape(href) + '">' + escape(label) + '</a></li>').join('') +
       '</ul></nav>';
-    return renderPage(page, url, {
+    const response = renderPage(page, url, {
       path, title: headline + ' · Investedia', description, type: 'article', selector: '#side', body,
       schema: {
         '@type': 'Article', headline, description, inLanguage: 'en',
@@ -72,6 +72,8 @@ export async function onRequestGet(context) {
         about: {'@type': 'Event', name: headline, startDate: article.date},
       },
     });
+    response.headers.set('Cache-Control', 'no-cache');
+    return response;
   } catch {
     return unavailable(503);
   }

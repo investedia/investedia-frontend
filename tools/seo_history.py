@@ -4,7 +4,7 @@ from datetime import date
 import json
 import re
 
-from tools import seo
+from tools import release_gate, seo
 
 ARTICLE_ID = re.compile(r"h[0-9a-f]{10}")
 ARTICLE_SHARD = re.compile(r"articles/\d{4}-\d+-[0-9a-f]{10}\.json")
@@ -24,12 +24,17 @@ def published_articles(site):
     if index.get("schema") != "investedia.history-bundle/v1":
         raise ValueError("Unsupported public history bundle")
     batches = {batch["id"] for batch in index["batches"]}
+    holds = release_gate.load_licence_holds()
+    held_ids = release_gate.held_history_ids(holds)
+    held_drafts = set(holds.get("held_draft_ids", {}))
     articles, identities = {}, set()
     for shard in index["articles"]:
         file = shard["file"]
         if not ARTICLE_SHARD.fullmatch(file):
             raise ValueError(f"Invalid public history article shard: {file}")
         for row in json.loads(seo.read(root / file))["rows"]:
+            if row.get("id") in held_ids or row.get("draft_id") in held_drafts:
+                raise ValueError(f"Licence-held article in public history shard: {file}")
             if (row.get("published") is not True or row.get("editorial_status") != "published"
                     or row.get("batch") not in batches or not seo.public_record(row)):
                 continue

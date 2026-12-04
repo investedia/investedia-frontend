@@ -34,7 +34,7 @@ function side(list){const el=document.getElementById("side");const[a,b]=range();
    <div class="nav">${i>0?`<button class="btn" data-go="${L[i-1].i}">← Earlier</button>`:""}<span class="k" style="align-self:center">${i+1} of ${L.length} in ${label()}</span>${i<L.length-1?`<button class="btn" data-go="${L[i+1].i}">Later →</button>`:""}</div>
    ${e.co.length?`<h3>Companies</h3><div class="chips">${e.co.map(c=>`<span class="chip" data-co="${c[0]}" title="${c[2]}">${c[1]}</span>`).join("")}</div>`:""}
    <h3>Explore</h3><div class="chips">${e.cc?`<span class="chip" data-cc="${e.cc}">All of ${e.cn||e.cc}</span>`:""}<span class="chip" data-day="${e.d}">That day</span><span class="chip" data-yr="${e.d}">That year</span></div>
-   <div class="src">Source: <a href="${e.u}" target="_blank" rel="noopener">${e.s}</a><br>${e.at}</div></div><p class="foot">Not investment advice.</p>`;return}
+   <div class="src">Source: <a href="${e.u}" target="_blank" rel="noopener">${e.s}</a><br>${e.at}${e.ai?`<br><span class="ai-note">${e.ai}</span>`:""}</div></div><p class="foot">Not investment advice.</p>`;return}
  const cats={};for(const e of list)cats[e.c]=(cats[e.c]||0)+1;
  const filt=(S.cc?`<span class="chip on" data-cc="">Country: ${S.cc} ×</span>`:"")+(S.co?`<span class="chip on" data-co="">Company: ${HN.cos[S.co]||S.co} ×</span>`:"");
  el.innerHTML=`<div class="chips">${Object.keys(CATN).map(c=>`<span class="chip ${S.cat===c?"on":""}" data-cat="${c}">${CATN[c]} ${cats[c]||0}</span>`).join("")}${filt}</div>
@@ -78,7 +78,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","
 async function getJSON(u){const r=await fetch(BASE+u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
 function loadShard(f){if(shardCache[f])return shardCache[f];return shardCache[f]=getJSON(IDX.articles[f].file).then(d=>{for(const a of d.rows){const e=BYID[a.id];if(!e)continue;
  const ch=a.chart||((a.macro_charts||[])[0]);
- e.p=(a.body||[]).slice(0,3).map(esc);e.s=esc((a.sources&&a.sources[0]&&a.sources[0].name)||"Source");e.u=esc((a.sources&&a.sources[0]&&a.sources[0].url)||"#");e.at=esc(a.attribution||"");
+ e.p=(a.body||[]).slice(0,3).map(esc);e.s=esc((a.sources&&a.sources[0]&&a.sources[0].name)||"Source");e.u=esc((a.sources&&a.sources[0]&&a.sources[0].url)||"#");e.at=esc(a.attribution||"");e.ai=a.ai_written?esc(a.disclosure||"Prepared with AI assistance using cited source data."):"";
  e.x=a.context&&a.context.text?esc(a.context.text):null;e.bg=a.background&&a.background.text?esc(a.background.text):null;
  e.ch=ch&&ch.points&&ch.points.length?{t:esc(ch.title),pt:ch.points,em:ch.event_month||String(ch.event_year),cr:esc(ch.credit)}:null;
  e.rl=(a.related||[]).map(r=>r.id).filter(id=>BYID[id]).slice(0,4)}})}

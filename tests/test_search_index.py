@@ -1,5 +1,9 @@
+import hashlib
+import json
+from pathlib import Path
+import tempfile
 import unittest
-from tools.search.build_index import normalize, safe_url, collect, build
+from tools.search.build_index import normalize, safe_url, collect, build_rows
 
 class SearchIndexTests(unittest.TestCase):
     def test_normalization_and_destinations(self):
@@ -20,4 +24,22 @@ class SearchIndexTests(unittest.TestCase):
         rows, _ = collect()
         self.assertGreater(sum(r['id'].startswith('wd-company:') for r in rows), 9000)
         self.assertTrue(any(r['id'].startswith('wd-project:') and 'no verified investment exposure' in r['summary'] for r in rows))
+
+    def test_document_shards_preserve_order_and_content_hashes(self):
+        rows, aliases = collect()
+        rows = rows[:161]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            manifest = build_rows(rows, aliases, output)
+            self.assertEqual(manifest['documentShardSize'], 80)
+            self.assertEqual(manifest['count'], len(rows))
+            shards = []
+            for index in range(3):
+                name = manifest['files'][f'd-{index}.json']
+                content = (output / name).read_bytes()
+                self.assertEqual(name, f'd-{index}-{hashlib.sha256(content).hexdigest()[:16]}.json')
+                shards.append(json.loads(content))
+            self.assertEqual([len(shard) for shard in shards], [80,80,1])
+            self.assertEqual([record[0] for shard in shards for record in shard],
+                             [row['id'] for row in rows])
 if __name__=='__main__':unittest.main()

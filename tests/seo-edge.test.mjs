@@ -119,6 +119,17 @@ test('malformed, missing and restricted articles are excluded with the correct s
   assert.equal(failed.headers.get('cache-control'), 'no-store');
 });
 
+test('the production registry URL stays routable and malformed IDs fall back to the directory', async () => {
+  const page = await company(context('/company?id=lei:00000000000000000000', {}));
+  assert.equal(page.status, 404);
+  assert.equal(page.headers.get('x-robots-tag'), 'noindex');
+  for (const path of ['/company?id=..%2Fadmin', '/company?id=', '/company?id=lei:']) {
+    const r = await company(context(path, {}));
+    assert.equal(r.status, 301);
+    assert.equal(r.headers.get('location'), 'https://www.investedia.com/companies');
+  }
+});
+
 test('legacy company links redirect only to existing canonical paths', async () => {
   const landing = await company(context('/company', {}));
   assert.equal(landing.status, 301);
@@ -183,6 +194,7 @@ test('historical articles expose the known canonical, event date, sourced body a
   const response = await history(context('/history?id=' + historyId + '&utm_source=example', historyAssets));
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('x-robots-tag'), null);
+  assert.equal(response.headers.get('cache-control'), 'no-cache');
   const canonical = 'https://www.investedia.com/history?id=' + historyId;
   assert.equal(events['link[rel="canonical"]'].href, canonical);
   assert.equal(events['meta[property="og:url"]'].content, canonical);

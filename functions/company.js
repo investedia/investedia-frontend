@@ -1,5 +1,4 @@
 import { assetJson, escape, publicRecord, renderPage } from './_lib/seo-page.js';
-
 import { COMPANY_ID, renderRegistry } from './_lib/company-registry.js';
 
 function unavailable(status) {
@@ -14,7 +13,8 @@ export async function onRequestGet(context) {
   const slugs = url.searchParams.getAll('c');
   const ids = url.searchParams.getAll('id');
   if (ids.length) {
-    if (ids.length !== 1 || slugs.length || !COMPANY_ID.test(ids[0])) return unavailable(404);
+    if (ids.length !== 1 || slugs.length) return unavailable(404);
+    if (!COMPANY_ID.test(ids[0])) return Response.redirect(new URL('/companies', url), 301);
     try {
       return await renderRegistry(context, url, ids[0], unavailable);
     } catch {

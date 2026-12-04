@@ -3,6 +3,7 @@ import base64, collections, hashlib, json, pathlib, re, subprocess, unicodedata
 from urllib.parse import quote, urlsplit
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA = 1
+URL_TEMPLATES = ['story?id={k}', 'history?id={k}', 'https://www.wikidata.org/wiki/{k}', 'assets/globe/app?mode=projects&project={k}', 'companies/{k}', 'asset.html?s={k}']
 
 def normalize(s):
     s = ''.join(c for c in unicodedata.normalize('NFKD', str(s).lower()) if not unicodedata.combining(c))
@@ -101,6 +102,14 @@ def collect():
         if r.get('published') is True and r.get('status', 'published') == 'published' and r['category'] in {'events', 'resources', 'courses', 'lessons', 'glossary'}:
             add(r['id'], r['category'], r['title'], r['url'], r.get('summary', ''), r.get('aliases', []), r.get('date', ''), r.get('topic', ''))
             rows[r['id']].update({k:r[k] for k in ['catalogue','anchor','source'] if k in r})
+    # Release 2b: published company profiles (assets/companies-intel, ledger-published batches only); names already
+    # covered by the curated company pages above are skipped, so each company appears once.
+    cidx = read('assets/companies-intel/index.json', {}) or {}
+    for f in (cidx.get('directory') or {}).get('files', []):
+        for cid, _slug, name, country, _cn, _sec, ind, *_ in (read('assets/companies-intel/' + f, {}) or {}).get('rows', []):
+            if not name or normalize(name) in known_names or cid.split(':', 1)[-1] in known_qids: continue
+            known_names.add(normalize(name))
+            add('intel:' + cid, 'companies', name, 'company.html?id=' + quote(cid, safe=''), ' · '.join(filter(None, [ind, country])), [country] if country else [])
     # Release 2 (owner, 3 Dec 2026): historical articles from the PUBLIC history bundle only (assets/history, built by
     # tools/bundle_history.py from ledger-published batches). Rows not marked published are skipped.
     hidx = read('assets/history/index.json', {}) or {}
@@ -121,6 +130,7 @@ def build(output=None):
 
 def build_rows(docs, aliases, output=None):
     out = pathlib.Path(output) if output else ROOT/'assets/search'
+    document_shard_size = 80  # Codex #386: fewer Search files within the 19,000-file site budget
     postings = collections.defaultdict(dict)
     for i, r in enumerate(docs):
         for field, weight in [(r['title'], 8), (' '.join(r['_aliases']), 10), (r['_text'] + ' ' + r['topic'], 2)]:
@@ -129,6 +139,15 @@ def build_rows(docs, aliases, output=None):
     category_keys = sorted({r['category'] for r in docs})
     topic_keys = sorted({r['topic'] for r in docs})
     shards = collections.defaultdict(dict)
+    def doc_tuple(r):
+        # tuple-v2: URL replaced by a template index when it is derivable from the id; trailing empty fields dropped.
+        key = r['id'].split(':', 1)[1] if ':' in r['id'] else None
+        url = r['url']
+        for n, tpl in enumerate(URL_TEMPLATES):
+            if key is not None and url == tpl.replace('{k}', key): url = n; break
+        row = [r['id'],r['title'],url,r['summary'],r['date'],category_keys.index(r['category']),topic_keys.index(r['topic']),r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source','')]
+        while row and row[-1] == '': row.pop()
+        return row
     for t, hits in sorted(postings.items()):
         bucket = hashlib.sha256(t.encode()).hexdigest()[:2]
         packed = bytearray(); previous = 0
@@ -139,8 +158,8 @@ def build_rows(docs, aliases, output=None):
             packed.append(value)
         shards[bucket][t] = base64.b64encode(packed).decode('ascii')
     files = {f'p-{k}.json': encode(v) for k, v in shards.items()}
-    for start in range(0, len(docs), 64):
-        files[f'd-{start//64}.json'] = encode([[r['id'],r['title'],r['url'],r['summary'],r['date'],category_keys.index(r['category']),topic_keys.index(r['topic']),r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source','')] for r in docs[start:start+64]])
+    for start in range(0, len(docs), document_shard_size):
+        files[f'd-{start//document_shard_size}.json'] = encode([doc_tuple(r) for r in docs[start:start+document_shard_size]])
     descriptors = {}
     for name, data in files.items():
         digest = hashlib.sha256(data).hexdigest()[:16]
@@ -152,8 +171,8 @@ def build_rows(docs, aliases, output=None):
         if r['category'] in {'companies','countries','cities','crypto','idx','cmd','fx','funds','glossary','exchanges'}:
             for name in set([r['title']] + r['_aliases']):
                 if normalize(name): exact_entities[normalize(name)].append(i)
-    manifest = {'documentFormat': 'tuple-v1', 'postingFormat': 'delta-varint-v1', 'entities': dict(exact_entities), 'categoryKeys': category_keys, 'topicKeys': topic_keys, 'schema': SCHEMA, 'count': len(docs), 'categories': dict(collections.Counter(r['category'] for r in docs)),
-                'aliases': aliases, 'terms': {t: [hashlib.sha256(t.encode()).hexdigest()[:2], len(v)] for t,v in sorted(postings.items())}, 'files': descriptors, 'documentShardSize': 64, 'facets': [[category_keys.index(r['category']), int(r['date'][:10].replace('-', '')) if r['date'] else 0, topic_keys.index(r['topic'])] for r in docs],
+    manifest = {'documentFormat': 'tuple-v2', 'urlTemplates': URL_TEMPLATES, 'postingFormat': 'delta-varint-v1', 'entities': dict(exact_entities), 'categoryKeys': category_keys, 'topicKeys': topic_keys, 'schema': SCHEMA, 'count': len(docs), 'categories': dict(collections.Counter(r['category'] for r in docs)),
+                'aliases': aliases, 'terms': {t: [hashlib.sha256(t.encode()).hexdigest()[:2], len(v)] for t,v in sorted(postings.items())}, 'files': descriptors, 'documentShardSize': document_shard_size, 'facets': [[category_keys.index(r['category']), int(r['date'][:10].replace('-', '')) if r['date'] else 0, topic_keys.index(r['topic'])] for r in docs],
                 'missingSources': ['Historical event catalogue: use reviewed published data/search-resources.json', 'Additional courses/glossary from open PRs remain outside main index']}
     manifest['version'] = hashlib.sha256(encode(manifest)).hexdigest()[:16]
     out.mkdir(parents=True, exist_ok=True)
