@@ -58,8 +58,10 @@
   function points(c, m, step) {
     const src = step === '1Q' ? c.quarters : c.years, P = src.filter(p => p[m] != null).map(p => ({ x: Date.parse(p.end), v: p[m] }));
     const brk = spins(c), X = [], Y = [], seg = []; let sg = 0;
+    // scope breaks from the series (Corporate Intelligence): a later filing re-reported the next period on a different scope
+    const sb = (c.scope_breaks || []).map(b => [Date.parse(b.between[0]), Date.parse(b.between[1])]);
     P.forEach((p, i) => { const pr = P[i - 1];
-      if (pr) { const cross = brk.some(b => pr.x < b && p.x >= b), gap = (p.x - pr.x) > (step === '1Q' ? 120 : 400) * DAY;
+      if (pr) { const cross = brk.some(b => pr.x < b && p.x >= b) || sb.some(b => b[0] === pr.x && b[1] === p.x), gap = (p.x - pr.x) > (step === '1Q' ? 120 : 400) * DAY;
         if (cross || gap) { X.push((pr.x + p.x) / 2); Y.push(NaN); seg.push(-1); } if (cross) sg++; }
       X.push(p.x); Y.push(p.v); seg.push(sg); });
     return { x: X, y: Y, seg };
@@ -72,6 +74,10 @@
     for (const s of c.splits || []) if (s.factor > 0) out.push({ id: 'split-' + s.from, x: Date.parse(s.from), family: 'split', p: .9, short: 'Stock split', label: s.factor >= 1 ? `${s.factor}-for-1 stock split` : `1-for-${Math.round(1 / s.factor)} reverse stock split`, split: s });
     for (const e of c.events) { const f = FAM[e.family]; if (f) out.push({ id: e.id, x: Date.parse(e.d), family: e.family, p: f[2], label: e.headline, short: f[1], a: e }); }
     return out.filter(e => on.has(e.family)).sort((a, b) => a.x - b.x); }
+  // a labelled marker at each scope change in this view (annual breaks only on the annual view, quarterly on quarterly)
+  function scopeBands(c, step, C) { const ends = new Set((step === '1Q' ? c.quarters : c.years).map(p => p.end));
+    return (c.scope_breaks || []).filter(b => ends.has(b.between[0]) && ends.has(b.between[1])).map(b => { const a = Date.parse(b.between[0]), z = Date.parse(b.between[1]), m = (a + z) / 2;
+      return { x0: m - 2 * DAY, x1: m, fill: 'rgba(0,0,0,0)', edge: C.acc, label: 'Scope change', ink: C.fg3 }; }); }
   const badge = L => !L || L.yoy == null || L.neg ? '<span>no comparable prior year</span>' : `<i class="ivs-ab ${L.yoy >= 0 ? 'ivs-up' : 'ivs-dn'}">${L.yoy >= 0 ? '↑' : '↓'}</i>${Math.abs(L.yoy).toFixed(1)}% vs prior year`;
   function body(e) {
     if (e.split) return `<p>Per-share history is held until the split-adjustment audit is complete. Revenue, net income and buybacks are company totals and are not affected by splits.</p><span style="font-size:12px">Evidence: later SEC filings re-report earlier periods at this ratio.</span>`;
@@ -100,14 +106,14 @@
         <div class="ivs-body"><div class="ivs-bar1"><div class="ivs-legend"><span><i style="background:${C.fg}"></i>${MET[m][0]} · ${step === '1Q' ? 'quarterly' : 'fiscal years'}</span><span><i style="background:${C.acc}"></i>Events</span></div>
           <div class="ivs-ctl"><div class="ivs-seg">${PER.map(([l]) => `<button data-p="${l}" class="${l === st.per ? 'ivs-on' : ''}">${l}</button>`).join('')}</div><div class="ivs-seg">${[['1Q', 'Quarterly'], ['1Y', 'Annual']].map(([r, l]) => `<button data-r="${r}" class="${st.res === r ? 'ivs-on' : ''}" ${r === '1Q' && !MET[m][1] ? 'disabled' : ''}>${l}</button>`).join('')}</div></div></div>
           <div class="ivs-plot" style="--h:${narrow() ? 300 : 430}px"></div>
-          <div class="ivs-note"><b>As reported</b> totals in US$, from SEC filings.${quarterNote} Earnings per share and dividends per share are held until the split-adjustment audit is complete.</div></div></div>
+          <div class="ivs-note"><b>As reported</b> totals in US$, from SEC filings.${quarterNote}${(c.scope_breaks || []).length ? ' A dashed orange line marks a change in accounting scope (a later filing re-reported the next period on a different basis, for example after a spin-off or sale); growth is not computed across it.' : ''} Earnings per share and dividends per share are held until the split-adjustment audit is complete.</div></div></div>
         <p class="ivs-src">${esc(c.source)}. Not investment advice.</p></div>
         <div class="ivs-card ivs-feed"><div class="ivs-hd"><b>Events</b> <small>${ev.length} · newest first</small><div class="ivs-chips">${Object.entries(FAM).map(([k, f]) => `<button data-f="${k}" class="${st.on.has(k) ? 'ivs-on' : ''}"><i>${f[0]}</i>${f[1]}</button>`).join('')}</div></div>
           ${ev.length ? ev.slice().reverse().map(e => `<div class="ivs-it ${e.id === st.sel ? 'ivs-on' : ''}" data-e="${esc(e.id)}"><small><span class="ivs-fam">${FAM[e.family][0]}</span>${fd(e.x)} · ${esc(e.short)}</small><div class="ivs-h">${esc(e.split ? (opt.name ? opt.name + ': ' : '') + e.label : e.a.headline)}</div><div class="ivs-x">${body(e)}</div></div>`).join('') : '<div class="ivs-empty">No published articles for the selected event types.</div>'}</div></div>`;
       ch = InvChart.create(el.querySelector('.ivs-plot'), {
         series: [{ id: m, name: MET[m][0], unit: 'usd', color: bars ? C.fg3 : C.fg, kind: bars ? 'bar' : 'line', area: !bars, dots: false, width: 1.6, fmt: big,
           res: [{ step, label: step === '1Q' ? 'Quarterly (fiscal)' : 'Annual (fiscal years)', dateStep: step === '1Q' ? 'FQ' : 'FY', slot: step === '1Q' ? 91.3 * DAY : YEAR, x, y, seg }] }],
-        units: { usd: { name: 'US$', axis: big, fmt: big } }, events: ev, zero: true, padX: .01, meta: false, note: false, endLabels: false,
+        bands: scopeBands(c, step, C), units: { usd: { name: 'US$', axis: big, fmt: big } }, events: ev, zero: true, padX: .01, meta: false, note: false, endLabels: false,
         home: yrs ? [end - yrs * YEAR, end + 50 * DAY] : null,
         theme: { bg: C.bg, grid: C.line, gridDash: [3, 4], gridX: 'rgba(0,0,0,0)', zero: C.line, axis: C.fg3, axisStrong: C.fg2, cross: C.fg3, accent: C.acc, labelHi: C.fg, guide: C.line, chip: C.hi, chipInk: C.fg, pillBg: C.hi, endInk: C.bg,
           font: 'Inter, system-ui, sans-serif', fs: 11.5, lw: 1.6, area: true, areaA: .12, axisSide: 'left', xTicks: 'none', crossH: false, marker: 'pin', noteHi: C.acc, noteInk: '#0a0a0b', noteRing: C.line, noteText: r => (FAM[r.family] || ['•'])[0] },

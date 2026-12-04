@@ -78,7 +78,7 @@ def main(series_path):
             continue
         rid = pages.get(slug)
         events = sorted((arts[e[1]] for e in ev.get(rid, {}).get('events', []) if e[1] in arts), key=lambda e: e['d']) if rid else []
-        rec = {'slug': slug, 'unit': s.get('unit', 'USD'), 'years': years, 'quarters': quarters, 'splits': s.get('splits') or [], 'events': events,
+        rec = {'slug': slug, 'unit': s.get('unit', 'USD'), 'years': years, 'quarters': quarters, 'splits': s.get('splits') or [], 'scope_breaks': [{'between': b['between'], 'restated_in': b.get('restated_in'), 'reason': b.get('reason')} for b in (s.get('scope_breaks') or []) if len(b.get('between') or []) == 2], 'events': events,
                'source': 'SEC EDGAR XBRL company facts via Corporate Intelligence series ' + SERIES_SHA[:7] + '; events are Investedia published historical articles',
                'held': ['eps', 'dps']}
         buckets.setdefault(bucket(slug), {})[slug] = rec
