@@ -4801,7 +4801,7 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
       card.innerHTML = hit ? `<b style="font-weight:600">${esc(hit.n || FAC_KIND[hit.k])}</b><div style="${dim}">${esc(FAC_KIND[hit.k] || 'Site')}${hit.c ? ' · ' + esc(hit.c) : ''}</div>${hit.i ? `<div>${esc(hit.i)}</div>` : ''}`
         + (st ? row(st[1], st[2], st[0]) + (hit.sr ? `<div style="font-size:10.5px;color:rgba(232,232,234,.5)">${esc(hit.sr)}</div>` : '') : '')
         + ((hit.f & 1) || best.ap ? row('border-radius:50%;border:1.5px dashed currentColor', '#f5b25c', 'Approximate location') : hit.f & 4 ? row('border-radius:50%;background:currentColor', 'rgba(232,232,234,.7)', 'Exact location') : '')
-        + (hit.ov.length ? row('border-radius:50%;border:2px solid #fff', '#fff', 'Owner verified') + list('Verified owner' + (hit.ov.length > 1 ? 's' : ''), hit.ov, 'color:#fff') : hit.f & 2 ? row('border-radius:50%;border:2px solid #fff', '#fff', 'Owner verified') : '')
+        + (hit.ov.length ? row('border-radius:50%;border:2px solid #fff', '#fff', 'Owner verified') + list('Verified owner' + (hit.ov.length > 1 ? 's' : ''), [...new Map(hit.ov.map(o => Array.isArray(o) ? [o[0], o[1] && o[1] !== o[0] ? o[1] : String(o[0]).replace(/^lei:/i, 'LEI ').replace(/^wd:/i, 'Wikidata ')] : [o, o])).values()], 'color:#fff') : hit.f & 2 ? row('border-radius:50%;border:2px solid #fff', '#fff', 'Owner verified') : '')
         + list('Operator (as reported)', hit.op, dim) + list('Ownership not confirmed', hit.ou, 'color:rgba(232,232,234,.6)')
         + `<div style="margin-top:6px;font-size:10.5px;color:rgba(232,232,234,.55)">${esc(src ? src.attribution : '')}${src && src.reported ? ' (' + esc(src.reported) + ')' : ''}. Location as reported by the source.</div>`
         : `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Details unavailable</div>`; place(); });
@@ -4822,7 +4822,7 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
     gl.useProgram(G3.p); gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.enableVertexAttribArray(G3.a); gl.vertexAttribPointer(G3.a, 4, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G3.u.view, W, H); gl.uniform3f(G3.u.g, cx, cy, R); gl.uniform2f(G3.u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(G3.u.dpr, dpr);
     // dense views (GEM scale): dots shrink a little so neighbours stay apart; clusters keep their size
-    gl.uniform1f(G3.u.ps, G3.z === 'p' ? Math.max(.65, Math.min(1, 1 - (G3.n - 30000) / 200000)) : 1);
+    gl.uniform1f(G3.u.ps, G3.z === 'p' ? Math.max(innerWidth < 820 ? .5 : .6, Math.min(1, 1 - (G3.n - 20000) / 150000)) : 1);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, G3.n); gl.disable(gl.BLEND);
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
   };
