@@ -50,7 +50,7 @@ for bid in live:
                     "ov": [[o["id"], o.get("name") or o["id"]] for o in r.get("owners_verified") or []],
                     "op": r.get("operators_reported") or ([r["operator_name"]] if r.get("operator_name") else []),
                     "ou": [] if r.get("owners_verified") else (r.get("owner_names_unverified") or ([r["owner_name"]] if r.get("owner_name") else [])),
-                    "sl": r.get("status_display") or r.get("status"), "u": r.get("source_url")}); n += 1
+                    "sl": r.get("status_display") or r.get("status"), "u": r.get("source_url"), "mw": cap}); n += 1
     src.append({"id": bid, "attribution": ATTR[bid], "licence": meta[bid].get("licence"), "points": n,
                 "published": meta[bid].get("status") == "published", "reported": meta[bid].get("reported")})
 idx = {"schema": "investedia.facilities-bundle/v1", "preview_2c": PREVIEW_2C,
@@ -77,7 +77,7 @@ if pts:
         part, size, i = [], 0, 0
         for p in rows:
             n = len(json.dumps([p["id"], p["n"], p["i"], p["ov"], p["op"], p["ou"], p["sl"], p["u"]], ensure_ascii=False).encode()) + 40
-            if part and size + n > 900_000:
+            if part and size + n > 850_000:
                 idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i}", chunk(t, i, part))); part, size, i = [], 0, i + 1
             part.append(p); size += n
         if part: idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i}", chunk(t, i, part)))
@@ -85,6 +85,14 @@ if pts:
     idx["pos_deg"], ptiles = 30, collections.defaultdict(dict)
     # xy per point: lat, lon, kind, status (o/c/a/x), flags (bit 1 approximate, bit 2 owner verified), as agreed with the Globe session.
     for p in pts: ptiles[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].setdefault((p["batch"], p["published"]), []).extend([p["la"], p["lo"], p["k"], p["st"], p["fl"]])
+    # Filter sidecar s/<tile> (Globe session, 4 Dec 2026): same groups and point order as p/<tile>; loaded only when a filter is used.
+    # cc = index into "countries", ow = 3 verified owner, 2 operator reported, 1 ownership unconfirmed, 0 none; mw = capacity rounded.
+    sgroups = collections.defaultdict(dict)
+    for p in pts: sgroups[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].setdefault((p["batch"], p["published"]), []).append(p)
+    ccl = sorted({p["c"] or "??" for p in pts})
+    idx["side"] = {t: put(f"s/{t}", {"countries": ccl, "groups": [{"batch": b, "published": pub,
+        "cc": [ccl.index(p["c"] or "??") for p in v], "ow": [3 if p["ov"] else 2 if p["op"] else 1 if p["ou"] else 0 for p in v],
+        "mw": [round(p["mw"] or 0) for p in v]} for (b, pub), v in g.items()]}) for t, g in sorted(sgroups.items())}
     idx["pos"] = {t: put(f"p/{t}", {"cols": ["lat", "lon", "kind", "status", "flags"], "groups": [{"batch": b, "published": pub, "xy": v} for (b, pub), v in g.items()]}) for t, g in sorted(ptiles.items())}
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps({"points": len(pts), "sources": [s["id"] for s in src], "files": sum(1 for _ in OUT.rglob("*.json"))}))
