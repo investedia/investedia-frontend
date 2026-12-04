@@ -193,7 +193,7 @@
   // owner 28 Nov 2026 (Phase 1 header): new Explore menu, same look as More. Countries left out until a countries page exists.
   const EXPLORE_GROUPS = [
     ['Discover', [['building', 'Companies', 'The businesses behind the news', 'companies.html'], ['pin', 'Projects', 'Energy and infrastructure on the globe', '/assets/globe/app?mode=projects'], ['globe', 'Country briefings', 'One page per country', 'briefings.html']]],
-    ['Research', [['calendar', 'Economic calendar', 'Rates, jobs, inflation, earnings', 'calendar.html'], ['trend', 'Biggest movers', 'What moved, and why', 'movers.html'], ['clock', 'All articles', 'Every article since 2000', 'articles.html'], ['calc', 'Calculators', 'Returns and dividends', 'calculator.html']]],
+    ['Research', [['calendar', 'Economic calendar', 'Rates, jobs, inflation, earnings', 'calendar.html'], ['trend', 'Biggest movers', 'What moved, and why', 'movers.html'], ['clock', 'All articles', 'Every article', 'articles.html'], ['calc', 'Calculators', 'Returns and dividends', 'calculator.html']]],
   ];
   const explorePages = ['companies','company','projects','briefings','briefing','calendar','movers','articles','calc','calculator'];
   const MORE_GROUPS = [
