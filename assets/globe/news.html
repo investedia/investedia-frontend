@@ -4313,7 +4313,7 @@ function mkUnusual(){
 // borders, markers and connections on top exactly as before.
 // - Day: NASA Blue Marble Next Generation (GIBS), toned down to Investedia's dark look.
 // - Night: NASA Black Marble 2016 city lights, only on the night side, from the real-time sun position.
-// - Sharpness: drawn at the screen's real pixel density (up to 3x), mipmapped textures with anisotropic filtering, 4K first then 8K.
+// - Sharpness: drawn at the screen's real pixel density (up to 3x), mipmapped textures with anisotropic filtering, 4K (8K only in the Globe app on capable desktops with High quality).
 // - Fallback: no WebGL, a texture that fails, or a slow device keeps the previous 2D globe (EarthGL.ready stays false).
 (() => {
   const BASE = (document.currentScript && document.currentScript.dataset.tex) || '/assets/globe/earth/';
@@ -4337,7 +4337,10 @@ function mkUnusual(){
   E.soft = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(E.renderer);
   const fullApp = new URLSearchParams(location.search).get('app') === '1';
   const phone = matchMedia('(max-width: 760px)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);  /* 3 Dec 2026: every phone and tablet (iPadOS reports a Mac UA) stays on 4K textures */
-  const wantTier = big >= 8192 && !phone ? 8 : 4;  // phones: 4K (about 1.3 MB); desktops: 4K first, then 8K (about 4.4 MB)
+  /* Owner 4 Dec 2026: 4K day and night images everywhere (homepage, /globe, phones: fast first load). 8K only in the Globe app (?app=1),
+     only on capable desktops (8K textures, hardware graphics, 8 GB+, 4+ cores, no Data Saver), and only with Graphics quality "High". */
+  const capable8 = fullApp && !phone && big >= 8192 && !E.soft && (navigator.deviceMemory || 8) >= 8 && (navigator.hardwareConcurrency || 8) >= 4 && !(navigator.connection && navigator.connection.saveData);
+  const hi8 = () => { if (!capable8) return false; let m = E.mode; if (!m) try { m = localStorage.getItem('inv-globe-quality'); } catch (e) {} return m === 'high'; };
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const DER = !!gl.getExtension('OES_standard_derivatives');
   const FS = (DER ? '#extension GL_OES_standard_derivatives : enable\n#define DER 1\n' : '') + `precision highp float;
@@ -4424,7 +4427,7 @@ void main(){
   const tex = [gl.createTexture(), gl.createTexture()], have = [0, 0];
   const texParams = wrapS => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (ANISO) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, ANISO); };
-  const done = (i, img, tier) => { (E.gimg = E.gimg || [])[i] = img; have[i] = tier; E.tier = Math.min(have[0], have[1]); E.ready = have[0] > 0 && have[1] > 0; };
+  const done = (i, img, tier) => { (E.gimg = E.gimg || [])[i] = img; have[i] = tier; E.tier = Math.min(have[0], have[1]); E.ready = have[0] > 0 && have[1] > 0; if (E.ready && E.hiTex && !load.hi) setTimeout(E.hiTex, 400); };  // 4 Dec 2026: the 8K upgrade used to check readiness before the 4K upload had finished, so it never started
   // First image of each kind: uploaded at once (the globe has to appear). Sharper upgrades (8K, 16K) used to be uploaded and mipmapped
   // in one go too, which froze the page for a few hundred ms right after load (seconds on slow phones). Perf (1 Dec 2026): upgrades are
   // decoded off the main thread, every mip level is resized off the main thread, and the levels are copied to the GPU in strips of
@@ -4469,16 +4472,17 @@ void main(){
     if (j.li < 0) { jobs.shift(); gl.deleteTexture(tex[j.i]); tex[j.i] = j.t; done(j.i, j.img, j.tier); }
   };
   const load = tier => ['day', 'night'].forEach((k, i) => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
-    img.onload = () => { if (have[i] < tier) upload(i, img, tier); if (tier === 4 && wantTier === 8 && E.ready && !load.hi) { load.hi = 1; setTimeout(() => load(8), 400); } };
+    img.onload = () => { if (have[i] < tier) upload(i, img, tier);  };
     img.src = `${BASE}earth-${k}-${tier}k.jpg`; });
   load(4);
-  /* Owner 21 Nov 2026: sharper city lights from the start. Phones also get the 8K night image (lights only, light on memory);
-     big desktops get a 16K night image. Both come from NASA VIIRS Black Marble, the same source as the zoom tiles. */
+  /* Owner 21 Nov 2026 / 4 Dec 2026: the sharper 8K night image (NASA VIIRS Black Marble, same source as the zoom tiles) only together with the 8K
+     day image (Globe app, capable desktop, High quality); everywhere else the 4K night image plus the zoom tiles carry the city lights. No 16K.
+     (3 Dec 2026: the 8K night image, ~180 MB of graphics memory, crashed iPhone Safari; phones never get it.) */
   const night = tier => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
-    img.onload = () => { if (have[1] < tier) upload(1, img, tier); if (tier === 8 && big >= 16384 && !phone && (navigator.deviceMemory || 8) >= 8) setTimeout(() => night(16), 600); };
-    img.src = `${BASE}earth-night-${tier}k.jpg`; };
-  const nightWait = () => E.ready ? setTimeout(() => night(big >= 8192 && !phone ? 8 : 4) /* 3 Dec 2026 (from 6511175): phones 4K night only; the 8K night image (~180 MB of graphics memory) crashed iPhone Safari */, wantTier === 8 ? 1500 : 300) : setTimeout(nightWait, 250);
-  if (big >= 8192) nightWait();
+    img.onload = () => { if (have[1] < tier) upload(1, img, tier); }; img.src = `${BASE}earth-night-${tier}k.jpg`; };
+  const nightWait = () => E.ready ? setTimeout(() => night(8), 1500) : setTimeout(nightWait, 250);
+  if (hi8()) { night.hi = 1; nightWait(); }
+  E.hiTex = () => { if (!hi8()) return; if (!load.hi && E.ready) { load.hi = 1; load(8); } if (!night.hi) { night.hi = 1; nightWait(); } };  // switched to High later
   // Phase 1 regional detail (owner 21 Nov 2026). Regional and metro level only: the request never asks for finer than 500 m per pixel
   // (the night-light source resolution), so close zoom stays soft and honest instead of blocky. Source: NASA GIBS (public domain).
   // Fast loading (owner 21 Nov 2026): NASA's pre-made WMTS tiles (served from NASA's CDN, ~0.3 s each, all in parallel) instead of
@@ -4523,7 +4527,7 @@ void main(){
   const pot = n => 2 ** Math.round(Math.log2(Math.max(1, n)));  // nearest power of two
   /* owner 22 Nov 2026: phones 2048 (stutter fixed by per-tile uploads); big, high-density desktop screens (≥3000 device px, ≥8 GB) 8192, others 4096 */
   const scrPx = Math.max(screen.width, screen.height) * (devicePixelRatio || 1);
-  const MAXC = phone ? 2048 : Math.min(big, scrPx >= 3000 && (navigator.deviceMemory || 8) >= 8 ? 8192 : 4096);
+  const MAXC = phone ? 2048 : Math.min(big, capable8 && scrPx >= 3000 ? 8192 : 4096);  // 8192 zoom canvas only in the Globe app on capable desktops (owner 4 Dec 2026)
   const request = (bb, zDay) => {
     const key = bb.join() + '|' + zDay; if (key === D.key) return; D.key = key; D.last = performance.now();
     const wide = bb[2] - bb[0] > 25, layers = LAY.map((L, i) => i === 0 && wide ? BM : L);
@@ -4828,7 +4832,7 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
   };
   const HOT = new Float32Array(72);
   /* Quality decision for one frame (pure apart from E's own state; E.quality is also used by tests). Returns the satellite render density. */
-  E.setMode = m => { if (!['high', 'balanced', 'performance'].includes(m)) return; E.mode = m; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; try { localStorage.setItem('inv-globe-quality', m); } catch (e) {} };
+  E.setMode = m => { if (!['high', 'balanced', 'performance'].includes(m)) return; E.mode = m; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; try { localStorage.setItem('inv-globe-quality', m); } catch (e) {} if (E.hiTex) E.hiTex(); };
   E.quality = (moving, iv, devPx) => {
     if (!E.mode) { let m = null; try { const q = new URLSearchParams(location.search).get('gq') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('gq') : null); if (q) localStorage.setItem('inv-globe-quality', q); m = localStorage.getItem('inv-globe-quality'); } catch (e) {}
       E.mode = ['high', 'balanced', 'performance'].includes(m) ? m : 'balanced'; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; }
