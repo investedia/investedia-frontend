@@ -124,7 +124,7 @@
       for (const s of series) s.ax = s.kind === 'hist' ? 'hist' : effMode() !== 'abs' ? 'R' : (units.indexOf(s.unit || '') === 1 ? 'L' : 'R');
       const leftUsed = series.some(s => s.ax === 'L' && s.visible !== false);
       const narrow = W < 520, side = T.axisSide || 'right', heat = series.some(s => s.kind === 'heat' && s.visible !== false);
-      P.r = o.axis === false ? 6 : side === 'right' ? (narrow ? 44 : 56) : (o.padR ?? 10); P.l = leftUsed || side === 'left' ? (narrow ? 44 : 56) : (o.padL ?? 8);
+      P.r = o.axis === false ? 6 : side === 'right' ? (narrow ? 44 : 56) : (o.padR ?? 10); P.l = leftUsed || side === 'left' ? (o.axisW ? o.axisW(narrow) : (narrow ? 44 : 56)) : (o.padL ?? 8);
       if (heat) { P.l = o.heatLabelW || (narrow ? 86 : 132); if (!series.some(s => s.kind !== 'heat' && s.visible !== false)) P.r = 10; }
       const laned = !T.marker || T.marker === 'dot' || T.marker === 'diamond';
       const laneN = events.length && laned ? (W < 520 ? Math.min(T.lane, 1) : T.lane) : 0;

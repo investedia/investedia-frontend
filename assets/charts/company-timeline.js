@@ -49,7 +49,7 @@
 .ivs1 .ivc-tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--card,#171719);border:1px solid var(--c-line);border-radius:10px;padding:8px 10px;font-size:12px;min-width:170px;max-width:280px;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .ivs1 .ivc-th{color:var(--c-fg3);font-size:11px;margin-bottom:3px}.ivs1 .ivc-tr{display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center}.ivs1 .ivc-tr i{width:8px;height:8px;border-radius:50%}.ivs1 .ivc-tr span{color:var(--c-fg2)}.ivs1 .ivc-tr b{font-weight:600}.ivs1 .ivc-te{color:var(--c-acc);margin-top:4px;font-weight:500;white-space:normal}
 @media (max-width:900px){.ivs1 .ivs-duo{grid-template-columns:minmax(0,1fr)}.ivs1 .ivs-feed{max-height:440px}}
-@media (max-width:600px){.ivs1 .ivs-tabs>button{padding:10px 12px}.ivs1 .ivs-tabs b{font-size:19px}.ivs1 .ivs-tabs small{font-size:11.5px}.ivs1 .ivs-body{padding:12px}}`;
+@media (max-width:600px){.ivs1 .ivs-vy,.ivs1 .ivs-fy{display:none}.ivs1 .ivs-tabs .ivs-d{white-space:normal}.ivs1 .ivs-tabs>button{padding:10px 12px}.ivs1 .ivs-tabs b{font-size:19px}.ivs1 .ivs-tabs small{font-size:11.5px}.ivs1 .ivs-body{padding:12px}}`;
   function style() { if (document.getElementById('ivs1-css')) return; const s = document.createElement('style'); s.id = 'ivs1-css'; s.textContent = STYLE; document.head.append(s); }
 
   // ---------- data rules ----------
@@ -78,7 +78,7 @@
   function scopeBands(c, step, C) { const ends = new Set((step === '1Q' ? c.quarters : c.years).map(p => p.end));
     return (c.scope_breaks || []).filter(b => ends.has(b.between[0]) && ends.has(b.between[1])).map(b => { const a = Date.parse(b.between[0]), z = Date.parse(b.between[1]), m = (a + z) / 2;
       return { x0: m - 2 * DAY, x1: m, fill: 'rgba(0,0,0,0)', edge: C.acc, label: 'Scope change', ink: C.fg3 }; }); }
-  const badge = L => !L || L.yoy == null || L.neg ? '<span>no comparable prior year</span>' : `<i class="ivs-ab ${L.yoy >= 0 ? 'ivs-up' : 'ivs-dn'}">${L.yoy >= 0 ? '↑' : '↓'}</i>${Math.abs(L.yoy).toFixed(1)}% vs prior year`;
+  const badge = L => !L || L.yoy == null || L.neg ? '<span>no comparable year</span>' : `<i class="ivs-ab ${L.yoy >= 0 ? 'ivs-up' : 'ivs-dn'}">${L.yoy >= 0 ? '↑' : '↓'}</i>${Math.abs(L.yoy).toFixed(1)}%<span class="ivs-vy"> vs prior year</span>`;
   function body(e) {
     if (e.split) return `<p>Per-share history is held until the split-adjustment audit is complete. Revenue, net income and buybacks are company totals and are not affected by splits.</p><span style="font-size:12px">Evidence: later SEC filings re-report earlier periods at this ratio.</span>`;
     const a = e.a; return `<p>${esc(a.summary || '')}</p>${a.family === 'spin_off' ? '<p><b>Accounting scope:</b> periods before this date include the spun-off business; the line breaks here and growth is not computed across it.</p>' : ''}
@@ -102,7 +102,7 @@
       let { x, y, seg } = p; if (bars) { const k = y.map(v => !isNaN(v)); x = x.filter((_, i) => k[i]); y = y.filter((_, i) => k[i]); seg = seg.filter((_, i) => k[i]); }
       const end = Date.parse((c.quarters.at(-1) && c.quarters.at(-1).end > c.years.at(-1).end ? c.quarters.at(-1) : c.years.at(-1)).end), yrs = PER.find(q => q[0] === st.per)[1];
       const quarterNote = step === '1Q' ? ' Quarters are as filed; a missing bar is a quarter the company did not report separately (often the fourth, which is only in the annual report).' : ' A break in the line is a fiscal year with no reported figure.';
-      el.innerHTML = `<div class="ivs-duo"><div><div class="ivs-card"><div class="ivs-tabs" role="tablist">${Object.keys(MET).map(k => { const L = has(k) ? latest(c, k) : null; return `<button role="tab" aria-selected="${k === m}" class="${k === m ? 'ivs-on' : ''}" data-m="${k}" ${has(k) ? '' : 'disabled'}><small>${MET[k][0]}${L ? ' · FY ' + new Date(L.x).getUTCFullYear() : ''}</small><b>${L ? big(L.v) : '—'}</b><span class="ivs-d">${L ? badge(L) : 'not reported'}</span></button>`; }).join('')}</div>
+      el.innerHTML = `<div class="ivs-duo"><div><div class="ivs-card"><div class="ivs-tabs" role="tablist">${Object.keys(MET).map(k => { const L = has(k) ? latest(c, k) : null; return `<button role="tab" aria-selected="${k === m}" class="${k === m ? 'ivs-on' : ''}" data-m="${k}" ${has(k) ? '' : 'disabled'}><small>${MET[k][0]}${L ? '<span class="ivs-fy"> · FY ' + new Date(L.x).getUTCFullYear() + '</span>' : ''}</small><b>${L ? big(L.v) : '—'}</b><span class="ivs-d">${L ? badge(L) : 'not reported'}</span></button>`; }).join('')}</div>
         <div class="ivs-body"><div class="ivs-bar1"><div class="ivs-legend"><span><i style="background:${C.fg}"></i>${MET[m][0]} · ${step === '1Q' ? 'quarterly' : 'fiscal years'}</span><span><i style="background:${C.acc}"></i>Events</span></div>
           <div class="ivs-ctl"><div class="ivs-seg">${PER.map(([l]) => `<button data-p="${l}" class="${l === st.per ? 'ivs-on' : ''}">${l}</button>`).join('')}</div><div class="ivs-seg">${[['1Q', 'Quarterly'], ['1Y', 'Annual']].map(([r, l]) => `<button data-r="${r}" class="${st.res === r ? 'ivs-on' : ''}" ${r === '1Q' && !MET[m][1] ? 'disabled' : ''}>${l}</button>`).join('')}</div></div></div>
           <div class="ivs-plot" style="--h:${narrow() ? 300 : 430}px"></div>
@@ -113,7 +113,7 @@
       ch = InvChart.create(el.querySelector('.ivs-plot'), {
         series: [{ id: m, name: MET[m][0], unit: 'usd', color: bars ? C.fg3 : C.fg, kind: bars ? 'bar' : 'line', area: !bars, dots: false, width: 1.6, fmt: big,
           res: [{ step, label: step === '1Q' ? 'Quarterly (fiscal)' : 'Annual (fiscal years)', dateStep: step === '1Q' ? 'FQ' : 'FY', slot: step === '1Q' ? 91.3 * DAY : YEAR, x, y, seg }] }],
-        bands: scopeBands(c, step, C), units: { usd: { name: 'US$', axis: big, fmt: big } }, events: ev, zero: true, padX: .01, meta: false, note: false, endLabels: false,
+        bands: scopeBands(c, step, C), units: { usd: { name: 'US$', axis: v => big(v).replace(/\.0(?=[A-Za-z]*$)/, ''), fmt: big } }, axisW: n => n ? 50 : 60, events: ev, zero: true, padX: .01, meta: false, note: false, endLabels: false,
         home: yrs ? [end - yrs * YEAR, end + 50 * DAY] : null,
         theme: { bg: C.bg, grid: C.line, gridDash: [3, 4], gridX: 'rgba(0,0,0,0)', zero: C.line, axis: C.fg3, axisStrong: C.fg2, cross: C.fg3, accent: C.acc, labelHi: C.fg, guide: C.line, chip: C.hi, chipInk: C.fg, pillBg: C.hi, endInk: C.bg,
           font: 'Inter, system-ui, sans-serif', fs: 11.5, lw: 1.6, area: true, areaA: .12, axisSide: 'left', xTicks: 'none', crossH: false, marker: 'pin', noteHi: C.acc, noteInk: '#0a0a0b', noteRing: C.line, noteText: r => (FAM[r.family] || ['•'])[0] },
