@@ -21,4 +21,25 @@
 #hxStrip .ivc-dots i{display:none}#hxStrip .ivc-xc,#hxStrip .ivc-yc{background:var(--ivc-chip);color:var(--ivc-chipink);font-size:10.5px;font-weight:600;border-radius:3px;padding:2px 6px;white-space:nowrap;line-height:14px}
 #hxStrip .ivc-tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--s2);border:1px solid var(--hair);border-radius:10px;padding:8px 10px;font-size:12px;min-width:160px;z-index:3;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #hxStrip .ivc-th{color:var(--t3);font-size:11px;margin-bottom:3px}#hxStrip .ivc-tr{display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center}#hxStrip .ivc-tr i{width:8px;height:8px;border-radius:50%}#hxStrip .ivc-tr span{color:var(--t2)}#hxStrip .ivc-tr b{font-weight:600}
-@media(max-width:860px){#hx .wrap{height:auto;min-height:0}#hxStrip{padding:12px 12px 0}#hxStrip .ps-tabs{display:flex;overflow-x:auto;scrollbar-width:none}#hxStrip .ps-tabs button{flex:0 0 auto;min-width:128px;padding:10px 14px}#hxStrip .ps-tabs button:last-child{border-right:0}#hxStrip .ps-tabs span{display:none}#hxStrip .ps-tabs b{font-size:18px}#hxStrip .ps-now{text-align:left;flex-basis:100%;order:3}#hxStrip .ps-plot{--h:150px}}
+/* phone: owner pick B "Open" (5 Dec 2026): no card, big month heading, edge-to-edge chart, category pills, full-width range control */
+@media(max-width:860px){
+#hx .wrap{height:auto;min-height:0}
+#hxStrip{padding:20px 16px 4px;border-top:1px solid var(--hair);margin-top:8px}
+#hxStrip .ivc-tip,#hxStrip .ivc-xc{display:none}
+#hxStrip .ps-card{display:flex;flex-direction:column;border:0;background:none;border-radius:0;overflow:visible}
+#hxStrip .ps-body,#hxStrip .ps-bar{display:contents}
+#hxStrip .ps-leg{display:none}
+#hxStrip .ps-now{order:1;text-align:left;font-size:13.5px;color:var(--t2);line-height:1.3}#hxStrip .ps-now span::before{content:none}
+#hxStrip .ps-now b{display:block;font-size:26px;letter-spacing:-.025em;font-weight:700;color:var(--t1);margin-bottom:2px}
+#hxStrip .ps-plot{order:2;margin:10px -16px 0;--h:230px}
+#hxStrip .ps-tabs{order:4;display:flex;gap:8px;overflow-x:auto;border:0;padding:2px 16px 2px 0;margin:12px -16px 0 0;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+#hxStrip .ps-tabs::-webkit-scrollbar{display:none}
+#hxStrip .ps-tabs button{flex:0 0 auto;min-width:0;padding:9px 14px;border:1px solid var(--hair);border-radius:99px;background:var(--s2);box-shadow:none;display:flex;gap:6px;align-items:baseline}
+#hxStrip .ps-tabs button:last-child{border-right:1px solid var(--hair)}
+#hxStrip .ps-tabs button.on{background:var(--t1);border-color:var(--t1);box-shadow:none}
+#hxStrip .ps-tabs small{font-size:13.5px;color:var(--t1);font-weight:600}#hxStrip .ps-tabs b{font-size:12.5px;font-weight:500;color:var(--t3);letter-spacing:0}
+#hxStrip .ps-tabs button.on small,#hxStrip .ps-tabs button.on b{color:var(--bg)}
+#hxStrip .ps-tabs span{display:none}
+#hxStrip .ps-per{order:5;align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}#hxStrip .ps-per button{height:38px;font-size:13.5px}
+#hxStrip .ps-note{order:6;font-size:12px;line-height:1.45;margin:12px 0 4px}
+}

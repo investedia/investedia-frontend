@@ -41,6 +41,7 @@
     host.addEventListener('click', e => { const t = e.target.closest('[data-c],[data-y]'); if (!t) return;
       if (t.dataset.y != null && t.closest('.ps-per')) { host.querySelectorAll('.ps-per button').forEach(n => n.classList.toggle('on', n === t)); const y = +t.dataset.y; y ? ch.setView(X.at(-1) - y * YEAR, X.at(-1) + MONTH) : ch.reset(); return; }
       if (t.dataset.c != null) { S.cat = t.dataset.c || null; S.sel = null; render(); } });
+    host.__chart = ch; /* read-only handle for tests */
     built = true;
   }
   function update() {
