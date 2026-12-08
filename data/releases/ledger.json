@@ -5,7 +5,8 @@
  "raw_paths_never_deployed": [
   "data/historical-articles",
   "data/company-intel",
-  "data/releases/private"
+  "data/releases/private",
+  "data/facilities"
  ],
  "datasets": {
   "historical-articles": {
@@ -250,11 +251,11 @@
   {
    "id": "historical/batch-14-backfill-v3",
    "dataset": "historical-articles",
-   "count": 9768,
+   "count": 6716,
    "licence": "World Bank WDI/GFDD/IDS and Pink Sheet (CC BY 4.0); US EIA (public domain)",
    "status": "published",
    "source_manifest": "backend claude/intelligent-maxwell-olydby 85028b82 (112 packets, audit final_articles 9768)",
-   "note": "Owner approved 2026-12-03 for Release 2b, subject to final integration checks; release coordinator publishes.",
+   "note": "4 Dec 2026: 3,052 licence-held articles (IMF/UN Tourism-originated World Bank series; data/releases/licence-holds.json) withdrawn from publication; inflation (FP.CPI.TOTL.ZG) context charts removed from all historical articles.",
    "approved_by": "owner, 3 Dec 2026 (Release 2b, subject to final integration checks)",
    "approved_at": "2026-12-03"
   },

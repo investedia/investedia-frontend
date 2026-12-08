@@ -1,4 +1,5 @@
 import { assetJson, escape, publicRecord, renderPage } from './_lib/seo-page.js';
+import { COMPANY_ID, renderRegistry } from './_lib/company-registry.js';
 
 function unavailable(status) {
   return new Response(status === 404 ? 'Company not found.' : 'Company profile temporarily unavailable.', {
@@ -10,17 +11,17 @@ function unavailable(status) {
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
   const slugs = url.searchParams.getAll('c');
-  if (slugs.length === 0) {
-    // Release 2b registry profiles open as company?id=<lei|cik|...>; the page renders them client-side and stays out of the index.
-    const id = url.searchParams.get('id') || '';
-    if (/^[a-z-]+:[A-Za-z0-9._-]{1,64}$/.test(id)) {
-      const page = await context.next();
-      const headers = new Headers(page.headers);
-      headers.set('X-Robots-Tag', 'noindex');
-      return new Response(page.body, {status: page.status, headers});
+  const ids = url.searchParams.getAll('id');
+  if (ids.length) {
+    if (ids.length !== 1 || slugs.length) return unavailable(404);
+    if (!COMPANY_ID.test(ids[0])) return Response.redirect(new URL('/companies', url), 301);
+    try {
+      return await renderRegistry(context, url, ids[0], unavailable);
+    } catch {
+      return unavailable(503);
     }
-    return Response.redirect(new URL('/companies', url), 301);
   }
+  if (slugs.length === 0) return Response.redirect(new URL('/companies', url), 301);
   const [slug] = slugs;
   if (slugs.length !== 1 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return unavailable(404);
   try {
