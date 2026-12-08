@@ -9,8 +9,9 @@
  },
  "flags": {
   "1": "approximate coordinates",
-  "2": "owner verified by LEI or Wikidata ID"
+  "2": "owner of record verified by LEI or Wikidata ID (parents alone do not set it)"
  },
+ "ownership_note": "owners_verified = owners of record [id, name, share %]; parents_verified = parent companies holding through the GEM ownership chain [id, name, effective share %]; shares as reported by GEM",
  "note": "Only batches the release ledger marks published. Locations as reported by each source.",
  "kinds": [
   "power",
@@ -61,265 +62,265 @@
  },
  "tiles": {
   "0_11": [
-   "t/0_11-0-cb8735796a.json"
+   "t/0_11-0-04ce4037df.json"
   ],
   "1_0": [
-   "t/1_0-0-d0234c6a44.json"
+   "t/1_0-0-78271cd8f7.json"
   ],
   "1_10": [
-   "t/1_10-0-fa4cbba10f.json"
+   "t/1_10-0-79e7bc9155.json"
   ],
   "1_11": [
-   "t/1_11-0-583f08b8c1.json"
+   "t/1_11-0-e3a50a1ccd.json"
   ],
   "1_3": [
-   "t/1_3-0-ada3898165.json"
+   "t/1_3-0-c5621593bb.json"
   ],
   "1_4": [
-   "t/1_4-0-75f58259cc.json"
+   "t/1_4-0-1dee153dc0.json"
   ],
   "1_6": [
-   "t/1_6-0-79e26b3ee7.json"
+   "t/1_6-0-89761b5b1a.json"
   ],
   "1_7": [
-   "t/1_7-0-c0b977f8dd.json"
+   "t/1_7-0-c8c2db71bd.json"
   ],
   "1_9": [
-   "t/1_9-0-6c1c3fee22.json"
+   "t/1_9-0-4647d03c84.json"
   ],
   "2_0": [
-   "t/2_0-0-311c96f591.json"
+   "t/2_0-0-eeb4976ccb.json"
   ],
   "2_1": [
-   "t/2_1-0-e21b232d98.json"
+   "t/2_1-0-3ad599f941.json"
   ],
   "2_10": [
-   "t/2_10-0-b4f7c5cb19.json"
+   "t/2_10-0-a3e741c72b.json"
   ],
   "2_11": [
-   "t/2_11-0-92a6a8f77f.json"
+   "t/2_11-0-8db668d8d4.json"
   ],
   "2_2": [
-   "t/2_2-0-33aa11591d.json"
+   "t/2_2-0-32b249872a.json"
   ],
   "2_3": [
-   "t/2_3-0-b42f79b089.json"
+   "t/2_3-0-c11c47ed20.json"
   ],
   "2_4": [
-   "t/2_4-0-2e9f2e9c55.json",
-   "t/2_4-1-69838d0021.json"
+   "t/2_4-0-67f609e654.json",
+   "t/2_4-1-e5548e1ce1.json"
   ],
   "2_5": [
-   "t/2_5-0-83108f805c.json"
+   "t/2_5-0-b5afbfc911.json"
   ],
   "2_6": [
-   "t/2_6-0-bb9e073004.json"
+   "t/2_6-0-0891aa5703.json"
   ],
   "2_7": [
-   "t/2_7-0-798aa07fc0.json"
+   "t/2_7-0-296f466574.json"
   ],
   "2_8": [
-   "t/2_8-0-78272bf384.json"
+   "t/2_8-0-6fdf7e9c5e.json"
   ],
   "2_9": [
-   "t/2_9-0-990deba890.json"
+   "t/2_9-0-b6bc5d48d4.json"
   ],
   "3_0": [
-   "t/3_0-0-82f520b8b8.json"
+   "t/3_0-0-9efd753c6a.json"
   ],
   "3_10": [
-   "t/3_10-0-60275378a8.json"
+   "t/3_10-0-47e1e3ba12.json"
   ],
   "3_11": [
-   "t/3_11-0-d485467828.json"
+   "t/3_11-0-70bc0488d8.json"
   ],
   "3_2": [
-   "t/3_2-0-7b9ca00f62.json"
+   "t/3_2-0-23caeb0835.json"
   ],
   "3_3": [
-   "t/3_3-0-335fbec071.json"
+   "t/3_3-0-d729458fbe.json"
   ],
   "3_4": [
-   "t/3_4-0-53019ab259.json"
+   "t/3_4-0-d63de7be85.json"
   ],
   "3_5": [
-   "t/3_5-0-3f0c267f67.json"
+   "t/3_5-0-c485e6ee0a.json"
   ],
   "3_6": [
-   "t/3_6-0-bee546be46.json"
+   "t/3_6-0-f4370ccdb1.json"
   ],
   "3_7": [
-   "t/3_7-0-7e9b95fb24.json"
+   "t/3_7-0-3dbdc5b96f.json"
   ],
   "3_8": [
-   "t/3_8-0-48574db14d.json",
-   "t/3_8-1-77895168b9.json"
+   "t/3_8-0-cb22bd986b.json",
+   "t/3_8-1-17bbffc1b1.json"
   ],
   "3_9": [
-   "t/3_9-0-3e16869fe1.json",
-   "t/3_9-1-528de99254.json",
-   "t/3_9-2-7fd9636959.json",
-   "t/3_9-3-dfb987ec9b.json"
+   "t/3_9-0-f023c4b848.json",
+   "t/3_9-1-2d38e91a2c.json",
+   "t/3_9-2-4793de149a.json",
+   "t/3_9-3-3c19c58e13.json"
   ],
   "4_0": [
-   "t/4_0-0-176110932e.json"
+   "t/4_0-0-c8e1b0a527.json"
   ],
   "4_1": [
-   "t/4_1-0-78eecb47c4.json"
+   "t/4_1-0-67d35bb2f3.json"
   ],
   "4_10": [
-   "t/4_10-0-5288d4750d.json",
-   "t/4_10-1-b2c1a84837.json",
-   "t/4_10-2-23ee617529.json",
-   "t/4_10-3-869810cf36.json",
-   "t/4_10-4-6e46296b99.json",
-   "t/4_10-5-a31e96461d.json"
+   "t/4_10-0-e3a42533fa.json",
+   "t/4_10-1-6852999bfc.json",
+   "t/4_10-2-9800a28df5.json",
+   "t/4_10-3-162fa874b5.json",
+   "t/4_10-4-2bb29d43be.json",
+   "t/4_10-5-85782f2d05.json"
   ],
   "4_11": [
-   "t/4_11-0-b440071afa.json"
+   "t/4_11-0-a8c56e5416.json"
   ],
   "4_2": [
-   "t/4_2-0-ba4149e719.json",
-   "t/4_2-1-7fcc6833c2.json",
-   "t/4_2-2-8f91959348.json"
+   "t/4_2-0-ed2ae61ccd.json",
+   "t/4_2-1-3b5be87e8f.json",
+   "t/4_2-2-d82a0142b0.json"
   ],
   "4_3": [
-   "t/4_3-0-78eef6a888.json",
-   "t/4_3-1-e3274ad4cf.json",
-   "t/4_3-2-cb08c7e135.json"
+   "t/4_3-0-444e518810.json",
+   "t/4_3-1-8bb67850e5.json",
+   "t/4_3-2-4416137953.json"
   ],
   "4_4": [
-   "t/4_4-0-67e36e18c2.json"
+   "t/4_4-0-b06904c2b5.json"
   ],
   "4_5": [
-   "t/4_5-0-49745975f1.json",
-   "t/4_5-1-dbb7aeb0b4.json",
-   "t/4_5-2-46f32ddb08.json"
+   "t/4_5-0-79bdb53125.json",
+   "t/4_5-1-213d3857cc.json",
+   "t/4_5-2-f2188b2937.json"
   ],
   "4_6": [
-   "t/4_6-0-f37a49d79a.json",
-   "t/4_6-1-a971516d79.json",
-   "t/4_6-2-cbefe4c584.json",
-   "t/4_6-3-34b90990d8.json",
-   "t/4_6-4-dc01af3344.json",
-   "t/4_6-5-72ddc5b65f.json",
-   "t/4_6-6-6df82bdc3e.json",
-   "t/4_6-7-6d52bd25a1.json",
-   "t/4_6-8-ae5eafb5fc.json",
-   "t/4_6-9-04b286d9c6.json"
+   "t/4_6-0-542650427f.json",
+   "t/4_6-1-acc533d304.json",
+   "t/4_6-2-ce776d3199.json",
+   "t/4_6-3-2eac74cc25.json",
+   "t/4_6-4-da7628b3d6.json",
+   "t/4_6-5-831332e4d5.json",
+   "t/4_6-6-135d38934f.json",
+   "t/4_6-7-5c5c5f5c77.json",
+   "t/4_6-8-cd4533051a.json",
+   "t/4_6-9-3c1508ab93.json"
   ],
   "4_7": [
-   "t/4_7-0-60d218fca6.json"
+   "t/4_7-0-028f1fa2fa.json"
   ],
   "4_8": [
-   "t/4_8-0-9e6a2904fe.json"
+   "t/4_8-0-1865ccf1bd.json"
   ],
   "4_9": [
-   "t/4_9-0-0d6703bceb.json",
-   "t/4_9-1-27596348a8.json",
-   "t/4_9-2-e9550ef097.json",
-   "t/4_9-3-f48005cec3.json",
-   "t/4_9-4-2d0f1f1851.json",
-   "t/4_9-5-2481a11c3c.json"
+   "t/4_9-0-43c9e7dc98.json",
+   "t/4_9-1-579b1bfa63.json",
+   "t/4_9-2-f57562e7df.json",
+   "t/4_9-3-55210d5ca8.json",
+   "t/4_9-4-0bb7b5d75f.json",
+   "t/4_9-5-3fe1374366.json"
   ],
   "5_0": [
-   "t/5_0-0-77226d6d54.json"
+   "t/5_0-0-78bd453aec.json"
   ],
   "5_1": [
-   "t/5_1-0-dd1be79451.json"
+   "t/5_1-0-4c03f83660.json"
   ],
   "5_10": [
-   "t/5_10-0-a4eb215867.json"
+   "t/5_10-0-8fca5675b1.json"
   ],
   "5_11": [
-   "t/5_11-0-b0201a0d4b.json"
+   "t/5_11-0-8b2162bc84.json"
   ],
   "5_2": [
-   "t/5_2-0-b4c49626ba.json"
+   "t/5_2-0-a30450bc82.json"
   ],
   "5_3": [
-   "t/5_3-0-50e2a24495.json"
+   "t/5_3-0-3b6fbdb9dd.json"
   ],
   "5_4": [
-   "t/5_4-0-d646344456.json"
+   "t/5_4-0-8e808be8b5.json"
   ],
   "5_5": [
-   "t/5_5-0-f9ea359832.json"
+   "t/5_5-0-abd62eddec.json"
   ],
   "5_6": [
-   "t/5_6-0-c28feb044d.json"
+   "t/5_6-0-e2c0291f69.json"
   ],
   "5_7": [
-   "t/5_7-0-80c0472c8d.json"
+   "t/5_7-0-9dcd06b1a8.json"
   ],
   "5_8": [
-   "t/5_8-0-bf169d8a8b.json"
+   "t/5_8-0-86b2caf27b.json"
   ],
   "5_9": [
-   "t/5_9-0-637e162a52.json"
+   "t/5_9-0-9bf6bb2e8c.json"
   ]
  },
  "pos_deg": 30,
  "side_all": [
-  "s/all-0-46aab68ded.json"
+  "s/all-0-eca8442295.json"
  ],
  "pos_enc": "d4",
  "pos": {
   "0_11": "p/0_11-223a7275c1.json",
   "1_0": "p/1_0-80942f4a37.json",
-  "1_10": "p/1_10-b15e9b8a48.json",
-  "1_11": "p/1_11-7ab001f135.json",
-  "1_3": "p/1_3-09f9a1e1a5.json",
-  "1_4": "p/1_4-bb08d8f8c0.json",
-  "1_6": "p/1_6-f7afcfda66.json",
-  "1_7": "p/1_7-49d69697f5.json",
-  "1_9": "p/1_9-e389296412.json",
+  "1_10": "p/1_10-48b48b8d26.json",
+  "1_11": "p/1_11-99593d9928.json",
+  "1_3": "p/1_3-254ca44c5d.json",
+  "1_4": "p/1_4-5cb7eb724a.json",
+  "1_6": "p/1_6-6872cfe177.json",
+  "1_7": "p/1_7-80471acf83.json",
+  "1_9": "p/1_9-a5fda9ff25.json",
   "2_0": "p/2_0-7f62c6527f.json",
   "2_1": "p/2_1-d8065a7416.json",
-  "2_10": "p/2_10-bf3fa167ee.json",
-  "2_11": "p/2_11-ef098a5ce1.json",
+  "2_10": "p/2_10-b645c01aba.json",
+  "2_11": "p/2_11-5c2c72399a.json",
   "2_2": "p/2_2-a98783cf27.json",
-  "2_3": "p/2_3-1eba9fb591.json",
-  "2_4": "p/2_4-65823ca895.json",
+  "2_3": "p/2_3-2efbb596d4.json",
+  "2_4": "p/2_4-ce4914cf76.json",
   "2_5": "p/2_5-1a12794f57.json",
-  "2_6": "p/2_6-4592c543d3.json",
-  "2_7": "p/2_7-edd2a1ff7d.json",
+  "2_6": "p/2_6-041f336220.json",
+  "2_7": "p/2_7-315276325c.json",
   "2_8": "p/2_8-074a2f0b46.json",
-  "2_9": "p/2_9-6a23d04e48.json",
-  "3_0": "p/3_0-ba8584b2cb.json",
-  "3_10": "p/3_10-087c07321b.json",
+  "2_9": "p/2_9-a1e1951f36.json",
+  "3_0": "p/3_0-ead5f545d6.json",
+  "3_10": "p/3_10-d77232d04b.json",
   "3_11": "p/3_11-8e8f2f76d3.json",
-  "3_2": "p/3_2-0c6de7ee86.json",
-  "3_3": "p/3_3-654e60be32.json",
-  "3_4": "p/3_4-9d1b977eb2.json",
-  "3_5": "p/3_5-7d3fab8952.json",
-  "3_6": "p/3_6-64609628a2.json",
-  "3_7": "p/3_7-17c25807e8.json",
-  "3_8": "p/3_8-79cf03065a.json",
-  "3_9": "p/3_9-0f988e76c2.json",
+  "3_2": "p/3_2-05830126b4.json",
+  "3_3": "p/3_3-ef67693f7a.json",
+  "3_4": "p/3_4-dae496a436.json",
+  "3_5": "p/3_5-2d04102845.json",
+  "3_6": "p/3_6-57c9da4925.json",
+  "3_7": "p/3_7-266f1044ea.json",
+  "3_8": "p/3_8-d909b984ac.json",
+  "3_9": "p/3_9-e1ebb05040.json",
   "4_0": "p/4_0-2bbb4f1202.json",
-  "4_1": "p/4_1-e36ad53d2c.json",
-  "4_10": "p/4_10-8daf05d0f5.json",
+  "4_1": "p/4_1-95bb6574db.json",
+  "4_10": "p/4_10-b05f106ceb.json",
   "4_11": "p/4_11-3e2ea4395e.json",
-  "4_2": "p/4_2-64122257cc.json",
-  "4_3": "p/4_3-bba334aa8c.json",
+  "4_2": "p/4_2-9ed5aebd98.json",
+  "4_3": "p/4_3-6fd51dc2dc.json",
   "4_4": "p/4_4-808c922156.json",
-  "4_5": "p/4_5-83d91b8836.json",
-  "4_6": "p/4_6-1fe15a09a6.json",
-  "4_7": "p/4_7-610fb7bc47.json",
-  "4_8": "p/4_8-383af3c98c.json",
-  "4_9": "p/4_9-ae6d433659.json",
+  "4_5": "p/4_5-dbd54110ef.json",
+  "4_6": "p/4_6-f3ea21b68d.json",
+  "4_7": "p/4_7-83aae16fc5.json",
+  "4_8": "p/4_8-128afb875b.json",
+  "4_9": "p/4_9-4699c4f1dc.json",
   "5_0": "p/5_0-60db48d940.json",
   "5_1": "p/5_1-4f2ce3d88d.json",
-  "5_10": "p/5_10-c78c0f94dc.json",
-  "5_11": "p/5_11-96de25c282.json",
+  "5_10": "p/5_10-1b3e69037c.json",
+  "5_11": "p/5_11-a862ab0bb7.json",
   "5_2": "p/5_2-3cb729b517.json",
   "5_3": "p/5_3-bc6cbfa272.json",
   "5_4": "p/5_4-4d0785e903.json",
-  "5_5": "p/5_5-4833ac64fc.json",
-  "5_6": "p/5_6-ea998178fc.json",
+  "5_5": "p/5_5-6c4c6d98e9.json",
+  "5_6": "p/5_6-89de57d2f3.json",
   "5_7": "p/5_7-44c813305d.json",
-  "5_8": "p/5_8-92c7605cdb.json",
-  "5_9": "p/5_9-a62db69da1.json"
+  "5_8": "p/5_8-86cc0c9cef.json",
+  "5_9": "p/5_9-77e8334868.json"
  }
 }
