@@ -1,7 +1,8 @@
+import { withSecurityHeaders } from './_lib/security-headers.js';
 import { assetJson, renderPage } from './_lib/seo-page.js';
 
 // Term detail links keep their existing interface and consolidate onto the full glossary group.
-export async function onRequestGet(context) {
+async function handleGet(context) {
   const url = new URL(context.request.url);
   const page = await context.next();
   const requested = url.searchParams.getAll('term');
@@ -24,3 +25,5 @@ export async function onRequestGet(context) {
     return new Response(page.body,{status:page.status,headers});
   }
 }
+
+export const onRequestGet = withSecurityHeaders(handleGet);

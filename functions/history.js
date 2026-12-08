@@ -1,3 +1,4 @@
+import { withSecurityHeaders } from './_lib/security-headers.js';
 import { assetJson, escape, publicRecord, renderPage } from './_lib/seo-page.js';
 
 const ARTICLE_ID = /^h[0-9a-f]{10}$/;
@@ -19,7 +20,7 @@ function sourceURL(value) {
   }
 }
 
-export async function onRequestGet(context) {
+async function handleGet(context) {
   const url = new URL(context.request.url);
   const ids = url.searchParams.getAll('id');
   if (!ids.length) return context.next();
@@ -79,9 +80,13 @@ export async function onRequestGet(context) {
   }
 }
 
-export async function onRequestHead(context) {
+async function handleHead(context) {
   const request = new Request(context.request, {method: 'GET'});
   const response = await onRequestGet({...context, request, next: () => context.next(request)});
   await response.body?.cancel();
   return new Response(null, {status: response.status, headers: response.headers});
 }
+
+export const onRequestGet = withSecurityHeaders(handleGet);
+
+export const onRequestHead = withSecurityHeaders(handleHead);
