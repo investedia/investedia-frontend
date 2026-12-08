@@ -12,11 +12,68 @@ def _splash():
 
 SPLASH = _splash()
 
+def _redirect_map():
+    """Same-site redirects from _redirects (301/302/307/308, exact paths), each followed to its final address. nav.js points
+    links straight there (one request instead of two or three); the speculation rules never prefetch a redirect.
+    _redirects stays the single source: change a line there and the next build follows it."""
+    rules = {}
+    f = ROOT / "_redirects"
+    for line in (f.read_text(encoding="utf-8").splitlines() if f.exists() else []):
+        parts = line.split("#")[0].split()
+        if len(parts) >= 2 and parts[0].startswith("/") and "*" not in parts[0] and ":" not in parts[0] and parts[1].startswith("/"):
+            code = parts[2] if len(parts) > 2 else "301"
+            if code in ("301", "302", "307", "308"): rules[parts[0]] = parts[1]
+    out = {}
+    for src in rules:
+        dest, seen = rules[src], {src}
+        while dest.split("?")[0] in rules and dest.split("?")[0] not in seen and len(seen) < 6:
+            seen.add(dest.split("?")[0]); nxt = rules[dest.split("?")[0]]
+            q = dest.split("?", 1)[1] if "?" in dest else ""
+            dest = nxt + (("&" if "?" in nxt else "?") + q if q else "")
+        out[src] = dest
+    return out
+
+REDIRECTS = _redirect_map()
+
+def _nav_head():
+    """Navigation layer (8 Dec 2026): Chromium's speculation rules prefetch a page's HTML just before it is opened. HTML only: no
+    prerendering, no images or data, never the admin/studio/profile pages, never another site.
+    Mobile data: added from a script so it can be skipped on Data Saver and 2G, and on touch screens it only fires when a finger is
+    already on the link ("conservative"); with a mouse it fires after a ~200 ms hover ("moderate"). Chromium also turns it off by
+    itself in Battery Saver and when the "Preload pages" setting is off, and drops it under memory pressure."""
+    rules = {"prefetch": [{"source": "document", "eagerness": "__E__", "where": {"and": [
+        {"href_matches": "/*"},
+        {"not": {"href_matches": ["/api/*", "/admin*", "/studio*", "/profile*", "/*.json", "/*.js", "/*.css", "/*.png", "/*.jpg", "/*.webp", "/*.svg", "/*.pdf", "/*\\?*logout*"]
+                 + sorted({k for k in REDIRECTS} | {k + "?*" for k in REDIRECTS})}},
+        {"not": {"selector_matches": "[data-no-prefetch], [download], [target=_blank]"}}]}}]}
+    js = ("window.__invRedir=" + json.dumps(REDIRECTS, separators=(",", ":")) + ";"
+          "(function(){try{var c=navigator.connection||{};if(c.saveData||/2g/.test(c.effectiveType||'')||!HTMLScriptElement.supports||!HTMLScriptElement.supports('speculationrules'))return;"
+          "var s=document.createElement('script');s.type='speculationrules';s.textContent=" + json.dumps(json.dumps(rules, separators=(",", ":"))) + ".replace('__E__',matchMedia('(hover:hover) and (pointer:fine)').matches?'moderate':'conservative');"
+          "document.head.appendChild(s)}catch(e){}})()")
+    return "<script>" + js + "</script>"
+
+NAV_HEAD = _nav_head()
+
+def _shell():
+    """Persistent header shell (8 Dec 2026): the header's first row as static HTML, painted before the page scripts.
+    ui.js prepends the real header (same classes, same place) and assets/nav/nav.css hides this copy in the same frame.
+    Not interactive, hidden from assistive technology; the real header carries the links and the state."""
+    wl = "".join(f'<span class="wl" style="--k:{k}">{c}</span>' for k, c in enumerate("Invested")) + '<span class="wl wi" style="--k:8">ı</span><span class="wl" style="--k:9">a</span>'
+    brand = ('<a class="brand notranslate" translate="no" tabindex="-1"><b class="wm">' + wl + '</b><span class="bdot"><i></i></span>'
+             '<svg class="bmk" viewBox="100 280 860 460"><polyline points="138,688 343,540 505,644 735,414" pathLength="1"/></svg></a>')
+    items = [("Globe", "a"), ("News", "a"), ("Explore", "b"), ("Learn", "a"), ("Pricing", "a"), ("More", "b")]
+    nav = "".join(f'<li><span class="nav-link">{t}</span></li>' for t, _ in items)
+    burger = '<span class="icon-btn menu-toggle"><span class="burger"><i></i><i></i><i></i></span></span>'
+    return ('<header class="hdr hdr-ssr" aria-hidden="true" inert><div class="wrap">' + brand + '<ul class="nav">' + nav + '</ul>'
+            '<div class="hdr-tools">' + burger + '</div></div></header>')
+
+SHELL = _shell()
+
 HEAD = """<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>try{{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}}catch(e){{}}</script><style>html{{background:#0a0a0b}}html[data-theme=light]{{background:#fff}}</style>{splash}
+<script>try{{var t=localStorage.getItem('inv-theme');if(t)document.documentElement.dataset.theme=t==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t}}catch(e){{}}</script><style>html{{background:#0a0a0b}}html[data-theme=light]{{background:#fff}}</style>{splash}{navhead}
 <script src="assets/fetch-share.js?v={ver}"></script>
 <link rel="stylesheet" href="assets/consent.css?v={ver}">
 <script src="assets/consent.js?v={ver}"></script>
@@ -44,6 +101,8 @@ HEAD = """<!doctype html>
 <link rel="stylesheet" href="assets/skin.css?v={ver}">
 <link rel="stylesheet" href="assets/header-v2.css?v={ver}">
 <link rel="stylesheet" href="assets/loading/loading.css?v={ver}">
+<link rel="stylesheet" href="assets/nav/nav.css?v={ver}">
+<script src="assets/nav/nav.js?v={ver}" defer></script>
 <script src="assets/loading/loading.js?v={ver}" defer></script>
 <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -65,6 +124,7 @@ HEAD = """<!doctype html>
 </head>
 <body data-page="{key}">
 <a class="skip-link" href="#main-content">Skip to main content</a>
+{shell}
 <script src="assets/quotes.js"></script>
 <script src="assets/news.js"></script>
 <script src="assets/mock.js?v={ver}"></script>
@@ -142,7 +202,13 @@ def build(release=False, publish=False):
             date = legal_check.html.escape(str(values['last_review_date']), quote=True)
             body = re.sub(r'<time datetime="2026-10-22">22 October 2026</time>', '<time datetime="'+date+'">'+date+'</time>', body)
         extra = "".join(f'<script src="{s}?v={ver}"></script>\n' for s in meta.get("scripts", []))
-        html = HEAD.format(splash=SPLASH, title=meta["title"], desc=meta["desc"], key=meta["key"], extra=extra, ver=ver, page=("" if p.name == "index.html" else p.name[:-5])) + body.rstrip() + "\n" + TAIL
+        if meta["key"] == "home":
+            # Globe Performance (8 Dec 2026): with the page scripts deferred, the globe frame starts a little later. Fetch its two
+            # earth images as soon as the homepage HTML arrives; same URLs and CORS mode as the globe page's own preloads, so the
+            # frame reuses them (no extra download).
+            extra = ('<link rel="preload" as="image" href="/assets/globe/earth/earth-day-4k.jpg" crossorigin="anonymous" fetchpriority="high">\n'
+                     '<link rel="preload" as="image" href="/assets/globe/earth/earth-night-4k.jpg" crossorigin="anonymous">\n') + extra
+        html = HEAD.format(splash=SPLASH, navhead=NAV_HEAD, shell=SHELL, title=meta["title"], desc=meta["desc"], key=meta["key"], extra=extra, ver=ver, page=("" if p.name == "index.html" else p.name[:-5])) + body.rstrip() + "\n" + TAIL
         if meta.get("noindex"):  # owner 29 Nov 2026: demo / frozen pages stay reachable but are not indexed
             html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
         if meta.get("redirect"):
@@ -156,12 +222,14 @@ def build(release=False, publish=False):
                     f'<meta http-equiv="refresh" content="0;url={target}"></head><body><main>'
                     f'<p>This page has moved. <a href="{target}">Continue to { {"index.html": "Home", "companies.html": "Companies", "markets.html": "Markets", "calculator.html": "Calculators", "news.html": "News"}.get(target, "the Globe") }</a>.</p>'
                     f'<script>location.replace({json.dumps(target)})</script></main></body></html>')
-        (ROOT / p.name).write_text(asset_versions(html))
+        # pages whose own scripts redraw visible content would jump if they painted first; they keep blocking scripts
+        (ROOT / p.name).write_text(asset_versions(html if p.name in NO_DEFER_PAGES else defer_body_scripts(html)))
     # Owner details are no longer shipped to every page as a script (they appear only on the legal pages that need them).
     security = legal_check.render((ROOT/'src/security.txt').read_text(), values, styled=False)
     if values.get('security_email'): security = security.replace('mailto:info@investedia.com', 'mailto:'+str(values['security_email']))
     (ROOT / '.well-known/security.txt').write_text(security)
     write_companies()
+    clean_inline()
     try: subprocess.run([sys.executable, str(ROOT / 'tools' / 'build-asset-news.py')], check=False)
     except Exception: pass
     write_sw(pages)
@@ -184,6 +252,45 @@ def write_companies():
         (out / name).write_text(base(page, "companies/" + c["slug"]).replace("<title>Company · Investedia</title>", f"<title>{html.escape(c['name'])}: company profile · Investedia</title>", 1))
     for f in out.glob("*.html"):
         if f.name not in keep: f.unlink()
+
+# ---- Step 2 of the navigation work (owner go, 8 Dec 2026): page scripts no longer block the first paint ----
+_INLINE_DIR = ROOT / "assets" / "inline"
+# Measured 8 Dec 2026 (layout shift before vs after, desktop + phone): these pages redraw content with their scripts, so
+# painting before the scripts made the content jump. They keep the old loading until their scripts render in place.
+NO_DEFER_PAGES = {"education.html", "analysis.html", "stocks.html", "dashboard.html", "studio.html", "analysis-article.html", "calculator.html", "watchlist.html", "profile.html"}
+_INLINE_KEEP = set()
+_SCRIPT_RE = re.compile(r'<script\b([^>]*)>([\s\S]*?)</script>', re.I)
+def defer_body_scripts(html):
+    """Every classic script in <body> runs after the page is parsed, in the same order as before ("defer"), so the browser
+    paints the HTML (header shell, page text, skeletons) first. Scripts with a src get the defer attribute; inline scripts
+    move into a content-named file assets/inline/<hash>.js loaded with defer, which keeps them in their exact place in the
+    order. Untouched: <head> (theme, consent, splash run first), modules and data blocks, async/defer scripts, anything
+    marked data-no-defer, and code that depends on running mid-parse (document.write, document.currentScript)."""
+    import hashlib
+    i = html.find("<body")
+    if i < 0 or 'http-equiv="refresh"' in html: return html   # "page moved" stubs redirect at once, inline
+    head, body = html[:i], html[i:]
+    def fix(m):
+        attrs, code = m.group(1), m.group(2)
+        t = re.search(r'\btype\s*=\s*["\']?([^"\'\s>]+)', attrs, re.I)
+        if t and t.group(1).lower() not in ("text/javascript", "application/javascript"): return m.group(0)
+        if re.search(r'\b(async|defer|data-no-defer)\b', attrs, re.I): return m.group(0)
+        if re.search(r'\bsrc\s*=', attrs, re.I):
+            return "<script" + attrs.rstrip() + " defer>" + code + "</script>"
+        if not code.strip() or "document.write" in code or "document.currentScript" in code: return m.group(0)
+        h = hashlib.sha1(code.encode("utf-8")).hexdigest()[:12]
+        _INLINE_DIR.mkdir(parents=True, exist_ok=True)
+        f = _INLINE_DIR / (h + ".js")
+        if h not in _INLINE_KEEP and not f.exists(): f.write_text(code.strip() + "\n", encoding="utf-8")
+        _INLINE_KEEP.add(h)
+        return f'<script src="assets/inline/{h}.js" defer></script>'
+    return head + _SCRIPT_RE.sub(fix, body)
+
+def clean_inline():
+    """Remove inline-script files no page uses any more (only after a full build)."""
+    if _INLINE_DIR.is_dir() and _INLINE_KEEP:
+        for f in _INLINE_DIR.glob("*.js"):
+            if f.stem not in _INLINE_KEEP: f.unlink()
 
 _ASSET_V = {}
 def asset_versions(html):

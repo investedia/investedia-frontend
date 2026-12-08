@@ -1,0 +1,29 @@
+/* Investedia navigation layer (Visual Direction, 8 Dec 2026; owner brief: one fluid app, mobile first).
+   1. Persistent shell: build.py puts a static copy of the header's first row (.hdr-ssr) before the page scripts, so the
+      header is on the first frame of every page. ui.js then prepends the real header and the copy disappears in the same frame.
+   2. No page transition (owner pick A "Instant", 8 Dec 2026): the next page shows as soon as it is ready; app.css keeps
+      @view-transition{navigation:none}. */
+
+/* ---------- 1. persistent shell ---------- */
+.hdr-ssr{pointer-events:none}
+.hdr-ssr .nav-link{cursor:default}
+body:has(>header.hdr:not(.hdr-ssr)) .hdr-ssr{display:none!important}
+
+/* touch feedback: a link answers the finger at once (before the next page arrives) */
+@media (pointer:coarse){.nav-link:active,.drawer a:active,.mm-it:active,a.card:active{opacity:.62;transition:opacity 0s}}
+
+/* shell wordmark: the orange i-dot drawn in CSS (the real header places its dot with ui.js after the page scripts run) */
+.hdr-ssr .wi{position:relative}
+.hdr-ssr .wi::after{content:"";position:absolute;left:50%;top:.02em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:#FF7A1A}
+
+/* no jumping footer: ui.js adds the footer while a page's content is still being built, so it first appears high up and is
+   then pushed down (most of the layout shift on News and Companies). The main area starts at least one screen tall. */
+#main-content{min-height:calc(100svh - 76px)}
+@media (max-width:760px){#main-content{min-height:calc(100svh - 64px)}}
+/* News: the lead article is filled in by news-feed.js; keep its place (desktop height ~425 px) so the list below does not jump */
+@media (min-width:761px){body[data-page=news] #nf-hero:empty{min-height:425px;margin-bottom:22px;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015))}}
+
+/* tap feedback (nav.js 4): a 2 px orange line along the top edge while the next page is on its way */
+.inv-navbar{position:fixed;top:0;left:0;right:0;height:2px;z-index:2147483645;pointer-events:none;background:#FF7A1A;transform-origin:0 50%;transform:scaleX(.82);opacity:.95;animation:inv-navbar 6s cubic-bezier(.1,.75,.25,1) both}
+@keyframes inv-navbar{from{transform:scaleX(.04)}to{transform:scaleX(.82)}}
+@media (prefers-reduced-motion:reduce){.inv-navbar{animation:none;transform:scaleX(.6)}}
