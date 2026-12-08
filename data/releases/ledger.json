@@ -286,6 +286,16 @@
       "preview": "preview/release-2c (Cloudflare Access), not production",
       "approved_by": "owner, 8 Dec 2026 (Release 2c final approval)",
       "approved_at": "2026-12-08"
+    },
+    {
+      "id": "company/release-batch-4-facility-owners",
+      "dataset": "company-registry",
+      "count": 223,
+      "licence": "GLEIF CC0; Wikidata CC0; GEM Global Energy Ownership Tracker CC BY 4.0; GeoNames CC BY 4.0",
+      "status": "published",
+      "note": "288 verified owners of GEM power facilities (backend c7b6c487); 65 already published (marked duplicate), 223 new; 6 asset managers labelled managed assets",
+      "approved_by": "owner, 8 Dec 2026",
+      "approved_at": "2026-12-08"
     }
   ]
 }
