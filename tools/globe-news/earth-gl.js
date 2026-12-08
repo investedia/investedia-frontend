@@ -432,6 +432,8 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
     Promise.all((i.pos ? [].concat(i.pos[key] || []) : i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
       const rows = []; for (const d of parts) { const cols = d.cols || ['lat', 'lon', 'kind'], st = cols.length, sc = d.scale || 1, iS = cols.indexOf('status'), iF = cols.indexOf('flags');
         for (const x of d.rows || []) rows.push([x.la, x.lo, x.k, 0, 0]);
+        if (d.enc === 'd4') { for (const g of d.groups || []) { let la = 0, lo = 0; const A = g.la, B = g.lo, M = g.m;  // compact positions (8 Dec 2026): 1/10,000-degree differences, m = kind + 5 status + 20 flags
+            for (let q = 0; q < M.length; q++) { la += A[q]; lo += B[q]; const m = M[q]; rows.push([la / 1e4, lo / 1e4, m % 5, ((m / 5) | 0) % 4, (m / 20) | 0]); } } continue; }
         for (const g of d.groups || []) { if (g.xy) for (let q = 0; q < g.xy.length; q += st) rows.push([g.xy[q] / sc, g.xy[q + 1] / sc, g.xy[q + 2], iS >= 0 ? FAC_ST[g.xy[q + iS]] ?? 0 : 0, iF >= 0 ? g.xy[q + iF] : st > 4 ? g.xy[q + 4] : 0]);
           else for (const x of g.rows) rows.push([x[3], x[4], x[2], 0, x[8] || 0]); } }
       const n = T.n = rows.length; T.la = new Float32Array(n); T.lo = new Float32Array(n); T.k = new Uint8Array(n); T.s = new Uint8Array(n); T.f = new Uint8Array(n);
@@ -460,7 +462,10 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
   const facPoints = (i, W, H, R, lon0, lat0) => {  // which tiles the view covers (all of them while a filter is on); returns the merged buffer once they are in
     const ang = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) / Math.PI * 180 + 2, dl = ang / Math.max(.15, Math.cos(Math.min(75, Math.abs(lat0) + ang * .4) * Math.PI / 180));
     const D = i.pos ? i.pos_deg || 30 : 15, src = i.pos || i.tiles, r0 = Math.max(0, Math.floor((lat0 - ang + 90) / D)), r1 = Math.min(180 / D - 1, Math.floor((lat0 + ang + 90) / D)), keys = [];
-    if (E.facF) keys.push(...Object.keys(src)); else
+    if (E.facF) {  // filtered: every tile, nearest to the centre of the view first (8 Dec 2026), so the visible side of the globe fills in before the far side
+      const r = Math.PI / 180, c = k => { const [a, b] = k.split('_').map(Number), la = (a * D - 90 + D / 2) * r, lo = (b * D - 180 + D / 2) * r;
+        return Math.sin(la) * Math.sin(lat0 * r) + Math.cos(la) * Math.cos(lat0 * r) * Math.cos(lo - lon0 * r); };
+      keys.push(...Object.keys(src).sort((x, y) => c(y) - c(x))); } else
     for (let rr = r0; rr <= r1; rr++) for (let lo = lon0 - Math.min(180, dl); lo <= lon0 + Math.min(180, dl) + D - .01; lo += D) {
       const cc = ((Math.floor((lo + 180) / D) % (360 / D)) + 360 / D) % (360 / D), k = rr + '_' + cc; if (src[k] && !keys.includes(k)) keys.push(k); }
     for (const k of keys) if (!facTiles[k] && facPend.n < 6) facTile(i, k);
