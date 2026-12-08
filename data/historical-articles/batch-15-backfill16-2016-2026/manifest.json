@@ -111,6 +111,13 @@
  },
  "package_rejected": 278,
  "candidate_sha256": "d0b25c1187d2c46218c962921cb5faa3b849324eaa91c4045f19d3e4ded30cd9",
- "articles_sha256": "00a67aaf870869908a0774326363a4e2e7358a3112060f9621e5d076b5faed3e",
- "source": "backend claude/backfill16-publication-package 4e49100e (package candidate d0b25c11; inputs c6c5ff2c)"
+ "articles_sha256": "455a19740b264bdf5b26577838b324386c1cd22f550622743ab01b1ed3c239bf",
+ "source": "backend claude/backfill16-publication-package 4e49100e (package candidate d0b25c11; inputs c6c5ff2c)",
+ "corrections": [
+  {
+   "date": "2026-12-08",
+   "what": "capitalisation-only fixes to 30 headlines that started in lower case (and the matching name casing in 3 summaries/bodies); no facts, numbers or dates changed",
+   "ids": 30
+  }
+ ]
 }
