@@ -3,7 +3,7 @@ let EV=[],HN={cos:{}},BYID={};const MON=["January","February","March","April","M
 const COL={economy:"#FF7A1A",markets:"#F4F4F2",geopolitics:"#8AB4F8",companies:"#C4A7FF"}, CATN={economy:"Economy & projects",markets:"Markets",geopolitics:"Geopolitics & trade",companies:"Companies"};
 const fd=d=>`${+d.slice(8)} ${MON[+d.slice(5,7)-1]} ${d.slice(0,4)}`;
 const iso=t=>t.toISOString().slice(0,10);
-let S={g:"month",d:"2018-06-15",cat:null,cc:null,co:null,sel:null,rot:[-20,-15]};
+let S={g:"month",d:"2018-06-15",cat:null,cc:null,co:null,sel:null,rot:[-20,15]};
 function range(){const t=new Date(S.d+"T00:00:00Z");let a,b;
  if(S.g==="day"){a=b=S.d}
  else if(S.g==="week"){const w=(t.getUTCDay()+6)%7;const s=new Date(t);s.setUTCDate(t.getUTCDate()-w);const e=new Date(s);e.setUTCDate(s.getUTCDate()+6);a=iso(s);b=iso(e)}
@@ -15,16 +15,49 @@ function inRange(){const[a,b]=range();return EV.filter(e=>e.d>=a&&e.d<=b&&(!S.ca
 // globe
 const cv=document.getElementById("c"),cx=cv.getContext("2d");let W,H,R,dpr=Math.min(2,devicePixelRatio||1);
 function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);R=Math.min(W,H)*.42}
-function proj(lat,lon){const l=(lon+S.rot[0])*Math.PI/180,p=lat*Math.PI/180,p0=S.rot[1]*Math.PI/180;const cosc=Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l);if(cosc<0)return null;return[W/2+R*Math.cos(p)*Math.sin(l),H/2-R*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l))]}
+/* owner 8 Dec 2026: smoother, better globe. V is the rotation on screen; S.rot is where it is heading. The globe glides to each
+   article, keeps a little momentum after a drag, and the dots fade in when the period changes. North is up: rot[1] is the centre latitude. */
+let V=[...S.rot],LAST=[],fadeT0=0,listKey="",raf=0,vel=[0,0];const RM=matchMedia("(prefers-reduced-motion: reduce)");
+function proj(lat,lon,clamp){const l=(lon+V[0])*Math.PI/180,p=lat*Math.PI/180,p0=V[1]*Math.PI/180;const cosc=Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l);
+ let x=Math.cos(p)*Math.sin(l),y=Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l);if(cosc<0){if(!clamp)return null;const n=Math.hypot(x,y)||1;x/=n;y/=n}return[W/2+R*x,H/2-R*y]}
+function tick(){raf=0;const d0=((S.rot[0]-V[0])%360+540)%360-180,d1=S.rot[1]-V[1],k=RM.matches?1:.14;
+ V=[V[0]+d0*k,V[1]+d1*k];const settled=Math.abs(d0)<.05&&Math.abs(d1)<.05;if(settled)V=[...S.rot];const fading=performance.now()-fadeT0<450;
+ paint();if((!settled||fading)&&!raf)raf=requestAnimationFrame(tick)}
+function kick(){if(!raf)raf=requestAnimationFrame(tick)}
 let hits=[];
-function draw(list){cx.clearRect(0,0,W,H);const g=cx.createRadialGradient(W/2-R*.3,H/2-R*.3,R*.1,W/2,H/2,R);g.addColorStop(0,"#17171b");g.addColorStop(1,"#0d0d10");cx.fillStyle=g;cx.beginPath();cx.arc(W/2,H/2,R,0,7);cx.fill();cx.strokeStyle="rgba(255,122,26,.35)";cx.lineWidth=1;cx.stroke();
- cx.strokeStyle="rgba(255,255,255,.16)";cx.lineWidth=.6;for(const [,rings] of WORLD)for(const f of rings){cx.beginPath();let pen=false;for(let i=0;i<f.length;i+=2){const p=proj(f[i+1],f[i]);if(!p){pen=false;continue}pen?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]);pen=true}cx.stroke()}
+function draw(list){const key=range().join()+S.cat+S.cc+S.co;if(key!==listKey){listKey=key;if(!RM.matches)fadeT0=performance.now()}LAST=list;paint();kick()}
+function paint(){const list=LAST,light=document.documentElement.dataset.theme==="light";cx.clearRect(0,0,W,H);const cxp=W/2,cyp=H/2;
+ // soft atmosphere just outside the edge
+ const a=cx.createRadialGradient(cxp,cyp,R*.96,cxp,cyp,R*1.14);a.addColorStop(0,light?"rgba(255,122,26,.10)":"rgba(255,122,26,.14)");a.addColorStop(1,"rgba(255,122,26,0)");cx.fillStyle=a;cx.beginPath();cx.arc(cxp,cyp,R*1.14,0,7);cx.fill();
+ // ocean, lit from the upper left
+ const g=cx.createRadialGradient(cxp-R*.35,cyp-R*.4,R*.05,cxp,cyp,R);if(light){g.addColorStop(0,"#ffffff");g.addColorStop(1,"#e9e9ee")}else{g.addColorStop(0,"#1c1c22");g.addColorStop(1,"#09090b")}cx.fillStyle=g;cx.beginPath();cx.arc(cxp,cyp,R,0,7);cx.fill();
+ cx.save();cx.beginPath();cx.arc(cxp,cyp,R,0,7);cx.clip();
+ // graticule every 30 degrees
+ cx.strokeStyle=light?"rgba(10,10,11,.06)":"rgba(255,255,255,.05)";cx.lineWidth=.6;cx.beginPath();
+ for(let lo=-180;lo<180;lo+=30){let pen=false;for(let la=-90;la<=90;la+=4){const q=proj(la,lo);if(!q){pen=false;continue}pen?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]);pen=true}}
+ for(let la=-60;la<=60;la+=30){let pen=false;for(let lo=-180;lo<=180;lo+=4){const q=proj(la,lo);if(!q){pen=false;continue}pen?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]);pen=true}}cx.stroke();
+ // land: filled, with a fine coastline
+ // each country is filled on the near side only; where its outline goes behind the globe, the fill follows the edge of the globe
+ const fill=new Path2D(),line=new Path2D(),ang=q=>Math.atan2(q[1]-cyp,q[0]-cxp);
+ for(const [,rings] of WORLD)for(const f of rings){const n=f.length/2,P=[];let s0=-1;
+  for(let i=0;i<n;i++){const v=proj(f[2*i+1],f[2*i]);P.push(v);if(v&&s0<0)s0=i}if(s0<0)continue;
+  let pen=false,started=false,exitA=null,prev=null;
+  for(let j=0;j<=n;j++){const i=(s0+j)%n,q=P[i];
+   if(q){if(exitA!==null){let d=ang(q)-exitA;d=((d+Math.PI*3)%(Math.PI*2))-Math.PI;fill.arc(cxp,cyp,R,exitA,exitA+d,d<0);exitA=null}
+    started?fill.lineTo(q[0],q[1]):(fill.moveTo(q[0],q[1]),started=true);if(j<n){pen?line.lineTo(q[0],q[1]):line.moveTo(q[0],q[1]);pen=true}prev=q}
+   else{if(exitA===null&&prev){const h=proj(f[2*i+1],f[2*i],true);exitA=ang(h);fill.lineTo(h[0],h[1])}pen=false}}
+  fill.closePath()}
+ cx.fillStyle=light?"rgba(10,10,11,.07)":"rgba(255,255,255,.075)";cx.fill(fill,"evenodd");cx.strokeStyle=light?"rgba(10,10,11,.22)":"rgba(255,255,255,.2)";cx.lineWidth=.6;cx.stroke(line);
+ // dark side shading toward the lower right
+ const sh=cx.createRadialGradient(cxp-R*.3,cyp-R*.3,R*.6,cxp,cyp,R*1.05);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,light?"rgba(0,0,0,.06)":"rgba(0,0,0,.45)");cx.fillStyle=sh;cx.fillRect(0,0,W,H);cx.restore();
+ cx.strokeStyle="rgba(255,122,26,.35)";cx.lineWidth=1;cx.beginPath();cx.arc(cxp,cyp,R,0,7);cx.stroke();
+ const t=Math.min(1,(performance.now()-fadeT0)/450),ea=1-Math.pow(1-t,3);cx.globalAlpha=ea;
  // cluster in screen space (28 px cells)
  const cells=new Map();for(const e of list){if(e.la==null)continue;const p=proj(e.la,e.lo);if(!p)continue;const k=Math.round(p[0]/28)+":"+Math.round(p[1]/28);let c=cells.get(k);if(!c){c={x:0,y:0,n:0,e:[]};cells.set(k,c)}c.x+=p[0];c.y+=p[1];c.n++;c.e.push(e)}
- hits=[];for(const c of cells.values()){const x=c.x/c.n,y=c.y/c.n,sel=S.sel&&c.e.some(e=>e.i===S.sel);const col=COL[c.e[0].c]||"#fff";
-  if(c.n===1){cx.beginPath();cx.arc(x,y,sel?6:4,0,7);cx.fillStyle=sel?"#FF7A1A":col;cx.shadowColor=col;cx.shadowBlur=8;cx.fill();cx.shadowBlur=0}
-  else{const r=Math.min(18,8+Math.sqrt(c.n)*2);cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=sel?"rgba(255,122,26,.9)":"rgba(32,32,38,.92)";cx.fill();cx.strokeStyle=col;cx.lineWidth=1.2;cx.stroke();cx.fillStyle="#F4F4F2";cx.font="600 11px Inter";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(c.n>999?"999+":c.n,x,y)}
-  hits.push({x,y,r:c.n===1?8:18,e:c.e})}}
+ const sc=.7+.3*ea;hits=[];for(const c of cells.values()){const x=c.x/c.n,y=c.y/c.n,sel=S.sel&&c.e.some(e=>e.i===S.sel);const col=COL[c.e[0].c]||"#fff";
+  if(c.n===1){cx.beginPath();cx.arc(x,y,(sel?6:4)*sc,0,7);cx.fillStyle=sel?"#FF7A1A":col;cx.shadowColor=col;cx.shadowBlur=8;cx.fill();cx.shadowBlur=0}
+  else{const r=Math.min(18,8+Math.sqrt(c.n)*2)*sc;cx.beginPath();cx.arc(x,y,r,0,7);cx.fillStyle=sel?"rgba(255,122,26,.9)":(light?"rgba(255,255,255,.95)":"rgba(32,32,38,.92)");cx.fill();cx.strokeStyle=col==="#F4F4F2"&&light?"#0a0a0b":col;cx.lineWidth=1.2;cx.stroke();cx.fillStyle=sel?"#fff":(light?"#0a0a0b":"#F4F4F2");cx.font="600 11px Inter";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(c.n>999?"999+":c.n,x,y)}
+  hits.push({x,y,r:c.n===1?8:18,e:c.e})}cx.globalAlpha=1}
 // Keep the initial article's crawlable links when the interactive panel takes over.
 const initialLinks = document.querySelector('#side [data-history-id]');
 // side panel
@@ -46,7 +79,7 @@ function spark(c){const v=c.pt.map(p=>p[1]),mn=Math.min(...v),mx=Math.max(...v),
  const pts=v.map((x,i)=>`${(i/n*W).toFixed(1)},${y(x).toFixed(1)}`).join(" "),k=c.pt.findIndex(p=>p[0]===c.em);
  return `<h3>${c.t}</h3><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="${c.t}"><polyline points="${pts}" fill="none" stroke="#A0A0AA" stroke-width="1.5"/>${k>=0?`<circle cx="${(k/n*W).toFixed(1)}" cy="${y(v[k]).toFixed(1)}" r="4" fill="#FF7A1A"/>`:""}</svg><p class="t-sm" style="display:flex;justify-content:space-between"><span>${c.pt[0][0]}</span><span>${c.cr}</span><span>${c.pt[c.pt.length-1][0]}</span></p>`}
 function companyHistory(){const all=EV.filter(e=>e.co.some(c=>c[0]===S.co));return `<h3>Corporate history · ${HN.cos[S.co]||S.co}</h3>${all.map(e=>`<button class="ev" data-go="${e.i}" data-jump="${e.d}"><small>${fd(e.d)}</small><b>${e.h}</b></button>`).join("")}`}
-function render(){if(S.sel&&S._last!==S.sel){const e=BYID[S.sel];if(e)e.la!=null&&(S.rot=[-e.lo,-e.la*.6])}S._last=S.sel;if(S.co&&!S.sel&&S._lco!==S.co){const e=EV.find(x=>x.co.some(c=>c[0]===S.co));if(e)e.la!=null&&(S.rot=[-e.lo,-e.la*.6])}S._lco=S.co;const list=inRange();document.getElementById("plabel").textContent=label();document.getElementById("date").value=S.d;
+function render(){if(S.sel&&S._last!==S.sel){const e=BYID[S.sel];if(e)e.la!=null&&(S.rot=[-e.lo,e.la*.6])}S._last=S.sel;if(S.co&&!S.sel&&S._lco!==S.co){const e=EV.find(x=>x.co.some(c=>c[0]===S.co));if(e)e.la!=null&&(S.rot=[-e.lo,e.la*.6])}S._lco=S.co;const list=inRange();document.getElementById("plabel").textContent=label();document.getElementById("date").value=S.d;
  document.getElementById("cnt").textContent=list.length.toLocaleString("en-US");document.querySelectorAll("#gran button").forEach(b=>b.classList.toggle("on",b.dataset.g===S.g));
  draw(list);side(list);
  if(initialLinks&&initialLinks.dataset.historyId===S.sel&&!initialLinks.isConnected){
@@ -58,14 +91,14 @@ document.getElementById("prev").onclick=()=>step(-1);document.getElementById("ne
 document.getElementById("date").onchange=e=>{if(e.target.value){S.d=e.target.value;S.sel=null;render()}};
 document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT")return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
 document.getElementById("side").onclick=e=>{const t=e.target.closest("[data-go],[data-back],[data-cat],[data-cc],[data-co],[data-day],[data-yr]");if(!t)return;const d=t.dataset;
- if(d.go!==undefined){const ev=EV.find(x=>x.i===d.go);if(d.jump){S.d=d.jump}S.sel=d.go;const[a,b]=range();if(ev.d<a||ev.d>b)S.d=ev.d;ev.la!=null&&(S.rot=[-ev.lo,-ev.la*.6])}
+ if(d.go!==undefined){const ev=EV.find(x=>x.i===d.go);if(d.jump){S.d=d.jump}S.sel=d.go;const[a,b]=range();if(ev.d<a||ev.d>b)S.d=ev.d;ev.la!=null&&(S.rot=[-ev.lo,ev.la*.6])}
  else if(d.back!==undefined)S.sel=null;else if(d.cat!==undefined)S.cat=S.cat===d.cat?null:d.cat;else if(d.cc!==undefined){S.cc=d.cc||null;S.sel=null;if(d.cc){S.g="year"}}
  else if(d.co!==undefined){S.co=d.co||null;S.sel=null}else if(d.day){S.d=d.day;S.g="day";S.sel=null}else if(d.yr){S.d=d.yr;S.g="year";S.sel=null}render()};
-let drag=null;cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,r:[...S.rot],m:0};cv.setPointerCapture(e.pointerId)};
-cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.abs(dx)+Math.abs(dy));S.rot=[drag.r[0]+dx*.3,Math.max(-80,Math.min(80,drag.r[1]-dy*.3))];draw(inRange())};
-cv.onpointerup=e=>{const moved=drag&&drag.m>4;drag=null;if(moved)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const h=hits.find(h=>Math.hypot(h.x-x,h.y-y)<h.r);if(!h)return;
- if(h.e.length===1){S.sel=h.e[0].i;render()}else if(S.g!=="day"){S.g={year:"month",month:"week",week:"day"}[S.g];S.d=h.e[0].d;h.e[0].la!=null&&(S.rot=[-h.e[0].lo,-h.e[0].la*.6]);render()}else{S.sel=h.e[0].i;render()}};
-addEventListener("resize",()=>{size();render()});
+let drag=null;cv.onpointerdown=e=>{S.rot=[...V];drag={x:e.clientX,y:e.clientY,r:[...V],m:0,lx:e.clientX,ly:e.clientY,lt:performance.now()};vel=[0,0];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y,now=performance.now(),dt=Math.max(1,now-drag.lt);drag.m=Math.max(drag.m,Math.abs(dx)+Math.abs(dy));vel=[(e.clientX-drag.lx)/dt,(e.clientY-drag.ly)/dt];drag.lx=e.clientX;drag.ly=e.clientY;drag.lt=now;S.rot=[drag.r[0]+dx*.3,Math.max(-80,Math.min(80,drag.r[1]+dy*.3))];V=[...S.rot];paint()};
+cv.onpointerup=e=>{const moved=drag&&drag.m>4,fresh=drag&&performance.now()-drag.lt<80;drag=null;if(moved){if(fresh&&!RM.matches){S.rot=[S.rot[0]+vel[0]*40,Math.max(-80,Math.min(80,S.rot[1]+vel[1]*40))];kick()}return}const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const h=hits.find(h=>Math.hypot(h.x-x,h.y-y)<h.r);if(!h)return;
+ if(h.e.length===1){S.sel=h.e[0].i;render()}else if(S.g!=="day"){S.g={year:"month",month:"week",week:"day"}[S.g];S.d=h.e[0].d;h.e[0].la!=null&&(S.rot=[-h.e[0].lo,h.e[0].la*.6]);render()}else{S.sel=h.e[0].i;render()}};
+addEventListener("resize",()=>{size();render()});cv.onpointercancel=()=>{drag=null};new MutationObserver(()=>paint()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
 
 let QIX=[];const mkQ=()=>QIX=EV.map(e=>(e.h+" "+(e.cn||"")+" "+e.co.map(c=>c[1]).join(" ")).toLowerCase());
@@ -92,7 +125,7 @@ async function start(){const el=document.getElementById("side");if(!initialLinks
  S.d=EV.length?EV[EV.length-1].d:S.d;
  const u=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
  const id=u.get("id")||h.get("ev");if(h.get("d"))S.d=h.get("d");if(h.get("g"))S.g=h.get("g");if(h.get("cc"))S.cc=h.get("cc");
- if(id&&BYID[id]){const e=BYID[id];S.sel=id;S.d=e.d;e.la!=null&&(S.rot=[-e.lo,-e.la*.6])}
+ if(id&&BYID[id]){const e=BYID[id];S.sel=id;S.d=e.d;e.la!=null&&(S.rot=[-e.lo,e.la*.6])}
  size();render()}
 const _render=render;render=function(){_render();try{const e=S.sel&&BYID[S.sel];const url=e?"history?id="+e.i:"history";if(location.pathname.split("/").pop()+location.search!==url)history.replaceState(null,"",url+(e?"":location.hash));document.title=e?e.t+" · Investedia":"Historical articles · Investedia"}catch(_){}};
 start();

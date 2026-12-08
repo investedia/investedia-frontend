@@ -77,7 +77,7 @@ jobs:
           INV_API_BASE_URL: https://api.investedia.com
           INV_SUPABASE_URL: https://lfjyoeusblhfpmgwbrhj.supabase.co
           INV_SUPABASE_PUBLISHABLE_KEY: sb_publishable_kqozWiWcKHNqendoiWxsMA_ro7DfTQF
-          INV_ANALYTICS_ENABLED: 'false'
+          INV_ANALYTICS_ENABLED: 'true'
         run: |
           python3 -c "import sys; sys.path.insert(0, 'scripts'); from runtime_config import build_config, runtime_script; open('site/assets/runtime-config.js', 'wb').write(runtime_script(build_config()))"
           grep -q '"dataMode": "worker"' site/assets/runtime-config.js
