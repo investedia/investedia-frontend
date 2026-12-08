@@ -11,20 +11,30 @@
      across tens of thousands of rows, so each is kept once; parsed years are kept in a short most-recently-used list (a year is
      re-fetched from the browser cache if the timeline returns to it); history shards and day files are kept the same way. */
   const POOL = new Map(), pool = v => { if (!v) return ''; let x = POOL.get(v); if (x === undefined) { POOL.set(v, v); x = v; } return x; };
-  const MAX_YEARS = 6;
+  const MAX_YEARS = 14;  // chunks kept: a chunk is a year, or a month for the big years (meta.split), so this is about a year of the busy period
   const touch = (m, k) => { const v = m.get(k); m.delete(k); m.set(k, v); return v; };
   function trimYears(keep) { for (const k of [...years.keys()]) { if (years.size <= MAX_YEARS) break; if (!keep.has(k)) years.delete(k); } }
-  function year(y) {
-    if (years.has(y)) return touch(years, y);
-    years.set(y, fetch(BASE + y + '.json').then(r => r.status === 404 ? { rows: [], src: [] } : r.ok ? r.json() : Promise.reject(Error('archive')))
+  function year(name) {  // one file: '2012' (a small year) or '2026-03' (a month of a big year)
+    if (years.has(name)) return touch(years, name);
+    years.set(name, fetch(BASE + name + '.json').then(r => r.status === 404 ? { rows: [], src: [] } : r.ok ? r.json() : Promise.reject(Error('archive')))
       .then(d => d.rows.map(r => ({ id: r[0], h: r[1], c: pool(r[2]), t: r[3] * 60000, la: r[4], lo: r[5], p: pool(r[6]), n: pool(r[7]), s: pool(d.src[r[8]]), g: pool(r[9]), f: pool(r[10]) })))
-      .catch(e => { years.delete(y); throw e; }));
-    return years.get(y);
+      .catch(e => { years.delete(name); throw e; }));
+    return years.get(name);
+  }
+  // the files a window needs: month files for big years (so a one-month window loads one month), the year file otherwise
+  function files(m, a, b) {
+    const y0 = Math.max(new Date(a).getUTCFullYear(), new Date(m.first * 60000).getUTCFullYear()), y1 = Math.min(new Date(b).getUTCFullYear(), new Date(m.last * 60000).getUTCFullYear()), out = [];
+    for (let y = y0; y <= y1; y++) {
+      const mo = m.split && m.split[y];
+      if (!mo) { out.push(String(y)); continue; }
+      for (const k of mo) { const mm = +k.slice(5) - 1; if (Date.UTC(y, mm + 1, 1) > a && Date.UTC(y, mm, 1) <= b) out.push(k); }
+    }
+    return out;
   }
   // articles published between a and b (ms), oldest first
   async function range(a, b) {
-    const m = await meta(), y0 = Math.max(new Date(a).getUTCFullYear(), new Date(m.first * 60000).getUTCFullYear()), y1 = Math.min(new Date(b).getUTCFullYear(), new Date(m.last * 60000).getUTCFullYear());
-    const out = [], keep = new Set(); for (const rows of await Promise.all(Array.from({ length: Math.max(0, y1 - y0 + 1) }, (_, i) => { keep.add(y0 + i); return year(y0 + i); }))) for (const r of rows) if (r.t >= a && r.t <= b) out.push(r);
+    const m = await meta(), names = files(m, a, b), keep = new Set(names), out = [];
+    for (const rows of await Promise.all(names.map(year))) for (const r of rows) if (r.t >= a && r.t <= b) out.push(r);
     trimYears(keep); return out;
   }
   // the same article in the shape the globe and the feed already use for dated articles
@@ -91,5 +101,5 @@
     out.links = out.links.slice(0, 6).map(l => ({ ...l, place: ok(l.la, l.lo) }));
     s._detail = out; return out;
   }
-  window.InvArchive = { meta, range, story, detail, loaded: y => years.has(y) };
+  window.InvArchive = { meta, range, story, detail, loaded: y => years.has(String(y)) };
 })();

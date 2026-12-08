@@ -1,29 +1,35 @@
 #!/usr/bin/env python3
-"""Globe page archive: every published article with a place, 2000 to now, one compact file per year.
+"""Globe page archive: every published article with a place, 2000 to now, one compact file per year (per month for the big years).
 
 Inputs (published files only, already served by the site):
   assets/globe/library-index/all-*.json   the article library (2016 to now)
   assets/history/library/all-*.json        the published history archive (2000 to now)
 Output:
   assets/globe/archive/meta.json           per-month and per-year counts for the timeline
-  assets/globe/archive/YYYY.json           {"y", "src": [source names], "rows": [[id, headline, category,
+  assets/globe/archive/YYYY.json           small years: {"y", "src": [source names], "rows": [[id, headline, category,
                                            minutes since 1970, lat, lon, place, country, source index, region, full]]}
                                            full = where the full article is published, so the Globe page can open it:
                                            "h<n>" history shard n (assets/history/index.json articles[n]),
                                            "d<k>" library-days file k days from the row's UTC date, "L" assets/globe/library/<id>.json
+  assets/globe/archive/YYYY-MM.json        the same, one month; used for years with 2,500+ articles (meta.json "split" lists them)
 The Globe page (assets/globe/app.html and its embedded globe) loads a year only when the timeline reaches it.
 The homepage globe never loads these files. One library: rows carry no news/history label.
 
-Usage: python tools/globe-news/build_globe_archive.py [repo root]
+Usage: python tools/globe-news/build_globe_archive.py [repo root] [--check]
+It is deterministic and writes only files whose content changed, so it can run after every robot run.
 """
 import glob
 import json
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 
-ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", ".."))
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+CHECK = "--check" in sys.argv  # report what would change and exit 1 if the archive is out of date; writes nothing
+ROOT = os.path.abspath(ARGS[0] if ARGS else os.path.join(os.path.dirname(__file__), "..", ".."))
+SPLIT_MIN = 2500  # a year with this many articles or more is stored as month files
 CATS = {"economy", "companies", "markets", "geopolitics", "commodities", "technology", "crypto"}
 
 
@@ -78,11 +84,31 @@ def main():
                 full = ""
         years[ts.year].append((int(ts.timestamp() // 60), rid, head, cat, round(la, 3), round(lo, 3), r.get("p") or "", r.get("n") or "", r.get("s") or "", r.get("g") or "", full))
 
-    out = os.path.join(ROOT, "assets", "globe", "archive")
-    os.makedirs(out, exist_ok=True)
-    months, per_year, total = Counter(), {}, 0
-    for y in sorted(years):
-        rows = sorted(years[y])
+    outs = [os.path.join(ROOT, "assets", "globe", "archive")]
+    mirror = os.path.join(ROOT, "docs", "assets", "globe")
+    if os.path.isdir(mirror):
+        outs.append(os.path.join(mirror, "archive"))  # the website's mirror copy stays identical
+    for o in outs:
+        os.makedirs(o, exist_ok=True)
+    months, per_year, split, total, wanted = Counter(), {}, {}, 0, set()
+    changed = []
+
+    def put(name, text):
+        wanted.add(name)
+        for o in outs:
+            path = os.path.join(o, name)
+            if os.path.exists(path):
+                with open(path, encoding="utf-8") as f:
+                    if f.read() == text:
+                        continue  # unchanged: nothing is rewritten, so a robot run touches only the months that changed
+            if CHECK:
+                changed.append(name)
+                continue
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            changed.append(name)
+
+    def pack(rows):
         src, sidx, packed = [], {}, []
         for m, rid, head, cat, la, lo, place, country, s, g, full in rows:
             if s not in sidx:
@@ -90,18 +116,42 @@ def main():
                 src.append(s)
             packed.append([rid, head, cat, m, la, lo, place, country, sidx[s], g] + ([full] if full else []))
             months[datetime.fromtimestamp(m * 60, timezone.utc).strftime("%Y-%m")] += 1
-        with open(os.path.join(out, f"{y}.json"), "w", encoding="utf-8") as f:
-            json.dump({"y": y, "src": src, "rows": packed}, f, ensure_ascii=False, separators=(",", ":"))
+        return src, packed
+
+    for y in sorted(years):
+        rows = sorted(years[y])
+        if len(rows) >= SPLIT_MIN:  # a big year is stored as one file per month, so a window loads (and a robot run rewrites) only the months it needs
+            by_month = defaultdict(list)
+            for r in rows:
+                by_month[datetime.fromtimestamp(r[0] * 60, timezone.utc).strftime("%Y-%m")].append(r)
+            split[str(y)] = sorted(by_month)
+            for mk in sorted(by_month):
+                src, packed = pack(by_month[mk])
+                put(f"{mk}.json", json.dumps({"y": y, "m": mk, "src": src, "rows": packed}, ensure_ascii=False, separators=(",", ":")))
+        else:
+            src, packed = pack(rows)
+            put(f"{y}.json", json.dumps({"y": y, "src": src, "rows": packed}, ensure_ascii=False, separators=(",", ":")))
         per_year[str(y)] = len(rows)
         total += len(rows)
     first = min(m for y in years for m, *_ in years[y])
     last = max(m for y in years for m, *_ in years[y])
     meta = {"schema": "investedia.globe-archive/v1", "total": total, "first": first, "last": last,
-            "years": per_year, "months": dict(sorted(months.items()))}
-    with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
-        json.dump(meta, f, separators=(",", ":"))
+            "years": per_year, "split": split, "months": dict(sorted(months.items()))}
+    put("meta.json", json.dumps(meta, separators=(",", ":")))
+    for o in outs:  # files of an older layout or a withdrawn month go away
+        for name in sorted(os.listdir(o)):
+            if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", name) and name not in wanted:
+                if CHECK:
+                    changed.append(name + " (stale)")
+                else:
+                    os.remove(os.path.join(o, name))
+                    changed.append(name + " (removed)")
     full = sum(1 for y in years for r in years[y] if r[-1])
-    print(f"{total} articles, {len(per_year)} years, {min(per_year)}-{max(per_year)}; {full} with a full article to open")
+    print(f"{total} articles, {len(per_year)} years, {min(per_year)}-{max(per_year)}; {full} with a full article to open; {len(split)} years stored by month")
+    names = sorted(set(changed))
+    print(("out of date: " if CHECK else "written: ") + (", ".join(names) if len(names) <= 12 else f"{len(names)} files, e.g. {names[0]}, {names[-1]}") if names else ("out of date: " if CHECK else "written: ") + "nothing changed")
+    if CHECK and changed:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,64 @@
+"""The Globe history archive stays consistent: layout, counts and the website mirror (V3 tracker 3.2, 8 Dec 2026)."""
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import unittest
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+ARC = os.path.join(ROOT, "assets/globe/archive")
+
+
+def load(name):
+    with open(os.path.join(ARC, name), encoding="utf-8") as f:
+        return json.load(f)
+
+
+class GlobeArchive(unittest.TestCase):
+    def test_layout_matches_meta(self):
+        meta = load("meta.json")
+        files = {n for n in os.listdir(ARC) if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", n)}
+        expected = set()
+        for y in meta["years"]:
+            expected |= {m + ".json" for m in meta["split"][y]} if y in meta["split"] else {y + ".json"}
+        self.assertEqual(files, expected, "archive files and meta.json disagree (rebuild with tools/globe-news/build_globe_archive.py)")
+
+    def test_counts_ids_and_months(self):
+        meta, seen, total = load("meta.json"), set(), 0
+        for name in sorted(os.listdir(ARC)):
+            if not re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", name):
+                continue
+            d = load(name)
+            for r in d["rows"]:
+                self.assertNotIn(r[0], seen, "duplicate id " + r[0])
+                seen.add(r[0])
+                self.assertTrue(r[1] and -90 <= r[4] <= 90 and -180 <= r[5] <= 180)
+            total += len(d["rows"])
+            if "m" in d:  # month file: every row belongs to its month
+                for r in d["rows"]:
+                    self.assertEqual(datetime.datetime.fromtimestamp(r[3] * 60, datetime.timezone.utc).strftime("%Y-%m"), d["m"])
+        self.assertEqual(total, meta["total"])
+        self.assertEqual(total, sum(meta["years"].values()))
+        self.assertEqual(total, sum(meta["months"].values()))
+
+    @unittest.skipUnless(os.environ.get("INV_ARCHIVE_STRICT") == "1", "set INV_ARCHIVE_STRICT=1 once the news robot rebuilds the archive itself")
+    def test_archive_is_up_to_date_with_the_library(self):
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/globe-news/build_globe_archive.py"), "--check"], capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(r.returncode, 0, r.stdout[-600:] + r.stderr[-300:])
+
+    def test_mirror_is_identical(self):
+        mirror = os.path.join(ROOT, "docs/assets/globe/archive")
+        if not os.path.isdir(mirror):
+            self.skipTest("no docs mirror")
+        a = {n for n in os.listdir(ARC)}
+        b = {n for n in os.listdir(mirror)}
+        self.assertEqual(a, b)
+        for n in sorted(a):
+            with open(os.path.join(ARC, n), "rb") as f1, open(os.path.join(mirror, n), "rb") as f2:
+                self.assertEqual(f1.read(), f2.read(), n)
+
+
+if __name__ == "__main__":
+    unittest.main()
