@@ -436,13 +436,14 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
           else for (const x of g.rows) rows.push([x[3], x[4], x[2], 0, x[8] || 0]); } }
       const n = T.n = rows.length; T.la = new Float32Array(n); T.lo = new Float32Array(n); T.k = new Uint8Array(n); T.s = new Uint8Array(n); T.f = new Uint8Array(n);
       rows.forEach((x, q) => { T.la[q] = x[0]; T.lo[q] = x[1]; T.k[q] = x[2]; T.s[q] = x[3]; T.f[q] = x[4]; }); facEnc(T); T.st = 'ok'; G3.sig = ''; })
-      .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; }); };
+      .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; facWake(); }); };
   const facSide = (i, key) => { const T = facTiles[key]; if (!T || T.sst || !i.side || !i.side[key]) { if (T && !T.sst && !(i.side && i.side[key])) T.sst = 'none'; return; } T.sst = 'loading'; facPend.n++;
     Promise.all([].concat(i.side[key]).map(f => fetch(FAC_BASE + f).then(r => r.json()))).then(parts => { const cc = [], ow = [], mw = []; let ctry = null;
       for (const d of parts) { ctry = ctry || d.countries; for (const g of d.groups || []) { cc.push(...g.cc); ow.push(...g.ow); mw.push(...g.mw); } }
       if (cc.length === T.n) { T.side = { ctry: ctry || [], cc, ow, mw }; T.sst = 'ok'; if (!E.facCountryList) E.facCountryList = ctry; } else T.sst = 'err';  // misaligned: such filters show nothing here rather than wrong points
-      T.fv = -1; G3.sig = ''; }).catch(() => { T.sst = 'err'; T.fv = -1; G3.sig = ''; }).finally(() => { facPend.n--; }); };
-  E.facFilter = F => { E.facF = F || null; E.facFv++; if (G3) G3.sig = ''; };
+      T.fv = -1; G3.sig = ''; }).catch(() => { T.sst = 'err'; T.fv = -1; G3.sig = ''; }).finally(() => { facPend.n--; facWake(); }); };
+  const facWake = () => { try { if (window.__globeWake) window.__globeWake(); } catch (e) {} };  // 8 Dec 2026: an idle globe stops drawing; filter changes and arriving tiles must wake it
+  E.facFilter = F => { E.facF = F || null; E.facFv++; if (G3) G3.sig = ''; facWake(); };
   E.facStats = () => { let shown = 0, loaded = 0, keys = 0; const i = G3 && G3.info; if (!i) return { shown: 0, loading: true };
     const src = i.pos || i.tiles; for (const k in src) { keys++; const T = facTiles[k]; if (T && T.st === 'ok') { loaded++; shown += T.shown || 0; } }
     return { shown, total: i.points, loading: loaded < keys || Object.values(facTiles).some(T => T.st === 'ok' && (T.fv !== E.facFv || (facNeedSide(E.facF) && (!T.sst || T.sst === 'loading')))) }; };
