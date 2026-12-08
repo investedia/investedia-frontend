@@ -109,7 +109,10 @@
   };
   const href = a => `asset.html?s=${a.s}`;
   // Real headlines open the publisher's article in a new tab; our own stories open on the site
-  const nhref = n => n.url ? `href="${n.url}" target="_blank" rel="noopener"` : 'href="article.html"';
+  const escHtml = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  // Feed URLs are untrusted: only http(s) links, and the value is escaped for the attribute
+  const safeUrl = u => { try { const x = new URL(String(u), location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
+  const nhref = n => { const u = n.url && safeUrl(n.url); return u ? `href="${u.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])}" target="_blank" rel="noopener"` : 'href="article.html"'; };
 
   // One update per display frame, whatever the screen's refresh rate
   const rafMove = fn => { let last = null; return e => { if (last === null) requestAnimationFrame(() => { const ev = last; last = null; fn(ev); }); last = e; }; };
@@ -421,7 +424,7 @@
     const hits = M.assets.filter(a => !s || a.s.toLowerCase().includes(s) || a.n.toLowerCase().includes(s)).slice(0, s ? 8 : 6);
     const wre = s && new RegExp('(^|[^a-z0-9])' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), nh = M.news.filter(n => wre && wre.test(n.t)).slice(0, 3);
     list.innerHTML = `<h6>${s ? 'Markets' : 'Trending'}</h6>` + (hits.length ? hits.map((a, i) => `<a class="pal-item" href="${href(a)}" ${i === 0 ? 'aria-selected="true"' : ''}><span>${logo(a)}</span><span class="ident"><span><b>${a.s}</b><small>${a.n} · ${a.x}</small></span></span><span class="num" data-lp="${a.s}">${fmtP(a)}</span><span class="num ${cls(a.d)}" data-lc="${a.s}">${fmtC(a.d, a.y)}</span></a>`).join('') : `<div class="pal-item muted">No markets match “${q.value}”.</div>`)
-      + (nh.length ? `<h6>News</h6>` + nh.map(n => `<a class="pal-item" ${nhref(n)} style="grid-template-columns:auto 1fr"><span class="dd-ic" style="width:28px;height:28px">${icon('news')}</span><span>${n.t}</span></a>`).join('') : '');
+      + (nh.length ? `<h6>News</h6>` + nh.map(n => `<a class="pal-item" ${nhref(n)} style="grid-template-columns:auto 1fr"><span class="dd-ic" style="width:28px;height:28px">${icon('news')}</span><span>${escHtml(n.t)}</span></a>`).join('') : '');
   }
   // Open dialogs (search, email pop-up): the page behind doesn't scroll, Tab stays inside, focus returns on close
   let lastFocus = null;
@@ -1264,5 +1267,5 @@
     el.querySelectorAll('[data-per] button').forEach(b => b.onclick = () => regionMovers(el, list, region, b.dataset.k));
   }
 
-  window.UI = { icon, fmtP, fmtC, cls, cap, logo, href, spark, colorFor, areaChart, cover, assetTable, tabs, row, impact, sTag, analysisCard, routeHash, subnav, newsNav, heatmap, heatLegend, heatColor, divBar, proChart, nhref, heatmap2, heatLegend2, heatVar, heatTip, acc: ACC, applyStudio, STUDIO_DEF, regionTabs, inRegion, regionMovers, regionLabel };
+  window.UI = { icon, fmtP, fmtC, cls, cap, logo, href, spark, colorFor, areaChart, cover, assetTable, tabs, row, impact, sTag, analysisCard, routeHash, subnav, newsNav, heatmap, heatLegend, heatColor, divBar, proChart, nhref, esc: escHtml, heatmap2, heatLegend2, heatVar, heatTip, acc: ACC, applyStudio, STUDIO_DEF, regionTabs, inRegion, regionMovers, regionLabel };
 })();
