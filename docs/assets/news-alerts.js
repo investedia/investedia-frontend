@@ -43,7 +43,7 @@
   const logoOf = story => { if (!window.InvConsent?.allows('images')) return ''; const e = (story.entities || []).find(x => x.ticker && !/[\^=]/.test(x.ticker)); return e ? `https://cdn.brandfetch.io/${/-USD$/.test(e.ticker) ? 'crypto/' + encodeURIComponent(e.ticker.split('-')[0]) : 'ticker/' + encodeURIComponent(e.ticker)}/w/128/h/128/fallback/404?c=${BF}` : ''; };
   function show(story, count = 1, href) {
     close();
-    const link = href || new URL('assets/globe/news.html?story=' + encodeURIComponent(story.id), location.origin + '/').href;
+    const link = href || new URL('story?id=' + encodeURIComponent(story.id), location.origin + '/').href;
     const place = [story.location?.place?.split(',')[0], story.location?.country && story.location.country !== 'United States of America' ? story.location.country : story.location?.country && 'United States'].filter(Boolean).join(', ');
     const more = count > 1 ? `${count} new headlines` : 'New headline';
     if (!current) {
