@@ -1078,7 +1078,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
     if (e.target.id === 'facReset') { pn.querySelectorAll('.fc').forEach(b => b.setAttribute('aria-pressed', 'true')); ['facOwn', 'facMw', 'facCc'].forEach(i => { sel(i).selectedIndex = 0; }); apply(); } });
   pn.addEventListener('change', apply); pn.addEventListener('pointerdown', e => e.stopPropagation());
   let names = null; try { names = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
-  const countries = () => { if (sel('facCc').options.length > 1) return; fetch('../facilities/index.json').then(r => r.json()).then(i => { const k = i.side && Object.keys(i.side)[0]; return k ? fetch('../facilities/' + [].concat(i.side[k])[0]).then(r => r.json()) : null; })
+  const countries = () => { if (sel('facCc').options.length > 1) return; fetch('../facilities/index.json').then(r => r.json()).then(i => { const f = i.side_all ? [].concat(i.side_all)[0] : i.side && [].concat(Object.values(i.side)[0])[0]; return f ? fetch('../facilities/' + f).then(r => r.json()) : null; })  // the browser cache serves the globe's copy of the same file
     .then(d => { if (!d || sel('facCc').options.length > 1) return; const o = d.countries.filter(c => /^[A-Z]{2}$/.test(c)).map(c => [c, (names && names.of(c)) || c]).sort((a, b) => a[1].localeCompare(b[1]));
       sel('facCc').insertAdjacentHTML('beforeend', o.map(([c, n]) => `<option value="${c}">${n.replace(/[<&]/g, '')}</option>`).join('')); }).catch(() => {}); };
   const place = () => { if (!PHONE.matches) { btn.style.top = ''; pn.style.top = ''; const c = document.getElementById('facCredit'), cb = c && !c.hidden ? c.getBoundingClientRect().bottom : 110;
