@@ -145,7 +145,7 @@ export function mountIntelligence(root, article, record) {
   context.append(element('h2', 'In context'),
     element('p', [article.location?.place, article.location?.country].filter(Boolean).join(', ')),
     link('Historical evidence', '#historical-evidence'),
-    link('Open on Globe', `assets/globe/news.html?story=${encodeURIComponent(article.id)}`));
+    link('Open on Globe', `assets/globe/app?story=${encodeURIComponent(article.id)}`));
   if (record.lesson) {
     fetch(new URL('lessons.json', assetBase)).then(async response => {
       if (response.ok && Object.hasOwn(await response.json(), record.lesson)) {

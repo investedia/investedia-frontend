@@ -7,7 +7,7 @@
   const ic = i => i.kind === 'country' || !i.ticker ? fl(i.country) : lg(i.ticker) || fl(i.country);
   const link = s => `story?id=${encodeURIComponent(s.id)}`;
   const snip = s => { const L = s.location || {}; if (!Number.isFinite(L.lat) || !Number.isFinite(L.lon)) return ''; /* owner 21 Nov 2026: no picture -> the place on our own globe, at night */
-    const g = 'assets/globe/news.html?story=' + encodeURIComponent(s.id);
+    const g = 'assets/globe/app?story=' + encodeURIComponent(s.id);
     return `<a class="sp-im sp-map" href="${g}" aria-label="Open ${esc(L.place || '')} on the globe"><iframe src="assets/globe/news.html?embed=1&cx=.5&cy=.5&r=.45&z=20&at=${L.lat.toFixed(3)},${L.lon.toFixed(3)}" loading="lazy" tabindex="-1" aria-hidden="true" title=""></iframe><span class="cr tl">${esc([L.place && L.place.split(',')[0], L.country].filter(Boolean).join(', '))} · live globe</span><span class="go">Open on the globe →</span></a>`; };
   const pct = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}%`;
   const big = v => v >= 1e12 ? '$' + (v / 1e12).toFixed(1) + ' tn' : v >= 1e9 ? '$' + Math.round(v / 1e9) + ' bn' : '$' + Math.round(v / 1e6) + ' m';
@@ -53,7 +53,7 @@
     </section>
     <section class="sp-sec pr-sec" id="sp-px" hidden></section>
     ${thread.length > 1 ? `<section class="sp-sec"><h2>How this article developed</h2><p>Reports on the same thread, oldest first.</p><div class="sp-tl">${thread.map((x, n) => `<div class="sp-ev${x.id === s.id ? ' now' : ''}"><div class="d">${new Date(x.published_at).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · ${new Date(x.published_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</div><a href="${link(x)}">${esc(x.headline)}</a><p>${esc(x.summary)}</p>${(x.impacts || []).length ? `<div class="eff">${x.impacts.slice(0, 3).map(i => `<span>${ic(i)}${esc(i.name)} ${arr(i.direction)}</span>`).join('')}</div>` : ''}</div>`).join('')}</div></section>` : ''}
-    <div class="sp-src"><span>Source: ${(s.sources || [s.source]).slice(0, 3).map(x => x ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : '').join(', ')}</span><span><a href="assets/globe/news.html?story=${encodeURIComponent(s.id)}">Open on the globe →</a></span></div></div>
+    <div class="sp-src"><span>Source: ${(s.sources || [s.source]).slice(0, 3).map(x => x ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.name)}</a>` : '').join(', ')}</span><span><a href="assets/globe/app?story=${encodeURIComponent(s.id)}">Open on the globe →</a></span></div></div>
     <aside class="sp-side"><div class="sp-more d" hidden></div>
     ${e0 ? `<div class="sp-card"><h3>Two scenarios to watch</h3><div class="sp-sc"><div><b>${arr('up')} If it continues</b>More articles like this keep pushing ${esc(e0.name)} ${e0.direction === 'down' ? 'down' : e0.direction === 'up' ? 'up' : 'both ways'}; watch ${esc((imp[1] || e0).name)} next.</div><div><b>${arr('down')} If it fades</b>The effect on ${esc(e0.name)} usually eases once the news stops repeating.</div></div><p class="sp-note">Scenarios describe what could happen, not what you should do. Investedia is media, not advice: nothing here is a recommendation to buy or sell.</p></div>` : ''}
     <p class="sp-note">Summaries are written with the help of AI from each source's own reporting. Every article links to its source.</p></aside></div>`;
