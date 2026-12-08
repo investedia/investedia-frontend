@@ -501,7 +501,7 @@ const previousHomeNav=window.InvGlobeNav,marketsHomeNav={...previousHomeNav,mark
 document.querySelector('.hn-modes').onclick=e=>{const b=e.target.closest('[data-globe-mode]');if(!b||b.dataset.globeMode===homeGlobeMode)return;const apply=()=>{homeGlobeMode=b.dataset.globeMode;syncHomeMode();sendGlobeMode();if(homeGlobeMode==='markets')showMarketHeadline();else if(window.hnShowNews)hnShowNews();};if(matchMedia('(prefers-reduced-motion: reduce)').matches||!hnGlobe.classList.contains('ready')){apply();return;}hnGlobe.classList.add('hn-swap');setTimeout(()=>{apply();requestAnimationFrame(()=>requestAnimationFrame(()=>hnGlobe.classList.remove('hn-swap')));},280);};
 // Cloudflare serves news.html via a 308 redirect to /news; ask for /news directly there to skip that round trip.
 const GLOBE_PAGE = /(^|\.)investedia\.com$|\.pages\.dev$/.test(location.hostname) ? 'news' : 'news.html';
-const placeGlobe = () => { syncHomeMode();hnGlobe.src = 'assets/globe/' + GLOBE_PAGE + '?embed=1&v=p4-markets-1&' + globeParams()+(homeGlobeMode!=='news'?'&mode='+homeGlobeMode:''); };
+const placeGlobe = () => { syncHomeMode();hnGlobe.src = 'assets/globe/' + GLOBE_PAGE + '?embed=1&v=p4-ember-1&' + globeParams()+(homeGlobeMode!=='news'?'&mode='+homeGlobeMode:''); };
 addEventListener('resize',()=>{syncHomeMode();sendGlobeMode();});
 /* owner 24 Nov 2026: the globe's place is measured when the page opens; in-app browsers (links from other apps) first report a desktop width,
    so re-measure once the page settles and on every size change, and move the globe there (no reload) */

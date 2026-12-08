@@ -1950,6 +1950,71 @@ addEventListener('resize', size);
 window.InvGlobeXY = (la, lo) => proj(la * rad, lo * rad); window.InvGlobeLL = (x, y) => inv(x, y); window.InvGlobeView = () => [lon0, lat0, Z]; window.InvGlobeClear = () => { sel = null; selCountry = null; }; window.InvGlobeSelect = (id, country) => { sel = byId[id] || null; selCountry = byName[country] || null; };  // globe app hooks (owner 27 Nov 2026; restored 29 Nov 2026, lost in #310)
 window.InvGlobeCountryAt = (x, y) => { const g = inv(x, y), c = g && countryAt(g[0], g[1]); return c ? c.name : null; };  // unified globe: country under the pointer (owner 29 Nov 2026)
 const pts = []; for (let i = 0; i < DOTS.length; i += 2) pts.push([DOTS[i] / 10 * rad, DOTS[i + 1] / 10 * rad]);
+/* Ember layer (preview, owner 8 Dec 2026: "add ember on satellite"). Land dots glow where the articles in the current window are:
+   bigger = more articles nearby, warmer and brighter = more recent. Drawn above the satellite Earth and the borders, under the
+   markers and the article lines, which stay exactly as they were. Homepage globe only; ?ember=0 turns it off, ?ember=1 on elsewhere. */
+const EMBER = { on: (HOME_ROUND || QS.get('ember') === '1') && QS.get('ember') !== '0', land: null, idx: null, key: '', act: null };
+function emberLoad() {  // land dots built here: a Fibonacci sphere kept only where the 1:110m country shapes are (no extra download)
+  if (!EMBER.on || EMBER.land) return;
+  const MW = 2048, MH = 1024, mc = document.createElement('canvas'); mc.width = MW; mc.height = MH; const g = mc.getContext('2d'); g.fillStyle = '#fff';
+  for (const c of overview) { g.beginPath(); for (const ring of c.rings) ring.forEach(([lo, la], k) => { const x = (lo + 180) / 360 * MW, y = (90 - la) / 180 * MH; k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.fill(); }
+  const M = g.getImageData(0, 0, MW, MH).data, N = Math.round(Math.max(24000, Math.min(200000, 4 * Math.PI * Math.pow((R || 400) / 4.6, 2)))), out = [], ga = Math.PI * (3 - Math.sqrt(5));  /* about 4–5 px between dots at this globe size */
+  for (let i = 0; i < N; i++) { const y = 1 - (i + .5) * 2 / N, la = Math.asin(y) / rad; let lo = ((i * ga) / rad) % 360; if (lo > 180) lo -= 360;
+    const px = Math.min(MW - 1, Math.floor((lo + 180) / 360 * MW)), py = Math.min(MH - 1, Math.floor((90 - la) / 180 * MH)); if (M[(py * MW + px) * 4 + 3] > 96) out.push(la, lo); }
+  const n = out.length >> 1, L = new Float32Array(out), idx = new Map();
+  for (let i = 0; i < n; i++) { const k = Math.min(89, Math.floor((L[2 * i] + 90) / 2)) * 180 + Math.min(179, Math.floor((L[2 * i + 1] + 180) / 2)); let b = idx.get(k); if (!b) idx.set(k, b = []); b.push(i); }
+  EMBER.land = L; EMBER.idx = idx; EMBER.key = ''; EMBER.sp = Math.sqrt(4 * Math.PI / N); EMBER.R = R; globeWake();
+}
+// heat per land dot from the articles now shown: two-scale Gaussian (core + halo), log-scaled; warmth = recency rank in the window
+function emberHeat() {
+  const L = EMBER.land; if (!L || L === 'loading') return null;
+  const key = shown.length + '|' + (shown[0] && shown[0].id) + '|' + (shown[shown.length - 1] && shown[shown.length - 1].id);
+  if (key === EMBER.key) return EMBER.act; EMBER.key = key;
+  const ts = shown.map(s => Date.parse(s.published_at)).filter(Number.isFinite).sort((a, b) => a - b);
+  const rank = t => { let lo = 0, hi = ts.length; while (lo < hi) { const m = (lo + hi) >> 1; if (ts[m] < t) lo = m + 1; else hi = m; } return ts.length > 1 ? lo / (ts.length - 1) : 1; };
+  const G = new Map();
+  for (const s of shown) { const la = s.location && +s.location.lat, lo = s.location && +s.location.lon; if (!Number.isFinite(la) || !Number.isFinite(lo)) continue;
+    const k = la.toFixed(1) + ',' + lo.toFixed(1), t = Date.parse(s.published_at); let g = G.get(k); if (!g) G.set(k, g = { la, lo, n: 0, r: 0 }); g.n++; g.r = Math.max(g.r, Number.isFinite(t) ? rank(t) : 0); }
+  const n = L.length >> 1, D = new Float32Array(n), W = new Float32Array(n), S1 = .75, S2 = 2.1, RR = S2 * 2.5;
+  for (const g of G.values()) {
+    const cl = Math.max(.12, Math.cos(g.la * rad)), dlo = Math.min(180, RR / cl);
+    for (let bla = Math.max(0, Math.floor((g.la - RR + 90) / 2)); bla <= Math.min(89, Math.floor((g.la + RR + 90) / 2)); bla++)
+      for (let blo = Math.floor((g.lo - dlo + 180) / 2); blo <= Math.floor((g.lo + dlo + 180) / 2); blo++) {
+        const b = EMBER.idx.get(bla * 180 + ((blo % 180) + 180) % 180); if (!b) continue;
+        for (const i of b) { const dy = L[2 * i] - g.la; let dx = L[2 * i + 1] - g.lo; if (dx > 180) dx -= 360; else if (dx < -180) dx += 360; dx *= cl;
+          const d2 = dx * dx + dy * dy; if (d2 > RR * RR) continue; const w = g.n * (Math.exp(-d2 / (2 * S1 * S1)) + .32 * Math.exp(-d2 / (2 * S2 * S2))); D[i] += w; W[i] += w * g.r; } }
+  }
+  const on = []; for (let i = 0; i < n; i++) if (D[i] > .02) on.push(i);
+  const lv = on.map(i => Math.log1p(D[i])).sort((a, b) => a - b), top = lv.length ? lv[Math.min(lv.length - 1, Math.floor(lv.length * .985))] || 1 : 1;
+  const A = new Float32Array(on.length * 6); let m = 0;  // cos/sin of latitude and longitude, heat, warmth
+  for (const i of on) { const v = Math.pow(Math.min(1, Math.log1p(D[i]) / top), .72); if (v < .1) continue; const ph = L[2 * i] * rad, la = L[2 * i + 1] * rad; A[m++] = Math.cos(ph); A[m++] = Math.sin(ph); A[m++] = Math.cos(la); A[m++] = Math.sin(la); A[m++] = v; A[m++] = W[i] / D[i]; }
+  return EMBER.act = A.subarray(0, m);
+}
+const EMBER_RAMP = { dark: ['#6A3019', '#A2421A', '#E2621A', '#FF8F33', '#FFDDB8'], light: ['#9C8F86', '#B5531C', '#E86A14', '#FF7A1A', '#C93D06'] };
+let emberGlow = null;
+function drawEmber() {
+  if (EMBER.R && R > 0 && (R / EMBER.R > 1.6 || EMBER.R / R > 1.6)) { EMBER.land = null; EMBER.act = null; EMBER.R = 0; setTimeout(emberLoad, 200); }
+  const A = emberHeat(); if (!A || !A.length) return;
+  const light = document.documentElement.dataset.theme === 'light', RAMP = EMBER_RAMP[light ? 'light' : 'dark'];
+  const sp = Math.max(1.4, R * (EMBER.sp || .0118)), NB = 5, SB = 5, B = Array.from({ length: NB * SB }, () => []), hot = [];
+  const c0 = Math.cos(lat0 * rad), s0 = Math.sin(lat0 * rad), cl0 = Math.cos(lon0 * rad), sl0 = Math.sin(lon0 * rad), pad = sp * 4;
+  for (let j = 0; j < A.length; j += 6) { const cp = A[j], sph = A[j + 1], cd = A[j + 2] * cl0 + A[j + 3] * sl0, sd = A[j + 3] * cl0 - A[j + 2] * sl0, z = s0 * sph + c0 * cp * cd; if (z <= .04) continue;
+    const x = cx + R * cp * sd, y = cy - R * (c0 * sph - s0 * cp * cd); if (x < -pad || y < -pad || x > W + pad || y > H + pad) continue;  /* off screen */
+    const q = [x, y, z], v = A[j + 4], w = A[j + 5];
+    const bi = Math.min(NB - 1, Math.floor(w * (.42 + .58 * v) * NB)) * SB + Math.min(SB - 1, Math.floor(v * SB)); /* the palest colour only where new and busy */ B[bi].push(q[0], q[1], sp * .5 * (.2 + .8 * Math.sqrt(v)) * (.55 + .45 * q[2]));
+    if (w > .7 && v > .55 && hot.length < 1500) hot.push(q[0], q[1], v); }
+  ctx.save();
+  if (!light && hot.length) {  // soft warm bloom under the newest, busiest places
+    if (!emberGlow) { emberGlow = document.createElement('canvas'); emberGlow.width = emberGlow.height = 64; const g = emberGlow.getContext('2d'), rg = g.createRadialGradient(32, 32, 0, 32, 32, 32); rg.addColorStop(0, 'rgba(255,140,50,.55)'); rg.addColorStop(.4, 'rgba(255,110,30,.18)'); rg.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = rg; g.fillRect(0, 0, 64, 64); }
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .22;
+    for (let j = 0; j < hot.length; j += 3) { const s = sp * (2.2 + 3 * hot[j + 2]); ctx.drawImage(emberGlow, hot[j] - s, hot[j + 1] - s, s * 2, s * 2); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  for (let ci = 0; ci < NB; ci++) for (let si = 0; si < SB; si++) { const q = B[ci * SB + si]; if (!q.length) continue; ctx.beginPath();
+    for (let j = 0; j < q.length; j += 3) { ctx.moveTo(q[j] + q[j + 2], q[j + 1]); ctx.arc(q[j], q[j + 1], q[j + 2], 0, 6.2832); }
+    ctx.fillStyle = RAMP[ci]; ctx.globalAlpha = (.3 + .7 * (si + .5) / SB) * (.6 + .4 * (ci + .5) / NB) * (light ? 1.1 : 1); ctx.fill(); }
+  ctx.restore();
+}
+if (EMBER.on) setTimeout(() => (window.requestIdleCallback || setTimeout)(emberLoad), 400);
 function proj(phi, lam, h = 1) { const c0 = Math.cos(lat0 * rad), s0 = Math.sin(lat0 * rad), d = lam - lon0 * rad, cp = Math.cos(phi); return [cx + R * h * cp * Math.sin(d), cy - R * h * (c0 * Math.sin(phi) - s0 * cp * Math.cos(d)), s0 * Math.sin(phi) + c0 * cp * Math.cos(d)]; }
 function inv(x, y) {
   const px = (x - cx) / R, py = (cy - y) / R, rho = Math.hypot(px, py); if (rho > 1) return null; if (rho < 1e-9) return [lon0, lat0];
@@ -3402,6 +3467,7 @@ function frameBody(t) {
   // countries with news in the current filters get a soft orange tint
   for (const c of map) { const n = activity[c.name]; if (n) EGL ? countryShape(c, `rgba(255,122,26,${(.012 + .006 * Math.min(4, n)).toFixed(3)})`, `rgba(255,122,26,${(.1 + .035 * Math.min(4, n)).toFixed(3)})`, .7) : countryShape(c, `rgba(255,122,26,${(.035 + .025 * Math.min(4, n)).toFixed(3)})`)  /* owner 20 Nov 2026: orange zones back (news countries) */; }
   ctx.beginPath(); for (const c of map) for (const rr of c.rr) ringPath(rr, false); ctx.strokeStyle = `rgba(255,255,255,${Math.min(.2, .07 + (Z - 1) * .04) + GB.line})`; ctx.lineWidth = .7; ctx.stroke();
+  if (EMBER.on && !PROJ.on && !MARKET.on) drawEmber();  // Ember layer (preview, owner 8 Dec 2026)
   for (const { impact, country } of impactTargets(impactFocus)) countryShape(country, `rgba(${IMPACT_COLOR[impact.direction]},.10)`);
   if (hoverCountry && hoverCountry !== selCountry) countryShape(hoverCountry, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.35)');
   if (selCountry) { const zf = (window.EarthGL && EarthGL.detail) ? 1 - Math.min(1, EarthGL.detail.want || 0) : 1;  // owner 22 Nov 2026: zoomed in, the country fill covered the whole screen; keep only the outline
