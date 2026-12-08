@@ -54,8 +54,9 @@ def blob_sizes(changes, remote=None):
     missing = [oid for oid in objects if sizes[oid] == b"missing"]
     if missing and remote:
         # Fetch all needed blobs in one round trip from a partial clone.
-        git("fetch", "--no-tags", "--no-write-fetch-head", "--filter=blob:none",
-            remote, "--stdin", data=b"\n".join(missing) + b"\n")
+        git("-c", "fetch.negotiationAlgorithm=noop", "fetch", remote, "--no-tags",
+            "--no-write-fetch-head", "--recurse-submodules=no", "--filter=blob:none",
+            "--stdin", data=b"\n".join(missing) + b"\n")
         sizes.update(line.split() for line in git(
             *command, data=b"\n".join(missing) + b"\n", env=env
         ).splitlines())
