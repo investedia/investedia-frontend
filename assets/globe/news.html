@@ -4471,18 +4471,17 @@ void main(){
     }
     if (j.li < 0) { jobs.shift(); gl.deleteTexture(tex[j.i]); tex[j.i] = j.t; done(j.i, j.img, j.tier); }
   };
-  const load = tier => ['day', 'night'].forEach((k, i) => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
-    img.onload = () => { if (have[i] < tier) upload(i, img, tier);  };
+  const load = (tier, kinds = ['day', 'night']) => kinds.forEach(k => { const i = k === 'night' ? 1 : 0, img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
+    img.onload = () => { if (have[i] < tier) upload(i, img, tier); };
     img.src = `${BASE}earth-${k}-${tier}k.jpg`; });
   load(4);
-  /* Owner 21 Nov 2026 / 4 Dec 2026: the sharper 8K night image (NASA VIIRS Black Marble, same source as the zoom tiles) only together with the 8K
-     day image (Globe app, capable desktop, High quality); everywhere else the 4K night image plus the zoom tiles carry the city lights. No 16K.
-     (3 Dec 2026: the 8K night image, ~180 MB of graphics memory, crashed iPhone Safari; phones never get it.) */
-  const night = tier => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
-    img.onload = () => { if (have[1] < tier) upload(1, img, tier); }; img.src = `${BASE}earth-night-${tier}k.jpg`; };
-  const nightWait = () => E.ready ? setTimeout(() => night(8), 1500) : setTimeout(nightWait, 250);
-  if (hi8()) { night.hi = 1; nightWait(); }
-  E.hiTex = () => { if (!hi8()) return; if (!load.hi && E.ready) { load.hi = 1; load(8); } if (!night.hi) { night.hi = 1; nightWait(); } };  // switched to High later
+  /* Night lights (owner 8 Dec 2026): everyone gets the optimized 4K night image (made from the 8K in linear light: 454 KB instead of 527 KB, closer
+     to the 8K, correct brightness). In the whole-globe view it looks the same as the 8K, so the 8K (1.9 MB, ~45 MB of graphics memory) is fetched
+     only in the Globe app, on capable desktops with High quality, and only once the globe is zoomed in far enough for its extra detail to show
+     (globe radius over 1000 device pixels). Phones never get it (3 Dec 2026: it crashed iPhone Safari). The 8K day image stays as before. */
+  const NIGHT8_R = 1000;
+  E.night8 = (R, dpr) => { if (load.n8 || !E.ready || R * dpr < NIGHT8_R || !hi8()) return; load.n8 = 1; load(8, ['night']); };
+  E.hiTex = () => { if (!hi8()) return; if (!load.hi && E.ready) { load.hi = 1; load(8, ['day']); } };  // High chosen (now or later): the 8K day image
   // Phase 1 regional detail (owner 21 Nov 2026). Regional and metro level only: the request never asks for finer than 500 m per pixel
   // (the night-light source resolution), so close zoom stays soft and honest instead of blocky. Source: NASA GIBS (public domain).
   // Fast loading (owner 21 Nov 2026): NASA's pre-made WMTS tiles (served from NASA's CDN, ~0.3 s each, all in parallel) instead of
@@ -4859,7 +4858,7 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
                     effect and city glow are paused while moving, then resolution goes to 90 %, then 80 % (the floor). Never changes mid-gesture;
                     a fast gesture earns a step back. Full quality returns with a short crossfade, so there is no visible sharpening.
        performance: the earlier behaviour: 75 % while moving (max 1.5x, 1x in the Globe app), adapting down to 55 %, extras paused. */
-    const t0 = performance.now(), iv = t0 - (E.lt || t0); E.lt = t0; const full = E.soft ? 1 : Math.min(3, devicePixelRatio || 1), dpr = E.quality(moving, iv);
+    const t0 = performance.now(), iv = t0 - (E.lt || t0); E.lt = t0; const full = E.soft ? 1 : Math.min(3, devicePixelRatio || 1), dpr = E.quality(moving, iv); E.night8(R, full);  // only starts a download; the upload itself waits for quiet frames
     // back to full after a reduced gesture: keep the last reduced frame and fade it out (no visible sharpening)
     if (!moving && E.wasMoving && E.prevDpr && E.prevDpr < dpr - .01 && cv.width > 0) { const sc = E.snapCv || (E.snapCv = document.createElement('canvas')); if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
       const g2 = sc.getContext('2d'); g2.clearRect(0, 0, sc.width, sc.height); g2.drawImage(cv, 0, 0); E.snapT = t0; E.snapCam = E.detail.cam; }
