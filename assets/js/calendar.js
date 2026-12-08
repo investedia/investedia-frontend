@@ -52,7 +52,7 @@
     box.innerHTML=`<button type="button" class="cal-chip cal-close" id="cal-close">Close</button><div class="cal-ttl">Selected · ${d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}${e.dateOnly?'':' · '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</div><h2>${esc(e.t)}</h2><div class="cal-sub">${esc(f)} · ${earn?'Earnings':({3:'High',2:'Medium',1:'Low'})[e.imp]+' impact'} · ${when}${e.src?` · Source: ${esc(e.src)}`:''}</div>
     <div class="cal-tri"><div><span>${earn?'EPS forecast':'Forecast'}</span><b>${esc(e.fc||'—')}</b></div><div><span>Previous</span><b>${esc(e.prev||'—')}</b></div><div><span>Actual</span><b>${e.actual?arrow(e)+esc(e.actual):'—'}</b></div></div>
     ${names.length?`<div class="cal-ttl">Watch these markets</div><div class="cal-mk">${names.map(a=>`<button type="button" data-s="${esc(a.s)}">${esc(PAIR(a.s)||a.n)} ${pct(a.d)}</button>`).join('')}</div>`:''}
-    ${art?`<div class="cal-ttl">Latest related article</div><a class="cal-art" href="assets/globe/news.html?story=${encodeURIComponent(art.id)}">${esc(art.headline)}<small>${esc(art.source?.name||'')}</small></a>`:''}`;
+    ${art?`<div class="cal-ttl">Latest related article</div><a class="cal-art" href="story?id=${encodeURIComponent(art.id)}">${esc(art.headline)}<small>${esc(art.source?.name||'')}</small></a>`:''}`;
     if(!phone())box.classList.remove('open');}
   function countdown(){const e=nextHigh();if(!e){$('cal-next').textContent='No upcoming high-impact release supplied by the current feed.';return;}$('cal-next').textContent=`Next high impact: ${e.t} · ${left(Date.parse(e.at)-Date.now())}`;}
   const closeMenu=()=>{$('cal-regions').hidden=true;$('cal-region-btn').setAttribute('aria-expanded','false');};

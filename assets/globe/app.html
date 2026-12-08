@@ -1072,7 +1072,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
     const n = (f.st ? 1 : 0) + (f.kinds ? 1 : 0) + (f.approx ? 0 : 1) + (f.own ? 1 : 0) + (f.cc ? 1 : 0) + (f.mw ? 1 : 0); return n ? Object.assign(f, { n }) : null; };
   let cur = null, timer = 0; const each = fn => document.querySelectorAll('#screens iframe').forEach(f => { try { const E = f.contentWindow.EarthGL; if (E && E.facFilter) fn(E); } catch (e) {} });
   const count = () => { let s = null; each(E => { s = s || (E.facStats && E.facStats()); }); const c = sel('facCnt');
-    c.textContent = !cur ? '' : !s || s.loading ? 'Loading sites…' : 'Showing ' + s.shown.toLocaleString('en-US') + ' of ' + s.total.toLocaleString('en-US'); };
+    c.textContent = !cur ? '' : !s || (s.loading && !s.shown) ? 'Loading sites…' : 'Showing ' + s.shown.toLocaleString('en-US') + (s.loading ? ' so far…' : ' of ' + s.total.toLocaleString('en-US')); };  // 8 Dec 2026: partial results while the far side loads
   const apply = () => { cur = F(); each(E => E.facFilter(cur)); const b = btn.querySelector('b'); b.hidden = !cur; b.textContent = cur ? cur.n : ''; count(); };
   pn.addEventListener('click', e => { e.stopPropagation(); const c = e.target.closest('.fc'); if (c) { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); apply(); }
     if (e.target.id === 'facReset') { pn.querySelectorAll('.fc').forEach(b => b.setAttribute('aria-pressed', 'true')); ['facOwn', 'facMw', 'facCc'].forEach(i => { sel(i).selectedIndex = 0; }); apply(); } });
