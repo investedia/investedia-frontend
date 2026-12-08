@@ -111,13 +111,37 @@
  },
  "package_rejected": 278,
  "candidate_sha256": "d0b25c1187d2c46218c962921cb5faa3b849324eaa91c4045f19d3e4ded30cd9",
- "articles_sha256": "455a19740b264bdf5b26577838b324386c1cd22f550622743ab01b1ed3c239bf",
+ "articles_sha256": "2d626a6cadb8516276df71d9b53b7d94882c04e17dc5b3ca43bd7d915071fc76",
  "source": "backend claude/backfill16-publication-package 4e49100e (package candidate d0b25c11; inputs c6c5ff2c)",
  "corrections": [
   {
    "date": "2026-12-08",
    "what": "capitalisation-only fixes to 30 headlines that started in lower case (and the matching name casing in 3 summaries/bodies); no facts, numbers or dates changed",
    "ids": 30
+  },
+  {
+   "date": "2026-12-08",
+   "what": "6 bankruptcy articles withdrawn (editorial-hold): dated from a later 8-K or an intention-to-file notice instead of the petition; 3 duplicated older batch-5 articles",
+   "ids": [
+    "h3e61152e12",
+    "h4953e6d211",
+    "hb22680a71c",
+    "hcda73c17cd",
+    "hdc8c38e45b",
+    "hf37cc5c1ab"
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "what": "5 BIS policy-rate articles withdrawn (editorial-hold): duplicates of published batch-1/batch-7 rate articles (Thailand May 2020; ECB Jul/Sep/Nov/Dec 2022)",
+   "ids": [
+    "h380e039720",
+    "h686e783054",
+    "hc2688b94ca",
+    "hdc0ede5676",
+    "heeac7083af"
+   ]
   }
- ]
+ ],
+ "published_count": 2664
 }
