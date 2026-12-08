@@ -1,6 +1,6 @@
 // Investedia app: offline support and instant repeat visits.
 // Pages and market data: network first, saved copy when offline. Code, images, fonts: saved copy first, refreshed in the background.
-const VERSION = '77d2a2e1c5', CACHE = 'inv-' + VERSION;
+const VERSION = '3054225241', CACHE = 'inv-' + VERSION;
 // Clean URLs: the host now redirects /page.html to /page (308). A redirected response must never be cached or served for a
 // navigation (Safari refuses it: "Response served by service worker has redirections"), so only final URLs are listed here.
 const CORE = ['/', '/dashboard', '/markets', '/watchlist', 'assets/app.css', 'assets/ui.js', 'assets/mock.js', 'assets/quotes.js', 'assets/profiles.js', 'assets/favicon.svg', 'assets/app/icon-192.png'];
@@ -31,6 +31,8 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.origin === location.origin) {
+    // Search uses content-hashed files and the HTTP cache; keep its large shards out of offline precaching.
+    if (/\/assets\/search\//.test(u.pathname)) return;
     if (req.mode === 'navigate') return e.respondWith(networkFirst(req, '/'));
     if (isData(u)) return e.respondWith(networkFirst(req));
     return e.respondWith(staleWhileRevalidate(req));

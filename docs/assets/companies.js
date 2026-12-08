@@ -70,7 +70,30 @@ const coStart = () => {
       root.querySelector('#co-count').textContent = `${r.length} ${r.length === 1 ? 'company' : 'companies'}`;
       root.querySelector('#co-grid').innerHTML = r.slice(0, st.n).map(c => `<a class="co-card" href="${C.href(c)}">${logo(c)}<span class="co-card-b"><b>${esc(c.name)}</b><small>${esc([c.city, c.country].filter(Boolean).join(', '))}${c.sector ? ' · ' + esc(c.sector) : ''}</small><span class="co-tk">${c.listings.slice(0, 3).map(l => `<i>${esc(l.s)}</i>`).join('')}${inNews[c.slug] ? `<em>In the news · ${inNews[c.slug]}</em>` : ''}</span></span></a>`).join('') || '<p class="co-empty">No companies match these filters.</p>';
       root.querySelector('#co-more').hidden = r.length <= st.n;
+      regDraw();
     };
+    /* Release 2b (owner 3 Dec 2026): published registry profiles (assets/companies-intel, release-ledger batches only), in the
+       existing card style until the directory redesign lands. Names load only when someone searches, picks a country or opens the list. */
+    let REG = null, regOpen = false, regN = 48; const CN = (() => { try { return new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) { return null; } })();
+    const regNames = () => REG || (REG = fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null)
+      .then(i => i && i.directory ? Promise.all(i.directory.files.map(f => fetch('assets/companies-intel/' + f).then(r => r.json()))).then(l => l.flatMap(x => x.rows.map(r => [r[0], r[2], r[3], r[6] || r[5]]))) : []).catch(() => []));
+    const known = new Set(cos.map(c => c.name.toLowerCase()));
+    root.querySelector('#co-grid').closest('section').insertAdjacentHTML('afterend', '<section class="sec" id="co-reg" hidden><div class="sec-head"><div><h2>Company registry</h2><p id="co-reg-p"></p></div></div><div class="co-grid" id="co-reg-grid"></div><div class="co-more"><button class="btn" id="co-reg-more" hidden>Show more</button></div></section><div class="co-more"><button class="btn" id="co-reg-open" hidden>Browse the company registry</button></div>');
+    fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null).then(i => { if (!i || !i.companies) return; const b = root.querySelector('#co-reg-open'); b.hidden = false; b.textContent = `Browse the company registry (${i.companies.toLocaleString('en-US')} verified profiles)`; }).catch(() => {});
+    function regDraw() {
+      const q = st.q.toLowerCase(), box = root.querySelector('#co-reg'); if (!box) return;
+      if (!regOpen && q.length < 2 && !st.country) { box.hidden = true; return; }
+      regNames().then(rows => {
+        const r = rows.filter(([, n, cc]) => n && !known.has(n.toLowerCase()) && (q.length < 2 || n.toLowerCase().includes(q)) && (!st.country || (CN && cc && CN.of(cc)) === st.country || cc === st.country))
+          .sort((a, b) => a[1].localeCompare(b[1]));
+        box.hidden = !r.length;
+        root.querySelector('#co-reg-p').textContent = `${r.length.toLocaleString("en-US")} verified registry ${r.length === 1 ? "profile" : "profiles"}${q.length >= 2 ? ` matching “${st.q}”` : ''}. Identifiers from GLEIF, Wikidata and SEC.`;
+        root.querySelector('#co-reg-grid').innerHTML = r.slice(0, regN).map(([id, n, cc, ind]) => `<a class="co-card" href="company.html?id=${encodeURIComponent(id)}"><span class="co-logo co-mono">${esc(n[0])}</span><span class="co-card-b"><b>${esc(n)}</b><small>${esc([cc && CN ? CN.of(cc) : cc, ind].filter(Boolean).join(' · '))}</small></span></a>`).join('');
+        root.querySelector('#co-reg-more').hidden = r.length <= regN;
+      });
+    }
+    root.querySelector('#co-reg-open').addEventListener('click', e => { regOpen = true; e.target.hidden = true; regDraw(); });
+    root.querySelector('#co-reg-more').addEventListener('click', () => { regN += 48; regDraw(); });
     const on = (id, ev, f) => root.querySelector(id).addEventListener(ev, f);
     on('#co-q', 'input', e => { st.q = e.target.value.trim(); st.n = 48; draw(); });
     for (const k of ['country', 'status', 'sort']) on('#co-' + k, 'change', e => { st[k] = e.target.value; st.n = 48; draw(); });
@@ -87,6 +110,7 @@ const coStart = () => {
 
   function page(d, m, all) {
     const c = d.companies.find(x => x.slug === slug);
+    const iid = new URLSearchParams(location.search).get('id'); if (!c && iid && window.InvCompanyIntel) return window.InvCompanyIntel(root, iid);
     if (!c) { root.innerHTML = `<div class="page-head"><h1>Company not found</h1><p class="lede"><a href="companies">Browse all companies</a></p></div>`; return; }
     document.title = `${c.name}: company profile · Investedia`;
     /* owner 21 Nov 2026: cleaner company page. Price up top, only facts we have, no empty sections, articles back to 2022 */
@@ -114,12 +138,12 @@ const coStart = () => {
       ${c.story.length ? sec('Company story', 'Key moments, from sourced records only.', `<ol class="card co-story">${c.story.map(e => `<li><time>${esc(e.date)}</time><b>${esc(e.title)}</b><span>${esc(e.text)}</span></li>`).join('')}</ol>`) : ''}
       ${c.sources.length ? `<p class="co-sources">Sources: ${c.sources.map(s => `<a href="${esc(s.url)}" rel="noopener nofollow" target="_blank">${esc(s.name)}</a>`).join(' · ')}</p>` : ''}
       </div><aside class="co-side">
-      ${Number.isFinite(c.lat) ? `<section class="card co-pad cog-card"><div class="card-head"><h3>${esc(c.name)} on the globe</h3></div><div class="cog-box cog-small" id="cog-one"></div><p class="cog-hint">${c.sector ? `With other ${esc(c.sector.toLowerCase())} companies · ` : ''}drag to turn</p></section>` : ''}
+      ${Number.isFinite(c.lat) ? `<section class="card co-pad cog-card"><div class="card-head"><h3>Head office</h3></div><div class="cog-box cog-small" id="cog-one"></div><p class="cog-hint">${esc(c.city || c.country || '')}${c.sector ? ` · dots: other ${esc(c.sector.toLowerCase())} companies` : ''} · drag to move, scroll or +/− to zoom</p></section>` : ''}
       ${c.listings.length > 1 ? `<section class="card co-pad"><div class="card-head"><h3>Stocks of ${esc(c.name)}</h3></div>${c.listings.map(l => { const q = px[l.s]; return `<a class="co2-lst" href="asset.html?s=${encodeURIComponent(l.s)}"><span><b>${esc(l.s)}</b><small>${esc(l.exchange)}</small></span>${q ? `<span><b>${money(q.p, q.cur)}</b><small class="${cl(q.d)}">${sgn(q.d)}</small></span>` : '<small>Price not tracked yet</small>'}</a>`; }).join('')}</section>` : ''}
       ${related.length ? `<section class="card co-pad"><div class="card-head"><h3>Similar companies</h3></div><div class="co2-rel">${related.map(x => { const l = x.listings.find(l => px[l.s]), q = l && px[l.s]; return `<a href="${C.href(x)}">${logo(x)}<span><b>${esc(x.name)}</b><small>${l ? esc(l.s) : esc(x.country)}</small></span>${q ? `<small class="${cl(q.d)}">${sgn(q.d)}</small>` : ''}</a>`; }).join('')}</div></section>` : ''}
       <section class="card co-pad"><div class="card-head"><h3>Learn</h3></div>${[['valuation', 'Valuing a company', 'How investors judge what a business is worth.'], ['charts', 'Reading a stock chart', 'Candles, trends and volume.']].map(([id, t, s]) => `<a class="co-art" href="lesson.html?c=${id}"><b>${t}</b><small>${s}</small></a>`).join('')}</section>
       </aside></div><p class="co-disc">Prices may be delayed. Company facts are updated periodically. Not investment advice.</p>`;
-    { const el = root.querySelector('#cog-one'); if (el && window.InvCoGlobe) InvCoGlobe(el, { items: C.points(d.companies.filter(x => x === c || (c.sector && x.sector === c.sector))), focus: c.slug, lon: c.lon, lat: Math.max(-40, Math.min(50, c.lat)) }); }
+    { const el = root.querySelector('#cog-one'); if (el && window.InvCoMap) InvCoMap(el, { items: C.points(d.companies.filter(x => x === c || (c.sector && x.sector === c.sector))), focus: c.slug, lon: c.lon, lat: Math.max(-40, Math.min(50, c.lat)) }); }
     /* articles: today's feed plus the archive index by ticker (back to 2022) */
     Promise.all([...new Set([...syms].map(t => /[A-Z]/.test(t[0]) ? t[0] : '_'))].map(k => get('assets/globe/library-index/tick-' + k + '.json'))).then(sh => {
       const seen = new Set(), L = [...live, ...sh.flatMap(o => [...syms].flatMap(t => (o && o[t]) || []).map(r => ({ id: r[0], h: r[1], t: r[2], src: r[3] })))]

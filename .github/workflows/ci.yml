@@ -17,9 +17,56 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python build.py
-      - run: python -m unittest discover -s tests -p 'test_*.py'
+      # Globe parity first (#363/#365), then Node before the full Python suite (#371/#373 need it).
+      - run: python -m unittest discover -s tests -p test_globe_sources.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/article-r2-reader.test.mjs tests/article-index-r2-reader.test.mjs tests/data-snapshot-r2-reader.test.mjs tests/calendar-live-reader.test.mjs
+      - run: python build.py
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - run: node --test tests/search-client.test.mjs tests/search-core.test.mjs tests/search-worker.test.mjs tests/article-r2-reader.test.mjs tests/article-index-r2-reader.test.mjs tests/data-snapshot-r2-reader.test.mjs tests/calendar-live-reader.test.mjs tests/account-indexing.test.mjs tests/economy-charts.test.mjs tests/news-source.test.mjs
+
+      - name: Search relevance and index-size benchmark
+        run: node tools/search/benchmark.mjs
+      - run: node --test tests/seo-edge.test.mjs tests/articles-lib.test.mjs
+
+  windows-portability:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Windows checkout changes line endings; rebuild per-file asset hashes first.
+      - run: python -X utf8 build.py
+      # Intentionally use the platform's default encoding to catch missing UTF-8 reads.
+      - run: python -m unittest discover -s tests -p 'test_*.py'
+
+  search-browser-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    if: github.head_ref == 'codex/universal-search-public'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python tools/search/build_index.py
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/search/browser_benchmark.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-search-browser-preview
+          path: .local/search-browser/
+          include-hidden-files: true
+          retention-days: 7

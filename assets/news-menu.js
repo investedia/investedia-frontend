@@ -1,6 +1,15 @@
 // Shared news navigation. Local marks require no third-party image requests.
 window.InvNewsMenu = (() => {
   const paths = {
+    // phone News screen category icons (owner iPhone feedback 3 Dec 2026: one consistent icon per category instead of logo stacks)
+    news:'<path d="M5 4h11a2 2 0 0 1 2 2v13a1 1 0 0 0 2 0V9M5 4v15a1 1 0 0 0 1 1h13M8 8h6M8 12h6M8 16h4"/>',
+    stocks:'<path d="M4 19h16M7 15l4-4 3 3 5-6M15 8h4v4"/>',
+    indices:'<path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/>',
+    fx:'<path d="M5 9h12l-3-3M19 15H7l3 3"/>',
+    crypto:'<circle cx="12" cy="12" r="8"/><path d="M10 8h3a2 2 0 0 1 0 4h-3m0 0h3.5a2 2 0 0 1 0 4H10V8m1-2v2m0 8v2"/>',
+    flame:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5.5C10 9.5 10.5 11 12 11c0-3-1-5 0-8Z"/>',
+    bondcert:'<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h5"/><circle cx="16" cy="15" r="1.6"/>',
+    globe:'<circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.5 2.5 13.5 0 16M12 4c-2.5 2.5-2.5 13.5 0 16"/>',
     economy:'<path d="m4 9 8-5 8 5H4Zm1 12h14M7 11v7m5-7v7m5-7v7"/>',
     oil:'<path d="M8 4h8c3 5 3 11 0 16H8C5 15 5 9 8 4ZM6 8h12M6 16h12"/>',
     chip:'<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 3v4m6-4v4M9 17v4m6-4v4M3 9h4m-4 6h4m10-6h4m-4 6h4"/>',
@@ -126,8 +135,10 @@ window.InvNewsMenu = (() => {
   document.addEventListener('mouseover',e=>{const n=e.target.closest('[data-dd="dd-news"],.dd-news');if(n){const r=document.querySelector('.nn-b');if(r&&!r.querySelector('.nn-latest').dataset.for)firstLatest(r);}});
 
   // Phone option B: News opens its own screen that slides in (iOS style).
+  const NS_ICON = { stocks:'stocks', indices:'indices', energy:'flame', bonds:'bondcert', currencies:'fx', crypto:'crypto' };
+  const nsMark = k => `<span class="nn-icon ns-ic" aria-hidden="true">${svg(NS_ICON[k] || (groups[k] && /^flag:/.test(groups[k][0]) ? 'globe' : k))}</span>`;
   function screen(){const row=(href,m,label)=>`<a class="ns-row" href="${href}">${m}<span>${label}</span><svg class="ns-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>`;
-    return `<div class="ns" id="nn-screen" role="dialog" aria-label="News" aria-hidden="true"><div class="ns-top"><button type="button" class="ns-back" data-ns-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Menu</button><b>News</b><span></span></div><div class="ns-body"><div class="ns-group">${row('news.html',`<span class="nn-icon" aria-hidden="true">${svg('bond')}</span>`,'All news')}</div>${Object.keys(items).map(g=>`<h6>${g}</h6><div class="ns-group">${(g==='Sectors'&&window.InvSectors?InvSectors.list.slice(0,6).map(x=>row('news.html?sector='+encodeURIComponent(x.slug),`<span class="nn-icon nn-sec">${InvSectors.icon(x.name)}</span>`,x.name)):items[g].map(([l,k,p,v])=>row(`news.html?${p}=${encodeURIComponent(v)}`,mark(k),l))).join('')}</div>`).join('')}<p class="ns-note">Not investment advice.</p></div></div>`;}
+    return `<div class="ns" id="nn-screen" role="dialog" aria-label="News" aria-hidden="true"><div class="ns-top"><button type="button" class="ns-back" data-ns-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>Menu</button><b>News</b><span></span></div><div class="ns-body"><div class="ns-group">${row('news.html',`<span class="nn-icon ns-ic" aria-hidden="true">${svg('news')}</span>`,'All news')}</div>${Object.keys(items).map(g=>`<h6>${g}</h6><div class="ns-group">${(g==='Sectors'&&window.InvSectors?InvSectors.list.slice(0,6).map(x=>row('news.html?sector='+encodeURIComponent(x.slug),`<span class="nn-icon nn-sec ns-ic">${InvSectors.icon(x.name)}</span>`,x.name)):items[g].map(([l,k,p,v])=>row(`news.html?${p}=${encodeURIComponent(v)}`,nsMark(k),l))).join('')}</div>`).join('')}<p class="ns-note">Not investment advice.</p></div></div>`;}
   document.addEventListener('click',e=>{const o=e.target.closest('[data-ns-open]'),b=e.target.closest('[data-ns-back]'),sc=document.getElementById('nn-screen');if(!sc)return;if(o){e.preventDefault();sc.classList.add('on');sc.setAttribute('aria-hidden','false');setTimeout(()=>sc.querySelector('.ns-back').focus(),300);}if(b){sc.classList.remove('on');sc.setAttribute('aria-hidden','true');document.querySelector('[data-ns-open]')?.focus();}});
   return {html,matches,screen};
 })();

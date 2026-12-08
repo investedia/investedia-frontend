@@ -1,3 +1,6 @@
+# Standalone Markets page hidden for Release 1 (owner, 3 Dec 2026): Yahoo price licence unresolved; temporary until the licensed redesign (tracker #109).
+/markets /news 302
+/markets.html /news 302
 # Market implications / track record hidden (owner, 15 Nov 2026); temporary until the feature is rebuilt.
 /implications /news 302
 /implications.html /news 302
@@ -11,3 +14,7 @@
 # Clean globe address (owner, 24 Nov 2026)
 /globe/ /globe 301
 /globe /assets/globe/app 302
+
+# Standalone Projects page removed for Release 1 (owner, 3 Dec 2026); Projects stay on the Globe. Temporary (302).
+/projects /globe?mode=projects 302
+/projects.html /globe?mode=projects 302

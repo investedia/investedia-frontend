@@ -1,0 +1,45 @@
+name: January staging contract checks
+on:
+  pull_request:
+    paths:
+      - 'assets/js/ui.js'
+      - 'tests/january-*.mjs'
+      - 'tools/january-hosted/**'
+      - '.github/workflows/january-hosted-regressions.yml'
+  workflow_dispatch:
+    inputs:
+      hosted:
+        description: Check freshness at the protected staging origin
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  local-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/january-account-safety.test.mjs tests/january-hosted-connections.test.mjs
+  hosted-freshness:
+    if: github.event_name == 'workflow_dispatch' && inputs.hosted
+    environment: january-synthetic-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node tools/january-hosted/check-freshness.mjs
+        env:
+          INV_STAGE_PUBLIC_ORIGIN: ${{ vars.INV_STAGE_PUBLIC_ORIGIN }}
+          INV_STAGE_ACCESS_ID: ${{ secrets.INV_STAGE_ACCESS_ID }}
+          INV_STAGE_ACCESS_SECRET: ${{ secrets.INV_STAGE_ACCESS_SECRET }}
