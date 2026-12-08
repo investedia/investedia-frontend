@@ -6,6 +6,7 @@ Inputs (published files only, already served by the site):
   assets/history/library/all-*.json        the published history archive (2000 to now)
 Output:
   assets/globe/archive/meta.json           per-month and per-year counts for the timeline
+  assets/globe/archive/duplicates.json     news articles left out because they repeat another from the same source, headline, day and place (id -> kept id)
   assets/globe/archive/company-places.json Wikidata headquarters coordinates of the companies history articles name, by Wikidata id
   assets/globe/archive/YYYY.json           small years: {"y", "src": [source names], "rows": [[id, headline, category,
                                            minutes since 1970, lat, lon, place, country, source index, region, full]]}
@@ -32,6 +33,27 @@ CHECK = "--check" in sys.argv  # report what would change and exit 1 if the arch
 ROOT = os.path.abspath(ARGS[0] if ARGS else os.path.join(os.path.dirname(__file__), "..", ".."))
 SPLIT_MIN = 2500  # a year with this many articles or more is stored as month files
 CATS = {"economy", "companies", "markets", "geopolitics", "commodities", "technology", "crypto"}
+
+
+# Country names as the Globe's map spells them (assets/globe/countries-50m.json). The map tints and selects a country by matching an article's
+# country string to these, so a different spelling ("United States", "Türkiye", "Czech Republic") leaves that country untinted.
+COUNTRY_ALIAS = {
+    "United States": "United States of America", "Türkiye": "Turkey", "Bosnia and Herzegovina": "Bosnia and Herz.", "North Macedonia": "Macedonia",
+    "the United Kingdom": "United Kingdom", "Cote d'Ivoire": "Côte d'Ivoire", "Solomon Islands": "Solomon Is.", "Central African Republic": "Central African Rep.",
+    "DR Congo": "Dem. Rep. Congo", "Democratic Republic of the Congo": "Dem. Rep. Congo", "Dominican Republic": "Dominican Rep.", "Equatorial Guinea": "Eq. Guinea",
+    "Sao Tome and Principe": "São Tomé and Principe", "Republic of the Congo": "Congo", "South Sudan": "S. Sudan", "US Virgin Islands": "U.S. Virgin Is.",
+    "Northern Mariana Islands": "N. Mariana Is.", "Marshall Islands": "Marshall Is.", "Eswatini": "eSwatini", "the Czech Republic": "Czechia", "Czech Republic": "Czechia",
+    "The Gambia": "Gambia", "The Bahamas": "Bahamas", "Cape Verde": "Cabo Verde", "the Netherlands": "Netherlands", "Cook Islands": "Cook Is.", "Faroe Islands": "Faeroe Is.",
+    "Naoero": "Nauru", "Antigua and Barbuda": "Antigua and Barb.", "French Polynesia": "Fr. Polynesia", "Saint Vincent and the Grenadines": "St. Vin. and Gren.",
+    "Saint Kitts and Nevis": "St. Kitts and Nevis", "Cayman Islands": "Cayman Is.", "the Philippines": "Philippines", "Turks and Caicos Islands": "Turks and Caicos Is.",
+    "the United Arab Emirates": "United Arab Emirates", "ER": "Eritrea", "PW": "Palau", "NR": "Nauru",
+}
+
+
+def map_countries():
+    path = os.path.join(ROOT, "assets/globe/countries-50m.json")
+    with open(path, encoding="utf-8") as f:
+        return {e[0] for e in json.load(f)}
 
 
 def rows_from(pattern):
@@ -97,7 +119,9 @@ def company_places():
 
 def main():
     seen, years, ptr = set(), defaultdict(list), full_pointers()
-    for r in list(rows_from("assets/globe/library-index/all-*.json")) + list(rows_from("assets/history/library/all-*.json")):
+    mapnames, news_ids, filled_country, renamed = map_countries(), set(), 0, 0
+    sources = [("n", r) for r in rows_from("assets/globe/library-index/all-*.json")] + [("h", r) for r in rows_from("assets/history/library/all-*.json")]
+    for tag, r in sources:
         rid, head, t = r.get("id"), (r.get("h") or "").strip(), r.get("t")
         la, lo = r.get("la"), r.get("lo")
         if not rid or rid in seen or not head or not t or not isinstance(la, (int, float)) or not isinstance(lo, (int, float)):
@@ -116,7 +140,47 @@ def main():
                 full = "d%d" % (datetime.fromisoformat(full).date() - ts.date()).days
             except ValueError:
                 full = ""
-        years[ts.year].append((int(ts.timestamp() // 60), rid, head, cat, round(la, 3), round(lo, 3), r.get("p") or "", r.get("n") or "", r.get("s") or "", r.get("g") or "", full))
+        place, country = r.get("p") or "", r.get("n") or ""
+        fixed = COUNTRY_ALIAS.get(country, country)
+        if fixed != country:
+            renamed += 1
+            country = fixed
+        if not country and COUNTRY_ALIAS.get(place, place) in mapnames:  # no country, but the place is a country (a rule on the row's own fields)
+            country = COUNTRY_ALIAS.get(place, place)
+            filled_country += 1
+        if tag == "n":
+            news_ids.add(rid)
+        years[ts.year].append((int(ts.timestamp() // 60), rid, head, cat, round(la, 3), round(lo, 3), place, country, r.get("s") or "", r.get("g") or "", full))
+
+    # region: a country whose articles (10 or more) agree 90% on one region gives that region to its articles without one
+    votes = defaultdict(Counter)
+    for y in years:
+        for row in years[y]:
+            if row[7] and row[9]:
+                votes[row[7]][row[9]] += 1
+    region_of = {c: v.most_common(1)[0][0] for c, v in votes.items() if sum(v.values()) >= 10 and v.most_common(1)[0][1] >= .9 * sum(v.values())}
+    filled_region = 0
+    for y in years:
+        for i, row in enumerate(years[y]):
+            if not row[9] and row[7] in region_of:
+                years[y][i] = row[:9] + (region_of[row[7]],) + row[10:]
+                filled_region += 1
+
+    # exact duplicates among news articles: same source, headline, day and place (the same story from other publishers is kept)
+    groups = defaultdict(list)
+    for y in years:
+        for row in years[y]:
+            if row[1] in news_ids:
+                groups[(row[2].lower(), row[0] // 1440, row[8], row[6])].append(row)
+    dropped = {}
+    for g in groups.values():
+        if len(g) > 1:
+            g.sort(key=lambda row: (not row[10], row[1]))  # keep the one that opens a full article, then the lowest id
+            for row in g[1:]:
+                dropped[row[1]] = g[0][1]
+    if dropped:
+        for y in years:
+            years[y] = [row for row in years[y] if row[1] not in dropped]
 
     outs = [os.path.join(ROOT, "assets", "globe", "archive")]
     mirror = os.path.join(ROOT, "docs", "assets", "globe")
@@ -172,6 +236,8 @@ def main():
     meta = {"schema": "investedia.globe-archive/v1", "total": total, "first": first, "last": last,
             "years": per_year, "split": split, "months": dict(sorted(months.items()))}
     put("meta.json", json.dumps(meta, separators=(",", ":")))
+    put("duplicates.json", json.dumps({"schema": "investedia.globe-archive-duplicates/v1", "rule": "news articles with the same source, headline, day and place; the one that opens a full article (then the lowest id) is kept",
+                                      "dropped": dict(sorted(dropped.items()))}, separators=(",", ":")))
     cp = company_places()
     put("company-places.json", json.dumps({"schema": "investedia.globe-company-places/v1", "source": "Wikidata (CC0) P159 headquarters location and P625 coordinates, via assets/globe/companies-wd.json",
                                            "places": cp}, ensure_ascii=False, separators=(",", ":")))
@@ -184,7 +250,7 @@ def main():
                     os.remove(os.path.join(o, name))
                     changed.append(name + " (removed)")
     full = sum(1 for y in years for r in years[y] if r[-1])
-    print(f"{total} articles, {len(per_year)} years, {min(per_year)}-{max(per_year)}; {full} with a full article to open; {len(split)} years stored by month")
+    print(f"{total} articles, {len(per_year)} years, {min(per_year)}-{max(per_year)}; {full} with a full article to open; {len(split)} years stored by month; {renamed} country names matched to the map, {filled_country} countries and {filled_region} regions filled, {len(dropped)} exact duplicates left out")
     names = sorted(set(changed))
     print(("out of date: " if CHECK else "written: ") + (", ".join(names) if len(names) <= 12 else f"{len(names)} files, e.g. {names[0]}, {names[-1]}") if names else ("out of date: " if CHECK else "written: ") + "nothing changed")
     if CHECK and changed:

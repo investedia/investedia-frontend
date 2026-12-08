@@ -43,6 +43,22 @@ class GlobeArchive(unittest.TestCase):
         self.assertEqual(total, sum(meta["years"].values()))
         self.assertEqual(total, sum(meta["months"].values()))
 
+    def test_country_names_match_the_map_and_duplicates_are_listed(self):
+        with open(os.path.join(ROOT, "assets/globe/countries-50m.json"), encoding="utf-8") as f:
+            names = {e[0] for e in json.load(f)}
+        off, ids = 0, set()
+        for n in os.listdir(ARC):
+            if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", n):
+                for r in load(n)["rows"]:
+                    ids.add(r[0])
+                    off += bool(r[7]) and r[7] not in names
+        self.assertLess(off, 200, "articles whose country is spelled differently from the map")  # euro area, European Union, Tuvalu have no map shape
+        dup = load("duplicates.json")
+        self.assertEqual(dup["schema"], "investedia.globe-archive-duplicates/v1")
+        for gone, kept in dup["dropped"].items():
+            self.assertNotIn(gone, ids)
+            self.assertIn(kept, ids)
+
     def test_company_places_are_real_headquarters(self):
         d = load("company-places.json")
         self.assertEqual(d["schema"], "investedia.globe-company-places/v1")
