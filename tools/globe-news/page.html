@@ -1794,8 +1794,9 @@ const exPick = (x, y) => exHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y
 const F = { country:'', from:'', to:'', cat: 'all', lens: 'all', region: 'global', win: '24h',  // owner 24 Nov: homepage and Globe page open on the last 24 hours (fewer lines)
   mine: new URLSearchParams(location.search).get('mine') === '1' }; let play = null;
 let appWindowDays = null;
+let RANGE = null, ARCHIVE_ADDED = [];  // Globe page timeline (preview 8 Dec 2026): a dated window anywhere from 2000 to now, {a, b} in ms; null = the usual recent window
 const winMin = () => appWindowDays ? appWindowDays * 1440 : (WINS.find(w => w[0] === F.win) || [F.win, '', 2880])[2];  // '48h' is the homepage-only window (no button)
-const inTime = s => play ? s.t >= play.start && s.t <= play.cur : (!s.historical || winMin() > 2880) && T0 - s.t <= winMin() * 60000;
+const inTime = s => RANGE ? s.t >= RANGE.a && s.t <= RANGE.b : play ? s.t >= play.start && s.t <= play.cur : (!s.historical || winMin() > 2880) && T0 - s.t <= winMin() * 60000;
 // My assets: the watchlist is kept by the site in localStorage ('inv-watch': {a:[{s,...}], c:[...]}); a guest has none.
 function watchSyms() { try { const L = JSON.parse(localStorage.getItem('inv-watch') || '{}'); return new Set((L.a || []).map(x => String(x.s || '').toUpperCase()).filter(Boolean)); } catch { return new Set(); } }
 let WATCH = watchSyms();
@@ -2937,6 +2938,20 @@ async function setWin(k, days=null) {
   }
   return selection === historySelection;
 }
+/* Globe page only (preview 8 Dec 2026): show any dated window from 2000 to now. Past articles come from the shared archive
+   (assets/globe/archive.js, loaded by the Globe app) and are added like the dated articles of the 7D/30D windows. */
+let rangeSel = 0;
+window.InvGlobeSetRange = async (a, b) => {
+  const sel = ++rangeSel; if (!APP_EMBED) return false;
+  if (a == null) { RANGE = null; historyLoading = false; refresh(); return true; }
+  const A = window.InvArchive || (parent !== window && parent.InvArchive); if (!A) return false;
+  RANGE = { a: +a, b: +b }; play = null; historyError = false; historyLoading = true; refresh();
+  let rows; try { await newsReady; rows = await A.range(RANGE.a, RANGE.b); } catch { if (sel === rangeSel) { historyLoading = false; historyError = true; refresh(); } return false; }
+  if (sel !== rangeSel) return false;
+  const add = []; for (const r of rows) if (!byId[r.id]) add.push(A.story(r));
+  const normalized = normalize({ stories: add }); stories = stories.concat(normalized); for (const s of normalized) byId[s.id] = s; ARCHIVE_ADDED = ARCHIVE_ADDED.concat(normalized);
+  historyLoading = false; refresh(); globeWake(); return true;
+};
 window.InvGlobeSetDays = days => {
  const d=Math.max(1,Math.min(30,Math.round(Number(days)||1)));
  return setWin(d===1?'24h':d===2?'48h':d<=7?'7d':'30d',d);
@@ -3446,6 +3461,7 @@ newsReady = window.InvNewsSource.load(NEWS_URL).finally(() => window.__globeWake
   .then(raw => {
   if (!raw.demo) { LIVE = raw; const b = $('badge'); b.className = 'demo live'; b.title = raw.notice || ''; const m = Math.max(0, Math.round((Date.now() - Date.parse(raw.updated_at)) / 60000)); b.innerHTML = '<i></i>News updated ' + (m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago'); }
   stories = normalize(raw); byId = Object.fromEntries(stories.map(s => [s.id, s])); incoming = {};
+  for (const s of ARCHIVE_ADDED) if (!byId[s.id]) { stories.push(s); byId[s.id] = s; }  // keep timeline articles across live refreshes (Globe page)
   for (const s of stories) for (const l of s.links) if (byId[l]) incoming[l] = s.id;
   refresh();
   const q = new URLSearchParams(location.search);
