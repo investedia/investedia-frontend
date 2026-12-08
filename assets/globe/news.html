@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* owner 8 Dec 2026: the old globe layout is retired. Opened directly on investedia.com (not embedded), send
+articles to the article page and everything else to the new globe. Embeds (home, article maps, the new globe's own
+frames) and local test servers are unaffected. */(function(){try{if(window.top!==window.self)return}catch(e){return}
+if(!/(^|\.)investedia\.com$/.test(location.hostname))return;var q=new URLSearchParams(location.search);if(q.get('embed')==='1')return;
+var s=q.get('story');if(s){location.replace('/story?id='+encodeURIComponent(s));return}
+var o=new URLSearchParams();['country','project','layer'].forEach(function(k){var v=q.get(k);if(v)o.set(k,v)});if(q.get('mode')==='projects')o.set('mode','projects');
+location.replace('/assets/globe/app'+(String(o)?'?'+o:''))})();</script>
+
 <script>/* clean address investedia.com/globe serves this page: keep relative links working */if(/^\/globe\/?$/.test(location.pathname))document.write('<base href="/assets/globe/">')</script>
 <link rel="stylesheet" href="../economy-charts.css">
 <script src="../economy-charts.js"></script>

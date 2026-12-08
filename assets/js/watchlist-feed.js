@@ -50,13 +50,13 @@
    return `<article class="wl-ar">${im}<div><p class="wl-eb">${esc((a.category||'News').replace(/_/g,' '))} · ${esc(fdate(a.published_at))}</p><h3><a href="${href(a)}">${esc(a.headline)}</a></h3><div class="wl-mt">${esc(a.source?.name||'')} ${pill}</div></div></article>`;}
   function render(){const L=list(),n=now();
    if(st.sel!=='all'&&!L.some(i=>i.id===st.sel))st.sel='all';
-   if(!L.length){root.innerHTML=`<section class="wf-empty"><span class="wf-empty-mark" aria-hidden="true">＋</span><h2>Your feed starts with what you follow</h2><p>Tap ☆ on any asset or country to see its articles here.</p><a class="btn btn-primary" href="assets/globe/news.html">Explore the Globe ↗</a></section>`;return;}
+   if(!L.length){root.innerHTML=`<section class="wf-empty"><span class="wf-empty-mark" aria-hidden="true">＋</span><h2>Your feed starts with what you follow</h2><p>Tap ☆ on any asset or country to see its articles here.</p><a class="btn btn-primary" href="assets/globe/app">Explore the Globe ↗</a></section>`;return;}
    const all=st.articles.filter(a=>n-Date.parse(a.published_at)<=D30&&Date.parse(a.published_at)<=n&&L.some(i=>matches(a,i)));
    const sel=L.find(i=>i.id===st.sel),focus=sel||L.find(i=>i.kind==='asset')||L[0];
    let feed=sel?all.filter(a=>matches(a,sel)):all;
    if(st.tone!=='all')feed=feed.filter(a=>L.some(i=>matches(a,i)&&tone(a,i)===(st.tone==='pos'?'up':'down')));
    const hasAsset=L.some(i=>i.kind==='asset');
-   root.innerHTML=`<section class="wl-head"><div><h1>My watchlist</h1><p>${L.length} ${L.length===1?'item':'items'} · ${all.length} ${all.length===1?'article':'articles'} in the last 30 days</p></div><a class="wl-add" href="assets/globe/news.html">＋ Add an asset or country</a></section>
+   root.innerHTML=`<section class="wl-head"><div><h1>My watchlist</h1><p>${L.length} ${L.length===1?'item':'items'} · ${all.length} ${all.length===1?'article':'articles'} in the last 30 days</p></div><a class="wl-add" href="assets/globe/app">＋ Add an asset or country</a></section>
     <div class="wl-cards">${L.map(card).join('')}${L.length<3?'<div class="wl-ghost">Follow more countries and assets to see them here.<br>Tap ☆ on any asset or country.</div>':''}</div>
     <div class="wl-g"><div><div class="wl-tabs" role="group" aria-label="Filter articles"><button type="button" data-f="all" aria-pressed="${st.sel==='all'&&st.tone==='all'}">All</button>${L.map(i=>`<button type="button" data-f="${esc(i.id)}" aria-pressed="${st.sel===i.id}">${esc(i.name)}</button>`).join('')}${hasAsset?`<button type="button" data-t="pos" aria-pressed="${st.tone==='pos'}">Positive</button><button type="button" data-t="neg" aria-pressed="${st.tone==='neg'}">Negative</button>`:''}</div>
     ${!st.loaded?'<p class="wf-message" role="status">Loading articles…</p>':st.error?'<p class="wf-message" role="status">Articles could not load. Please try again.</p>':feed.length?feed.slice(0,60).map(a=>row(a,L)).join(''):'<p class="wf-message">No articles match this filter in the last 30 days.</p>'}</div>${side(focus)}</div>`;
