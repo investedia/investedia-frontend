@@ -316,6 +316,58 @@
       "note": "926 direct owners of GEM-tracked mines, steel, cement, pipelines, LNG terminals and chemical plants (backend ff1d8fdd); 4 already published. Needs owner approval",
       "approved_by": "owner, 8 Dec 2026",
       "approved_at": "2026-12-08"
+    },
+    {
+      "id": "company/release-batch-6b-review-resolved",
+      "dataset": "company-registry",
+      "count": 54,
+      "licence": "GLEIF CC0; GEM Global Energy Ownership Tracker CC BY 4.0; Wikidata CC0; GeoNames CC BY 4.0",
+      "status": "published",
+      "note": "58 batch-6 review cases resolved (backend 28a3d7ef); 4 already published. Needs owner approval",
+      "approved_by": "owner, 8 Dec 2026",
+      "approved_at": "2026-12-08"
+    },
+    {
+      "id": "historical/batch-15-backfill16-2016-2026",
+      "dataset": "historical-articles",
+      "count": 2675,
+      "licence": "SEC EDGAR filing facts (US government, public domain; no filing text reproduced) [2184]; Federal Register (US government, public domain) [331]; World Bank WDI (CC BY 4.0) [123 incl. shared]; US EIA (public domain) [63]; BIS central bank policy rates [33]",
+      "no_paywall": true,
+      "status": "published",
+      "source_manifest": "backend claude/backfill16-publication-package 4e49100e data/historical/v3/backfill16/package (candidate sha256 d0b25c1187d2c46218c962921cb5faa3b849324eaa91c4045f19d3e4ded30cd9; 2,675 articles, 278 rejected)",
+      "note": "AI-written (gpt-4.1-nano), machine-checked: editorial, factual (numbers, dates, direction, name at filing, bankruptcy debtor), licence holds, duplicate holds and archive/news dedupe; NCL Corp draft and superseded 0300-0313 runs excluded. Packets 0300-0318, 0400-0423, 0500-0513 and energy2-markets 0290-0291.",
+      "approved_by": "owner, 8 Dec 2026 (\"Current package, 2,675\", confirmed in the Final Review session)",
+      "approved_at": "2026-12-08"
+    },
+    {
+      "id": "company/release-batch-6c-roles-lapsed",
+      "dataset": "company-registry",
+      "count": 1210,
+      "licence": "GLEIF CC0; GEM Global Energy Ownership Tracker CC BY 4.0; Wikidata CC0; GeoNames CC BY 4.0",
+      "status": "published",
+      "note": "1231 batch-6 review cases under the owner's 8 Dec rules (backend e67c866b): lapsed LEIs corroborated by GLEIF status + GEM identity/current ownership; indirect holders labelled parent company / indirect shareholder / asset manager with GEM paths and shares; 21 already published",
+      "approved_by": "owner, 8 Dec 2026 (approved rules for lapsed LEIs and indirect holders)",
+      "approved_at": "2026-12-08"
+    },
+    {
+      "id": "company/release-batch-6d-review-resolved",
+      "dataset": "company-registry",
+      "count": 63,
+      "licence": "GLEIF CC0; GEM Global Energy Ownership Tracker CC BY 4.0; Wikidata CC0; GeoNames CC BY 4.0",
+      "status": "published",
+      "note": "63 batch-6 review cases resolved under the owner's 8 Dec rules (backend 13088ed8)",
+      "approved_by": "owner, 8 Dec 2026 (resolve the remaining review cases under the approved rules)",
+      "approved_at": "2026-12-08"
+    },
+    {
+      "id": "company/release-batch-6e-review-resolved",
+      "dataset": "company-registry",
+      "count": 157,
+      "licence": "GLEIF CC0; GEM Global Energy Ownership Tracker CC BY 4.0; GeoNames CC BY 4.0",
+      "status": "published",
+      "note": "157 batch-6 review cases resolved, round 2 (backend 7c35652a)",
+      "approved_by": "owner, 8 Dec 2026 (continue resolving the remaining review cases)",
+      "approved_at": "2026-12-08"
     }
   ]
 }
