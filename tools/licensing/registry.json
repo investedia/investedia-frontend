@@ -369,6 +369,21 @@
    "tier": "free",
    "evidence": "V 2026-12-03 review of branch claude/corp-charts-release2 (events.json: sources with url, verified_by, verified_at)",
    "remediation": "Keep the sources array on every event; summaries in Investedia's own words; no copied article text or images."
+  },
+  {
+   "id": "globe-archive",
+   "files": [
+    "assets/globe/archive/*"
+   ],
+   "what": "Globe page history 2000 to now: per-year repackaging of already published articles (id, headline, category, date, place, source name). No new text.",
+   "source": "Built by tools/globe-news/build_globe_archive.py from assets/globe/library-index/all-*.json (see news-own) and assets/history/library/all-*.json (dated historical articles; each row names its source, e.g. Wikidata CC0, SEC EDGAR facts, central-bank and BIS data)",
+   "licence": "Same as the two inputs: news-own terms for Investedia articles; the source named on each historical row",
+   "licence_url": null,
+   "attribution": "Source name kept on every article (shown in the Globe page feed)",
+   "commercial": "conditional",
+   "tier": "pro-review",
+   "evidence": "P",
+   "remediation": "Inherits news-own: lawyer check of Art. 15 before any Pro use. Owner 8 Dec 2026: history stays free for everyone; rebuild after any withdrawal so withdrawn articles drop out."
   }
  ]
 }

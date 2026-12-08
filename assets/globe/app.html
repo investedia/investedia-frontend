@@ -365,6 +365,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 <link rel="stylesheet" href="../globe-workspace.css">
 <script src="../runtime-config.js"></script><script src="../live-config.js"></script><script src="../live-data.js"></script><script src="../news-source.js"></script>
 <script src="../globe-workspace.js"></script>
+<script src="archive.js"></script>
 <script src="../price-chart.js"></script>
 <script>
 (() => {
@@ -379,7 +380,7 @@ const S = { stories: [], byId: {}, prices: {}, mode: 'news', cat: 'all', days: 2
 try { if (localStorage.getItem('inv-globe-perf') === '1' && !localStorage.getItem('inv-globe-quality')) localStorage.setItem('inv-globe-quality', 'performance'); localStorage.removeItem('inv-globe-perf'); } catch (e) {}
 const CATS = [['all', 'All'], ['markets', 'Markets'], ['commodities', 'Commodities'], ['economy', 'Economy'], ['companies', 'Companies'], ['crypto', 'Crypto'], ['geopolitics', 'Geopolitics'], ['technology', 'Technology']];
 const REG = [['global', 'Global', -15, 24, 1], ['na', 'North America', -97, 40, 2], ['latam', 'Latin America', -62, -16, 1.8], ['eu', 'Europe', 10, 50, 2.6], ['me', 'Middle East', 46, 26, 2.8], ['af', 'Africa', 20, 3, 1.8], ['asia', 'Asia', 108, 28, 1.8], ['oc', 'Oceania', 140, -26, 2]];
-const ago = t => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
+const ago = t => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); if (m >= 60 * 24 * 45) { const d = new Date(t); return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear(); } return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };  // older articles (timeline) show their date
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
 
 // ---------- screens (each one is the existing globe page in embed mode) ----------
@@ -494,6 +495,7 @@ $('cx').onclick = closeCard;
 const isBig = s => !!(S.own && S.own[s.id]);  // only the story that owns a real ≥3% move earns the tag
 const brand = s => (s.impacts || []).some(i => i.kind === 'company' && priceOf(i));
 function visible() {
+  if (S.range) return (S.arch || []).filter(s => S.cat === 'all' || s.category === S.cat);  // timeline window (preview 8 Dec 2026): archive articles, newest first
   const cut = Date.now() - S.days * 864e5;
   return S.stories.filter(s => (S.cat === 'all' || s.category === S.cat) && Date.parse(s.published_at) >= cut);
 }
@@ -827,6 +829,7 @@ S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays
 // owner 3 Dec 2026: Projects lives in the Globe app; old Projects links arrive as ?mode=projects (&project=<id or name>)
 if (Q.get('mode') === 'projects') S.mode = 'projects';
 buildScreens(); setDays(2);
+window.InvGlobeTL = { S, frames, renderTab: () => renderTab() };  // Globe page timelines (assets/globe/timeline.js, preview 8 Dec 2026)
 if (S.mode === 'projects') setMode('projects');
 Promise.all([window.InvNewsSource.load('news-live.json'), fetch('news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} }))]).then(([n, p]) => {
   S.stories = (n.stories || []).filter(s => s.location && Number.isFinite(s.location.lat)); S.byId = Object.fromEntries(S.stories.map(s => [s.id, s]));
@@ -1024,74 +1027,7 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
   new MutationObserver(() => { if (on) document.querySelectorAll('#screens iframe').forEach(f => f.addEventListener('load', () => setTimeout(apply, 300), { once: true })); })
     .observe(document.getElementById('screens') || document.body, { childList: true, subtree: true });
 })();
-/* Release 2c infrastructure filters (Globe session 4 Dec 2026): status, ownership, location accuracy, type, country and capacity, applied to every
-   globe screen. Also the legend for the marks: filled dot operating, square planned or under construction, hollow ring approximate location,
-   white rim owner verified, faded retired. Shown only while the Infrastructure layer is on. Session-only, like the other layers. */
-(() => { const fb = document.getElementById('facBtn'); if (!fb) return;
-  const PHONE = matchMedia('(max-width:820px)'), KINDS = ['Power plants', 'Factories', 'Airports', 'Mines', 'Other'];
-  const css = document.createElement('style'); css.textContent = `
-#facFB{position:fixed;left:12px;bottom:76px;background:rgba(18,18,22,.94)!important;z-index:61;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;font:600 12.5px Inter,system-ui,sans-serif;color:#e8e8ea}
-#facFB b{font-weight:600;background:#f5a524;color:#111;border-radius:99px;padding:0 6px;font-size:11px}
-#facFP{position:fixed;left:12px;bottom:122px;z-index:62;width:300px;background:rgba(16,16,20,.97)!important;overflow:auto;border-radius:16px;padding:12px 14px;font:12.5px/1.4 Inter,system-ui,sans-serif;color:#e8e8ea}
-#facFP h6{margin:10px 0 5px;font-size:10.5px;letter-spacing:.1em;color:rgba(232,232,234,.55);font-weight:600}
-#facFP .fr{display:flex;flex-wrap:wrap;gap:5px}
-#facFP .fc{padding:5px 9px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-size:12px;color:#e8e8ea;display:flex;align-items:center;gap:6px}
-#facFP .fc[aria-pressed=true]{background:rgba(245,165,36,.18);border-color:rgba(245,165,36,.7)}
-#facFP select{width:100%;padding:6px 8px;border-radius:9px;background:#1c1c20;color:#e8e8ea;border:1px solid rgba(255,255,255,.12);font:inherit}
-#facFP .lg{display:grid;grid-template-columns:16px 1fr;gap:5px 8px;align-items:center;font-size:11.5px;color:rgba(232,232,234,.8)}
-#facFP .mk{width:11px;height:11px;justify-self:center}
-#facFP .ft{margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:rgba(232,232,234,.7)}
-#facFP .ft button{color:#f5a524;font-weight:600}
-@media (max-width:820px){#facFB{left:12px;bottom:auto}#facFP{left:8px;right:8px;width:auto;bottom:auto;max-height:62vh}}`;
-  document.head.append(css);
-  const btn = document.createElement('button'); btn.id = 'facFB'; btn.className = 'glass'; btn.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'facFP');
-  btn.innerHTML = '<svg class="i" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Infrastructure filters<b hidden></b>';
-  const pn = document.createElement('div'); pn.id = 'facFP'; pn.className = 'glass'; pn.hidden = true; pn.setAttribute('role', 'dialog'); pn.setAttribute('aria-label', 'Infrastructure filters');
-  const chip = (g, v, label, mark) => `<button class="fc" data-g="${g}" data-v="${v}" aria-pressed="true">${mark || ''}${label}</button>`;
-  const MK = { o: '<span class="mk" style="border-radius:50%;background:#ff7a1a"></span>', c: '<span class="mk" style="border:2px solid #ff7a1a"></span>',
-    a: '<span class="mk" style="border:2px solid #ff7a1a"></span>', x: '<span class="mk" style="border-radius:50%;background:#8a8a8a;opacity:.6"></span>' };
-  pn.innerHTML = `<div class="lg" aria-label="Legend">
-<span class="mk" style="border-radius:50%;background:#ff7a1a"></span><span>Operating, exact or source location</span>
-<span class="mk" style="border:2px solid #ff7a1a"></span><span>Planned or under construction (square)</span>
-<span class="mk" style="border-radius:50%;border:2px dashed #ff7a1a;opacity:.8"></span><span>Approximate location (hollow ring)</span>
-<span class="mk" style="border-radius:50%;background:#ff7a1a;box-shadow:0 0 0 2px #fff"></span><span>Owner verified (white rim)</span>
-<span class="mk" style="border-radius:50%;background:#8a8a8a;opacity:.6"></span><span>Retired or closed (faded)</span></div>
-<div style="margin-top:6px;font-size:10.5px;color:rgba(232,232,234,.5)">Colour shows the type: orange power, blue factory, grey airport, gold mine, green other.</div>
-<h6>STATUS</h6><div class="fr">${chip('st', 0, 'Operating', MK.o)}${chip('st', 1, 'Under construction', MK.c)}${chip('st', 2, 'Planned', MK.a)}${chip('st', 3, 'Retired', MK.x)}</div>
-<h6>OWNERSHIP</h6><select id="facOwn" aria-label="Ownership"><option value="0">All sites</option><option value="3">Owner verified only (LEI or Wikidata)</option><option value="2">Verified or operator reported</option></select>
-<h6>LOCATION</h6><div class="fr"><button class="fc" id="facAp" aria-pressed="true"><span class="mk" style="border-radius:50%;border:2px dashed currentColor"></span>Include approximate locations</button></div>
-<h6>TYPE</h6><div class="fr">${KINDS.map((k, i) => chip('k', i, k)).join('')}</div>
-<h6>COUNTRY</h6><select id="facCc" aria-label="Country"><option value="">All countries</option></select>
-<h6>CAPACITY (POWER PLANTS)</h6><select id="facMw" aria-label="Minimum capacity"><option value="0">Any capacity</option><option value="1">1 MW or more</option><option value="10">10 MW or more</option><option value="50">50 MW or more</option><option value="100">100 MW or more</option><option value="500">500 MW or more</option><option value="1000">1,000 MW or more</option></select>
-<div class="ft"><span id="facCnt" aria-live="polite"></span><button id="facReset" type="button">Reset</button></div>
-<div style="margin-top:8px;font-size:10.5px;color:rgba(232,232,234,.5)">Not investment advice. Locations, status and ownership as reported by each source.</div>`;
-  document.body.append(btn, pn);
-  const sel = id => pn.querySelector('#' + id), F = () => { const st = [...pn.querySelectorAll('[data-g=st][aria-pressed=true]')].map(b => +b.dataset.v), k = [...pn.querySelectorAll('[data-g=k][aria-pressed=true]')].map(b => +b.dataset.v);
-    const f = { st: st.length === 4 ? null : st, kinds: k.length === 5 ? null : k, approx: sel('facAp').getAttribute('aria-pressed') === 'true', own: +sel('facOwn').value, cc: sel('facCc').value, mw: +sel('facMw').value };
-    if (f.mw && !f.kinds) f.kinds = [0]; else if (f.mw && f.kinds) f.kinds = f.kinds.filter(x => x === 0);  // capacity applies to power plants only
-    const n = (f.st ? 1 : 0) + (f.kinds ? 1 : 0) + (f.approx ? 0 : 1) + (f.own ? 1 : 0) + (f.cc ? 1 : 0) + (f.mw ? 1 : 0); return n ? Object.assign(f, { n }) : null; };
-  let cur = null, timer = 0; const each = fn => document.querySelectorAll('#screens iframe').forEach(f => { try { const E = f.contentWindow.EarthGL; if (E && E.facFilter) fn(E); } catch (e) {} });
-  const count = () => { let s = null; each(E => { s = s || (E.facStats && E.facStats()); }); const c = sel('facCnt');
-    c.textContent = !cur ? '' : !s || (s.loading && !s.shown) ? 'Loading sites…' : 'Showing ' + s.shown.toLocaleString('en-US') + (s.loading ? ' so far…' : ' of ' + s.total.toLocaleString('en-US')); };  // 8 Dec 2026: partial results while the far side loads
-  const apply = () => { cur = F(); each(E => E.facFilter(cur)); const b = btn.querySelector('b'); b.hidden = !cur; b.textContent = cur ? cur.n : ''; count(); };
-  pn.addEventListener('click', e => { e.stopPropagation(); const c = e.target.closest('.fc'); if (c) { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); apply(); }
-    if (e.target.id === 'facReset') { pn.querySelectorAll('.fc').forEach(b => b.setAttribute('aria-pressed', 'true')); ['facOwn', 'facMw', 'facCc'].forEach(i => { sel(i).selectedIndex = 0; }); apply(); } });
-  pn.addEventListener('change', apply); pn.addEventListener('pointerdown', e => e.stopPropagation());
-  let names = null; try { names = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
-  const countries = () => { if (sel('facCc').options.length > 1) return; fetch('../facilities/index.json').then(r => r.json()).then(i => { const f = i.side_all ? [].concat(i.side_all)[0] : i.side && [].concat(Object.values(i.side)[0])[0]; return f ? fetch('../facilities/' + f).then(r => r.json()) : null; })  // the browser cache serves the globe's copy of the same file
-    .then(d => { if (!d || sel('facCc').options.length > 1) return; const o = d.countries.filter(c => /^[A-Z]{2}$/.test(c)).map(c => [c, (names && names.of(c)) || c]).sort((a, b) => a[1].localeCompare(b[1]));
-      sel('facCc').insertAdjacentHTML('beforeend', o.map(([c, n]) => `<option value="${c}">${n.replace(/[<&]/g, '')}</option>`).join('')); }).catch(() => {}); };
-  const place = () => { if (!PHONE.matches) { btn.style.top = ''; pn.style.top = ''; const c = document.getElementById('facCredit'), cb = c && !c.hidden ? c.getBoundingClientRect().bottom : 110;
-      pn.style.maxHeight = Math.max(240, innerHeight - 122 - cb - 8) + 'px'; return; } const ch = document.getElementById('chips'), r = ch && ch.getBoundingClientRect(), t = Math.round((r && r.height ? r.bottom : 64) + 8);
-    btn.style.top = t + 'px'; pn.style.top = (t + 44) + 'px'; };
-  const open = v => { pn.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if (v) { countries(); place(); clearInterval(timer); timer = setInterval(count, 600); count(); } else clearInterval(timer); };
-  btn.addEventListener('click', e => { e.stopPropagation(); open(pn.hidden); });
-  addEventListener('pointerdown', e => { if (!pn.hidden && !pn.contains(e.target) && e.target !== btn && !btn.contains(e.target)) open(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && !pn.hidden) { open(false); btn.focus(); } }); addEventListener('resize', place);
-  const sync = () => { const on = fb.getAttribute('aria-checked') === 'true'; btn.hidden = !on; if (!on) open(false); else { place(); if (cur) each(E => { if (E.facF !== cur) E.facFilter(cur); }); } };
-  new MutationObserver(sync).observe(fb, { attributes: true, attributeFilter: ['aria-checked'] });
-  new MutationObserver(() => document.querySelectorAll('#screens iframe').forEach(f => f.addEventListener('load', () => setTimeout(sync, 400), { once: true }))).observe(document.getElementById('screens') || document.body, { childList: true, subtree: true });
-  sync(); })();
+/* Infrastructure filters button and panel removed (owner 8 Dec 2026: "remove infrastructure settings"). */
 /* Graphics quality (owner 2 Dec 2026): High / Balanced (default) / Performance, remembered on this device (localStorage
    inv-globe-quality, the same key the globe reads), applied to every globe screen at once. Arrow keys move between options. */
 (() => { const box = document.getElementById('gq'); if (!box) return; const opts = [...box.querySelectorAll('[data-q]')];
@@ -1106,5 +1042,6 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
     if (j >= 0) { e.preventDefault(); set(opts[j].dataset.q); opts[j].focus(); } });
   paint(get()); })();
 </script>
+<script src="timeline.js"></script>
 </body>
 </html>
