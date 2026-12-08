@@ -202,12 +202,6 @@ def build(release=False, publish=False):
             date = legal_check.html.escape(str(values['last_review_date']), quote=True)
             body = re.sub(r'<time datetime="2026-10-22">22 October 2026</time>', '<time datetime="'+date+'">'+date+'</time>', body)
         extra = "".join(f'<script src="{s}?v={ver}"></script>\n' for s in meta.get("scripts", []))
-        if meta["key"] == "home":
-            # Globe Performance (8 Dec 2026): with the page scripts deferred, the globe frame starts a little later. Fetch its two
-            # earth images as soon as the homepage HTML arrives; same URLs and CORS mode as the globe page's own preloads, so the
-            # frame reuses them (no extra download).
-            extra = ('<link rel="preload" as="image" href="/assets/globe/earth/earth-day-4k.jpg" crossorigin="anonymous" fetchpriority="high">\n'
-                     '<link rel="preload" as="image" href="/assets/globe/earth/earth-night-4k.jpg" crossorigin="anonymous">\n') + extra
         html = HEAD.format(splash=SPLASH, navhead=NAV_HEAD, shell=SHELL, title=meta["title"], desc=meta["desc"], key=meta["key"], extra=extra, ver=ver, page=("" if p.name == "index.html" else p.name[:-5])) + body.rstrip() + "\n" + TAIL
         if meta.get("noindex"):  # owner 29 Nov 2026: demo / frozen pages stay reachable but are not indexed
             html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
