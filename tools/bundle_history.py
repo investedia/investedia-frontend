@@ -99,24 +99,25 @@ if live:
     idx["seo"] = []; byy = collections.defaultdict(list)
     for r in rows: byy[str(r.get("date", ""))[:4] or "x"].append(r)
     for y in sorted(byy): shard("seo", y, byy[y])
-# find: one compact row per article for the /history page (timeline, globe, search, company histories); shard = article shard index
-fr = []
+# Lightweight browser directory. Keep the existing find descriptor array for older clients.
+fr = collections.defaultdict(list)
+find_ids = collections.defaultdict(dict)
 for y in sorted(by_year):
     for a in by_year[y]:
         L = a.get("location") or {}
-        fr.append([a["id"], a["date"], a["headline"], L.get("lat"), L.get("lon"), a["category"], L.get("country"), (a.get("countries") or [None])[0],
+        fr[y].append([a["id"], a["date"], a["headline"], L.get("lat"), L.get("lon"), a["category"], L.get("country"), (a.get("countries") or [None])[0],
                    [[c["entity_id"], c.get("name") or c["entity_id"]] for c in a.get("companies") or [] if c.get("entity_id")][:4], SHARD_OF[a["id"]]])
+        find_ids[a["id"][-1]][a["id"]] = y
 if fr:
-    out, cur, size = [], [], 2
-    for r in fr:
-        s_ = len(json.dumps(r, ensure_ascii=False, separators=(",", ":")).encode()) + 1
-        if cur and size + s_ > MAX - 200: out.append(cur); cur, size = [], 2
-        cur.append(r); size += s_
-    if cur: out.append(cur)
     idx["find"] = []
-    for n, part in enumerate(out):
-        name, sz = write(f"find/all-{n}", {"cols": ["id", "date", "headline", "lat", "lon", "category", "country", "cc", "companies", "shard"], "rows": part})
-        assert sz <= MAX, (name, sz); idx["find"].append({"file": name, "rows": len(part)})
+    for y, rows in sorted(fr.items()):
+        shard("find", y, rows)
+    idx["find_ids"] = {}
+    for suffix, rows in sorted(find_ids.items()):
+        name, size = write(f"find/ids-{suffix}", rows)
+        assert size <= MAX, (name, size)
+        idx["find_ids"][suffix] = name
+    idx["find_latest"] = max(row[1] for rows in fr.values() for row in rows)
 # Release 2 (3 Dec): public company timelines for company pages, from bundled (published) articles only.
 # companies/t<hex>-<hash>.json: {entity_id: {"name", "events": [[date, id, title, event_type], ...]}}, 16 buckets by sha1(id);
 # companies/pages-<hash>.json: company page slug -> entity_id (integration/company-pages.json, slugs with >=1 bundled event).
