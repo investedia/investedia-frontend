@@ -89,6 +89,14 @@ if pts:
             part.append(p); size += n
         if part: idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i}", chunk(t, i, part)))
     # Positions only (lat, lon, kind) per 30-degree tile: all the globe needs to draw; names and details stay in t/ for a later click.
+    # Compact positions (Globe session, 8 Dec 2026; lossless): points sorted along a Morton (Z-order) curve so neighbours sit together, then per group
+    # la/lo = differences between consecutive points in 1/10,000 degree (sources carry at most 4 decimals) and m = kind + 5 * status + 20 * flags.
+    # About 40% smaller as served (Brotli) than lat/lon floats. The s/ sidecar below uses the same order.
+    def morton(p):
+        x, y, z = int(round(p["lo"] * 1e4)) + 1800000, int(round(p["la"] * 1e4)) + 900000, 0
+        for b in range(22): z |= ((x >> b) & 1) << (2 * b) | ((y >> b) & 1) << (2 * b + 1)
+        return z
+    pts.sort(key=morton)
     idx["pos_deg"], ptiles = 30, collections.defaultdict(dict)
     # xy per point: lat, lon, kind, status (o/c/a/x), flags (bit 1 approximate, bit 2 owner verified), as agreed with the Globe session.
     for p in pts: ptiles[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].setdefault((p["batch"], p["published"]), []).extend([p["la"], p["lo"], p["k"], p["st"], p["fl"]])
@@ -109,6 +117,14 @@ if pts:
         cur[t] = v; size += n
     if cur: parts.append(cur)
     idx["side_all"] = [put(f"s/all-{k}", {"countries": ccl, "tiles": part}) for k, part in enumerate(parts)]
-    idx["pos"] = {t: put(f"p/{t}", {"cols": ["lat", "lon", "kind", "status", "flags"], "groups": [{"batch": b, "published": pub, "xy": v} for (b, pub), v in g.items()]}) for t, g in sorted(ptiles.items())}
+    STC = {"o": 0, "c": 1, "a": 2, "x": 3}
+    def dgroup(b, pub, v):
+        la, lo, m, pla, plo = [], [], [], 0, 0
+        for q in range(0, len(v), 5):
+            y, x = int(round(v[q] * 1e4)), int(round(v[q + 1] * 1e4)); assert abs(y / 1e4 - v[q]) < 1e-9 and abs(x / 1e4 - v[q + 1]) < 1e-9, "more than 4 decimals"
+            la.append(y - pla); lo.append(x - plo); pla, plo = y, x; m.append(v[q + 2] + 5 * STC[v[q + 3]] + 20 * v[q + 4])
+        return {"batch": b, "published": pub, "la": la, "lo": lo, "m": m}
+    idx["pos_enc"] = "d4"
+    idx["pos"] = {t: put(f"p/{t}", {"enc": "d4", "groups": [dgroup(b, pub, v) for (b, pub), v in g.items()]}) for t, g in sorted(ptiles.items())}
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
 print(json.dumps({"points": len(pts), "sources": [s["id"] for s in src], "files": sum(1 for _ in OUT.rglob("*.json"))}))
