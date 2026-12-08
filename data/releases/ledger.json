@@ -326,6 +326,16 @@
       "note": "58 batch-6 review cases resolved (backend 28a3d7ef); 4 already published. Needs owner approval",
       "approved_by": "owner, 8 Dec 2026",
       "approved_at": "2026-12-08"
+    },
+    {
+      "id": "company/release-batch-6c-roles-lapsed",
+      "dataset": "company-registry",
+      "count": 1210,
+      "licence": "GLEIF CC0; GEM Global Energy Ownership Tracker CC BY 4.0; Wikidata CC0; GeoNames CC BY 4.0",
+      "status": "published",
+      "note": "1231 batch-6 review cases under the owner's 8 Dec rules (backend e67c866b): lapsed LEIs corroborated by GLEIF status + GEM identity/current ownership; indirect holders labelled parent company / indirect shareholder / asset manager with GEM paths and shares; 21 already published",
+      "approved_by": "owner, 8 Dec 2026 (approved rules for lapsed LEIs and indirect holders)",
+      "approved_at": "2026-12-08"
     }
   ]
 }
