@@ -51,9 +51,11 @@ for bid in live:
                     "i": (f"{info} · {cap:g} MW" if cap else info)[:80], "s": len(src), "batch": bid,
                     "published": meta[bid].get("status") == "published",
                     "st": STATUS.get(r.get("status_code"), "o"),
-                    "fl": (1 if r.get("location_accuracy") not in (None, "exact") else 0) | (2 if r.get("owners_verified") else 0),
-                    "ov": [[o["id"], o.get("name") or o["id"]] for o in r.get("owners_verified") or []],
-                    "op": r.get("operators_reported") or ([r["operator_name"]] if r.get("operator_name") else []),
+                    "fl": (1 if r.get("location_accuracy") not in (None, "exact") else 0) | (2 if any(o.get("role", "owner") != "operator" for o in r.get("owners_verified") or []) else 0),
+                    "ov": [[o["id"], o.get("name") or o["id"]] for o in r.get("owners_verified") or [] if o.get("role", "owner") != "operator"],
+                    # an operator role is never shown as ownership (8 Dec 2026); ID-linked operators go with the reported operators
+                    "op": (r.get("operators_reported") or ([r["operator_name"]] if r.get("operator_name") else []))
+                          + [o.get("name") or o["id"] for o in r.get("owners_verified") or [] if o.get("role") == "operator"],
                     "ou": [] if r.get("owners_verified") else (r.get("owner_names_unverified") or ([r["owner_name"]] if r.get("owner_name") else [])),
                     "sl": r.get("status_display") or r.get("status"), "u": r.get("source_url"), "mw": cap}); n += 1
     src.append({"id": bid, "attribution": ATTR[bid], "licence": meta[bid].get("licence"), "points": n,
