@@ -4812,7 +4812,15 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
       card.style.cssText = 'position:fixed;z-index:40;max-width:260px;padding:10px 12px;border-radius:12px;background:rgba(14,14,16,.92);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:12px/1.45 Inter,system-ui,sans-serif;color:#e8e8ea;box-shadow:0 8px 28px rgba(0,0,0,.45)';
       addEventListener('pointerdown', e => { if (!card.contains(e.target)) card.hidden = true; }, true); }
     const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-    const place = () => { card.hidden = false; const w = card.offsetWidth, h = card.offsetHeight; card.style.left = Math.max(8, Math.min(innerWidth - w - 8, best.px + 14)) + 'px'; card.style.top = Math.max(8, Math.min(innerHeight - h - 8, best.py - h / 2)) + 'px'; };
+    const floor = () => { let y = innerHeight; try { const P = parent.document, fr = frameElement.getBoundingClientRect();  // 8 Dec 2026: stop above the "Last N days" button and the bottom sheet of the Globe app, which sit over this frame
+        for (const id of ['tlBtn', 'feed']) { const el = P.getElementById(id); if (!el) continue; const r = el.getBoundingClientRect(); if (!r.height || parent.getComputedStyle(el).visibility === 'hidden') continue;  // fixed elements have no offsetParent
+          if (id === 'feed' && (r.bottom < parent.innerHeight - 2 || r.width < parent.innerWidth * .9)) continue;  // only when it is docked as a bottom sheet (phones)
+          y = Math.min(y, r.top - fr.top); } } catch (e) {} return Math.max(120, y); };
+    const ceil = (x0, x1) => { let y = 8; try { const P = parent.document, fr = frameElement.getBoundingClientRect(), H = parent.innerHeight;  // 8 Dec 2026: and below the search bar, chips and buttons pinned to the top
+        for (const el of P.body.children) { if (el.tagName === 'IFRAME' || !/fixed|absolute/.test(parent.getComputedStyle(el).position)) continue; for (const e of [el, ...el.children]) { const r = e.getBoundingClientRect();
+          if (!r.height || r.top > H * .3 || r.bottom > H * .45 || r.right - fr.left < x0 || r.left - fr.left > x1 || parent.getComputedStyle(e).visibility === 'hidden') continue; y = Math.max(y, r.bottom - fr.top + 6); } } } catch (e) {} return y; };
+    const place = () => { card.hidden = false; card.style.maxHeight = 'none'; const w = card.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, best.px + 14)), fl = floor(), cl = Math.min(ceil(x, x + w), fl - 140);
+      card.style.maxHeight = (fl - cl - 8) + 'px'; card.style.overflowY = 'auto'; const h = card.offsetHeight; card.style.left = x + 'px'; card.style.top = Math.max(cl, Math.min(fl - h - 8, best.py - h / 2)) + 'px'; };
     card.innerHTML = `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Loading…</div>`; place();
     Promise.all(files.map(f => fetch(FAC_BASE + f).then(q => q.ok ? q.json() : {}).catch(() => ({})))).then(parts => { let hit = null, hd = 1e-6;
       for (const d of parts) { const C = d.cols || [], ix = n => C.indexOf(n), I = { n: ix('name'), k: ix('kind'), la: ix('lat'), lo: ix('lon'), c: ix('country'), i: ix('info'), s: ix('source'), st: ix('status'), f: ix('flags'),
