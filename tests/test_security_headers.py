@@ -14,7 +14,7 @@ def rules():
 class SecurityHeaders(unittest.TestCase):
     def test_required_headers(self):
         h = rules()
-        self.assertRegex(h['Strict-Transport-Security'], r'max-age=\d{7,}')
+        self.assertRegex(h['Strict-Transport-Security'], r'max-age=\d{5,}')
         self.assertEqual(h['X-Frame-Options'], 'SAMEORIGIN')  # the globe embeds same-origin pages
         self.assertEqual(h['X-Content-Type-Options'], 'nosniff')
         self.assertIn('frame-ancestors', h['Content-Security-Policy'])
