@@ -39,7 +39,10 @@
   @media(max-width:760px){.co-card{grid-template-columns:auto 1fr}.co-act{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.co-list{grid-template-columns:1fr 1fr;max-height:none}}`;
   document.head.append(css);
 
-  const load = Promise.all(['data/companies.json', 'assets/globe/company-hq.json', 'assets/logos/badges.json']
+  /* Globe session 3 Dec 2026: the directory, HQ list and Wikidata index (about 2 MB) load on first use (Companies tab, search, a company link),
+     not with every globe page */
+  let loadP = null;
+  const start = () => loadP || (loadP = Promise.all(['data/companies.json', 'assets/globe/company-hq.json', 'assets/logos/badges.json']
     .map(u => fetch(ROOT + u).then(r => r.ok ? r.json() : null).catch(() => null))).then(([dir, hq, badges]) => {
     const H = hq?.companies || {}, B = badges || {}, seen = new Set();
     for (const c of dir?.companies || []) {
@@ -73,7 +76,8 @@
     S.ready = true;
     const want = new URLSearchParams(location.search).get('company');
     if (want) select(want, true); else refresh();
-  }); });
+  }); }));
+  if (new URLSearchParams(location.search).get('company')) start();
 
   // ---- data helpers ----
   const inNews = () => { const set = new Set(); for (const s of (typeof stories !== 'undefined' ? stories : [])) for (const e of s.entities || []) if (e.ticker) set.add(String(e.ticker).toUpperCase()); return set; };
@@ -99,7 +103,7 @@
 
   // ---- panel ----
   function panelHTML() {
-    if (!S.ready) return '<div class="co-empty">Loading companies…</div>';
+    if (!S.ready) { start(); return '<div class="co-empty">Loading companies…</div>'; }
     if (S.sel) {
       const c = S.sel;
       return `<div class="co-wrap"><button type="button" class="co-back" data-co-back>‹ ${S.country ? esc(S.country) + ' · ' : ''}${filtered().length} companies</button>
@@ -262,10 +266,10 @@
 
   // ---- search: "Company HQs" section on the globe ----
   function searchHits(q) {
-    q = (q || '').trim().toLowerCase(); if (!S.ready || q.length < 2) return [];
+    q = (q || '').trim().toLowerCase(); if (q.length >= 2) start(); if (!S.ready || q.length < 2) return [];
     return S.list.filter(c => (c.name + ' ' + c.short + ' ' + c.syms.join(' ')).toLowerCase().includes(q)).slice(0, 5);
   }
 
-  window.InvCompanies = { ready: load, panelHTML, draw, tap, active, select, searchHits, badgeHTML, open: () => { S.open = true; }, state: S };
-  if (window.InvGlobeNav) window.InvGlobeNav.company = sym => select(sym, true);
+  window.InvCompanies = { get ready() { return start(); }, panelHTML, draw, tap, active, select, searchHits, badgeHTML, open: () => { S.open = true; }, state: S };
+  if (window.InvGlobeNav) window.InvGlobeNav.company = sym => S.ready ? select(sym, true) : start().then(() => select(sym, true));
 })();

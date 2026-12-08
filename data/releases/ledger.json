@@ -6,7 +6,7 @@
     "data/historical-articles",
     "data/company-intel",
     "data/releases/private",
-  "data/facilities"
+    "data/facilities"
   ],
   "datasets": {
     "historical-articles": {
@@ -269,6 +269,23 @@
       "source_manifest": "investedia-backend claude/zen-ramanujan-u681sz c3c569c3 tools/companies/intel/release_2b.py",
       "approved_by": "owner, 3 Dec 2026 (Release 2b scope: integration and preview)",
       "approved_at": "2026-12-03"
+    },
+    {
+      "id": "facilities/gem-power-2c",
+      "dataset": "facilities",
+      "count": 117158,
+      "licence": "CC BY 4.0 (GEM Global Integrated Power Tracker, About sheet); TransitionZero-sourced units (CC BY-NC 4.0) excluded: 18,732 units",
+      "status": "published",
+      "reported": "GEM, September 2026",
+      "credit": [
+        "Global Energy Monitor, Global Integrated Power Tracker, September 2026 release (CC BY 4.0)",
+        "Global Energy Monitor, Global Energy Ownership Tracker, November 2026 (CC BY 4.0)"
+      ],
+      "label": "Status and ownership as reported by GEM; owners marked verified only when linked by LEI or Wikidata ID",
+      "replaces_in_2c": "facilities/wri-power-plants is limited to the 15,036 plants GEM does not cover (same fuel family within 2 km = duplicate, GEM kept)",
+      "preview": "preview/release-2c (Cloudflare Access), not production",
+      "approved_by": "owner, 8 Dec 2026 (Release 2c final approval)",
+      "approved_at": "2026-12-08"
     }
   ]
 }
