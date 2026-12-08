@@ -37,9 +37,16 @@ OUT.mkdir(parents=True)
 def put(stem, obj):
     b = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode(); assert len(b) < 1_000_000, (stem, len(b))
     name = f"{stem}-{hashlib.sha256(b).hexdigest()[:10]}.json"; (OUT / name).parent.mkdir(parents=True, exist_ok=True); (OUT / name).write_bytes(b); return name
+def load_src(stem):
+    # raw sources over 40 MB are stored gzipped (8 Dec 2026: keep the repo under GitHub's 50 MB file limit)
+    gz = SRC / (stem + ".json.gz")
+    if gz.exists():
+        import gzip
+        return json.load(gzip.open(gz, "rt", encoding="utf-8"))
+    return json.load(open(SRC / (stem + ".json")))
 pts, src = [], []
 for bid in live:
-    d = json.load(open(SRC / (FILES[bid] + ".json"))); rows = next(v for v in d.values() if isinstance(v, list)); n = 0
+    d = load_src(FILES[bid]); rows = next(v for v in d.values() if isinstance(v, list)); n = 0
     for r in rows:
         la, lo = r.get("la", r.get("lat", r.get("latitude"))), r.get("lo", r.get("lon", r.get("longitude")))
         if la is None or lo is None or r.get("private"): continue
