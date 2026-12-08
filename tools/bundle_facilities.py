@@ -22,12 +22,15 @@ ATTR = {"facilities/gem-power-2c": "Global Energy Monitor, Global Integrated Pow
 KINDS = ["power", "factory", "airport", "mine", "other"]
 ledger = json.load(open(ROOT / "data/releases/ledger.json"))
 meta = {b["id"]: b for b in ledger["batches"] if b.get("dataset") == "facilities"}
-live = [b for b in FILES if meta.get(b, {}).get("status") == "published" and b != "facilities/gem-power-2c"]
-if PREVIEW_2C:
-    # Licence-held batches never enter this public repo, even in a preview build (owner, 4 Dec 2026).
-    LICENCE_HELD = {"facilities/inegi-denue-mexico"}
-    live = [b for b in FILES if meta.get(b, {}).get("status") in ("published", "pending_review") and b not in LICENCE_HELD]
+# Licence-held batches never enter this public repo or site, in any build (owner, 4 Dec 2026).
+LICENCE_HELD = {"facilities/inegi-denue-mexico"}
+live = [b for b in FILES if meta.get(b, {}).get("status") == "published" and b not in LICENCE_HELD]
+# Release 2c (owner approved 8 Dec 2026): once gem-power-2c is published, GEM replaces the WRI plants it covers.
+GEM_LIVE = "facilities/gem-power-2c" in live
+if GEM_LIVE or PREVIEW_2C:
     gppd_keep = set(json.load(open(SRC / "dedupe-gem-gppd.json"))["gppd_kept"])
+if PREVIEW_2C:
+    live = [b for b in FILES if meta.get(b, {}).get("status") in ("published", "pending_review") and b not in LICENCE_HELD]
 STATUS = {"operational": "o", "under_construction": "c", "announced": "a", "closed": "x", "historical_record": "x", "historical": "x"}
 if OUT.exists(): shutil.rmtree(OUT)
 OUT.mkdir(parents=True)
@@ -40,7 +43,7 @@ for bid in live:
     for r in rows:
         la, lo = r.get("la", r.get("lat", r.get("latitude"))), r.get("lo", r.get("lon", r.get("longitude")))
         if la is None or lo is None or r.get("private"): continue
-        if PREVIEW_2C and bid == "facilities/wri-power-plants" and r["id"] not in gppd_keep: continue
+        if (PREVIEW_2C or GEM_LIVE) and bid == "facilities/wri-power-plants" and r["id"] not in gppd_keep: continue
         k = "power" if bid.endswith("power-plants") or bid.endswith("gem-power-2c") else r.get("kind") if r.get("kind") in KINDS else "other"
         info = r.get("fuel") or ", ".join(r.get("commodities") or []) or r.get("activity") or r.get("size") or ""
         cap = r.get("capacity_mw")
