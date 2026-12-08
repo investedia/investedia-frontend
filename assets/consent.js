@@ -6,6 +6,9 @@
   const nativeGet = Storage.prototype.getItem, nativeSet = Storage.prototype.setItem, nativeRemove = Storage.prototype.removeItem;
   const preferences = new Set(['inv-theme','inv-pal','inv-studio','inv-profile','inv-notif-read','inv-learn']);
   let choice = null, panel, returnFocus;
+  // owner 3 Dec 2026: consent is managed once, by the parent page. Inside a same-origin frame (the embedded Globe) no
+  // banner is shown; the choice arrives through the shared storage event and "Cookie settings" opens the parent's panel.
+  const parentConsent = (() => { try { return window.top !== window.self && window.top.location.origin === location.origin ? window.top : null; } catch { return null; } })();
   function read() {
     try {
       const c = JSON.parse(nativeGet.call(localStorage, KEY));
@@ -50,9 +53,10 @@
       if (action === 'accept' || action === 'essential') save({preferences:action==='accept',images:action==='accept',analytics:action==='accept',live:action==='accept'});
     });
     panel.addEventListener('keydown', e => { if (e.key === 'Escape') { if (choice) { panel.hidden=true; returnFocus?.focus(); } else panel.querySelector('#consent-options').open=false; } });
-    if (!choice) show(false);
+    if (!choice && !parentConsent) show(false);
   }
   function show(settings = false) {
+    if (parentConsent && parentConsent.InvConsent) return parentConsent.InvConsent.open();
     mount(); if (!panel) return;
     if (panel.hidden) returnFocus = document.activeElement;
     panel.hidden = false;

@@ -123,7 +123,7 @@ try{
    assert.equal(await page.locator('.ap-seg button[data-k="m"]').getAttribute('aria-pressed'),'true');
    assert.notEqual(await page.locator('.ap-ln').getAttribute('d'),before,'range changes rendered series');
    assert.match(await page.locator('.pa-asof,.ap-st').first().innerText(),/Delayed|Live/i);
-   await page.locator('#ap-watch').click();await page.getByRole('dialog',{name:/Sign in/}).waitFor();
+   await page.locator('#ap-watch').click();await page.getByRole('dialog',{name:/Sign in|Log in/}).waitFor();
    await page.keyboard.press('Escape');
    assert.equal(await page.locator('#ap-watch').getAttribute('aria-pressed'),'false','guest watch does not imply saved follow');
    await load('/asset.html?s=QA_UNKNOWN_ZQVX');
@@ -131,7 +131,7 @@ try{
   });
   await check('account-guest',async({page,load})=>{
    await load('/profile.html');await page.getByRole('heading',{name:'Log in to see your profile'}).waitFor();
-   await page.locator('#hdr-login').click();const dialog=page.getByRole('dialog',{name:/Sign in/});await dialog.waitFor();
+   await page.locator('#hdr-login').click();const dialog=page.getByRole('dialog',{name:/Sign in|Log in/});await dialog.waitFor();
    const email=dialog.getByRole('textbox',{name:'Email',exact:true});await email.fill('invalid');
    await dialog.getByRole('button',{name:'Send verification code',exact:true}).click();
    await dialog.getByText('Enter a valid email.',{exact:true}).waitFor();
@@ -141,7 +141,7 @@ try{
    assert.ok(await page.locator('#hdr-login').evaluate(el=>el===document.activeElement),'modal focus returned');
   });
   await check('account-provider-error',async({page,load})=>{
-   await load('/pricing.html');await page.locator('#hdr-login').click();const dialog=page.getByRole('dialog',{name:/Sign in/});
+   await load('/pricing.html');await page.locator('#hdr-login').click();const dialog=page.getByRole('dialog',{name:/Sign in|Log in/});
    await dialog.getByRole('button',{name:'Continue with Google',exact:true}).click();
    await dialog.getByText(/Use your email for now/).waitFor();
    await dialog.getByRole('textbox',{name:'Email',exact:true}).fill('qa@example.test');

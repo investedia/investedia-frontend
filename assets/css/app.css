@@ -695,7 +695,8 @@ body:has(.galaxy){--bg:#050506;overflow-x:clip}
 
 /* ---------- performance & smoothness ---------- */
 /* Smooth page-to-page transitions (Chrome, Edge, Safari 18+) */
-@view-transition{navigation:auto}
+/* owner 3 Dec 2026: no cross-page transition; internal navigation shows the next page as soon as it is ready */
+@view-transition{navigation:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
 .hdr{view-transition-name:site-header}
 ::view-transition-group(site-header){animation-duration:0s}

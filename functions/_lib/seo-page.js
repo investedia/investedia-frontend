@@ -22,9 +22,9 @@ export function publicRecord(record) {
     && (!Object.hasOwn(record, 'visibility') || record.visibility === 'public') && record.published !== false;
 }
 
-export function renderPage(page, url, {path, title, description, selector, body, after, schema}) {
+export function renderPage(page, url, {path, title, description, selector, body, after, schema, type, index = true}) {
   const canonical = SITE + path;
-  const eligible = url.hostname === 'www.investedia.com';
+  const eligible = index && url.hostname === 'www.investedia.com';
   const set = value => ({element(e) { e.setAttribute('content', value); }});
   const rewriter = new HTMLRewriter()
     .on('title', {element(e) { e.setInnerContent(title); }})
@@ -37,6 +37,10 @@ export function renderPage(page, url, {path, title, description, selector, body,
     .on('head', {element(e) {
       e.append('<script type="application/ld+json">' + JSON.stringify({'@context':'https://schema.org',...schema}).replace(/</g,'\\u003c') + '</script>', {html:true});
     }});
+  if (type) {
+    rewriter.on('meta[property="og:type"]', set(type));
+    rewriter.on('#seo-schema', {element(e) { e.remove(); }});
+  }
   if (selector && body) rewriter.on(selector, {element(e) {
     e.setInnerContent(body, {html:true});
     if (after) e.after(after,{html:true});

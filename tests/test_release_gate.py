@@ -1,6 +1,7 @@
 import copy
 import json
 import os
+from pathlib import Path
 import sys
 import tempfile
 import unittest
@@ -28,7 +29,8 @@ class ReleaseGateTest(unittest.TestCase):
 
     def test_publish_needs_approver(self):
         led = copy.deepcopy(self.ledger)
-        g.find(led, 'historical/batch-2-wto')['status'] = 'published'
+        b = g.find(led, 'historical/batch-2-wto')
+        b['status'] = 'published'; b.pop('approved_by', None); b.pop('approved_at', None)
         self.assertTrue(any('without approved_by' in e for e in g.ledger_errors(led)))
 
     def _site(self, rows, extra=None):
@@ -49,6 +51,17 @@ class ReleaseGateTest(unittest.TestCase):
         self.assertTrue(g.site_errors(led, draft))
         g.find(led, 'historical/batch-2-wto').update(status='rolled_back')
         self.assertTrue(g.site_errors(led, ok))
+
+    def test_licence_holds_block_history_and_library_outputs(self):
+        holds = {'held_draft_ids': {'test-held-draft': 'licence'}, 'held_series': ['TEST.SERIES']}
+        article_id, = g.held_history_ids(holds)
+        site = self._site([{'indicator': 'TEST.SERIES'}], extra='assets/library')
+        (Path(site) / 'assets/library/records.json').write_text(
+            json.dumps({'url': '/history?id=' + article_id}), encoding='utf-8')
+        errors = g.site_errors(self.ledger, site, holds)
+        self.assertTrue(any('assets/library/records.json' in e.replace('\\', '/') and 'licence-held history ID' in e
+                            for e in errors))
+        self.assertTrue(any('licence-held historical series' in e for e in errors))
 
     def test_raw_data_folder_blocks_deploy(self):
         site = self._site([], extra=os.path.join('data', 'historical-articles'))
