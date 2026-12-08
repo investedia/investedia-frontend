@@ -51,18 +51,22 @@ for bid in live:
                     "i": (f"{info} · {cap:g} MW" if cap else info)[:80], "s": len(src), "batch": bid,
                     "published": meta[bid].get("status") == "published",
                     "st": STATUS.get(r.get("status_code"), "o"),
-                    "fl": (1 if r.get("location_accuracy") not in (None, "exact") else 0) | (2 if any(o.get("role", "owner") != "operator" for o in r.get("owners_verified") or []) else 0),
-                    "ov": [[o["id"], o.get("name") or o["id"]] for o in r.get("owners_verified") or [] if o.get("role", "owner") != "operator"],
+                    "fl": (1 if r.get("location_accuracy") not in (None, "exact") else 0) | (2 if any(o.get("role", "owner") == "owner" for o in r.get("owners_verified") or []) else 0),
+                    # owners of record only (8 Dec 2026): [id, name, share %]; parents (indirect holders through the GEM ownership chain)
+                    # go to their own column so an indirect holding is never shown as direct ownership
+                    "ov": [[o["id"], o.get("name") or o["id"], o.get("share")] for o in r.get("owners_verified") or [] if o.get("role", "owner") == "owner"],
+                    "pv": [[o["id"], o.get("name") or o["id"], o.get("share")] for o in r.get("owners_verified") or [] if o.get("role") == "parent"],
                     # an operator role is never shown as ownership (8 Dec 2026); ID-linked operators go with the reported operators
                     "op": (r.get("operators_reported") or ([r["operator_name"]] if r.get("operator_name") else []))
                           + [o.get("name") or o["id"] for o in r.get("owners_verified") or [] if o.get("role") == "operator"],
-                    "ou": [] if r.get("owners_verified") else (r.get("owner_names_unverified") or ([r["owner_name"]] if r.get("owner_name") else [])),
+                    "ou": [] if any(o.get("role", "owner") == "owner" for o in r.get("owners_verified") or []) else (r.get("owner_names_unverified") or ([r["owner_name"]] if r.get("owner_name") else [])),
                     "sl": r.get("status_display") or r.get("status"), "u": r.get("source_url"), "mw": cap}); n += 1
     src.append({"id": bid, "attribution": ATTR[bid], "licence": meta[bid].get("licence"), "points": n,
                 "published": meta[bid].get("status") == "published", "reported": meta[bid].get("reported")})
 idx = {"schema": "investedia.facilities-bundle/v1", "preview_2c": PREVIEW_2C,
        "status_codes": {"o": "operational", "c": "under construction", "a": "announced / planned", "x": "retired, closed or historical"},
-       "flags": {"1": "approximate coordinates", "2": "owner verified by LEI or Wikidata ID"}, "note": "Only batches the release ledger marks published. Locations as reported by each source.",
+       "flags": {"1": "approximate coordinates", "2": "owner of record verified by LEI or Wikidata ID (parents alone do not set it)"},
+       "ownership_note": "owners_verified = owners of record [id, name, share %]; parents_verified = parent companies holding through the GEM ownership chain [id, name, effective share %]; shares as reported by GEM", "note": "Only batches the release ledger marks published. Locations as reported by each source.",
        "kinds": KINDS, "sources": src, "points": len(pts), "clusters": {}, "tiles": {}}
 if pts:
     for z, g in ((0, 8), (1, 2), (2, .5)):
@@ -73,17 +77,17 @@ if pts:
     tiles = collections.defaultdict(list)
     for p in pts: tiles[f"{int((p['la'] + 90) // 30)}_{int((p['lo'] + 180) // 30)}"].append(p)
     COLS = ["id", "name", "kind", "lat", "lon", "country", "info", "source", "status", "flags", "owners_verified", "operators_reported",
-            "ownership_unconfirmed", "status_reported", "url"]
+            "ownership_unconfirmed", "status_reported", "url", "parents_verified"]
     def chunk(t, i, part):
         groups = {}
         for p in part: groups.setdefault((p["batch"], p["published"]), []).append(
-            [p["id"], p["n"], p["k"], p["la"], p["lo"], p["c"], p["i"], p["s"], p["st"], p["fl"], p["ov"], p["op"], p["ou"], p["sl"], p["u"]])
+            [p["id"], p["n"], p["k"], p["la"], p["lo"], p["c"], p["i"], p["s"], p["st"], p["fl"], p["ov"], p["op"], p["ou"], p["sl"], p["u"], p["pv"]])
         return {"cols": COLS, "groups": [{"batch": b, "published": pub, "rows": g} for (b, pub), g in groups.items()]}
     # Detail tiles per 30-degree tile in tile order (same order as p/), cut at about 900 KB (Globe session, 4 Dec 2026).
     for t, rows in sorted(tiles.items()):
         part, size, i = [], 0, 0
         for p in rows:
-            n = len(json.dumps([p["id"], p["n"], p["i"], p["ov"], p["op"], p["ou"], p["sl"], p["u"]], ensure_ascii=False).encode()) + 40
+            n = len(json.dumps([p["id"], p["n"], p["i"], p["ov"], p["op"], p["ou"], p["sl"], p["u"], p["pv"]], ensure_ascii=False).encode()) + 40
             if part and size + n > 850_000:
                 idx["tiles"].setdefault(t, []).append(put(f"t/{t}-{i}", chunk(t, i, part))); part, size, i = [], 0, i + 1
             part.append(p); size += n
