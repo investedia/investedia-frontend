@@ -54,9 +54,9 @@
     cache.set(u, fetch(u).then(r => r.ok ? r.json() : null).catch(() => null));
     if (BIG.test(u)) { let n = 0; for (const k of cache.keys()) if (BIG.test(k)) n++; for (const k of [...cache.keys()]) { if (n <= MAX_BIG) break; if (BIG.test(k) && k !== u) { cache.delete(k); n--; } } }
     return cache.get(u); };
-  const places = () => Promise.all([get(ROOT + 'markets.json'), get(ROOT + 'company-hq.json')]).then(([m, hq]) => {
+  const places = () => Promise.all([get(ROOT + 'markets.json'), get(ROOT + 'company-hq.json'), get(BASE + 'company-places.json')]).then(([m, hq, cp]) => {
     const A = new Map(); for (const a of (Array.isArray(m) ? m : (m && m.assets) || [])) if (a && a.s && Number.isFinite(a.la) && Number.isFinite(a.lo)) A.set(String(a.s).toUpperCase(), a);
-    return { A, H: (hq && hq.companies) || {} }; });
+    return { A, H: (hq && hq.companies) || {}, CP: (cp && cp.places) || {} }; });
   const ok = (la, lo) => Number.isFinite(la) && Number.isFinite(lo) && Math.abs(la) <= 90 && Math.abs(lo) <= 180;
   const day = (t, k) => new Date(Math.floor(t / 864e5) * 864e5 + k * 864e5).toISOString().slice(0, 10);
   async function historyArticle(id, f) {
@@ -73,9 +73,10 @@
     const P = places(); let out = null;
     if (f[0] === 'h' || /^h[0-9a-f]{10}$/.test(s.id)) {
       const a = await historyArticle(s.id, f); if (!a) return null;
-      const { A, H } = await P, ch = a.chart || (a.macro_charts || [])[0], body = (a.body || []).filter(p => p && p !== a.summary);
+      const { A, H, CP } = await P, ch = a.chart || (a.macro_charts || [])[0], body = (a.body || []).filter(p => p && p !== a.summary);
       const links = [];
-      for (const c of a.companies || []) { const h = c.ticker && H[c.ticker]; links.push({ name: c.name, href: c.page ? '/companies/' + encodeURIComponent(c.page) + '.html' : '', la: h && h.hq_lat, lo: h && h.hq_lon, kind: 'company' }); }
+      /* a line needs a real place: the listing's headquarters (company-hq.json) or, for a company named by its Wikidata id, that id's Wikidata headquarters (archive/company-places.json). Never a match on the name. */
+      for (const c of a.companies || []) { const h = c.ticker && H[c.ticker], q = !h && c.match === 'identifier' && c.qid && CP[c.qid]; links.push({ name: c.name, href: c.page ? '/companies/' + encodeURIComponent(c.page) + '.html' : '', la: h ? h.hq_lat : q && q[0], lo: h ? h.hq_lon : q && q[1], kind: 'company' }); }
       for (const x of a.assets || []) { const id = String((x && x.id) || x || ''), m = A.get(id.split(':').pop().toUpperCase()); if (m) links.push({ name: m.n, la: m.la, lo: m.lo, kind: 'asset' }); }
       out = { kind: 'history', summary: a.summary || '', paragraphs: body.slice(0, 3), context: a.context && a.context.text || '', background: a.background && a.background.text || '',
         chart: ch && Array.isArray(ch.points) && ch.points.length > 1 ? { title: ch.title || '', unit: ch.unit || '', points: ch.points, event: String(ch.event_month || ch.event_year || ''), credit: ch.credit || '' } : null,

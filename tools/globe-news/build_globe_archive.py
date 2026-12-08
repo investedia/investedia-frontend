@@ -6,6 +6,7 @@ Inputs (published files only, already served by the site):
   assets/history/library/all-*.json        the published history archive (2000 to now)
 Output:
   assets/globe/archive/meta.json           per-month and per-year counts for the timeline
+  assets/globe/archive/company-places.json Wikidata headquarters coordinates of the companies history articles name, by Wikidata id
   assets/globe/archive/YYYY.json           small years: {"y", "src": [source names], "rows": [[id, headline, category,
                                            minutes since 1970, lat, lon, place, country, source index, region, full]]}
                                            full = where the full article is published, so the Globe page can open it:
@@ -59,6 +60,39 @@ def full_pointers():
     for path in glob.glob(os.path.join(ROOT, "assets/globe/library/*.json")):
         ptr.setdefault(os.path.basename(path)[:-5], "L")
     return ptr
+
+
+def company_places():
+    """Headquarters coordinates for companies named in history articles, by Wikidata id only (no name matching).
+    A history article names a company with a Wikidata id (match "identifier"); assets/globe/companies-wd.json carries that company's
+    headquarters city and coordinates from Wikidata (CC0). Those coordinates draw the article's orange line on the Globe page."""
+    wd = {}
+    path = os.path.join(ROOT, "assets/globe/companies-wd.json")
+    names = set()
+    idx = os.path.join(ROOT, "assets/globe/companies-wd-index.json")
+    if os.path.exists(idx):
+        with open(idx, encoding="utf-8") as f:
+            names = {c.lower() for c in json.load(f).get("lookups", {}).get("c", [])}
+    city_states = {"singapore", "hong kong", "macau", "macao", "monaco", "luxembourg", "vatican city"}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            for c in json.load(f).get("companies", []):
+                la, lo, city = c.get("la"), c.get("lo"), (c.get("city") or "").strip()
+                if not (c.get("q") and isinstance(la, (int, float)) and isinstance(lo, (int, float)) and -90 <= la <= 90 and -180 <= lo <= 180):
+                    continue
+                low = city.lower()
+                if low and low not in city_states and (low in names or low == (c.get("c") or "").lower()):
+                    continue  # the "city" is a country name: the point is the country's centre, not a headquarters
+                wd[c["q"]] = [round(la, 4), round(lo, 4), city]
+    places = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, "assets/history/articles/*.json"))):
+        with open(path, encoding="utf-8") as f:
+            for a in json.load(f).get("rows", []):
+                for c in a.get("companies") or []:
+                    q = c.get("qid")
+                    if q and c.get("match") == "identifier" and q in wd:
+                        places[q] = wd[q]
+    return dict(sorted(places.items()))
 
 
 def main():
@@ -138,6 +172,9 @@ def main():
     meta = {"schema": "investedia.globe-archive/v1", "total": total, "first": first, "last": last,
             "years": per_year, "split": split, "months": dict(sorted(months.items()))}
     put("meta.json", json.dumps(meta, separators=(",", ":")))
+    cp = company_places()
+    put("company-places.json", json.dumps({"schema": "investedia.globe-company-places/v1", "source": "Wikidata (CC0) P159 headquarters location and P625 coordinates, via assets/globe/companies-wd.json",
+                                           "places": cp}, ensure_ascii=False, separators=(",", ":")))
     for o in outs:  # files of an older layout or a withdrawn month go away
         for name in sorted(os.listdir(o)):
             if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", name) and name not in wanted:
