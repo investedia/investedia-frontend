@@ -348,6 +348,18 @@
       "note": "1231 batch-6 review cases under the owner's 8 Dec rules (backend e67c866b): lapsed LEIs corroborated by GLEIF status + GEM identity/current ownership; indirect holders labelled parent company / indirect shareholder / asset manager with GEM paths and shares; 21 already published",
       "approved_by": "owner, 8 Dec 2026 (approved rules for lapsed LEIs and indirect holders)",
       "approved_at": "2026-12-08"
+    },
+    {
+      "id": "historical/batch-16-balanced-1",
+      "dataset": "historical-articles",
+      "count": 1292,
+      "licence": "BIS statistics (BIS terms of use, attribution) [585]; World Bank WDI (CC BY 4.0) [285 incl. shared]; FAOSTAT (CC BY 4.0) [145]; US EIA (public domain) [194 incl. shared]; Ember (CC BY 4.0) [56]; SEC EDGAR filing facts and Federal Register (US government, public domain) [134]",
+      "no_paywall": true,
+      "status": "published",
+      "source_manifest": "backend claude/backfill16-publication-package 46a3d34a data/historical/v3/backfill16/package (candidate sha256 1e3f75fdcdb3fd7a19b0e2fb265c866b3aeae3e30d7007121f491b800bfb279c; 1,292 articles)",
+      "note": "Year-balanced batch (thinnest years first). AI-written (gpt-4.1-nano), machine-checked: editorial, factual (numbers, dates, direction, name at filing, bankruptcy petition evidence), licence and duplicate holds, archive/news dedupe, event-level dedupe against published history (bankruptcy by CIK, policy rate by area and level, joint SEC filings); one-year statistical changes of 75% or more held for an editor.",
+      "approved_by": "owner, 8 Dec 2026 (\"Proceed with historical/batch-16-balanced-1, subject to final factual, editorial, licensing and duplicate checks. Publish only verified articles.\")",
+      "approved_at": "2026-12-08"
     }
   ]
 }
