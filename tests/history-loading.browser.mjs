@@ -62,6 +62,7 @@ try{
   assert.equal(await page.evaluate(()=>S.sel),pair[0][0]);
   const camera=await page.evaluate(()=>({target:S.rot,expected:[-BYID[S.sel].lo,BYID[S.sel].la*.6]}));
   assert.deepEqual(camera.target,camera.expected);
+  await page.waitForFunction(()=>Math.abs(((V[0]-S.rot[0])%360+540)%360-180)<.1&&Math.abs(V[1]-S.rot[1])<.1);
   await page.locator('#side [data-go="'+pair[1][0]+'"]').first().click();
   await page.waitForFunction(id=>S.sel===id&&!!BYID[id]?.p,pair[1][0]);
   assert.ok(page.url().includes('id='+pair[1][0]));
