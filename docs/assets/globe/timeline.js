@@ -31,11 +31,12 @@
     const send = (f, tries) => { if (my !== sel) return; let fn; try { fn = f.contentWindow?.InvGlobeSetRange; } catch {}
       if (fn) { try { fn(r ? r.a : null, r ? r.b : null); } catch {} } else if (tries < 100) setTimeout(() => send(f, tries + 1), 300); };  // the globe may still be loading (deep links)
     T.frames().forEach(f => send(f, 0));
-    if (!r) { S.arch = null; T.renderTab(); count(null); return; }
+    const drop = () => { for (const s of S.arch || []) if (S.byId[s.id] === s) delete S.byId[s.id]; };  // articles of an earlier window leave the lookup with it
+    if (!r) { drop(); S.arch = null; T.renderTab(); count(null); return; }
     count('…');
     let rows; try { rows = await A.range(r.a, r.b); } catch { count('could not load'); return; }
     if (my !== sel) return;
-    S.arch = rows.map(A.story).reverse(); for (const s of S.arch) if (!S.byId[s.id]) S.byId[s.id] = s;
+    drop(); S.arch = rows.map(A.story).reverse(); for (const s of S.arch) if (!S.byId[s.id]) S.byId[s.id] = s;
     T.renderTab(); count(rows.length);
   }
   const counters = []; function count(n) { counters.forEach(el => el.textContent = n == null ? '' : typeof n === 'number' ? fmtN(n) + (n === 1 ? ' article' : ' articles') : n); }

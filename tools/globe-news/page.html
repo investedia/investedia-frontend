@@ -2943,11 +2943,15 @@ async function setWin(k, days=null) {
 let rangeSel = 0;
 window.InvGlobeSetRange = async (a, b) => {
   const sel = ++rangeSel; if (!APP_EMBED) return false;
-  if (a == null) { RANGE = null; historyLoading = false; refresh(); return true; }
+  /* memory: articles of an earlier window leave with it (they are loaded again from the archive if the timeline returns) */
+  const dropArchive = keep => { const gone = ARCHIVE_ADDED.filter(s => !keep.has(s.id)); if (!gone.length) return; const g = new Set(gone.map(s => s.id));
+    stories = stories.filter(s => !g.has(s.id)); ARCHIVE_ADDED = ARCHIVE_ADDED.filter(s => !g.has(s.id)); for (const s of gone) delete byId[s.id]; };
+  if (a == null) { RANGE = null; historyLoading = false; dropArchive(new Set()); refresh(); return true; }
   const A = window.InvArchive || (parent !== window && parent.InvArchive); if (!A) return false;
   RANGE = { a: +a, b: +b }; play = null; historyError = false; historyLoading = true; refresh();
   let rows; try { await newsReady; rows = await A.range(RANGE.a, RANGE.b); } catch { if (sel === rangeSel) { historyLoading = false; historyError = true; refresh(); } return false; }
   if (sel !== rangeSel) return false;
+  dropArchive(new Set(rows.map(r => r.id)));
   const add = []; for (const r of rows) if (!byId[r.id]) add.push(A.story(r));
   const normalized = normalize({ stories: add }); stories = stories.concat(normalized); for (const s of normalized) byId[s.id] = s; ARCHIVE_ADDED = ARCHIVE_ADDED.concat(normalized);
   historyLoading = false; refresh(); globeWake(); return true;

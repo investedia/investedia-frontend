@@ -1132,5 +1132,6 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
   paint(get()); })();
 </script>
 <script src="timeline.js"></script>
+<script>if (/[?&]perf=1(&|$)/.test(location.search)) { const s = document.createElement("script"); s.src = "perf.js"; document.body.appendChild(s); }  /* speed readout, only with ?perf=1 */</script>
 </body>
 </html>
