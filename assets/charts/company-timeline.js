@@ -12,7 +12,11 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const fd = x => { const d = new Date(x); return d.getUTCDate() + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const big = v => (v < 0 ? '−' : '') + '$' + (window.InvChart ? InvChart.fmtBig(Math.abs(v)) : Math.abs(v));
+  // reporting currency comes from the filing data (series "unit"); figures are never converted
+  const CUR = { USD: ['$', 'US dollars'], EUR: ['€', 'euros'], GBP: ['£', 'pounds sterling'], JPY: ['¥', 'Japanese yen'], CNY: ['CN¥', 'Chinese yuan'], CAD: ['C$', 'Canadian dollars'],
+    BRL: ['R$', 'Brazilian reais'], MXN: ['MX$', 'Mexican pesos'], TWD: ['NT$', 'New Taiwan dollars'], INR: ['₹', 'Indian rupees'], KRW: ['₩', 'South Korean won'], AUD: ['A$', 'Australian dollars'], HKD: ['HK$', 'Hong Kong dollars'], CHF: ['CHF ', 'Swiss francs'] };
+  const money = unit => { const u = String(unit || 'USD').toUpperCase(), c = CUR[u] || [u + ' ', u];
+    return { code: u, name: c[1], fmt: v => (v < 0 ? '−' : '') + c[0] + (window.InvChart ? InvChart.fmtBig(Math.abs(v)) : Math.abs(v)) }; };
   const FAM = { split: ['÷', 'Stock split', .9], spin_off: ['↗', 'Spin-off', .95], acquisition: ['A', 'Acquisition', .85], dividend: ['D', 'Dividend', .45], earnings: ['E', 'Earnings', .4], buyback: ['B', 'Buyback', .4] };
   const MET = { rev: ['Revenue', true], ni: ['Net income', true], buyback: ['Share buybacks', false] };   // [label, has quarters]
   const PER = [['3Y', 3], ['5Y', 5], ['10Y', 10], ['All', 0]];
@@ -75,7 +79,7 @@
     for (const e of c.events) { const f = FAM[e.family]; if (f) out.push({ id: e.id, x: Date.parse(e.d), family: e.family, p: f[2], label: e.headline, short: f[1], a: e }); }
     return out.filter(e => on.has(e.family)).sort((a, b) => a.x - b.x); }
   // a labelled marker at each scope change in this view (annual breaks only on the annual view, quarterly on quarterly)
-  function scopeBands(c, step, C) { const ends = new Set((step === '1Q' ? c.quarters : c.years).map(p => p.end));
+  function scopeBands(c, step, C, m) { const ends = new Set((step === '1Q' ? c.quarters : c.years).filter(p => p[m] != null).map(p => p.end));
     return (c.scope_breaks || []).filter(b => ends.has(b.between[0]) && ends.has(b.between[1])).map(b => { const a = Date.parse(b.between[0]), z = Date.parse(b.between[1]), m = (a + z) / 2;
       return { x0: m - 2 * DAY, x1: m, fill: 'rgba(0,0,0,0)', edge: C.acc, label: 'Scope change', ink: C.fg3 }; }); }
   const badge = L => !L || L.yoy == null || L.neg ? '<span>no comparable year</span>' : `<i class="ivs-ab ${L.yoy >= 0 ? 'ivs-up' : 'ivs-dn'}">${L.yoy >= 0 ? '↑' : '↓'}</i>${Math.abs(L.yoy).toFixed(1)}%<span class="ivs-vy"> vs prior year</span>`;
@@ -90,6 +94,7 @@
     const b = slug && idx.bucket && idx.bucket[slug] && await get(BASE + 'companies/b-' + idx.bucket[slug] + '.json'), c = b && b[slug];
     if (!c || !c.years.length) { el.hidden = true; return null; }
     el.hidden = false; el.classList.add('ivs1');
+    const cur = money(c.unit), big = cur.fmt;
     const css = n => getComputedStyle(el).getPropertyValue(n).trim();
     const has = m => c.years.some(y => y[m] != null);
     const st = { m: has('rev') ? 'rev' : 'ni', res: '1Y', per: 'All', on: new Set(Object.keys(FAM)), sel: null };
@@ -101,19 +106,19 @@
       const ev = events(c, st.on, opt.name), m = st.m, step = st.res, p = points(c, m, step), bars = step === '1Q' || m === 'buyback';
       let { x, y, seg } = p; if (bars) { const k = y.map(v => !isNaN(v)); x = x.filter((_, i) => k[i]); y = y.filter((_, i) => k[i]); seg = seg.filter((_, i) => k[i]); }
       const end = Date.parse((c.quarters.at(-1) && c.quarters.at(-1).end > c.years.at(-1).end ? c.quarters.at(-1) : c.years.at(-1)).end), yrs = PER.find(q => q[0] === st.per)[1];
-      const quarterNote = step === '1Q' ? ' Quarters are as filed; a missing bar is a quarter the company did not report separately (often the fourth, which is only in the annual report).' : ' A break in the line is a fiscal year with no reported figure.';
+      const quarterNote = step === '1Q' ? ' Quarters are as filed; a missing bar is a quarter with no separately reported, comparable figure (often the fourth, which is only in the annual report).' : ' A break in the line is a fiscal year with no comparable figure (not reported, or the company changed its fiscal year-end).';
       el.innerHTML = `<div class="ivs-duo"><div><div class="ivs-card"><div class="ivs-tabs" role="tablist">${Object.keys(MET).map(k => { const L = has(k) ? latest(c, k) : null; return `<button role="tab" aria-selected="${k === m}" class="${k === m ? 'ivs-on' : ''}" data-m="${k}" ${has(k) ? '' : 'disabled'}><small>${MET[k][0]}${L ? '<span class="ivs-fy"> · FY ' + new Date(L.x).getUTCFullYear() + '</span>' : ''}</small><b>${L ? big(L.v) : '—'}</b><span class="ivs-d">${L ? badge(L) : 'not reported'}</span></button>`; }).join('')}</div>
         <div class="ivs-body"><div class="ivs-bar1"><div class="ivs-legend"><span><i style="background:${C.fg}"></i>${MET[m][0]} · ${step === '1Q' ? 'quarterly' : 'fiscal years'}</span><span><i style="background:${C.acc}"></i>Events</span></div>
           <div class="ivs-ctl"><div class="ivs-seg">${PER.map(([l]) => `<button data-p="${l}" class="${l === st.per ? 'ivs-on' : ''}">${l}</button>`).join('')}</div><div class="ivs-seg">${[['1Q', 'Quarterly'], ['1Y', 'Annual']].map(([r, l]) => `<button data-r="${r}" class="${st.res === r ? 'ivs-on' : ''}" ${r === '1Q' && !MET[m][1] ? 'disabled' : ''}>${l}</button>`).join('')}</div></div></div>
           <div class="ivs-plot" style="--h:${narrow() ? 300 : 430}px"></div>
-          <div class="ivs-note"><b>As reported</b> totals in US$, from SEC filings.${quarterNote}${(c.scope_breaks || []).length ? ' A dashed orange line marks a change in accounting scope (a later filing re-reported the next period on a different basis, for example after a spin-off or sale); growth is not computed across it.' : ''} Earnings per share and dividends per share are held until the split-adjustment audit is complete.</div></div></div>
+          <div class="ivs-note"><b>As reported</b> totals in ${cur.code === 'USD' ? 'US dollars' : esc(cur.name) + ' (' + cur.code + '), the currency the company reports in'}, from SEC filings.${quarterNote}${(c.scope_breaks || []).length ? ' A dashed orange line marks a change in accounting scope (a later filing re-reported the next period on a different basis, for example after a spin-off or sale); growth is not computed across it.' : ''} Earnings per share and dividends per share are held until the split-adjustment audit is complete.</div></div></div>
         <p class="ivs-src">${esc(c.source)}. Not investment advice.</p></div>
         <div class="ivs-card ivs-feed"><div class="ivs-hd"><b>Events</b> <small>${ev.length} · newest first</small><div class="ivs-chips">${Object.entries(FAM).map(([k, f]) => `<button data-f="${k}" class="${st.on.has(k) ? 'ivs-on' : ''}"><i>${f[0]}</i>${f[1]}</button>`).join('')}</div></div>
           ${ev.length ? ev.slice().reverse().map(e => `<div class="ivs-it ${e.id === st.sel ? 'ivs-on' : ''}" data-e="${esc(e.id)}"><small><span class="ivs-fam">${FAM[e.family][0]}</span>${fd(e.x)} · ${esc(e.short)}</small><div class="ivs-h">${esc(e.split ? (opt.name ? opt.name + ': ' : '') + e.label : e.a.headline)}</div><div class="ivs-x">${body(e)}</div></div>`).join('') : '<div class="ivs-empty">No published articles for the selected event types.</div>'}</div></div>`;
       ch = InvChart.create(el.querySelector('.ivs-plot'), {
         series: [{ id: m, name: MET[m][0], unit: 'usd', color: bars ? C.fg3 : C.fg, kind: bars ? 'bar' : 'line', area: !bars, dots: false, width: 1.6, fmt: big,
           res: [{ step, label: step === '1Q' ? 'Quarterly (fiscal)' : 'Annual (fiscal years)', dateStep: step === '1Q' ? 'FQ' : 'FY', slot: step === '1Q' ? 91.3 * DAY : YEAR, x, y, seg }] }],
-        bands: scopeBands(c, step, C), units: { usd: { name: 'US$', axis: v => big(v).replace(/\.0(?=[A-Za-z]*$)/, ''), fmt: big } }, axisW: n => n ? 50 : 60, events: ev, zero: true, padX: .01, meta: false, note: false, endLabels: false,
+        bands: scopeBands(c, step, C, m), units: { usd: { name: cur.code, axis: v => big(v).replace(/\.0+(?=[A-Za-z]*$)/, ''), fmt: big } }, axisW: n => n ? 50 : 60, events: ev, zero: true, padX: .01, meta: false, note: false, endLabels: false,
         home: yrs ? [end - yrs * YEAR, end + 50 * DAY] : null,
         theme: { bg: C.bg, grid: C.line, gridDash: [3, 4], gridX: 'rgba(0,0,0,0)', zero: C.line, axis: C.fg3, axisStrong: C.fg2, cross: C.fg3, accent: C.acc, labelHi: C.fg, guide: C.line, chip: C.hi, chipInk: C.fg, pillBg: C.hi, endInk: C.bg,
           font: 'Inter, system-ui, sans-serif', fs: 11.5, lw: 1.6, area: true, areaA: .12, axisSide: 'left', xTicks: 'none', crossH: false, marker: 'pin', noteHi: C.acc, noteInk: '#0a0a0b', noteRing: C.line, noteText: r => (FAM[r.family] || ['•'])[0] },
