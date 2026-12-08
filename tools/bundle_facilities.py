@@ -24,7 +24,9 @@ ledger = json.load(open(ROOT / "data/releases/ledger.json"))
 meta = {b["id"]: b for b in ledger["batches"] if b.get("dataset") == "facilities"}
 live = [b for b in FILES if meta.get(b, {}).get("status") == "published" and b != "facilities/gem-power-2c"]
 if PREVIEW_2C:
-    live = [b for b in FILES if meta.get(b, {}).get("status") in ("published", "pending_review")]
+    # Licence-held batches never enter this public repo, even in a preview build (owner, 4 Dec 2026).
+    LICENCE_HELD = {"facilities/inegi-denue-mexico"}
+    live = [b for b in FILES if meta.get(b, {}).get("status") in ("published", "pending_review") and b not in LICENCE_HELD]
     gppd_keep = set(json.load(open(SRC / "dedupe-gem-gppd.json"))["gppd_kept"])
 STATUS = {"operational": "o", "under_construction": "c", "announced": "a", "closed": "x", "historical_record": "x", "historical": "x"}
 if OUT.exists(): shutil.rmtree(OUT)
