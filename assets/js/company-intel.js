@@ -23,7 +23,7 @@
     const src = [...new Set([...(c.rights && c.rights.basis || []), ...(c.evidence || []).map(e => e.source), d.source, hq.source].filter(Boolean))];
     root.innerHTML = `<div class="page-head"><h1>${esc(c.name)}</h1>${c.legal_name && c.legal_name !== c.name ? `<p class="lede">${esc(c.legal_name)}</p>` : ''}</div>
       <section class="sec">${d.text ? `<p>${esc(d.text)}</p>` : ''}<dl class="co-facts">
-      ${row('Headquarters', esc([hq.city, c.country].filter(Boolean).join(', ')))}${row('Industry', esc(txt(c.industry)))}${row('Founded', esc(c.founded))}
+      ${row('Headquarters', esc([hq.city, c.country].filter(Boolean).join(', ')))}${row('Industry', esc(txt(c.industry)))}${row('Power facilities', c.links && c.links.facilities && c.links.facilities.length ? `${c.links.facilities.length.toLocaleString('en')} ${c.ownership_model === 'asset_manager' ? 'managed assets (stakes held through funds or investment vehicles, as reported by GEM)' : 'owned directly (owner of record, GEM)'}` : '')}${row('Founded', esc(c.founded))}
       ${row('Status', c.status && c.status !== 'publication_ready' && c.status !== 'active' ? esc(c.status.replace('_', ' ')) : '')}${row('Ownership', c.unlisted === true ? 'Not listed' : c.unlisted === false ? 'Listed securities issuer' : '')}
       ${row('LEI', ids.lei ? `<a href="https://search.gleif.org/#/record/${esc(ids.lei)}" target="_blank" rel="noopener">${esc(ids.lei)}</a>` : '')}
       ${row('Wikidata', ids.wikidata ? `<a href="https://www.wikidata.org/wiki/${esc(ids.wikidata)}" target="_blank" rel="noopener">${esc(ids.wikidata)}</a>` : '')}
