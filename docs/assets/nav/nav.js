@@ -17,6 +17,8 @@
 */
 (function () {
   if (window.__invNav) return; window.__invNav = 1;
+  // pages that build their content while loading: the scripts before this one have run, show the main area (nav.css)
+  document.body && document.body.removeAttribute('data-nav-hold');
   var ORIGIN = location.origin;
   // ---- 1. final URLs ----
   function finalUrl(href) {

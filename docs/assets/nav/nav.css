@@ -27,3 +27,9 @@ body:has(>header.hdr:not(.hdr-ssr)) .hdr-ssr{display:none!important}
 .inv-navbar{position:fixed;top:0;left:0;right:0;height:2px;z-index:2147483645;pointer-events:none;background:#FF7A1A;transform-origin:0 50%;transform:scaleX(.82);opacity:.95;animation:inv-navbar 6s cubic-bezier(.1,.75,.25,1) both}
 @keyframes inv-navbar{from{transform:scaleX(.04)}to{transform:scaleX(.82)}}
 @media (prefers-reduced-motion:reduce){.inv-navbar{animation:none;transform:scaleX(.6)}}
+
+/* pages whose scripts still build the content during loading (build.py NO_DEFER_PAGES): the header shell shows at once, the
+   main area waits until those scripts have run (nav.js removes data-nav-hold), so it never appears half-built and then jumps.
+   If nav.js never runs, the area shows after 3 s anyway. */
+body[data-nav-hold] #main-content{visibility:hidden;animation:inv-hold 0s 3s forwards}
+@keyframes inv-hold{to{visibility:visible}}

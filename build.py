@@ -220,7 +220,9 @@ def build(release=False, publish=False):
                     f'<p>This page has moved. <a href="{target}">Continue to { {"index.html": "Home", "companies.html": "Companies", "markets.html": "Markets", "calculator.html": "Calculators", "news.html": "News"}.get(target, "the Globe") }</a>.</p>'
                     f'<script>location.replace({json.dumps(target)})</script></main></body></html>')
         # pages whose own scripts redraw visible content would jump if they painted first; they keep blocking scripts
-        (ROOT / p.name).write_text(asset_versions(html if p.name in NO_DEFER_PAGES else defer_body_scripts(html)))
+        # pages that keep their blocking scripts: show the header shell at once but hold the main area until those scripts
+        # have filled it (nav.js clears the hold), so it appears complete as before instead of being drawn half-built
+        (ROOT / p.name).write_text(asset_versions(html.replace('<body data-page=', '<body data-nav-hold data-page=', 1) if p.name in NO_DEFER_PAGES else defer_body_scripts(html)))
     # Owner details are no longer shipped to every page as a script (they appear only on the legal pages that need them).
     security = legal_check.render((ROOT/'src/security.txt').read_text(), values, styled=False)
     if values.get('security_email'): security = security.replace('mailto:info@investedia.com', 'mailto:'+str(values['security_email']))
