@@ -38,17 +38,20 @@ REDIRECTS = _redirect_map()
 def _nav_head():
     """Navigation layer (8 Dec 2026): Chromium's speculation rules prefetch a page's HTML just before it is opened. HTML only: no
     prerendering, no images or data, never the admin/studio/profile pages, never another site.
-    Mobile data: added from a script so it can be skipped on Data Saver and 2G, and on touch screens it only fires when a finger is
-    already on the link ("conservative"); with a mouse it fires after a ~200 ms hover ("moderate"). Chromium also turns it off by
-    itself in Battery Saver and when the "Preload pages" setting is off, and drops it under memory pressure."""
+    Added from a script so it can be limited: only with a mouse (fires after a ~200 ms hover, "moderate") on a connection the browser
+    rates as fast (effectiveType 4g), never with Data Saver. Not on touch screens: there it could only start ~100 ms before the tap,
+    and on a busy page over a slow connection the low-priority prefetch was starved by the page's own downloads and the tap then
+    waited for it (Home -> News on slow 4G: 1.8 s -> 3.9 s in the targeted test). Phones get speed from the header shell, deferred
+    scripts and the back/forward cache instead, and spend no data on pages they do not open. Chromium also turns prefetch off in
+    Battery Saver and when the "Preload pages" setting is off."""
     rules = {"prefetch": [{"source": "document", "eagerness": "__E__", "where": {"and": [
         {"href_matches": "/*"},
         {"not": {"href_matches": ["/api/*", "/admin*", "/studio*", "/profile*", "/*.json", "/*.js", "/*.css", "/*.png", "/*.jpg", "/*.webp", "/*.svg", "/*.pdf", "/*\\?*logout*"]
                  + sorted({k for k in REDIRECTS} | {k + "?*" for k in REDIRECTS})}},
         {"not": {"selector_matches": "[data-no-prefetch], [download], [target=_blank]"}}]}}]}
     js = ("window.__invRedir=" + json.dumps(REDIRECTS, separators=(",", ":")) + ";"
-          "(function(){try{var c=navigator.connection||{};if(c.saveData||/2g/.test(c.effectiveType||'')||!HTMLScriptElement.supports||!HTMLScriptElement.supports('speculationrules'))return;"
-          "var s=document.createElement('script');s.type='speculationrules';s.textContent=" + json.dumps(json.dumps(rules, separators=(",", ":"))) + ".replace('__E__',matchMedia('(hover:hover) and (pointer:fine)').matches?'moderate':'conservative');"
+          "(function(){try{var c=navigator.connection||{};if(c.saveData||(c.effectiveType&&c.effectiveType!=='4g')||!matchMedia('(hover:hover) and (pointer:fine)').matches||!HTMLScriptElement.supports||!HTMLScriptElement.supports('speculationrules'))return;"
+          "var s=document.createElement('script');s.type='speculationrules';s.textContent=" + json.dumps(json.dumps(rules, separators=(",", ":"))) + ".replace('__E__','moderate');"
           "document.head.appendChild(s)}catch(e){}})()")
     return "<script>" + js + "</script>"
 

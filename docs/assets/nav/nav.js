@@ -3,12 +3,11 @@
       /projects, /markets; the build passes the list in window.__invRedir) are pointed at the final address, so a click costs
       one request instead of two or three. Same pages, same public URLs, nothing for search
       engines changes (canonical URLs and sitemaps are untouched).
-   2. Intent prefetch where speculation rules are not supported (Safari, Firefox): when a finger touches a link, or a mouse
-      rests on it for 80 ms, the service worker fetches that page's HTML only (never images, data or the globe) and keeps
-      it for 20 s. Chromium uses the <script type=speculationrules> in the page head instead. At most one page at a time,
-      never on Save-Data or 2G.
-      Mobile data: the fallback waits until the current page has finished loading (it never competes with that page's own
-      images and data) and the service worker fetches at low priority.
+   2. Intent prefetch where speculation rules are not supported (desktop Safari, Firefox): when a mouse rests on a link for
+      80 ms, the service worker fetches that page's HTML only (never images, data or the globe) and keeps it for 20 s.
+      Chromium uses the speculation rules from the page head instead. Never on touch screens (no data spent on pages the
+      reader does not open, and no competition with the page they are on), never on Save-Data or a slow connection, only
+      after the current page has finished loading, at low priority, one page at a time.
    3. Scroll restoration when the back/forward cache could not keep the page: the position is saved per history entry
       and restored once the page has grown tall enough (pages that build their lists with JavaScript). It jumps, never
       animates (app.css sets scroll-behavior:smooth for in-page links).
@@ -44,8 +43,8 @@
 
   // ---- 2. intent prefetch (fallback for browsers without speculation rules) ----
   var spec = window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules');
-  var conn = navigator.connection || {}, thrifty = conn.saveData || /2g/.test(conn.effectiveType || '');
-  if (!spec && !thrifty && 'serviceWorker' in navigator) {
+  var conn = navigator.connection || {}, thrifty = conn.saveData || (conn.effectiveType && conn.effectiveType !== '4g');
+  if (!spec && !thrifty && 'serviceWorker' in navigator && matchMedia('(hover:hover) and (pointer:fine)').matches) {
     var last = '', hoverT = 0;
     var want = function (a) {
       if (!a || a.target && a.target !== '_self' || a.hasAttribute('download') || a.dataset.noPrefetch !== undefined) return;
@@ -56,7 +55,6 @@
     };
     var ready = document.readyState === 'complete'; if (!ready) addEventListener('load', function () { ready = true; }, { once: true });
     var want0 = want; want = function (a) { if (ready) want0(a); };
-    document.addEventListener('touchstart', function (e) { want(e.target.closest && e.target.closest('a[href]')); }, { passive: true, capture: true });
     document.addEventListener('mousedown', function (e) { want(e.target.closest && e.target.closest('a[href]')); }, true);
     document.addEventListener('mouseover', function (e) { var a = e.target.closest && e.target.closest('a[href]'); clearTimeout(hoverT); if (a) hoverT = setTimeout(function () { want(a); }, 80); }, true);
   }

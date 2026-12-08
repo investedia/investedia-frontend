@@ -19,11 +19,13 @@ self.addEventListener('message', e => {
   const key = u.origin + u.pathname + u.search, hit = PREFETCH.get(key); if (hit && Date.now() - hit.t < PREFETCH_TTL) return;
   while (PREFETCH.size >= 4) PREFETCH.delete(PREFETCH.keys().next().value);
   const p = fetch(key, { credentials: 'same-origin', cache: 'no-cache', priority: 'low', headers: { 'Sec-Purpose': 'prefetch' } }).then(r => (r.ok && !r.redirected && r.type === 'basic') ? r : null).catch(() => null);
-  PREFETCH.set(key, { t: Date.now(), p }); e.waitUntil && e.waitUntil(p);
+  const hit2 = { t: Date.now(), p, done: false }; p.then(() => { hit2.done = true; });
+  PREFETCH.set(key, hit2); e.waitUntil && e.waitUntil(p);
 });
 async function takePrefetch(req) {
   const u = new URL(req.url), key = u.origin + u.pathname + u.search, hit = PREFETCH.get(key); if (!hit) return null;
   PREFETCH.delete(key); if (Date.now() - hit.t > PREFETCH_TTL) return null;
+  if (!hit.done) return null;   // still on its way (low priority, may be starved by the page's own downloads): load normally instead
   return (await hit.p) || null;
 }
 

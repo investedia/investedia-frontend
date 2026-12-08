@@ -1,6 +1,6 @@
 // Investedia app: offline support and instant repeat visits.
 // Pages and market data: network first, saved copy when offline. Code, images, fonts: saved copy first, refreshed in the background.
-const VERSION = 'ab18cbc34f', CACHE = 'inv-' + VERSION;
+const VERSION = 'd0d8d453d6', CACHE = 'inv-' + VERSION;
 // Clean URLs: the host now redirects /page.html to /page (308). A redirected response must never be cached or served for a
 // navigation (Safari refuses it: "Response served by service worker has redirections"), so only final URLs are listed here.
 const CORE = ['/', '/dashboard', '/markets', '/watchlist', 'assets/app.css', 'assets/ui.js', 'assets/mock.js', 'assets/quotes.js', 'assets/profiles.js', 'assets/favicon.svg', 'assets/app/icon-192.png'];
@@ -19,11 +19,13 @@ self.addEventListener('message', e => {
   const key = u.origin + u.pathname + u.search, hit = PREFETCH.get(key); if (hit && Date.now() - hit.t < PREFETCH_TTL) return;
   while (PREFETCH.size >= 4) PREFETCH.delete(PREFETCH.keys().next().value);
   const p = fetch(key, { credentials: 'same-origin', cache: 'no-cache', priority: 'low', headers: { 'Sec-Purpose': 'prefetch' } }).then(r => (r.ok && !r.redirected && r.type === 'basic') ? r : null).catch(() => null);
-  PREFETCH.set(key, { t: Date.now(), p }); e.waitUntil && e.waitUntil(p);
+  const hit2 = { t: Date.now(), p, done: false }; p.then(() => { hit2.done = true; });
+  PREFETCH.set(key, hit2); e.waitUntil && e.waitUntil(p);
 });
 async function takePrefetch(req) {
   const u = new URL(req.url), key = u.origin + u.pathname + u.search, hit = PREFETCH.get(key); if (!hit) return null;
   PREFETCH.delete(key); if (Date.now() - hit.t > PREFETCH_TTL) return null;
+  if (!hit.done) return null;   // still on its way (low priority, may be starved by the page's own downloads): load normally instead
   return (await hit.p) || null;
 }
 
