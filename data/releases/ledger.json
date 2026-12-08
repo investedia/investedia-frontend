@@ -330,12 +330,12 @@
     {
       "id": "historical/batch-15-backfill16-2016-2026",
       "dataset": "historical-articles",
-      "count": 2675,
+      "count": 2669,
       "licence": "SEC EDGAR filing facts (US government, public domain; no filing text reproduced) [2184]; Federal Register (US government, public domain) [331]; World Bank WDI (CC BY 4.0) [123 incl. shared]; US EIA (public domain) [63]; BIS central bank policy rates [33]",
       "no_paywall": true,
       "status": "published",
       "source_manifest": "backend claude/backfill16-publication-package 4e49100e data/historical/v3/backfill16/package (candidate sha256 d0b25c1187d2c46218c962921cb5faa3b849324eaa91c4045f19d3e4ded30cd9; 2,675 articles, 278 rejected)",
-      "note": "AI-written (gpt-4.1-nano), machine-checked: editorial, factual (numbers, dates, direction, name at filing, bankruptcy debtor), licence holds, duplicate holds and archive/news dedupe; NCL Corp draft and superseded 0300-0313 runs excluded. Packets 0300-0318, 0400-0423, 0500-0513 and energy2-markets 0290-0291.",
+      "note": "AI-written (gpt-4.1-nano), machine-checked: editorial, factual (numbers, dates, direction, name at filing, bankruptcy debtor), licence holds, duplicate holds and archive/news dedupe; NCL Corp draft and superseded 0300-0313 runs excluded. Packets 0300-0318, 0400-0423, 0500-0513 and energy2-markets 0290-0291. 8 Dec 2026: 6 bankruptcy articles withdrawn (wrong petition dates; 3 duplicated batch-5), see the batch manifest.",
       "approved_by": "owner, 8 Dec 2026 (\"Current package, 2,675\", confirmed in the Final Review session)",
       "approved_at": "2026-12-08"
     },
