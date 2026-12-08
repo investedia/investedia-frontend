@@ -4748,11 +4748,21 @@ if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5
       const n = T.n = rows.length; T.la = new Float32Array(n); T.lo = new Float32Array(n); T.k = new Uint8Array(n); T.s = new Uint8Array(n); T.f = new Uint8Array(n);
       rows.forEach((x, q) => { T.la[q] = x[0]; T.lo[q] = x[1]; T.k[q] = x[2]; T.s[q] = x[3]; T.f[q] = x[4]; }); facEnc(T); T.st = 'ok'; G3.sig = ''; })
       .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; facWake(); }); };
-  const facSide = (i, key) => { const T = facTiles[key]; if (!T || T.sst || !i.side || !i.side[key]) { if (T && !T.sst && !(i.side && i.side[key])) T.sst = 'none'; return; } T.sst = 'loading'; facPend.n++;
+  /* Sidecar: one combined file s/all-*.json for all tiles (owner 8 Dec 2026: was 56 files, 9-22 s on a slow line), fetched once; co = country * 4 + ownership.
+     Older bundles with one s/<tile> file per tile still work. */
+  const facSideAll = i => G3.sideAll || (performance.now() - (G3.sideFail || -1e9) < 5000 ? Promise.reject('wait') : G3.sideAll = Promise.all([].concat(i.side_all).map(f => fetch(FAC_BASE + f).then(r => { if (!r.ok) throw r.status; return r.json(); })))
+    .then(parts => { const tiles = {}; for (const d of parts) Object.assign(tiles, d.tiles); return { countries: parts[0] ? parts[0].countries : [], tiles }; })
+    .catch(e => { G3.sideAll = null; G3.sideFail = performance.now(); throw e; }));  // a failed fetch is retried after 5 s
+  const facSideSet = (T, ctry, cc, ow, mw) => { if (cc.length === T.n) { T.side = { ctry: ctry || [], cc, ow, mw }; T.sst = 'ok'; if (!E.facCountryList) E.facCountryList = ctry; } else T.sst = 'err';  // misaligned: such filters show nothing here rather than wrong points
+    T.fv = -1; G3.sig = ''; };
+  const facSide = (i, key) => { const T = facTiles[key]; if (!T || T.sst) return;
+    if (i.side_all) { T.sst = 'loading'; facPend.n++;
+      facSideAll(i).then(A => { const cc = [], ow = [], mw = []; for (const g of A.tiles[key] || []) { for (const v of g.co) { cc.push(v >> 2); ow.push(v & 3); } mw.push(...g.mw); } facSideSet(T, A.countries, cc, ow, mw); })
+        .catch(() => { T.sst = null; }).finally(() => { facPend.n--; facWake(); }); return; }
+    if (!i.side || !i.side[key]) { T.sst = 'none'; return; } T.sst = 'loading'; facPend.n++;
     Promise.all([].concat(i.side[key]).map(f => fetch(FAC_BASE + f).then(r => r.json()))).then(parts => { const cc = [], ow = [], mw = []; let ctry = null;
       for (const d of parts) { ctry = ctry || d.countries; for (const g of d.groups || []) { cc.push(...g.cc); ow.push(...g.ow); mw.push(...g.mw); } }
-      if (cc.length === T.n) { T.side = { ctry: ctry || [], cc, ow, mw }; T.sst = 'ok'; if (!E.facCountryList) E.facCountryList = ctry; } else T.sst = 'err';  // misaligned: such filters show nothing here rather than wrong points
-      T.fv = -1; G3.sig = ''; }).catch(() => { T.sst = 'err'; T.fv = -1; G3.sig = ''; }).finally(() => { facPend.n--; facWake(); }); };
+      facSideSet(T, ctry, cc, ow, mw); }).catch(() => { T.sst = 'err'; T.fv = -1; G3.sig = ''; }).finally(() => { facPend.n--; facWake(); }); };
   const facWake = () => { try { if (window.__globeWake) window.__globeWake(); } catch (e) {} };  // 8 Dec 2026: an idle globe stops drawing; filter changes and arriving tiles must wake it
   E.facFilter = F => { E.facF = F || null; E.facFv++; if (G3) G3.sig = ''; facWake(); };
   E.facStats = () => { let shown = 0, loaded = 0, keys = 0; const i = G3 && G3.info; if (!i) return { shown: 0, loading: true };
