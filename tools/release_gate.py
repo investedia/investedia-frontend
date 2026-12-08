@@ -14,12 +14,17 @@ Rules (fail = non-zero exit, the deploy stops):
 Rollback = `rollback BATCH`, then the dataset owner's bundler rebuilds without it, then deploy (about 5 minutes).
 """
 import datetime
+import hashlib
 import json
 import os
+from pathlib import Path
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LEDGER = os.path.join(ROOT, 'data', 'releases', 'ledger.json')
+LICENCE_HOLDS = Path(LEDGER).with_name('licence-holds.json')
+HISTORY_ID = re.compile(rb'\bh[0-9a-f]{10}\b')
 STATUSES = {'held', 'pending_review', 'approved', 'published', 'rolled_back'}
 
 
@@ -63,7 +68,17 @@ def _records(node):
             yield from _records(v)
 
 
-def site_errors(ledger, site, allow_pending=False):
+def load_licence_holds():
+    return load(LICENCE_HOLDS) if LICENCE_HOLDS.is_file() else {}
+
+
+def held_history_ids(holds):
+    # Historical IDs in the release and its lookup indexes are derived from the source draft ID.
+    return {'h' + hashlib.sha1(draft_id.encode()).hexdigest()[:10]
+            for draft_id in holds.get('held_draft_ids', {})}
+
+
+def site_errors(ledger, site, licence_holds=None, allow_pending=False):
     errors = []
     files = [os.path.normpath(os.path.join(d, f)) for d, _, fs in os.walk(site) for f in fs]
     budget = ledger.get('file_budget', 19000)
@@ -72,8 +87,19 @@ def site_errors(ledger, site, allow_pending=False):
     for raw in ledger.get('raw_paths_never_deployed', []):
         if os.path.exists(os.path.join(site, raw)):
             errors.append(f'raw data folder must not be deployed: {raw}')
+    holds = licence_holds or {}
+    held_ids = {article_id.encode() for article_id in held_history_ids(holds)}
+    held_drafts = set(holds.get('held_draft_ids', {}))
+    held_series = set(holds.get('held_series', []))
+    if held_ids:
+        # The unified Library can add new public derivatives outside assets/history.
+        for file in files:
+            if not file.endswith(('.html', '.json', '.js', '.xml', '.mjs', '.csv', '.jsonl', '.ndjson')):
+                continue
+            if any(match.group() in held_ids for match in HISTORY_ID.finditer(Path(file).read_bytes())):
+                errors.append(f'{os.path.relpath(file, site)}: contains a licence-held history ID')
     live = {b['id'] for b in ledger['batches'] if b.get('status') == 'published'
-            or (allow_pending and b.get('status') == 'pending_review')}
+            or (allow_pending and b.get('status') == 'pending_review')}  # --allow-pending: protected preview only
     for name, ds in ledger.get('datasets', {}).items():
         folder = os.path.normpath(os.path.join(site, *ds['public_path'].split('/')))
         if not os.path.isdir(folder):
@@ -91,6 +117,13 @@ def site_errors(ledger, site, allow_pending=False):
                 errors.append(f'{os.path.relpath(p, site)}: not valid JSON ({exc})')
                 continue
             for r in _records(data):
+                if name == 'historical-articles':
+                    if r.get('draft_id') in held_drafts:
+                        errors.append(f'{os.path.relpath(p, site)}: contains a licence-held history draft')
+                        break
+                    if r.get('indicator') in held_series:
+                        errors.append(f'{os.path.relpath(p, site)}: contains a licence-held historical series')
+                        break
                 if r.get('published') is False and not allow_pending:
                     errors.append(f'{os.path.relpath(p, site)}: unpublished record {r.get("id", "?")}')
                     break
@@ -117,7 +150,7 @@ def main(argv):
             print(f"{b['status']:<15} {b['id']:<42} {b.get('count', ''):>6}  {b.get('hold') or b.get('label') or ''}")
         return 0
     if cmd == 'check':
-        errs = ledger_errors(ledger) + (site_errors(ledger, argv[1], '--allow-pending' in argv) if len(argv) > 1 else [])
+        errs = ledger_errors(ledger) + (site_errors(ledger, argv[1], load_licence_holds(), '--allow-pending' in argv) if len(argv) > 1 else [])
         for e in errs:
             print('FAIL', e)
         n = {s: sum(b['status'] == s for b in ledger['batches']) for s in sorted(STATUSES)}
