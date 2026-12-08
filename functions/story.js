@@ -1,3 +1,4 @@
+import { withSecurityHeaders } from './_lib/security-headers.js';
 // Server-render the existing article summary and sharing metadata on the stable reader URL.
 import { pickTopicPhoto } from './_lib/topic-photo.js';
 import { onRequest as publicArticle } from './assets/globe/library/[[path]].js';
@@ -103,7 +104,7 @@ function unavailable(page, status) {
   return new Response(transformed.body, { status, headers });
 }
 
-export async function onRequestGet(context) {
+async function handleGet(context) {
   const url = new URL(context.request.url);
   const id = url.searchParams.get('id') || '';
   const page = await context.next();
@@ -167,3 +168,5 @@ export async function onRequestGet(context) {
   if (!eligible) headers.set('X-Robots-Tag', 'noindex');
   return new Response(result.body, { status: result.status, headers });
 }
+
+export const onRequestGet = withSecurityHeaders(handleGet);

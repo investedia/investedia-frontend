@@ -1,3 +1,4 @@
+import { withSecurityHeaders } from './_lib/security-headers.js';
 import { assetJson, escape, publicRecord, renderPage } from './_lib/seo-page.js';
 import { COMPANY_ID, renderRegistry } from './_lib/company-registry.js';
 
@@ -8,7 +9,7 @@ function unavailable(status) {
   });
 }
 
-export async function onRequestGet(context) {
+async function handleGet(context) {
   const url = new URL(context.request.url);
   const slugs = url.searchParams.getAll('c');
   const ids = url.searchParams.getAll('id');
@@ -65,3 +66,5 @@ export async function onRequestGet(context) {
         name:company.name,description:company.description,url:'https://www.investedia.com' + path}});
   } catch { return unavailable(503); }
 }
+
+export const onRequestGet = withSecurityHeaders(handleGet);
