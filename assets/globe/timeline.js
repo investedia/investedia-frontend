@@ -28,7 +28,9 @@
   }
   async function apply(r) {
     const my = ++sel; S.range = r;
-    T.frames().forEach(f => { try { f.contentWindow?.InvGlobeSetRange?.(r ? r.a : null, r ? r.b : null); } catch {} });
+    const send = (f, tries) => { if (my !== sel) return; let fn; try { fn = f.contentWindow?.InvGlobeSetRange; } catch {}
+      if (fn) { try { fn(r ? r.a : null, r ? r.b : null); } catch {} } else if (tries < 100) setTimeout(() => send(f, tries + 1), 300); };  // the globe may still be loading (deep links)
+    T.frames().forEach(f => send(f, 0));
     if (!r) { S.arch = null; T.renderTab(); count(null); return; }
     count('…');
     let rows; try { rows = await A.range(r.a, r.b); } catch { count('could not load'); return; }
