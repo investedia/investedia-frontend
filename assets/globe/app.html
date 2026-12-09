@@ -524,7 +524,9 @@ function openPast(s, win, list) {
   paint(s._detail);
   if (!s._detail && window.InvArchive) InvArchive.detail(s).then(d => paint(d || null), () => paint(null));
   const cd = $('card'); cd.classList.add('past'); cd.classList.remove('in'); void cd.offsetWidth; cd.classList.add('on', 'in'); document.body.classList.add('card'); dragged = null; track();
-  history.replaceState(null, '', '?story=' + encodeURIComponent(s.id) + (S.layout > 1 ? '&layout=' + S.layout : ''));
+  // keep the story's month in the link, so a shared or reloaded link loads that part of the archive and opens the article again
+  const mo = String(s.published_at || '').slice(0, 7), span = /^\d{4}-\d{2}$/.test(mo) ? '&from=' + mo + '&to=' + mo : '';
+  history.replaceState(null, '', '?story=' + encodeURIComponent(s.id) + span + (S.layout > 1 ? '&layout=' + S.layout : ''));
 }
 function pastLines() {
   const g = $('pastLn'), s = S.sel, d = s && s.historical && s._detail, w = S.win;
