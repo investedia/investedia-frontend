@@ -209,6 +209,25 @@ test('historical articles expose the known canonical, event date, sourced body a
   assert.deepEqual(schema.citation, ['https://example.com/archive#record']);
 });
 
+test('a historical article shows a Background section only when its record carries one', async t => {
+  // Separate ids, index files and shard files: the edge function caches them by URL for the life of the isolate.
+  const cases = [
+    ['h1000000001', 'articles/2000-1-46a78f31bb.json', 4, {text: 'Specific, sourced background for this event.'}, true],
+    ['h2000000001', 'articles/2000-2-46a78f31bc.json', 8, null, false],
+  ];
+  for (const [id, file, indexShard, background, expected] of cases) {
+    const events = rewriter(t);
+    const assets = {
+      ['/assets/seo-history/' + String(indexShard).padStart(2, '0') + '.json']: {[id]: {file, links: []}},
+      ['/assets/history/' + file]: {rows: [{...historyArticle, id, background}]},
+    };
+    const response = await history(context('/history?id=' + id, assets));
+    assert.equal(response.status, 200);
+    assert.equal(/<h3>Background<\/h3>/.test(events['#side'].inner), expected, id);
+    assert.match(events['#side'].inner, /The cited source documents the event\./);
+  }
+});
+
 test('unknown, repeated and unpublished historical IDs cannot render an article', async t => {
   rewriter(t);
   for (const [path, assets, origin] of [
