@@ -51,6 +51,7 @@
     let text = norm(String(input || '').slice(0, 256)), from = '', to = '', category = '';
     // An exchange-qualified symbol (2020.HK, BP.L) is a ticker, never a year or a type.
     if (/^[a-z0-9]{1,12}\.[a-z]{1,4}$/i.test(String(input || '').trim())) return {query:text, tokens, options:{from:'', to:'', category:''}};
+    const whole = text;  // the full normalised input, before any words are cut
     const add = token => { token.off = removed.has(token.id); tokens.push(token); return !token.off; };
 
     // 1. Periods (by name). Words stay in the query, the period adds its dates.
@@ -93,6 +94,7 @@
     // 4. Country (shown, kept in the words). Only the first one is highlighted.
     for (const [k, name] of countryIndex(context.countries)) {
       if (!has(text, k)) continue;
+      if (whole === k) break; // the country is the whole search: a name to look up, not a filter to switch off
       // Switching the country off searches without its words.
       if (!add({id:'country:' + name, kind:'country', label:DISPLAY[name] || name, country:name, words:k})) text = cut(text, k);
       break;
