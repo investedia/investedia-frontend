@@ -232,7 +232,7 @@ def country_dossier(site, economy, names):
                 "companies": [{"name": n, "slug": sl} for _, n, sl in listed[:10]], "brief": brief}
 
     def block(code):
-        payload = json.dumps(data(code), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        payload = json_ld(data(code))  # every "<" escaped, so no value can close the script or open a comment
         return (f'<div id="country-dossier"></div><script type="application/json" id="cd-data">{payload}</script>'
                 f'<script src="assets/country-dossier.js?v={version}" defer></script>')
     return block
