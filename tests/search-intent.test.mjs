@@ -57,7 +57,14 @@ test('switching the country off searches without its words', () => {
 test('a country searched on its own is a name, not a removable token', () => {
   const r = understand('japan', { countries });
   assert.deepEqual(r.tokens, []); assert.equal(r.query, 'japan');
-  assert.equal(understand('japan 2024', { countries }).tokens.length, 1);
+  assert.equal(understand('japan 2024', { countries }).tokens.length, 2);
+});
+
+test('a country with other words keeps its Country token, whatever is cut first', () => {
+  for (const q of ['japan 2024', 'japan in 2024', 'japan companies']) {
+    const r = understand(q, { countries });
+    assert.ok(r.tokens.some(t => t.kind === 'country' && t.country === 'Japan'), q + ': Country token kept');
+  }
 });
 
 test('demonyms and multiword countries', () => {
