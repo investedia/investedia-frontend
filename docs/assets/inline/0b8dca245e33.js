@@ -1,0 +1,1 @@
+/* owner 27 Nov 2026: on phones the counts sit under the globe and the headline pill; moved before the first paint so nothing shifts */if(innerWidth<=900){const f=document.getElementById('hnFacts'),h=document.querySelector('.hn-hero');if(f&&h)h.appendChild(f);}
