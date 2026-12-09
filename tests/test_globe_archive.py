@@ -69,5 +69,35 @@ class GlobeArchive(unittest.TestCase):
                 self.assertEqual(f1.read(), f2.read(), n)
 
 
+class ArchiveSafety(unittest.TestCase):
+    """Review 9 Dec: a partial input must not delete months; archive files must be fetched fresh; an open page recovers from a layout change."""
+
+    def test_shrink_guard(self):
+        sys.path.insert(0, os.path.join(ROOT, "tools/globe-news"))
+        from build_globe_archive import shrink_problem
+        from collections import Counter
+        before = {"total": 10000, "months": {"2026-01": 5000, "2026-02": 5000}}
+        self.assertIsNone(shrink_problem(before, Counter({"2026-01": 5000, "2026-02": 5001})))  # new articles
+        self.assertIsNone(shrink_problem(before, Counter({"2026-01": 4997, "2026-02": 5000})))  # a few withdrawals pass
+        self.assertIsNotNone(shrink_problem(before, Counter({"2026-01": 5000})))  # a month gone
+        self.assertIsNotNone(shrink_problem(before, Counter({"2026-01": 4400, "2026-02": 5000})))  # a month loses 12%
+        self.assertIsNone(shrink_problem({}, Counter({"2026-01": 1})))  # first build
+        self.assertIn("--allow-shrink", open(os.path.join(ROOT, "tools/globe-news/build_globe_archive.py"), encoding="utf-8").read())  # the robot step looks for this flag
+
+    def test_service_worker_fetches_archive_network_first(self):
+        for name in ("src/sw.js", "sw.js", "docs/sw.js"):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                src = f.read()
+            pat = re.search(r"const isData = u => /(.+?)/\.test\(u\.pathname\)", src).group(1)
+            for path in ("/assets/globe/archive/meta.json", "/assets/globe/archive/2026-11.json", "/assets/globe/archive/2012.json", "/assets/globe/library-index.json"):
+                self.assertRegex(path, pat.replace("\\/", "/"), f"{name}: {path} must be network first")
+
+    def test_page_rereads_meta_on_missing_file(self):
+        with open(os.path.join(ROOT, "assets/globe/archive.js"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn("stale: true", src)  # a 404 is an error, never an empty year
+        self.assertRegex(src, r"e\.stale && !again\) \{ metaP = null; return range\(a, b, true\)")
+
+
 if __name__ == "__main__":
     unittest.main()
