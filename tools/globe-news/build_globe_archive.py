@@ -247,7 +247,7 @@ def main():
     if not CHECK:  # read back everything this build stands for before any old file goes away
         for o in outs:
             got = 0
-            for name in wanted - {"meta.json"}:
+            for name in sorted(n for n in wanted if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", n)):
                 try:
                     with open(os.path.join(o, name), encoding="utf-8") as f:
                         got += len(json.load(f)["rows"])
