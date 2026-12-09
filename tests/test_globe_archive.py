@@ -63,18 +63,6 @@ class GlobeArchive(unittest.TestCase):
 class ArchiveSafety(unittest.TestCase):
     """Review 9 Dec: a partial input must not delete months; archive files must be fetched fresh; an open page recovers from a layout change."""
 
-    def test_shrink_guard(self):
-        sys.path.insert(0, os.path.join(ROOT, "tools/globe-news"))
-        from build_globe_archive import shrink_problem
-        from collections import Counter
-        before = {"total": 10000, "months": {"2026-01": 5000, "2026-02": 5000}}
-        self.assertIsNone(shrink_problem(before, Counter({"2026-01": 5000, "2026-02": 5001})))  # new articles
-        self.assertIsNone(shrink_problem(before, Counter({"2026-01": 4997, "2026-02": 5000})))  # a few withdrawals pass
-        self.assertIsNotNone(shrink_problem(before, Counter({"2026-01": 5000})))  # a month gone
-        self.assertIsNotNone(shrink_problem(before, Counter({"2026-01": 4400, "2026-02": 5000})))  # a month loses 12%
-        self.assertIsNone(shrink_problem({}, Counter({"2026-01": 1})))  # first build
-        self.assertIn("--allow-shrink", open(os.path.join(ROOT, "tools/globe-news/build_globe_archive.py"), encoding="utf-8").read())  # the robot step looks for this flag
-
     def test_service_worker_fetches_archive_network_first(self):
         for name in ("src/sw.js", "sw.js", "docs/sw.js"):
             with open(os.path.join(ROOT, name), encoding="utf-8") as f:
@@ -88,6 +76,121 @@ class ArchiveSafety(unittest.TestCase):
             src = f.read()
         self.assertIn("stale: true", src)  # a 404 is an error, never an empty year
         self.assertRegex(src, r"e\.stale && !again\) \{ metaP = null; return range\(a, b, true\)")
+
+
+class ArchiveBuilderSafeguards(unittest.TestCase):
+    """Owner rule (9 Dec 2026): the builder never deletes history because of incomplete input and never fails silently.
+    Each case runs the real builder on a sandbox copy of the inputs and checks the archive is left exactly as it was."""
+
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        cls.tmp = tempfile.mkdtemp(prefix="globe-archive-")
+
+    @classmethod
+    def tearDownClass(cls):
+        import shutil
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def sandbox(self, name):
+        import shutil
+        root = os.path.join(self.tmp, name)
+        real = {"assets/globe/library-index", "assets/globe/archive", "assets/history/library", "assets/history/index.json",
+                "tools/globe-news/archive-withdrawals.json"}
+        def mirror(rel):
+            os.makedirs(os.path.join(root, rel), exist_ok=True)
+            for n in os.listdir(os.path.join(ROOT, rel)):
+                r = f"{rel}/{n}"
+                if r in real:
+                    (shutil.copytree if os.path.isdir(os.path.join(ROOT, r)) else shutil.copy)(os.path.join(ROOT, r), os.path.join(root, r))
+                elif any(x.startswith(r + "/") for x in real):
+                    mirror(r)
+                else:
+                    os.symlink(os.path.join(ROOT, r), os.path.join(root, r))
+        mirror("assets"); mirror("tools")
+        return root
+
+    def run_builder(self, root, *args):
+        before = self.snapshot(root)
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "tools/globe-news/build_globe_archive.py"), root, *args], capture_output=True, text=True)
+        return out.returncode, out.stdout + out.stderr, before
+
+    @staticmethod
+    def snapshot(root):
+        d = os.path.join(root, "assets/globe/archive")
+        out = {}
+        for n in sorted(os.listdir(d)):
+            with open(os.path.join(d, n), "rb") as f:
+                out[n] = f.read()
+        return out
+
+    def test_unchanged_input_writes_nothing(self):
+        root = self.sandbox("same")
+        rc, log, before = self.run_builder(root)
+        self.assertEqual(rc, 0, log)
+        self.assertIn("nothing changed", log)
+        self.assertEqual(self.snapshot(root), before)
+
+    def test_missing_input_part_fails_and_writes_nothing(self):
+        root = self.sandbox("missing")
+        os.remove(os.path.join(root, "assets/globe/library-index/all-3.json"))
+        rc, log, before = self.run_builder(root)
+        self.assertEqual(rc, 3, log)
+        self.assertIn("missing", log)
+        self.assertEqual(self.snapshot(root), before)
+
+    def test_truncated_input_fails_and_writes_nothing(self):
+        root = self.sandbox("truncated")
+        lib = os.path.join(root, "assets/history/library")
+        path = os.path.join(lib, sorted(os.listdir(lib))[0])
+        with open(path, "rb") as f:
+            data = f.read()
+        with open(path, "wb") as f:
+            f.write(data[: len(data) // 2])
+        rc, log, before = self.run_builder(root)
+        self.assertEqual(rc, 3, log)
+        self.assertEqual(self.snapshot(root), before)
+
+    def drop_rows(self, root, n=100):
+        """Remove n rows from a library-index part and fix its manifest, so the input looks complete but holds fewer articles."""
+        part = os.path.join(root, "assets/globe/library-index/all-2.json")
+        with open(part, encoding="utf-8") as f:
+            rows = json.load(f)
+        gone, rows = rows[:n], rows[n:]
+        with open(part, "w", encoding="utf-8") as f:
+            json.dump(rows, f)
+        mp = os.path.join(root, "assets/globe/library-index/meta.json")
+        with open(mp, encoding="utf-8") as f:
+            meta = json.load(f)
+        meta["total"] -= n
+        with open(mp, "w", encoding="utf-8") as f:
+            json.dump(meta, f)
+        return [r["id"] for r in gone]
+
+    def test_count_drop_fails_and_writes_nothing(self):
+        root = self.sandbox("drop")
+        self.drop_rows(root)
+        rc, log, before = self.run_builder(root)
+        self.assertEqual(rc, 2, log)
+        self.assertIn("not on the withdrawal list", log)
+        self.assertEqual(self.snapshot(root), before)
+
+    def test_listed_withdrawals_may_leave(self):
+        root = self.sandbox("withdrawn")
+        ids = self.drop_rows(root)
+        wp = os.path.join(root, "tools/globe-news/archive-withdrawals.json")
+        with open(wp, encoding="utf-8") as f:
+            w = json.load(f)
+        w["withdrawn"] += [{"id": i, "date": "2026-12-09", "reason": "test", "ref": "test"} for i in ids]
+        with open(wp, "w", encoding="utf-8") as f:
+            json.dump(w, f)
+        rc, log, _ = self.run_builder(root)
+        self.assertEqual(rc, 0, log)
+        rows = set()
+        for n, data in self.snapshot(root).items():
+            if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", n):
+                rows |= {r[0] for r in json.loads(data)["rows"]}
+        self.assertFalse(rows & set(ids))
 
 
 if __name__ == "__main__":
