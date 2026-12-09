@@ -40,6 +40,16 @@
   @media(max-width:800px){.pk-u{padding:8px 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pk-u::-webkit-scrollbar{display:none}.pk-u>span{flex:none}.pk-tok{flex:none}}
   .ai-c{border-radius:28%!important}.ai-c svg{width:100%!important;height:100%!important;display:block}.pk-i .ic:has(.ai-c),.pv-h .ic:has(.ai-c){border-radius:28%!important;background:none!important}
   .ai-c{width:100%!important;height:100%!important}
+  .ans{margin:6px 4px 10px;padding:6px 6px 12px;border-radius:20px;background:linear-gradient(135deg,rgba(255,122,26,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.12)}
+  .ans .ans-main{min-height:64px}.ans .ans-main .ic{width:48px;height:48px;border-radius:12px;background:rgba(255,255,255,.08)}.ans .ans-main .ic img{border-radius:8px;object-fit:cover}.ans .ans-main b{font-size:22px;letter-spacing:-.02em}
+  .ans-k{display:block;font:600 12px Inter,sans-serif;color:#FF7A1A!important;opacity:1!important;margin-bottom:2px}.ans-t{font:700 16px Inter,sans-serif}
+  .ans-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:2px 12px 8px}.ans-kv div{border-top:1px solid rgba(255,255,255,.1);padding-top:6px;min-width:0}.ans-kv b{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}.ans-kv small{font-size:12px;opacity:.6}.ans-kv .u{color:#34d399}.ans-kv .d{color:#f87171}
+  .ans-g{display:block;width:calc(100% - 24px);height:56px;margin:2px 12px 0;color:#fff}.ans>svg:not(.ans-g){display:block;width:calc(100% - 24px);height:56px;margin:2px 12px 0}
+  .ans-src{display:block;padding:4px 12px 0;font-size:11.5px;opacity:.55}.ans-p{margin:0;padding:0 12px 8px;font-size:14px;opacity:.75;line-height:1.45}.ans-def{font-size:16px;opacity:.92}
+  .ans-act{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0}.ans-act a,.ans-act button{cursor:pointer;background:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:inherit;text-decoration:none;font:600 13px Inter,sans-serif}.ans-act>:first-child{background:#fff;color:#0a0a0b;border-color:#fff}.ans-act>:hover{border-color:rgba(255,255,255,.4)}
+  .ans-read{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 12px 2px;font-size:12.5px;opacity:.75}.ans-read span{border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 9px}.ans-read b{font-weight:650}
+  @media(max-width:800px){.ans{margin:4px 2px 8px;padding:4px 4px 10px;border-radius:18px}.ans .ans-main{min-height:52px}.ans .ans-main .ic{width:40px!important;height:40px!important}.ans .ans-main b{font-size:18px}.ans-kv{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 10px 4px}.ans-kv b{font-size:14px}.ans-kv small{font-size:10.5px}.ans-g,.ans>svg:not(.ans-g){height:40px;width:calc(100% - 20px);margin:2px 10px 0}.ans-src{padding:2px 10px 0}.ans-p{padding:0 10px 6px;font-size:13px}.ans-act{gap:6px;padding:6px 10px 0}.ans-act a,.ans-act button{height:32px;padding:0 12px;font-size:12.5px}}
+  html[data-theme=light] .ans{background:linear-gradient(135deg,rgba(255,122,26,.10),rgba(0,0,0,.02));border-color:rgba(0,0,0,.1)}html[data-theme=light] .ans-kv div{border-color:rgba(0,0,0,.1)}html[data-theme=light] .ans-act>*{border-color:rgba(0,0,0,.16)}html[data-theme=light] .ans-act>:first-child{background:#0a0a0b;color:#fff;border-color:#0a0a0b}html[data-theme=light] .ans-g{color:#000}html[data-theme=light] .ans-read span{border-color:rgba(0,0,0,.14)}
   .pk-sector{width:min(780px,100%)!important;height:auto!important;max-height:88vh}.pk-pbody{max-height:88vh;overflow:auto;padding:26px 26px 22px}.pk-sector .mh-p{background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}.pk-sector .mh-ph{padding-right:52px}
   /* glass: the page (globe, map, lists) stays visible, blurred, behind the panels */
   .pk{background:rgba(6,6,8,.28)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2)!important;backdrop-filter:blur(14px) saturate(1.2)!important}
@@ -232,6 +242,36 @@
     let AIX=null;const assetFor=r=>{if(!DATA?.assets||!ASSET_CATS[r.category])return null;if(!AIX){AIX=new Map();for(const a of DATA.assets){for(const k of [nk(a.n),nk(label(a))])if(k&&!AIX.has(k))AIX.set(k,a);}}return AIX.get(nk(r.title))||null;};
     const sections=list=>{const by=new Map();for(const r of list){const k=r.category||'resources';if(!by.has(k))by.set(k,[]);by.get(k).push(r);}
       return [...by].map(([k,items])=>({key:k,title:SECTION[k]||titles[k]||k,items,type:ASSET_CATS[k]?'asset':'doc',html:(x,c)=>{const a=assetFor(x);if(a)return row(a,c);if(k==='countries'&&DATA?.iso?.[x.title]){const c=x.title,na=(DATA.stories||[]).filter(t=>t.location?.country===c).length;return lnk(ROOT+'assets/globe/app?country='+encodeURIComponent(c),`<img src="${ROOT}assets/globe/flags/${DATA.iso[c].toLowerCase()}.svg" alt="">`,c,na?na+' articles':(x.summary||'Country'),'country:'+c);}const d=x.date?new Date(x.date.slice(0,10)+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',year:x.date.slice(0,4)===String(new Date().getFullYear())?undefined:'numeric'}):'';return lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,ICON[k]||ICON.doc,x.title,[x.notice,d,x.summary].filter(Boolean).join(' · '));}}));};
+    /* Answer first (V3 Intelligent Search, owner pick S1, 9 Dec 2026): when the best result is a named thing (country, company,
+       market, glossary term) and the query names it, show it as an answer card above the grouped results, with its key
+       figures and the obvious next steps. The "Understood as" tokens (search-intent.js, #441) stay as they are.
+       Presentation only: same engine, same results, same order; the answered row is not repeated below. */
+    let ECON=null;const econ=()=>ECON||(ECON=fetch(ROOT+'assets/globe/economy.json').then(r=>r.ok?r.json():null).catch(()=>null));
+    const ANS={countries:'Country',companies:'Company',glossary:'Glossary',cmd:'Commodity',crypto:'Crypto',idx:'Index',fx:'Currency',funds:'Fund'};
+    const nq=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    const bn=v=>v>=1e12?'$'+(v/1e12).toFixed(v>=1e13?1:2)+' tn':v>=1e9?'$'+Math.round(v/1e9).toLocaleString('en')+' bn':'$'+Math.round(v).toLocaleString('en');
+    const ppl=v=>v>=1e9?(v/1e9).toFixed(2)+' bn':v>=1e6?(v/1e6).toFixed(1)+' m':Math.round(v).toLocaleString('en');
+    const lastOf=v=>Array.isArray(v)&&Array.isArray(v[0])?[...v].reverse().find(p=>typeof p[1]==='number'):(Array.isArray(v)&&typeof v[1]==='number'?v:null);
+    const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+    const gLine=(pts,w=280,h=64)=>{pts=(pts||[]).filter(p=>typeof p[1]==='number');if(pts.length<3)return '';const x0=pts[0][0],x1=pts.at(-1)[0],lo=Math.min(0,...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1])),r=hi-lo||1,X=x=>4+(x-x0)/(x1-x0||1)*(w-8),Y=y=>4+(hi-y)/r*(h-8);let d='',pv=null;for(const[x,y]of pts){d+=(pv!==null&&x===pv+1?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pv=x;}
+      return `<svg class="ans-g" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".25"/><path d="${d}" fill="none" stroke="#FF7A1A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;};
+    const kv=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
+    const answerFor=async(result,q)=>{
+      const top=result.results[0];if(!top||!ANS[top.category]||F!=='all'||dateInputs[0].value||dateInputs[1].value)return null;
+      const t=nq(top.title),n=nq(q);if(!n||!(t===n||t.startsWith(n)||(n.length>=4&&t.includes(n))))return null;
+      const href=/^https:/.test(top.url)?top.url:ROOT+top.url;let body='',acts=[],icon='';
+      if(top.category==='countries'){const cc=DATA?.iso?.[top.title];if(!cc)return null;const E=await econ(),e=E?.countries?.[cc];icon=`<img src="${ROOT}assets/globe/flags/${cc.toLowerCase()}.svg" alt="">`;
+        if(e){const gd=lastOf(e.gdp),gr=lastOf(e.growth),inf=lastOf(e.infl),pp=lastOf(e.pop);body=`<div class="ans-kv">${gd?kv(bn(gd[1]),'GDP '+gd[0]):''}${gr?kv(`<span class="${gr[1]<0?'d':'u'}">${sgn(gr[1])}</span>`,'Growth '+gr[0]):''}${inf?kv(inf[1].toFixed(1)+'%','Inflation '+inf[0]):''}${pp?kv(ppl(pp[1]),'People '+pp[0]):''}</div>${gLine(e.growth)}<small class="ans-src">Real GDP growth ${e.growth?.[0]?.[0]||''}–${gr?gr[0]:''} · World Bank</small>`;}
+        acts=[[ROOT+'countries/'+cc.toLowerCase(),'Economy'],[href,'On the globe'],[ROOT+'briefing?c='+cc.toLowerCase(),'Weekly briefing']];}
+      else if(top.category==='companies'){const a=assetFor(top),bits=String(top.summary||'').split(' · ');icon=a&&window.AssetIcons?AssetIcons.icon(a):esc(top.title.slice(0,2));
+        body=`<p class="ans-p">${esc(bits.filter(Boolean).join(' · '))}</p>`+(a&&isFinite(a.p)?`<div class="ans-kv">${kv(esc(money(a.p,a)),label(a))}${isFinite(a.d)?kv(fmtP(a.d),'Today'):''}</div>`:'');
+        acts=[[href,'Company profile']];if(a)acts.push(['#a='+encodeURIComponent(a.s),'Price and chart',a.s]);}
+      else if(top.category==='glossary'){icon='<span class="ans-t">Aa</span>';body=`<p class="ans-p ans-def">${esc(top.summary)}</p>`;acts=[[href,'More in the glossary']];}
+      else{const a=assetFor(top)||DATA?.assets?.find(x=>x.n===top.title);icon=a&&window.AssetIcons?AssetIcons.icon(a):'';
+        body=a&&isFinite(a.p)?`<div class="ans-kv">${kv(esc(money(a.p,a)),label(a))}${isFinite(a.d)?kv(fmtP(a.d),'Today'):''}</div>${a.sp&&a.sp.length>1?spark(a.sp,280,56)+'<small class="ans-src">Last 30 days</small>':''}`:`<p class="ans-p">${esc(top.summary||'')}</p>`;
+        acts=a?[['#a='+encodeURIComponent(a.s),'Price, chart and news',a.s]]:[[href,'Open']];}
+      return {top,html:`<section class="ans" aria-label="Best match">${(()=>{const inner=`<span class="ic">${icon}</span><span><small class="ans-k">${ANS[top.category]}</small><b>${esc(top.title)}</b></span><span></span>`;return acts[0][2]?`<button type="button" class="pk-i ans-main" data-a="${esc(acts[0][2])}">${inner}</button>`:`<a class="pk-i ans-main" href="${esc(acts[0][0])}">${inner}</a>`;})()}${body}<div class="ans-act">${acts.map(([u,l,s])=>s?`<button type="button" data-a="${esc(s)}">${l}</button>`:`<a href="${esc(u)}">${l}</a>`).join('')}</div></section>`};
+    };
     const paint = async () => {
       const request=++generation, q=inp.value.trim(); let h='';
       try {
@@ -256,7 +296,7 @@
           fl.innerHTML=FILTERS.filter(([k])=>k===F||k==='all'||n(k)).map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}<em>${n(k)}</em></button>`).join('');
           const per=u&&IS.periodFor(u);if(per&&result.results.length)h+=`<div class="pk-per"><b>${esc(per.title)}<span>${per.from.slice(0,4)}–${per.to.slice(0,4)}</span></b>${esc(per.line)}</div>`;
           if(!result.results.length&&u?.tokens.some(t=>!t.off))h+=`<div class="pk-none">Nothing matches all of this.<br>Try without: ${u.tokens.filter(t=>!t.off).map(tokBtn).join('')}</div>`;
-          let first=true;for(const sec of SEC){const lim=F==='all'?(sec.key==='articles'?5:4):40;h+=`<h6>${esc(sec.title)}<em>${sec.items.length}</em></h6>`+sec.items.slice(0,lim).map(x=>{const c=first&&sec.type==='asset'&&F==='all'&&assetFor(x)?'pk-best':'';first=false;return sec.html(x,c);}).join('');}
+          const ans=await answerFor(result,q);if(request!==generation||!l.isConnected)return;if(ans){h+=ans.html;SEC=SEC.map(x=>({...x,items:x.items.filter(i=>i!==ans.top)})).filter(x=>x.items.length);}let first=true;for(const sec of SEC){const lim=F==='all'?(sec.key==='articles'?5:4):40;h+=`<h6>${esc(sec.title)}<em>${sec.items.length}</em></h6>`+sec.items.slice(0,lim).map(x=>{const c=first&&sec.type==='asset'&&F==='all'&&assetFor(x)?'pk-best':'';first=false;return sec.html(x,c);}).join('');}
           if(result.total>visibleLimit&&visibleLimit<40)h+='<button type="button" class="pk-f" data-more-results>Show more results</button>';
           if(q&&result.results.length)h+=`<a class="pk-all" href="${ROOT}search.html?q=${encodeURIComponent(q)}${removed.size?'&rm='+encodeURIComponent([...removed].join(',')):''}">See all results for “${esc(q)}”</a>`;
         }else{
