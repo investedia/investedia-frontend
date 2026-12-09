@@ -193,7 +193,12 @@ def country_dossier(site, economy, names):
     for c in json.loads(read(site / "data/companies.json"))["companies"]:
         cc = (c.get("cc") or "").upper()
         if cc:
-            best = min([importance.get(l.get("s"), 10**6) for l in c.get("listings", [])] or [10**6])
+            ls = c.get("listings", [])
+            # prominence from what the directory records (no market values here): importance rank, live-tracked listing,
+            # premium board, a Wikipedia entry, number of sources; name only breaks ties
+            best = (min([importance.get(l.get("s"), 10**6) for l in ls] or [10**6]), -any(l.get("tracked") for l in ls),
+                    -any("premium" in str(l.get("board", "")).lower() for l in ls), -any("wikipedia" in str(x.get("url", "")) for x in c.get("sources", [])),
+                    -len(c.get("sources", [])))
             companies.setdefault(cc, []).append((best, c["name"], c["slug"]))
     script = site / "assets/country-dossier.js"
     version = hashlib.sha256(script.read_bytes()).hexdigest()[:10] if script.exists() else ""
@@ -214,7 +219,10 @@ def country_dossier(site, economy, names):
             b = json.loads(read(bf))
             brief = {k: b.get(k) for k in ("from", "to", "n", "sources")}
             brief["lines"] = [{"x": l["x"], "id": l["id"]} for l in b.get("lines", [])[:3] if l.get("x") and l.get("id")]
-        listed = sorted(companies.get(code, []))
+        listed, seen = [], set()
+        for row in sorted(companies.get(code, [])):
+            if row[1].casefold() not in seen:
+                seen.add(row[1].casefold()); listed.append(row)
         return {"cc": code.lower(), "name": "United States" if by_code[code] == "United States of America" else by_code[code], "globe_name": by_code[code],
                 "source": economy.get("source"), "source_url": economy.get("source_url"), "license": economy.get("license"), "asof": str(economy.get("asof", ""))[:10],
                 "gdp": _latest(s.get("gdp")), "gdppc": _latest(s.get("gdppc")), "infl": _latest(s.get("infl")), "unemp": _latest(s.get("unemp")), "pop": _latest(s.get("pop")),
