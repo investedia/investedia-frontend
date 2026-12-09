@@ -95,7 +95,7 @@ class ArchiveBuilderSafeguards(unittest.TestCase):
     def sandbox(self, name):
         import shutil
         root = os.path.join(self.tmp, name)
-        real = {"assets/globe/library-index", "assets/globe/archive", "assets/history/library", "assets/history/index.json",
+        real = {"assets/globe/library-index", "assets/globe/archive", "assets/history/library", "assets/history/index.json", "assets/history/find",
                 "tools/globe-news/archive-withdrawals.json"}
         def mirror(rel):
             os.makedirs(os.path.join(root, rel), exist_ok=True)
@@ -150,6 +150,75 @@ class ArchiveBuilderSafeguards(unittest.TestCase):
         rc, log, before = self.run_builder(root)
         self.assertEqual(rc, 3, log)
         self.assertEqual(self.snapshot(root), before)
+
+    def edit_json(self, root, rel, change):
+        path = os.path.join(root, rel)
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        data = change(data) or data
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+
+    def refused(self, root, *words):
+        rc, log, before = self.run_builder(root)
+        self.assertEqual(rc, 3, log)
+        for w in words:
+            self.assertIn(w, log)
+        self.assertEqual(self.snapshot(root), before)
+
+    def first_history_part(self, root):
+        with open(os.path.join(root, "assets/history/index.json"), encoding="utf-8") as f:
+            return "assets/history/" + json.load(f)["library"][0]["file"]
+
+    def test_short_news_part_fails(self):
+        """A library-index part that parses but holds fewer rows than meta.json total counts."""
+        root = self.sandbox("short-news")
+        self.edit_json(root, "assets/globe/library-index/all-4.json", lambda rows: rows[:-1])
+        self.refused(root, "meta.json counts")
+
+    def test_short_history_part_fails(self):
+        """A history library file that parses but holds fewer rows than index.json library[].rows says."""
+        root = self.sandbox("short-history")
+        self.edit_json(root, self.first_history_part(root), lambda rows: rows[:-1])
+        self.refused(root, "index.json counts")
+
+    def test_unknown_news_part_fails(self):
+        root = self.sandbox("unknown-news")
+        import shutil
+        d = os.path.join(root, "assets/globe/library-index")
+        with open(os.path.join(d, "meta.json"), encoding="utf-8") as f:
+            n = json.load(f)["all_parts"]
+        shutil.copy(os.path.join(d, f"all-{n}.json"), os.path.join(d, f"all-{n + 1}.json"))
+        self.refused(root, f"all-{n + 1}.json not listed")
+
+    def test_unknown_history_part_fails(self):
+        root = self.sandbox("unknown-history")
+        import shutil
+        shutil.copy(os.path.join(root, self.first_history_part(root)), os.path.join(root, "assets/history/library/all-99-0000000000.json"))
+        self.refused(root, "not listed in assets/history/index.json library[]")
+
+    def test_history_total_mismatch_fails(self):
+        root = self.sandbox("history-total")
+        def bump(idx):
+            idx["library_meta"]["total"] += 1
+        self.edit_json(root, "assets/history/index.json", bump)
+        self.refused(root, "library_meta.total")
+
+    def test_stale_history_pointers_fail(self):
+        """A repacked history bundle whose find index still points to the old shards: no pointer may be written."""
+        root = self.sandbox("stale-find")
+        def swap(idx):
+            a = idx["articles"]
+            a[0]["file"], a[1]["file"] = a[1]["file"], a[0]["file"]
+        self.edit_json(root, "assets/history/index.json", swap)
+        self.refused(root, "lacks")
+
+    def test_half_rebuilt_history_headlines_fail(self):
+        root = self.sandbox("stale-headline")
+        def retitle(rows):
+            rows[0]["h"] = rows[0]["h"] + " (changed)"
+        self.edit_json(root, self.first_history_part(root), retitle)
+        self.refused(root, "headlines differ")
 
     def drop_rows(self, root, n=100):
         """Remove n rows from a library-index part and fix its manifest, so the input looks complete but holds fewer articles."""
