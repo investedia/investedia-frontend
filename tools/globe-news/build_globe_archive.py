@@ -77,6 +77,21 @@ def inside(box, la, lo, pad=1.0):
     return bool(box) and box[1] - pad <= la <= box[3] + pad and box[0] - pad <= lo <= box[2] + pad
 
 
+def shrink_problem(before, now):
+    """Why a rebuild looks like lost input rather than ordinary withdrawals, or None.
+    before: the current meta.json; now: Counter of articles per month ("YYYY-MM") about to be written.
+    A few withdrawn articles pass (the Globe must drop them); a month that loses 10% and 20+ articles, or the total losing 1%, does not."""
+    old_months, old_total = before.get("months") or {}, before.get("total") or 0
+    total = sum(now.values())
+    if old_total and total < 0.99 * old_total:
+        return f"{total} articles, the archive has {old_total} (more than 1% fewer)"
+    for m, n in sorted(old_months.items()):
+        lost = n - now.get(m, 0)
+        if lost >= 20 and lost > 0.1 * n:
+            return f"{m} would have {now.get(m, 0)} articles, the archive has {n}"
+    return None
+
+
 def rows_from(pattern):
     for path in sorted(glob.glob(os.path.join(ROOT, pattern))):
         if os.path.basename(path) == "all.json":
@@ -214,15 +229,16 @@ def main():
     mirror = os.path.join(ROOT, "docs", "assets", "globe")
     if os.path.isdir(mirror):
         outs.append(os.path.join(mirror, "archive"))  # the website's mirror copy stays identical
-    # safety: if the library suddenly reads much smaller (a moved or empty input), stop before deleting months the robot would then commit
+    # safety: a partial or moved input must not delete months that the robot would then commit
     try:
         with open(os.path.join(outs[0], "meta.json"), encoding="utf-8") as f:
-            before = json.load(f).get("total", 0)
+            before = json.load(f)
     except (OSError, ValueError):
-        before = 0
-    now = sum(len(v) for v in years.values())
-    if before and now < 0.9 * before and "--allow-shrink" not in sys.argv:
-        print(f"refusing to write: {now} articles, the archive has {before} (more than 10% fewer); rerun with --allow-shrink if that is intended")
+        before = {}
+    now = Counter(datetime.fromtimestamp(r[0] * 60, timezone.utc).strftime("%Y-%m") for y in years for r in years[y])
+    problem = shrink_problem(before, now)
+    if problem and "--allow-shrink" not in sys.argv:
+        print("refusing to write: " + problem + "; rerun with --allow-shrink if that is intended")
         sys.exit(2)
     if not CHECK:
         for o in outs:
