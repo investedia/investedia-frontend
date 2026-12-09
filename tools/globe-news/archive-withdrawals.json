@@ -1,0 +1,84 @@
+{
+ "schema": "investedia.globe-archive-withdrawals/v1",
+ "about": "Articles allowed to leave the Globe archive (assets/globe/archive). The archive builder refuses to drop any article that is already in the archive unless it is listed here (or is an exact duplicate it leaves out). Whoever withdraws a published article adds a line: id, date, reason, ref (the commit, PR or manifest that withdrew it). Owner rule, 9 Dec 2026.",
+ "withdrawn": [
+  {
+   "id": "h3e61152e12",
+   "date": "2026-12-08",
+   "reason": "6 bankruptcy articles withdrawn (editorial-hold): dated from a later 8-K or an intention-to-file notice instead of the petition; 3 duplicated older batch-5 articles",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "h4953e6d211",
+   "date": "2026-12-08",
+   "reason": "6 bankruptcy articles withdrawn (editorial-hold): dated from a later 8-K or an intention-to-file notice instead of the petition; 3 duplicated older batch-5 articles",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "hb22680a71c",
+   "date": "2026-12-08",
+   "reason": "6 bankruptcy articles withdrawn (editorial-hold): dated from a later 8-K or an intention-to-file notice instead of the petition; 3 duplicated older batch-5 articles",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "hcda73c17cd",
+   "date": "2026-12-08",
+   "reason": "6 bankruptcy articles withdrawn (editorial-hold): dated from a later 8-K or an intention-to-file notice instead of the petition; 3 duplicated older batch-5 articles",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "hdc8c38e45b",
+   "date": "2026-12-08",
+   "reason": "6 bankruptcy articles withdrawn (editorial-hold): dated from a later 8-K or an intention-to-file notice instead of the petition; 3 duplicated older batch-5 articles",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "hf37cc5c1ab",
+   "date": "2026-12-08",
+   "reason": "6 bankruptcy articles withdrawn (editorial-hold): dated from a later 8-K or an intention-to-file notice instead of the petition; 3 duplicated older batch-5 articles",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "h380e039720",
+   "date": "2026-12-08",
+   "reason": "5 BIS policy-rate articles withdrawn (editorial-hold): duplicates of published batch-1/batch-7 rate articles (Thailand May 2020; ECB Jul/Sep/Nov/Dec 2022)",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "h686e783054",
+   "date": "2026-12-08",
+   "reason": "5 BIS policy-rate articles withdrawn (editorial-hold): duplicates of published batch-1/batch-7 rate articles (Thailand May 2020; ECB Jul/Sep/Nov/Dec 2022)",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "hc2688b94ca",
+   "date": "2026-12-08",
+   "reason": "5 BIS policy-rate articles withdrawn (editorial-hold): duplicates of published batch-1/batch-7 rate articles (Thailand May 2020; ECB Jul/Sep/Nov/Dec 2022)",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "hdc0ede5676",
+   "date": "2026-12-08",
+   "reason": "5 BIS policy-rate articles withdrawn (editorial-hold): duplicates of published batch-1/batch-7 rate articles (Thailand May 2020; ECB Jul/Sep/Nov/Dec 2022)",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "heeac7083af",
+   "date": "2026-12-08",
+   "reason": "5 BIS policy-rate articles withdrawn (editorial-hold): duplicates of published batch-1/batch-7 rate articles (Thailand May 2020; ECB Jul/Sep/Nov/Dec 2022)",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "h6323369fcf",
+   "date": "2026-12-08",
+   "reason": "2 subsidiary bankruptcy articles withdrawn: same joint 8-K as the parent's article (owner-approved audit)",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "ha3caf5fc7f",
+   "date": "2026-12-08",
+   "reason": "2 subsidiary bankruptcy articles withdrawn: same joint 8-K as the parent's article (owner-approved audit)",
+   "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  }
+ ]
+}
