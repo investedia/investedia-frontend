@@ -374,7 +374,10 @@
   {
    "id": "globe-archive",
    "files": [
-    "assets/globe/archive/*"
+    "assets/globe/archive/[0-9]*.json",
+    "assets/globe/archive/meta.json",
+    "assets/globe/archive/duplicates.json",
+    "assets/globe/archive/chart-holds.json"
    ],
    "what": "Globe page history 2000 to now: per-year repackaging of already published articles (id, headline, category, date, place, source name). No new text.",
    "source": "Built by tools/globe-news/build_globe_archive.py from assets/globe/library-index/all-*.json (see news-own) and assets/history/library/all-*.json (dated historical articles; each row names its source, e.g. Wikidata CC0, SEC EDGAR facts, central-bank and BIS data)",

@@ -98,6 +98,14 @@ class ArchiveSafety(unittest.TestCase):
         self.assertIn("stale: true", src)  # a 404 is an error, never an empty year
         self.assertRegex(src, r"e\.stale && !again\) \{ metaP = null; return range\(a, b, true\)")
 
+    def test_each_archive_file_has_one_licence_entry(self):
+        import fnmatch
+        with open(os.path.join(ROOT, "tools/licensing/registry.json"), encoding="utf-8") as f:
+            entries = json.load(f)["entries"]
+        for n in sorted(os.listdir(ARC)):
+            hits = [e["id"] for e in entries if any(fnmatch.fnmatch("assets/globe/archive/" + n, g) for g in e["files"])]
+            self.assertEqual(len(hits), 1, f"{n}: {hits}")
+
 
 if __name__ == "__main__":
     unittest.main()
