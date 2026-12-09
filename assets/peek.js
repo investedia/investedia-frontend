@@ -247,6 +247,8 @@
        figures and the obvious next steps. The "Understood as" tokens (search-intent.js, #441) stay as they are.
        Presentation only: same engine, same results, same order; the answered row is not repeated below. */
     let ECON=null;const econ=()=>ECON||(ECON=fetch(ROOT+'assets/globe/economy.json').then(r=>r.ok?r.json():null).catch(()=>null));
+    econ();  // 72 KB, fetched when search opens so a country answer never waits for it (Integration live check, 9 Dec)
+    const soon=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
     const ANS={countries:'Country',companies:'Company',glossary:'Glossary',cmd:'Commodity',crypto:'Crypto',idx:'Index',fx:'Currency',funds:'Fund'};
     const nq=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
     const bn=v=>v>=1e12?'$'+(v/1e12).toFixed(v>=1e13?1:2)+' tn':v>=1e9?'$'+Math.round(v/1e9).toLocaleString('en')+' bn':'$'+Math.round(v).toLocaleString('en');
@@ -260,7 +262,8 @@
       const top=result.results[0];if(!top||!ANS[top.category]||F!=='all'||dateInputs[0].value||dateInputs[1].value||removed.size)return null;  // never contradict a switched-off token
       const t=nq(top.title),n=nq(q);if(!n||!(t===n||t.startsWith(n)||(n.length>=4&&t.includes(n))))return null;
       const href=/^https:/.test(top.url)?top.url:ROOT+top.url;let body='',acts=[],icon='';
-      if(top.category==='countries'){const cc=DATA?.iso?.[top.title];if(!cc)return null;const E=await econ(),e=E?.countries?.[cc];icon=`<img src="${ROOT}assets/globe/flags/${cc.toLowerCase()}.svg" alt="">`;
+      if(top.category==='countries'){const cc=DATA?.iso?.[top.title];if(!cc)return null;const E=await soon(econ(),400),e=E?.countries?.[cc];  // not there yet: card without figures, never no card
+        if(!e)econ().then(E2=>{if(E2?.countries?.[cc]&&l.isConnected&&nq(inp.value)===nq(q))paint();});  // fill the figures in once they arriveicon=`<img src="${ROOT}assets/globe/flags/${cc.toLowerCase()}.svg" alt="">`;
         if(e){const gd=lastOf(e.gdp),gr=lastOf(e.growth),inf=lastOf(e.infl),pp=lastOf(e.pop);body=`<div class="ans-kv">${gd?kv(bn(gd[1]),'GDP '+gd[0]):''}${gr?kv(`<span class="${gr[1]<0?'d':'u'}">${sgn(gr[1])}</span>`,'Growth '+gr[0]):''}${inf?kv(inf[1].toFixed(1)+'%','Inflation '+inf[0]):''}${pp?kv(ppl(pp[1]),'People '+pp[0]):''}</div>${gLine(e.growth)}<small class="ans-src">Real GDP growth ${e.growth?.[0]?.[0]||''}–${gr?gr[0]:''} · World Bank</small>`;}
         acts=[[ROOT+'countries/'+cc.toLowerCase(),'Economy'],[href,'On the globe'],[ROOT+'briefing?c='+cc.toLowerCase(),'Weekly briefing']];}
       else if(top.category==='companies'){const a=assetFor(top),bits=String(top.summary||'').split(' · ');icon=a&&window.AssetIcons?AssetIcons.icon(a):esc(top.title.slice(0,2));
