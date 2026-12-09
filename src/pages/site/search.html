@@ -1,0 +1,69 @@
+{"title":"Search · Investedia","desc":"Search Investedia's articles, companies, countries, markets, projects and lessons. See what the search understood and narrow it in one tap.","key":"search","noindex":true,"scripts":["assets/search-client.js","assets/search-intent.js","assets/search-page.js"]}
+<style>
+/* Intelligence V3 Search B (owner-approved 9 Dec 2026). Dark first; Inter with tabular figures; orange only for the selection and the period dates. */
+.sr{max-width:1180px;margin:0 auto;padding:36px 24px 56px;font-feature-settings:"cv11","tnum"}
+.sr h1{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:0 0 14px}
+.sr-box{display:flex;align-items:center;gap:14px;height:68px;padding:0 22px;border-radius:22px;border:1px solid var(--line);background:var(--card)}
+.sr-box svg{width:22px;height:22px;flex:none;color:var(--fg-3)}
+.sr-box input{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--fg);font:500 22px/1 var(--sans);letter-spacing:-.02em;outline:0;-webkit-appearance:none;appearance:none}
+.sr-box input::-webkit-search-cancel-button{display:none}
+.sr-box input:focus,.sr-box input:focus-visible{outline:0!important;box-shadow:none!important;border:0!important}
+.sr-box:focus-within{border-color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.sr-box kbd{font:500 11px var(--sans);color:var(--fg-3);border:1px solid var(--line);border-radius:6px;padding:3px 6px}
+.sr-u{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:40px;padding:10px 2px 0;font-size:12px}.sr-u>span{color:var(--fg-3);margin-right:4px}
+.sr-tok{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:600 13px var(--sans);cursor:pointer}
+.sr-tok b{font-weight:600;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-3)}.sr-tok small{font-weight:500;color:var(--fg-3)}
+.sr-tok i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--card-hi);font-size:13px;line-height:1}
+.sr-tok:hover{background:var(--card-hi)}.sr-tok[aria-pressed=false]{opacity:.55;text-decoration:line-through}
+.sr-tok:focus-visible,.sr-f:focus-visible,.sr-y button:focus-visible,.sr a:focus-visible,.sr-try button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;margin-top:22px}
+.sr-fl{display:flex;flex-direction:column;gap:2px;position:sticky;top:calc(var(--head) + 16px);align-self:start}
+.sr-f{display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 12px;border-radius:12px;border:0;background:none;color:var(--fg-2);font:500 14px var(--sans);cursor:pointer;text-align:left}
+.sr-f em{font-style:normal;color:var(--fg-3);font-size:12.5px}.sr-f:hover{background:var(--card)}.sr-f.on{background:var(--card-hi);color:var(--fg);font-weight:600}
+.sr-meta{display:flex;justify-content:space-between;gap:16px;align-items:baseline;color:var(--fg-3);font-size:13px;margin:2px 0 14px}
+.sr-y{margin:0 0 22px}.sr-y h2,.sr-sec h2{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin:0 0 10px;display:flex;gap:8px;align-items:baseline}.sr-sec h2 em{font-style:normal;font-weight:500;letter-spacing:0;text-transform:none}
+.sr-bars{display:flex;align-items:flex-end;gap:3px;height:64px;border-bottom:1px solid var(--line)}
+.sr-bars button{flex:1;min-width:4px;border:0;padding:0;background:color-mix(in srgb,var(--fg) 22%,transparent);border-radius:3px 3px 0 0;cursor:pointer}
+.sr-bars button:hover{background:color-mix(in srgb,var(--fg) 45%,transparent)}.sr-bars button.on{background:var(--accent)}
+.sr-yl{display:flex;justify-content:space-between;color:var(--fg-3);font-size:11.5px;margin-top:6px}
+.sr-best{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 20px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:inherit;margin-bottom:14px}
+.sr-best:hover{background:var(--card-hi)}.sr-best .ic{width:56px;height:56px;border-radius:16px}.sr-best b{display:block;font-size:22px;letter-spacing:-.02em}
+.sr-best small{display:block;color:var(--fg-2);font-size:13.5px;margin-top:3px}.sr-best .go{font:600 14px var(--sans);height:40px;padding:0 16px;border-radius:999px;background:var(--fg);color:var(--bg);display:inline-flex;align-items:center}
+.sr-lab{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3);margin-bottom:6px}
+.sr-per{padding:16px 20px;border-radius:20px;border:1px solid var(--line);margin-bottom:22px;color:var(--fg-2);font-size:14px;line-height:1.5}
+.sr-per b{display:block;color:var(--fg);font-size:17px;letter-spacing:-.01em}.sr-per b span{color:var(--accent);font-weight:600;margin-left:8px}
+.sr-sec{margin-bottom:26px}
+.sr-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;padding:12px;margin:0 -12px;border-radius:14px;text-decoration:none;color:inherit}
+.sr-row:hover{background:var(--card)}.sr-row b{display:block;font-size:15.5px;font-weight:600;letter-spacing:-.01em;line-height:1.35}
+.sr-row small{display:block;color:var(--fg-3);font-size:12.5px;margin-top:3px}.sr-row p{margin:4px 0 0;color:var(--fg-2);font-size:13.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sr-row .lo{color:var(--fg-3);font-size:11.5px;margin-left:6px}
+.ic{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--card-hi);color:var(--fg-2)}.ic svg{width:20px;height:20px}
+.sr-more{height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--fg);font:600 13.5px var(--sans);cursor:pointer;margin-top:4px}
+.sr-none{padding:40px 0;color:var(--fg-2);font-size:15px;line-height:1.6}.sr-none>b{color:var(--fg);display:block;font-size:19px;margin-bottom:6px}
+.sr-none p{margin:14px 0 0}
+.sr-try{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.sr-try button{height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:500 13.5px var(--sans);cursor:pointer}
+.sr-sk i{display:block;height:58px;border-radius:14px;margin-bottom:10px;background:linear-gradient(90deg,var(--card),var(--card-hi),var(--card));background-size:200% 100%;animation:srSh 1.2s linear infinite}
+@keyframes srSh{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.sr-sk i{animation:none}}
+.sr-note{color:var(--fg-3);font-size:12px;margin-top:28px}
+@media(max-width:800px){
+  .sr{padding:20px 16px 40px}.sr-box{height:58px;padding:0 16px;border-radius:18px}.sr-box input{font-size:18px}.sr-box kbd{display:none}
+  .sr-grid{display:block;margin-top:12px}.sr-fl{position:static;flex-direction:row;overflow-x:auto;gap:8px;margin:0 -16px 14px;padding:0 16px;scrollbar-width:none}.sr-fl::-webkit-scrollbar{display:none}
+  .sr-f{flex:none;height:34px;border:1px solid var(--line);border-radius:999px;gap:8px;font-size:13px}.sr-f.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}.sr-f.on em{color:inherit;opacity:.6}
+  .sr-best{grid-template-columns:44px minmax(0,1fr);padding:14px}.sr-best .ic{width:44px;height:44px}.sr-best b{font-size:18px}.sr-best .go{display:none}
+  .sr-meta{flex-direction:column;gap:2px}
+}
+</style>
+<section class="sr" aria-labelledby="sr-h">
+  <h1 id="sr-h">Search</h1>
+  <form class="sr-box" role="search" action="search.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="sr-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try “nigeria naira 2024”" aria-label="Search Investedia" aria-describedby="sr-meta">
+    <kbd>/</kbd>
+  </form>
+  <div class="sr-u" id="sr-u" aria-live="polite"></div>
+  <div class="sr-grid">
+    <nav class="sr-fl" id="sr-fl" aria-label="Result types"></nav>
+    <div id="sr-main" aria-live="polite" aria-busy="false"></div>
+  </div>
+  <p class="sr-note">Search runs in your browser on Investedia's published index; your words are not sent to a server. Not investment advice.</p>
+</section>
