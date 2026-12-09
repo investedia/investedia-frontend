@@ -55,9 +55,17 @@
     return out.length > 1 ? out : ch.points;
   }
   /* Charts on hold: their drawn months disagree with the source they cite (assets/globe/archive/chart-holds.json). The article stays, without the chart. */
-  let held = new Set(); const heldReady = get(ROOT + 'archive/chart-holds.json').then(h => { held = new Set((h && h.ids) || []); }, () => {});
+  /* Fail closed (owner, 9 Dec 2026): until the hold list has loaded and parsed, no policy-rate chart is drawn, so a network error,
+     a 404 or bad JSON can never show a held chart. A failed load is retried at most once a minute. */
+  let held = null, heldAt = 0, heldP = null;
+  const loadHeld = () => {
+    if (held || (heldP && Date.now() - heldAt < 6e4)) return heldP; heldAt = Date.now();
+    return heldP = fetch(ROOT + 'archive/chart-holds.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+      .then(h => { if (h && Array.isArray(h.ids)) held = new Set(h.ids); }, () => {});
+  };
+  const isPolicy = ch => !!ch && (ch.kind === 'policy-rate' || /WS_CBPOL/.test(ch.url || ''));
   async function detail(s) {
-    await heldReady;
+    await loadHeld();
     if (!s || !s.historical) return null; if (s._detail) return s._detail;
     const f = s.full || '', t = Date.parse(s.published_at); cacheYear.set(s.id, String(new Date(t).getUTCFullYear()));
     const P = places(); let out = null;
@@ -68,7 +76,8 @@
       for (const c of a.companies || []) { const h = c.ticker && H[c.ticker]; links.push({ name: c.name, href: c.page ? '/companies/' + encodeURIComponent(c.page) + '.html' : '', la: h && h.hq_lat, lo: h && h.hq_lon, kind: 'company' }); }
       for (const x of a.assets || []) { const id = String((x && x.id) || x || ''), m = A.get(id.split(':').pop().toUpperCase()); if (m) links.push({ name: m.n, la: m.la, lo: m.lo, kind: 'asset' }); }
       out = { kind: 'history', summary: a.summary || '', paragraphs: body.slice(0, 3), context: a.context && a.context.text || '', background: a.background && a.background.text || '',
-        chart: !held.has(s.id) && ch && Array.isArray(ch.points) && ch.points.length > 1 ? { title: ch.title || '', unit: ch.unit || '', points: chartPoints(ch), event: String(ch.event_month || ch.event_year || ''), credit: ch.credit || '' } : null,
+        chart: !(held ? held.has(s.id) : isPolicy(ch)) && ch && Array.isArray(ch.points) && ch.points.length > 1 ? { title: ch.title || '', unit: ch.unit || '', points: chartPoints(ch), event: String(ch.event_month || ch.event_year || ''), credit: ch.credit || '' } : null,
+        holds: held ? 'checked' : 'unconfirmed',
         related: (a.related || []).slice(0, 4).map(r => ({ id: r.id, date: r.date, headline: r.headline })),
         sources: (a.sources || []).filter(x => x && x.name).map(x => ({ name: x.name, url: /^https?:\/\//.test(x.url || '') ? x.url : '' })),
         attribution: a.attribution || '', ai: a.ai_written ? (a.disclosure || 'Prepared with AI assistance using cited source data.') : '',
