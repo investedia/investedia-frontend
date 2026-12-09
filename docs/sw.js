@@ -29,7 +29,7 @@ async function takePrefetch(req) {
   return (await hit.p) || null;
 }
 
-const isData = u => /\/assets\/(quotes\.js|intraday\.json|news\.js|hist\/|news\/|globe\/[^/]+\.(json|html)|calendar-live\.json)/.test(u.pathname); // news, globe page and data JSON: network first, never stale-while-revalidate
+const isData = u => /\/assets\/(quotes\.js|intraday\.json|news\.js|hist\/|news\/|globe\/(archive\/)?[^/]+\.(json|html)|calendar-live\.json)/.test(u.pathname); // news, globe page and data JSON: network first, never stale-while-revalidate
 async function networkFirst(req, fallback, event) {
   const c = await caches.open(CACHE);
   try {
