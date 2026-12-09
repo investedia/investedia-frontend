@@ -54,6 +54,12 @@ test('switching the country off searches without its words', () => {
   assert.equal(r.query, 'naira');
 });
 
+test('a country searched on its own is a name, not a removable token', () => {
+  const r = understand('japan', { countries });
+  assert.deepEqual(r.tokens, []); assert.equal(r.query, 'japan');
+  assert.equal(understand('japan 2024', { countries }).tokens.length, 1);
+});
+
 test('demonyms and multiword countries', () => {
   assert.equal(understand('south african mining', { countries }).tokens[0].country, 'South Africa');
   assert.equal(understand('american banks', { countries }).tokens[0].label, 'United States');
