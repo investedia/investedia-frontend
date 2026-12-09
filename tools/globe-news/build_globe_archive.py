@@ -76,10 +76,14 @@ def load_inputs():
         news += rows
     if len(news) != total:
         raise InputError(f"library-index has {len(news)} rows, its meta.json counts {total}")
+    unknown(glob.glob(os.path.join(ROOT, "assets/globe/library-index/all-*.json")),
+            {f"all-{i}.json" for i in range(1, parts + 1)}, "assets/globe/library-index/meta.json all_parts")
     idx = _read("assets/history/index.json")
     lib = idx.get("library") or []
     if not lib:
         raise InputError("assets/history/index.json lists no library parts")
+    unknown(glob.glob(os.path.join(ROOT, "assets/history/library/all-*.json")),
+            {os.path.basename(e["file"]) for e in lib}, "assets/history/index.json library[]")
     hist = []
     for e in lib:
         rows = _rows(_read("assets/history/" + e["file"]))
@@ -87,9 +91,16 @@ def load_inputs():
             raise InputError(f"assets/history/{e['file']} has {len(rows)} rows, index.json counts {e.get('rows')}")
         hist += rows
     want = (idx.get("library_meta") or {}).get("total")
-    if want is not None and len(hist) != want:
-        raise InputError(f"history library has {len(hist)} rows, index.json counts {want}")
+    if not isinstance(want, int) or len(hist) != want:
+        raise InputError(f"history library has {len(hist)} rows, index.json library_meta.total counts {want}")
     return news, hist
+
+
+def unknown(paths, listed, manifest):
+    """A part on disk that its manifest doesn't list means the manifest and the files are out of step: stop."""
+    extra = sorted(os.path.basename(p) for p in paths if os.path.basename(p) not in listed)
+    if extra:
+        raise InputError(f"{', '.join(extra[:5])} not listed in {manifest}")
 
 
 def withdrawals():
@@ -121,12 +132,30 @@ def previous_ids(out):
 def full_pointers():
     """Where each article's full published version lives (history shards, library day bundles, library files)."""
     ptr = {}
-    for path in sorted(glob.glob(os.path.join(ROOT, "assets/history/find/all-*.json"))):
-        with open(path, encoding="utf-8") as f:
-            d = json.load(f)
+    idx = _read("assets/history/index.json")
+    find, shards = idx.get("find") or [], idx.get("articles") or []
+    if not find or not shards:
+        raise InputError("assets/history/index.json lists no find or articles parts")
+    unknown(glob.glob(os.path.join(ROOT, "assets/history/find/all-*.json")),
+            {os.path.basename(e["file"]) for e in find}, "assets/history/index.json find[]")
+    held, heads = defaultdict(set), {}
+    for e in find:
+        d = _read("assets/history/" + e["file"])
+        rows = d.get("rows") if isinstance(d, dict) else None
+        if not rows or len(rows) != e.get("rows"):
+            raise InputError(f"assets/history/{e['file']} has {len(rows or [])} rows, index.json counts {e.get('rows')}")
         i = d["cols"].index("shard")
-        for r in d["rows"]:
+        for r in rows:
+            if not isinstance(r[i], int) or not 0 <= r[i] < len(shards):
+                raise InputError(f"assets/history/{e['file']}: {r[0]} points to shard {r[i]}, index.json has {len(shards)}")
             ptr[r[0]] = "h%d" % r[i]
+            heads[r[0]] = r[2]
+            held[r[i]].add(r[0])
+    # A pointer is only written if its shard really holds the article: a repacked bundle with a stale find index stops here.
+    for n, ids in held.items():
+        have = {r.get("id") for r in _rows(_read("assets/history/" + shards[n]["file"]))}
+        if not ids <= have:
+            raise InputError(f"history shard {n} ({shards[n]['file']}) lacks {len(ids - have)} articles that find points to it")
     ids = os.path.join(ROOT, "assets/globe/library-days/ids.json")
     if os.path.exists(ids):
         with open(ids, encoding="utf-8") as f:
@@ -134,7 +163,7 @@ def full_pointers():
                 ptr.setdefault(rid, day)  # a date for now; turned into a day offset per row below
     for path in glob.glob(os.path.join(ROOT, "assets/globe/library/*.json")):
         ptr.setdefault(os.path.basename(path)[:-5], "L")
-    return ptr
+    return ptr, heads
 
 
 def company_places():
@@ -174,10 +203,14 @@ def main():
     try:
         news, hist = load_inputs()
         allowed = withdrawals()
+        ptr, heads = full_pointers()
+        stale = [r.get("id") for r in hist if r.get("id") in heads and (r.get("h") or "").strip() != heads[r["id"]]]
+        if stale:
+            raise InputError(f"{len(stale)} history library headlines differ from assets/history/find (e.g. {stale[0]}): the history bundle is half rebuilt")
     except InputError as e:
         print(f"input error, nothing written: {e}")
         sys.exit(3)
-    seen, years, ptr = set(), defaultdict(list), full_pointers()
+    seen, years = set(), defaultdict(list)
     for r in news + hist:
         rid, head, t = r.get("id"), (r.get("h") or "").strip(), r.get("t")
         la, lo = r.get("la"), r.get("lo")
@@ -315,7 +348,7 @@ def main():
     full = sum(1 for y in years for r in years[y] if r[-1])
     print(f"{total} articles, {len(per_year)} years, {min(per_year)}-{max(per_year)}; {full} with a full article to open; {len(split)} years stored by month")
     names = sorted(set(changed))
-    print(("out of date: " if CHECK else "written: ") + (", ".join(names) if len(names) <= 12 else f"{len(names)} files, e.g. {names[0]}, {names[-1]}") if names else ("out of date: " if CHECK else "written: ") + "nothing changed")
+    print(("out of date: " if CHECK else "written: ") + (", ".join(names) if len(names) <= 12 else f"{len(names)} files, e.g. {names[0]}, {names[-1]}") if names else ("up to date: " if CHECK else "written: ") + "nothing changed")
     if CHECK and changed:
         sys.exit(1)
 
