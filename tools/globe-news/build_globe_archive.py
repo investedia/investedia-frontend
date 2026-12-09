@@ -17,7 +17,7 @@ Output:
 The Globe page (assets/globe/app.html and its embedded globe) loads a year only when the timeline reaches it.
 The homepage globe never loads these files. One library: rows carry no news/history label.
 
-Usage: python tools/globe-news/build_globe_archive.py [repo root] [--check]
+Usage: python tools/globe-news/build_globe_archive.py [repo root] [--check] [--allow-shrink]
 It is deterministic and writes only files whose content changed, so it can run after every robot run.
 """
 import glob
@@ -214,8 +214,19 @@ def main():
     mirror = os.path.join(ROOT, "docs", "assets", "globe")
     if os.path.isdir(mirror):
         outs.append(os.path.join(mirror, "archive"))  # the website's mirror copy stays identical
-    for o in outs:
-        os.makedirs(o, exist_ok=True)
+    # safety: if the library suddenly reads much smaller (a moved or empty input), stop before deleting months the robot would then commit
+    try:
+        with open(os.path.join(outs[0], "meta.json"), encoding="utf-8") as f:
+            before = json.load(f).get("total", 0)
+    except (OSError, ValueError):
+        before = 0
+    now = sum(len(v) for v in years.values())
+    if before and now < 0.9 * before and "--allow-shrink" not in sys.argv:
+        print(f"refusing to write: {now} articles, the archive has {before} (more than 10% fewer); rerun with --allow-shrink if that is intended")
+        sys.exit(2)
+    if not CHECK:
+        for o in outs:
+            os.makedirs(o, exist_ok=True)
     months, per_year, split, total, wanted = Counter(), {}, {}, 0, set()
     changed = []
 
@@ -230,8 +241,10 @@ def main():
             if CHECK:
                 changed.append(name)
                 continue
-            with open(path, "w", encoding="utf-8") as f:
+            tmp = path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
                 f.write(text)
+            os.replace(tmp, path)  # atomic: a crash never leaves a half-written file for the robot to commit
             changed.append(name)
 
     def pack(rows):
@@ -270,7 +283,7 @@ def main():
     put("company-places.json", json.dumps({"schema": "investedia.globe-company-places/v1", "source": "Wikidata (CC0) P159 headquarters location and P625 coordinates, via assets/globe/companies-wd.json",
                                            "places": cp}, ensure_ascii=False, separators=(",", ":")))
     for o in outs:  # files of an older layout or a withdrawn month go away
-        for name in sorted(os.listdir(o)):
+        for name in sorted(os.listdir(o)) if os.path.isdir(o) else []:
             if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", name) and name not in wanted:
                 if CHECK:
                     changed.append(name + " (stale)")
