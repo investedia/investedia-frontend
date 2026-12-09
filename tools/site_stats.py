@@ -3,7 +3,7 @@ and the projects on the globe. Written to assets/globe/site-stats.json (and the 
 import json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
-def write():
+def write(*, mirror=True):
     arts, sources = 0, set()
     for f in (ROOT / 'assets/globe/library').glob('*.json'):
         try: d = json.loads(f.read_text(encoding='utf-8'))
@@ -34,7 +34,7 @@ def write():
     try: companies = len(json.loads((ROOT / 'assets/globe/companies-wd.json').read_text(encoding='utf-8'))['companies'])
     except Exception: companies = None
     out = json.dumps({'articles': arts, 'news': news, 'historical': hist, 'sources': len(sources), 'projects': projects, 'companies': companies}, separators=(',', ':'))
-    for d in ('assets/globe', 'docs/assets/globe'):
+    for d in ('assets/globe', 'docs/assets/globe') if mirror else ('assets/globe',):
         p = ROOT / d / 'site-stats.json'
         if p.parent.is_dir() and (not p.exists() or p.read_text() != out): p.write_text(out)
     return out

@@ -1,12 +1,24 @@
 """Deterministic, dependency-free search export. Never reads private drafts or price files."""
 import base64, collections, hashlib, json, pathlib, re, subprocess, unicodedata
+from functools import lru_cache
 from urllib.parse import quote, urlsplit
+
+if __package__:
+    from .. import dataset_build
+else:
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
+    from tools import dataset_build
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCHEMA = 1
 URL_TEMPLATES = ['story?id={k}', 'history?id={k}', 'https://www.wikidata.org/wiki/{k}', 'assets/globe/app?mode=projects&project={k}', 'companies/{k}', 'asset.html?s={k}']
 
 def normalize(s):
-    s = ''.join(c for c in unicodedata.normalize('NFKD', str(s).lower()) if not unicodedata.combining(c))
+    return normalize_text(str(s))
+
+@lru_cache(maxsize=16384)
+def normalize_text(s):
+    s = ''.join(c for c in unicodedata.normalize('NFKD', s.lower()) if not unicodedata.combining(c))
     return ' '.join(re.findall(r'[^\W_]+', s, re.UNICODE))
 
 def tokens(s):
@@ -127,19 +139,50 @@ def collect():
 def encode(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode()
 
-def build(output=None):
-    return build_rows(*collect(), output=output)
+def search_inputs():
+    paths = [
+        'tools/search/build_index.py', 'tools/search/extract-catalogues.cjs',
+        'data/companies.json', 'data/exchanges.json', 'data/search-resources.json',
+        'assets/js/learn.js', 'assets/js/projects-data.js',
+        'assets/globe/companies-wd.json', 'assets/globe/markets.json',
+        'assets/globe/iso.json', 'assets/globe/earth/cities.json',
+        'assets/globe/news-archive.json', 'assets/globe/news-live.json',
+        'assets/globe/projects.json', 'assets/globe/projects-invest.json',
+        'assets/globe/projects-datacenters.json', 'assets/globe/library-index/meta.json',
+        'assets/companies-intel/index.json', 'assets/history/index.json',
+    ]
+    catalogue = read('assets/globe/library-index/meta.json', {})
+    paths.extend(f'assets/globe/library-index/all-{part}.json'
+                 for part in range(1, catalogue.get('all_parts', 0) + 1))
+    companies = read('assets/companies-intel/index.json', {}) or {}
+    paths.extend('assets/companies-intel/' + name
+                 for name in (companies.get('directory') or {}).get('files', []))
+    history = read('assets/history/index.json', {}) or {}
+    paths.extend('assets/history/' + shard['file'] for shard in history.get('search', []))
+    return [ROOT / path for path in paths]
+
+
+def build(output=None, *, incremental=False):
+    if not incremental or output is not None:
+        return build_rows(*collect(), output=output)
+    out = ROOT / 'assets/search'
+    dataset_build.run(ROOT, 'search', search_inputs, lambda: out.glob('*.json'),
+                      lambda: build_rows(*collect(), output=out),
+                      runtime=subprocess.check_output(['node', '--version'], text=True).strip())
+    return json.loads((out / 'manifest.json').read_bytes())
 
 def build_rows(docs, aliases, output=None):
     out = pathlib.Path(output) if output else ROOT/'assets/search'
     document_shard_size = 80  # Codex #386: fewer Search files within the 19,000-file site budget
     postings = collections.defaultdict(dict)
     for i, r in enumerate(docs):
-        for field, weight in [(r['title'], 8), (' '.join(r['_aliases']), 10), (r['_text'] + ' ' + r['topic'], 2)]:
+        for field, weight in [(' '.join(r['_aliases']), 10), (r['title'], 8), (r['_text'] + ' ' + r['topic'], 2)]:
             for t in tokens(field):
-                postings[t][i] = max(weight, postings[t].get(i, 0))
+                postings[t].setdefault(i, weight)
     category_keys = sorted({r['category'] for r in docs})
     topic_keys = sorted({r['topic'] for r in docs})
+    categories = {key: i for i, key in enumerate(category_keys)}
+    topics = {key: i for i, key in enumerate(topic_keys)}
     shards = collections.defaultdict(dict)
     def doc_tuple(r):
         # tuple-v2: URL replaced by a template index when it is derivable from the id; trailing empty fields dropped.
@@ -147,13 +190,16 @@ def build_rows(docs, aliases, output=None):
         url = r['url']
         for n, tpl in enumerate(URL_TEMPLATES):
             if key is not None and url == tpl.replace('{k}', key): url = n; break
-        row = [r['id'],r['title'],url,r['summary'],r['date'],category_keys.index(r['category']),topic_keys.index(r['topic']),r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source','')]
+        row = [r['id'],r['title'],url,r['summary'],r['date'],categories[r['category']],topics[r['topic']],r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source','')]
         while row and row[-1] == '': row.pop()
         return row
-    for t, hits in sorted(postings.items()):
+    terms = {}
+    for t, hits in postings.items():
         bucket = hashlib.sha256(t.encode()).hexdigest()[:2]
+        terms[t] = [bucket, len(hits)]
         packed = bytearray(); previous = 0
-        for doc_id, weight in sorted(hits.items()):
+        # Document IDs are inserted in ascending order in the loop above.
+        for doc_id, weight in hits.items():
             value = (doc_id - previous) * 16 + weight; previous = doc_id
             while value >= 128:
                 packed.append((value & 127) | 128); value >>= 7
@@ -166,20 +212,20 @@ def build_rows(docs, aliases, output=None):
     for name, data in files.items():
         digest = hashlib.sha256(data).hexdigest()[:16]
         descriptors[name] = name.replace('.json', f'-{digest}.json')
-    category_keys = sorted({r['category'] for r in docs})
-    topic_keys = sorted({r['topic'] for r in docs})
     exact_entities = collections.defaultdict(list)
     for i, r in enumerate(docs):
         if r['category'] in {'companies','countries','cities','crypto','idx','cmd','fx','funds','glossary','exchanges'}:
             for name in set([r['title']] + r['_aliases']):
-                if normalize(name): exact_entities[normalize(name)].append(i)
+                normalized = normalize(name)
+                if normalized:
+                    exact_entities[normalized].append(i)
     manifest = {'documentFormat': 'tuple-v2', 'urlTemplates': URL_TEMPLATES, 'postingFormat': 'delta-varint-v1', 'entities': dict(exact_entities), 'categoryKeys': category_keys, 'topicKeys': topic_keys, 'schema': SCHEMA, 'count': len(docs), 'categories': dict(collections.Counter(r['category'] for r in docs)),
-                'aliases': aliases, 'terms': {t: [hashlib.sha256(t.encode()).hexdigest()[:2], len(v)] for t,v in sorted(postings.items())}, 'files': descriptors, 'documentShardSize': document_shard_size, 'facets': [[category_keys.index(r['category']), int(r['date'][:10].replace('-', '')) if r['date'] else 0, topic_keys.index(r['topic'])] for r in docs],
+                'aliases': aliases, 'terms': terms, 'files': descriptors, 'documentShardSize': document_shard_size, 'facets': [[categories[r['category']], int(r['date'][:10].replace('-', '')) if r['date'] else 0, topics[r['topic']]] for r in docs],
                 'missingSources': ['Historical event catalogue: use reviewed published data/search-resources.json', 'Additional courses/glossary from open PRs remain outside main index']}
     manifest['version'] = hashlib.sha256(encode(manifest)).hexdigest()[:16]
     out.mkdir(parents=True, exist_ok=True)
-    for name, data in files.items(): (out/descriptors[name]).write_bytes(data)
-    (out/'manifest.json').write_bytes(encode(manifest))
+    for name, data in files.items():
+        dataset_build.write_if_changed(out / descriptors[name], data)
     # Small public entity catalogue for immediate suggestions; no article bodies or private data.
     suggestions = [[r['id'],r['title'],r['url'],r['category'],r['summary'],r['_aliases'],r['topic']]
                    for r in docs if r['category'] not in {'articles','events'}]
@@ -188,15 +234,18 @@ def build_rows(docs, aliases, output=None):
         ('suggestions-hot.json', [r for r in suggestions if r[3] not in {'cities','projects'} and not r[0].startswith('wd-company:')]),
         ('suggestions-projects.json', [r for r in suggestions if r[3]=='projects']),
     ]:
-        (out/name).write_bytes(encode({'version':manifest['version'],'rows':subset}))
+        dataset_build.write_if_changed(out / name, encode({'version': manifest['version'], 'rows': subset}))
+    dataset_build.write_if_changed(out / 'manifest.json', encode(manifest))
+    current_shards = set(descriptors.values())
     # Remove stale generated search shards only after the new manifest and shards exist.
     for p in out.glob('*.json'):
-        if p.name not in {'manifest.json','suggestions.json','suggestions-hot.json','suggestions-projects.json'} and p.name not in descriptors.values(): p.unlink()
+        if p.name not in {'manifest.json','suggestions.json','suggestions-hot.json','suggestions-projects.json'} and p.name not in current_shards: p.unlink()
     return manifest
 if __name__ == '__main__':
     import argparse
     p = argparse.ArgumentParser()
     p.add_argument('--output')
+    p.add_argument('--incremental', action='store_true')
     a = p.parse_args()
-    m = build(a.output)
+    m = build(a.output, incremental=a.incremental)
     print(json.dumps({k:m[k] for k in ['version', 'count', 'categories', 'missingSources']}))
