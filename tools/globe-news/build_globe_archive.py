@@ -19,6 +19,14 @@ The homepage globe never loads these files. One library: rows carry no news/hist
 
 Usage: python tools/globe-news/build_globe_archive.py [repo root] [--check] [--allow-shrink]
 It is deterministic and writes only files whose content changed, so it can run after every robot run.
+
+Safeguards (owner, 9 Dec 2026: never stop updating silently, never delete history because of incomplete input):
+  - every input part its manifest lists must be present, readable and hold the counted rows (library-index/meta.json,
+    history/index.json "library"); otherwise exit 3 and write nothing
+  - an article already in the archive may only disappear if tools/globe-news/archive-withdrawals.json lists it
+    (or it is an exact duplicate this build leaves out); otherwise exit 2 and write nothing, unless --allow-shrink
+    (the ids it then drops are printed, so the run log records them)
+  - a year or month file is removed only after the files replacing that period are written and read back
 """
 import glob
 import json
@@ -77,28 +85,81 @@ def inside(box, la, lo, pad=1.0):
     return bool(box) and box[1] - pad <= la <= box[3] + pad and box[0] - pad <= lo <= box[2] + pad
 
 
-def shrink_problem(before, now):
-    """Why a rebuild looks like lost input rather than ordinary withdrawals, or None.
-    before: the current meta.json; now: Counter of articles per month ("YYYY-MM") about to be written.
-    A few withdrawn articles pass (the Globe must drop them); a month that loses 10% and 20+ articles, or the total losing 1%, does not."""
-    old_months, old_total = before.get("months") or {}, before.get("total") or 0
-    total = sum(now.values())
-    if old_total and total < 0.99 * old_total:
-        return f"{total} articles, the archive has {old_total} (more than 1% fewer)"
-    for m, n in sorted(old_months.items()):
-        lost = n - now.get(m, 0)
-        if lost >= 20 and lost > 0.1 * n:
-            return f"{m} would have {now.get(m, 0)} articles, the archive has {n}"
-    return None
+
+class InputError(Exception):
+    pass
 
 
-def rows_from(pattern):
-    for path in sorted(glob.glob(os.path.join(ROOT, pattern))):
-        if os.path.basename(path) == "all.json":
-            continue  # the combined copy of the library parts
+def _read(rel):
+    path = os.path.join(ROOT, rel)
+    try:
         with open(path, encoding="utf-8") as f:
-            data = json.load(f)
-        yield from (data if isinstance(data, list) else data.get("rows") or data.get("articles") or [])
+            return json.load(f)
+    except FileNotFoundError:
+        raise InputError(f"missing: {rel}")
+    except (OSError, ValueError) as e:
+        raise InputError(f"unreadable: {rel} ({e.__class__.__name__})")
+
+
+def _rows(data):
+    return data if isinstance(data, list) else data.get("rows") or data.get("articles") or []
+
+
+def load_inputs():
+    """(news rows, history rows), checked against the manifests that list them. Raises InputError if anything is missing,
+    unreadable, empty or short, so a partial input can never shrink the archive."""
+    meta = _read("assets/globe/library-index/meta.json")
+    parts, total = meta.get("all_parts"), meta.get("total")
+    if not isinstance(parts, int) or parts < 1 or not isinstance(total, int) or total < 1:
+        raise InputError("assets/globe/library-index/meta.json has no all_parts/total")
+    news = []
+    for i in range(1, parts + 1):
+        rows = _rows(_read(f"assets/globe/library-index/all-{i}.json"))
+        if not rows:
+            raise InputError(f"empty: assets/globe/library-index/all-{i}.json")
+        news += rows
+    if len(news) != total:
+        raise InputError(f"library-index has {len(news)} rows, its meta.json counts {total}")
+    idx = _read("assets/history/index.json")
+    lib = idx.get("library") or []
+    if not lib:
+        raise InputError("assets/history/index.json lists no library parts")
+    hist = []
+    for e in lib:
+        rows = _rows(_read("assets/history/" + e["file"]))
+        if len(rows) != e.get("rows"):
+            raise InputError(f"assets/history/{e['file']} has {len(rows)} rows, index.json counts {e.get('rows')}")
+        hist += rows
+    want = (idx.get("library_meta") or {}).get("total")
+    if want is not None and len(hist) != want:
+        raise InputError(f"history library has {len(hist)} rows, index.json counts {want}")
+    return news, hist
+
+
+def withdrawals():
+    """Ids that may leave the archive: tools/globe-news/archive-withdrawals.json (who withdrew what, when, and why)."""
+    d = _read("tools/globe-news/archive-withdrawals.json")
+    if d.get("schema") != "investedia.globe-archive-withdrawals/v1":
+        raise InputError("tools/globe-news/archive-withdrawals.json: unknown schema")
+    return {w["id"] for w in d.get("withdrawn", [])}
+
+
+def previous_ids(out):
+    """Ids per period in the archive as it stands, from its own meta.json; None on a first build."""
+    mp = os.path.join(out, "meta.json")
+    if not os.path.exists(mp):
+        return None
+    with open(mp, encoding="utf-8") as f:
+        meta = json.load(f)
+    prev = {}
+    for y in meta.get("years", {}):
+        for name in meta.get("split", {}).get(y, [y]):
+            try:
+                with open(os.path.join(out, name + ".json"), encoding="utf-8") as f:
+                    prev[name] = {r[0] for r in json.load(f)["rows"]}
+            except (OSError, ValueError, KeyError):
+                raise InputError(f"the current archive file {name}.json is missing or unreadable, so a shrink can't be ruled out")
+    return prev
 
 
 def full_pointers():
@@ -154,9 +215,15 @@ def company_places():
 
 
 def main():
+    try:
+        news, hist = load_inputs()
+        allowed = withdrawals()
+    except InputError as e:
+        print(f"input error, nothing written: {e}")
+        sys.exit(3)
     seen, years, ptr = set(), defaultdict(list), full_pointers()
     mapnames, news_ids, filled_country, renamed, richness = map_countries(), set(), 0, 0, {}
-    sources = [("n", r) for r in rows_from("assets/globe/library-index/all-*.json")] + [("h", r) for r in rows_from("assets/history/library/all-*.json")]
+    sources = [("n", r) for r in news] + [("h", r) for r in hist]
     for tag, r in sources:
         rid, head, t = r.get("id"), (r.get("h") or "").strip(), r.get("t")
         la, lo = r.get("la"), r.get("lo")
@@ -229,17 +296,27 @@ def main():
     mirror = os.path.join(ROOT, "docs", "assets", "globe")
     if os.path.isdir(mirror):
         outs.append(os.path.join(mirror, "archive"))  # the website's mirror copy stays identical
-    # safety: a partial or moved input must not delete months that the robot would then commit
+    # safety: an article already in the archive may only leave it if the withdrawal list names it (or it is a duplicate left out below)
     try:
-        with open(os.path.join(outs[0], "meta.json"), encoding="utf-8") as f:
-            before = json.load(f)
-    except (OSError, ValueError):
-        before = {}
-    now = Counter(datetime.fromtimestamp(r[0] * 60, timezone.utc).strftime("%Y-%m") for y in years for r in years[y])
-    problem = shrink_problem(before, now)
-    if problem and "--allow-shrink" not in sys.argv:
-        print("refusing to write: " + problem + "; rerun with --allow-shrink if that is intended")
-        sys.exit(2)
+        prev = previous_ids(outs[0])
+    except InputError as e:
+        print(f"input error, nothing written: {e}")
+        sys.exit(3)
+    if prev is not None:
+        now_ids = {r[1] for y in years for r in years[y]}
+        gone = {}
+        for period, ids in sorted(prev.items()):
+            lost = ids - now_ids - allowed - set(dropped)
+            if lost:
+                gone[period] = sorted(lost)
+        if gone:
+            n = sum(len(v) for v in gone.values())
+            detail = "; ".join(f"{k}: {len(v)} ({', '.join(v[:5])}{' …' if len(v) > 5 else ''})" for k, v in gone.items())
+            if "--allow-shrink" not in sys.argv:
+                print(f"refusing to write: {n} articles already in the archive are missing from the input and not on the withdrawal list "
+                      f"(tools/globe-news/archive-withdrawals.json): {detail}. Add real withdrawals to that list, or rerun with --allow-shrink")
+                sys.exit(2)
+            print(f"--allow-shrink: {n} articles leave the archive without a listed withdrawal: " + ", ".join(i for v in gone.values() for i in v))
     if not CHECK:
         for o in outs:
             os.makedirs(o, exist_ok=True)
@@ -298,9 +375,32 @@ def main():
     cp = company_places()
     put("company-places.json", json.dumps({"schema": "investedia.globe-company-places/v1", "source": "Wikidata (CC0) P159 headquarters location and P625 coordinates, via assets/globe/companies-wd.json",
                                            "places": cp}, ensure_ascii=False, separators=(",", ":")))
+    if not CHECK:  # read back everything this build stands for before any old file goes away
+        for o in outs:
+            got = 0
+            for name in sorted(n for n in wanted if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", n)):
+                try:
+                    with open(os.path.join(o, name), encoding="utf-8") as f:
+                        got += len(json.load(f)["rows"])
+                except (OSError, ValueError, KeyError):
+                    print(f"write check failed: {o}/{name}; no file removed")
+                    sys.exit(4)
+            if got != total:
+                print(f"write check failed: {o} holds {got} articles, this build has {total}; no file removed")
+                sys.exit(4)
+
+    def replaced(name):  # the period a stale file covered is now covered by files just written (or has no articles left)
+        y = name[:4]
+        if len(name) == 9:  # YYYY.json -> its month files
+            return y not in per_year or all(m + ".json" in wanted for m in split.get(y, [])) and y in split
+        return f"{y}.json" in wanted or name[:7] not in months
+
     for o in outs:  # files of an older layout or a withdrawn month go away
         for name in sorted(os.listdir(o)) if os.path.isdir(o) else []:
             if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", name) and name not in wanted:
+                if not replaced(name):
+                    print(f"kept {name}: nothing written replaces it")
+                    continue
                 if CHECK:
                     changed.append(name + " (stale)")
                 else:
