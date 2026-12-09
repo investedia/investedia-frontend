@@ -46,13 +46,17 @@ class GlobeArchive(unittest.TestCase):
     def test_country_names_match_the_map_and_duplicates_are_listed(self):
         with open(os.path.join(ROOT, "assets/globe/countries-50m.json"), encoding="utf-8") as f:
             names = {e[0] for e in json.load(f)}
-        off, ids = 0, set()
+        off, ids = set(), set()
         for n in os.listdir(ARC):
             if re.fullmatch(r"(\d{4}|\d{4}-\d{2})\.json", n):
                 for r in load(n)["rows"]:
                     ids.add(r[0])
-                    off += bool(r[7]) and r[7] not in names
-        self.assertLess(off, 200, "articles whose country is spelled differently from the map")  # euro area, European Union, Tuvalu have no map shape
+                    if r[7] and r[7] not in names:
+                        off.add(r[7])
+                    if r[7] == "Taiwan":
+                        self.assertEqual(r[9], "asia", r[0])  # the library marks Taiwan "eu"; the builder corrects it
+        # only names with no shape on the map may stay off it; a new spelling must be added to COUNTRY_ALIAS
+        self.assertLessEqual(off, {"euro area", "European Union", "Tuvalu"}, "country spelled differently from the map")
         dup = load("duplicates.json")
         self.assertEqual(dup["schema"], "investedia.globe-archive-duplicates/v1")
         for gone, kept in dup["dropped"].items():

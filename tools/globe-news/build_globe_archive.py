@@ -50,10 +50,31 @@ COUNTRY_ALIAS = {
 }
 
 
+# Regions for countries the vote below can't settle or gets wrong, as the Globe app's own table (tools/globe-news/build.py, World Bank regions)
+# gives them. Taiwan: the library marks its rows "eu", so a vote would copy that mistake.
+REGION_FIX = {"Taiwan": "asia", "Hong Kong": "asia", "Macao": "asia", "N. Mariana Is.": "asia", "Palau": "asia",
+              "São Tomé and Principe": "af", "Eritrea": "af", "U.S. Virgin Is.": "latam"}
+
+
 def map_countries():
+    """Map country name -> bounding box (west, south, east, north) of its shapes in assets/globe/countries-50m.json."""
     path = os.path.join(ROOT, "assets/globe/countries-50m.json")
     with open(path, encoding="utf-8") as f:
-        return {e[0] for e in json.load(f)}
+        rows = json.load(f)
+    boxes = {}
+    for e in rows:
+        xs, ys = [], []
+        for ring in e[3:]:
+            x = y = 0
+            for k in range(0, len(ring) - 1, 2):
+                x += ring[k]; y += ring[k + 1]; xs.append(x / 50); ys.append(y / 50)
+        boxes[e[0]] = (min(xs), min(ys), max(xs), max(ys)) if xs else None
+    return boxes
+
+
+def inside(box, la, lo, pad=1.0):
+    """The point is within the country's bounding box (plus about 100 km), so a place that only shares a country's name is not filled."""
+    return bool(box) and box[1] - pad <= la <= box[3] + pad and box[0] - pad <= lo <= box[2] + pad
 
 
 def rows_from(pattern):
@@ -119,7 +140,7 @@ def company_places():
 
 def main():
     seen, years, ptr = set(), defaultdict(list), full_pointers()
-    mapnames, news_ids, filled_country, renamed = map_countries(), set(), 0, 0
+    mapnames, news_ids, filled_country, renamed, richness = map_countries(), set(), 0, 0, {}
     sources = [("n", r) for r in rows_from("assets/globe/library-index/all-*.json")] + [("h", r) for r in rows_from("assets/history/library/all-*.json")]
     for tag, r in sources:
         rid, head, t = r.get("id"), (r.get("h") or "").strip(), r.get("t")
@@ -145,11 +166,13 @@ def main():
         if fixed != country:
             renamed += 1
             country = fixed
-        if not country and COUNTRY_ALIAS.get(place, place) in mapnames:  # no country, but the place is a country (a rule on the row's own fields)
-            country = COUNTRY_ALIAS.get(place, place)
+        if not country and COUNTRY_ALIAS.get(place, place) in mapnames and inside(mapnames[COUNTRY_ALIAS.get(place, place)], la, lo):
+            country = COUNTRY_ALIAS.get(place, place)  # no country, but the place is a country and the point lies in it (St. Helena, California is not Saint Helena)
             filled_country += 1
         if tag == "n":
             news_ids.add(rid)
+        if tag == "n":
+            richness[rid] = (bool(r.get("i")), int(r.get("k") or 0) if str(r.get("k") or "0").isdigit() else 0)
         years[ts.year].append((int(ts.timestamp() // 60), rid, head, cat, round(la, 3), round(lo, 3), place, country, r.get("s") or "", r.get("g") or "", full))
 
     # region: a country whose articles (10 or more) agree 90% on one region gives that region to its articles without one
@@ -159,10 +182,14 @@ def main():
             if row[7] and row[9]:
                 votes[row[7]][row[9]] += 1
     region_of = {c: v.most_common(1)[0][0] for c, v in votes.items() if sum(v.values()) >= 10 and v.most_common(1)[0][1] >= .9 * sum(v.values())}
+    region_of.update(REGION_FIX)
     filled_region = 0
     for y in years:
         for i, row in enumerate(years[y]):
-            if not row[9] and row[7] in region_of:
+            if row[7] in REGION_FIX and row[9] and row[9] != REGION_FIX[row[7]]:
+                years[y][i] = row[:9] + (REGION_FIX[row[7]],) + row[10:]  # a wrong region carried in the library (Taiwan "eu")
+                filled_region += 1
+            elif not row[9] and row[7] in region_of:
                 years[y][i] = row[:9] + (region_of[row[7]],) + row[10:]
                 filled_region += 1
 
@@ -175,7 +202,8 @@ def main():
     dropped = {}
     for g in groups.values():
         if len(g) > 1:
-            g.sort(key=lambda row: (not row[10], row[1]))  # keep the one that opens a full article, then the lowest id
+            g.sort(key=lambda row: (not row[10], not richness.get(row[1], (0, 0))[0], -richness.get(row[1], (0, 0))[1], row[1]))
+            # keep the one that opens a full article, then the one with a picture, then the one more sources carry, then the lowest id
             for row in g[1:]:
                 dropped[row[1]] = g[0][1]
     if dropped:
@@ -236,7 +264,7 @@ def main():
     meta = {"schema": "investedia.globe-archive/v1", "total": total, "first": first, "last": last,
             "years": per_year, "split": split, "months": dict(sorted(months.items()))}
     put("meta.json", json.dumps(meta, separators=(",", ":")))
-    put("duplicates.json", json.dumps({"schema": "investedia.globe-archive-duplicates/v1", "rule": "news articles with the same source, headline, day and place; the one that opens a full article (then the lowest id) is kept",
+    put("duplicates.json", json.dumps({"schema": "investedia.globe-archive-duplicates/v1", "rule": "news articles with the same source, headline, day and place; the one that opens a full article, then has a picture, then more sources, then the lowest id is kept",
                                       "dropped": dict(sorted(dropped.items()))}, separators=(",", ":")))
     cp = company_places()
     put("company-places.json", json.dumps({"schema": "investedia.globe-company-places/v1", "source": "Wikidata (CC0) P159 headquarters location and P625 coordinates, via assets/globe/companies-wd.json",
