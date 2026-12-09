@@ -12,13 +12,14 @@ const SRC = fs.readFileSync(path.join(ROOT, 'assets/globe/archive.js'), 'utf8');
 const rate = (id) => ({ id, summary: 's', body: [], chart: { kind: 'policy-rate', url: 'https://data.bis.org/series/BIS,WS_CBPOL,1.0/M.AU', event_month: '2008-03', points: [['2007-12', 6.75], ['2008-02', 7], ['2008-03', 7.25]] } });
 const SHARD = { rows: [rate('haaaaaaaaaa'), rate('hbbbbbbbbbb'), { id: 'hcccccccccc', summary: 's', body: [], chart: { kind: 'fx', points: [['2008-01', 1], ['2008-02', 2]] } }] };
 
-function load(holds) {  // holds: object | 'bad-json' | 404 | 'network'
+function load(holds) {  // holds: object | 'bad-json' | 404 | 'network' | 'hang'
   const json = (v) => ({ ok: true, status: 200, json: async () => v });
-  const fetch = async (u) => {
+  const fetch = async (u, opts = {}) => {
     u = String(u);
     if (u.endsWith('archive/chart-holds.json')) {
       if (holds === 404) return { ok: false, status: 404, json: async () => null };
       if (holds === 'network') throw new TypeError('Failed to fetch');
+      if (holds === 'hang') return new Promise((_, no) => opts.signal && opts.signal.addEventListener('abort', () => no(new Error('aborted'))));
       if (holds === 'bad-json') return { ok: true, status: 200, json: async () => JSON.parse('{"ids": [') };
       return json(holds);
     }
@@ -26,7 +27,7 @@ function load(holds) {  // holds: object | 'bad-json' | 404 | 'network'
     if (u.endsWith('history/articles/2008.json')) return json(SHARD);
     return { ok: false, status: 404, json: async () => null };
   };
-  const ctx = { fetch, URL, Map, Set, Promise, Date, JSON, Math, Number, String, Array, Object, Error, TypeError, setTimeout, console,
+  const ctx = { fetch, URL, Map, Set, Promise, Date, JSON, Math, Number, String, Array, Object, Error, TypeError, AbortController, clearTimeout, setTimeout: (f, ms) => setTimeout(f, Math.min(ms, 20)), console,
     location: { href: 'http://site.test/assets/globe/app.html' }, document: { currentScript: { src: 'http://site.test/assets/globe/archive.js' } } };
   ctx.window = ctx;
   vm.runInNewContext(SRC, ctx);
@@ -42,7 +43,7 @@ test('hold list loaded: the held chart is hidden, others are drawn', async () =>
   assert.ok((await open('hcccccccccc')).chart);
 });
 
-for (const failure of [404, 'network', 'bad-json', { schema: 'x' }]) {
+for (const failure of [404, 'network', 'bad-json', 'hang', { schema: 'x' }, { ids: [1, 2] }, { ids: 'haaaaaaaaaa' }]) {
   test(`hold list fails (${JSON.stringify(failure)}): no policy-rate chart is drawn, other charts still are`, async () => {
     const { open } = load(failure);
     assert.equal((await open('haaaaaaaaaa')).chart, null);

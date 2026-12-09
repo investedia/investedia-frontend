@@ -60,8 +60,13 @@
   let held = null, heldAt = 0, heldP = null;
   const loadHeld = () => {
     if (held || (heldP && Date.now() - heldAt < 6e4)) return heldP; heldAt = Date.now();
-    return heldP = fetch(ROOT + 'archive/chart-holds.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
-      .then(h => { if (h && Array.isArray(h.ids)) held = new Set(h.ids); }, () => {});
+    // A load that takes longer than 8 s is abandoned, so a stalled request can't hold the card open (and still shows no policy chart).
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), 8000);
+    return heldP = fetch(ROOT + 'archive/chart-holds.json', ctl ? { cache: 'no-cache', signal: ctl.signal } : { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : null)
+      .then(h => { if (h && Array.isArray(h.ids) && h.ids.every(x => typeof x === 'string')) held = new Set(h.ids); }, () => {})
+      .then(() => { if (timer) clearTimeout(timer); });
   };
   const isPolicy = ch => !!ch && (ch.kind === 'policy-rate' || /WS_CBPOL/.test(ch.url || ''));
   async function detail(s) {
