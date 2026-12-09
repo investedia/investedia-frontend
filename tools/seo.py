@@ -171,12 +171,72 @@ def page_for(template, path, title, description, body, schema):
     return head(page, path, title=title + " · Investedia", description=description, schema=schema)
 
 
+def _latest(value):
+    """[year, value] for a single-value series, or the last numeric point of a [[year, value], ...] series."""
+    if isinstance(value, list) and value and isinstance(value[0], list):
+        value = next((p for p in reversed(value) if isinstance(p[1], (int, float))), None)
+    return value if isinstance(value, list) and len(value) == 2 and isinstance(value[1], (int, float)) else None
+
+
+def country_dossier(site, economy, names):
+    """Data for the country dossier (V3 Global Economic Intelligence, owner pick E1, 9 Dec 2026), drawn on the page by
+    assets/country-dossier.js. Only published files: World Bank snapshot, company directory, weekly briefs. Each value keeps
+    its own year; nothing is estimated here."""
+    import hashlib
+    stats = economy["countries"]
+    by_code = {code: name for name, code in names.items() if re.fullmatch(r"[A-Z]{2}", code)}
+    sized = sorted(((c, _latest(s.get("gdp"))) for c, s in stats.items() if c in by_code), key=lambda r: -(r[1][1] if r[1] else 0))
+    sized = [(c, g) for c, g in sized if g]
+    rank = {c: i + 1 for i, (c, _) in enumerate(sized)}
+    importance = json.loads(read(site / "data/asset-importance.json")).get("ranks", {}) if (site / "data/asset-importance.json").exists() else {}
+    companies = {}
+    for c in json.loads(read(site / "data/companies.json"))["companies"]:
+        cc = (c.get("cc") or "").upper()
+        if cc:
+            best = min([importance.get(l.get("s"), 10**6) for l in c.get("listings", [])] or [10**6])
+            companies.setdefault(cc, []).append((best, c["name"], c["slug"]))
+    script = site / "assets/country-dossier.js"
+    version = hashlib.sha256(script.read_bytes()).hexdigest()[:10] if script.exists() else ""
+    world = stats.get("1W", {})
+
+    def data(code):
+        s = stats.get(code, {})
+        here = next((i for i, (c, _) in enumerate(sized) if c == code), None)
+        peers = []
+        if here is not None:
+            lo = max(0, min(here - 2, len(sized) - 6))
+            for c, g in sized[lo:lo + 6]:
+                growth = _latest(stats[c].get("growth"))
+                peers.append({"cc": c.lower(), "name": "United States" if by_code[c] == "United States of America" else by_code[c], "gdp": g[1], "growth": growth[1] if growth else None})
+        brief = None
+        bf = site / f"assets/globe/briefs/{code.lower()}.json"
+        if bf.exists():
+            b = json.loads(read(bf))
+            brief = {k: b.get(k) for k in ("from", "to", "n", "sources")}
+            brief["lines"] = [{"x": l["x"], "id": l["id"]} for l in b.get("lines", [])[:3] if l.get("x") and l.get("id")]
+        listed = sorted(companies.get(code, []))
+        return {"cc": code.lower(), "name": "United States" if by_code[code] == "United States of America" else by_code[code], "globe_name": by_code[code],
+                "source": economy.get("source"), "source_url": economy.get("source_url"), "license": economy.get("license"), "asof": str(economy.get("asof", ""))[:10],
+                "gdp": _latest(s.get("gdp")), "gdppc": _latest(s.get("gdppc")), "infl": _latest(s.get("infl")), "unemp": _latest(s.get("unemp")), "pop": _latest(s.get("pop")),
+                "growth": [p for p in s.get("growth", []) if isinstance(p, list) and isinstance(p[1], (int, float))],
+                "world_growth": [p for p in world.get("growth", []) if isinstance(p, list) and isinstance(p[1], (int, float))],
+                "rank": rank.get(code), "peers": peers, "company_count": len(listed),
+                "companies": [{"name": n, "slug": sl} for _, n, sl in listed[:10]], "brief": brief}
+
+    def block(code):
+        payload = json.dumps(data(code), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+        return (f'<div id="country-dossier"></div><script type="application/json" id="cd-data">{payload}</script>'
+                f'<script src="assets/country-dossier.js?v={version}" defer></script>')
+    return block
+
+
 def countries(site, template, articles):
     globe = site / "assets/globe"
     economy = json.loads(read(globe / "economy.json"))
     names = json.loads(read(globe / "iso.json"))
     briefs = json.loads(read(globe / "briefs/index.json"))
     covered = {item["cc"] for item in briefs["countries"]}
+    dossier = country_dossier(site, economy, names)
     result = {}
     indicators = {"growth": "GDP growth", "infl": "Inflation", "unemp": "Unemployment"}
     for name, code in sorted(names.items()):
@@ -197,13 +257,14 @@ def countries(site, template, articles):
         path = "/countries/" + cc
         title = f"{name} economy and market context"
         description = f"Explore World Bank economic indicators for {name}, with annual observations, sources and related Investedia coverage."
-        body = '<h2>Economic indicators</h2><ul>' + "".join(metrics) + '</ul>'
+        body = '<div data-cd-dup><h2>Economic indicators</h2><ul>' + "".join(metrics) + '</ul>'
         growth = [(year, value) for year, value in stats.get("growth", [])
                   if isinstance(value, (int, float))]
         if len(growth) > 1:
             body += '<h2>Recent annual GDP growth</h2><table><thead><tr><th scope="col">Year</th><th scope="col">Growth</th></tr></thead><tbody>'
             body += "".join(f"<tr><th scope='row'>{esc(y)}</th><td>{v:.2f}%</td></tr>" for y, v in growth[-5:])
             body += "</tbody></table>"
+        body += '</div>'
         if absolute_http(economy.get("source_url")):
             body += '<p>Source: ' + link(economy["source_url"], economy["source"]) + '.</p>'
         related = [(story_path(s), s["headline"]) for s in articles if s["country"] == code][:5]
@@ -212,8 +273,9 @@ def countries(site, template, articles):
         if cc in covered:
             body += f'<p>{link("/briefing?c=" + cc, name + " weekly country briefing")}</p>'
         body += f'<p>{link("/countries", "All countries")} · {link("/briefings", "Weekly country briefings")}</p><p>Not investment advice.</p>'
-        write(site / f"countries/{cc}.html", page_for(template, path, title, description, body,
-              {"@type": "WebPage", "name": title, "url": canonical(path), "about": {"@type": "Country", "name": name}}))
+        page = content_page(template, dossier(code) + f'<div class="page-head"><h1>{esc(title)}</h1></div><div class="prose">{body}</div>')
+        write(site / f"countries/{cc}.html", head(page, path, title=title + " · Investedia", description=description,
+              schema={"@type": "WebPage", "name": title, "url": canonical(path), "about": {"@type": "Country", "name": name}}))
         result[cc] = name
     body = '<p>Explore country economic indicators from the World Bank and related Investedia coverage.</p>'
     body += links(("/countries/" + cc, name) for cc, name in result.items())
