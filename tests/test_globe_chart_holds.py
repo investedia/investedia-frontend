@@ -21,10 +21,15 @@ class ChartHolds(unittest.TestCase):
     def test_held_articles_exist_in_the_archive(self):
         with open(os.path.join(ROOT, "assets/globe/archive/chart-holds.json"), encoding="utf-8") as f:
             ids = set(json.load(f)["ids"])
+        arc = os.path.join(ROOT, "assets/globe/archive")
+        with open(os.path.join(arc, "meta.json"), encoding="utf-8") as f:
+            meta = json.load(f)
+        split = meta.get("split", {})  # big years may be stored as month files
         found = set()
-        for y in range(2000, 2027):
-            with open(os.path.join(ROOT, f"assets/globe/archive/{y}.json"), encoding="utf-8") as f:
-                found |= {r[0] for r in json.load(f)["rows"]} & ids
+        for y in meta["years"]:
+            for name in split.get(y, [y]):
+                with open(os.path.join(arc, f"{name}.json"), encoding="utf-8") as f:
+                    found |= {r[0] for r in json.load(f)["rows"]} & ids
         self.assertEqual(ids - found, set(), "a held article is no longer in the archive: update the hold list")
 
 
