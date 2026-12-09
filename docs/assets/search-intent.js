@@ -93,6 +93,7 @@
     // 4. Country (shown, kept in the words). Only the first one is highlighted.
     for (const [k, name] of countryIndex(context.countries)) {
       if (!has(text, k)) continue;
+      if (text === k) break; // the country is the whole search: a name to look up, not a filter to switch off
       // Switching the country off searches without its words.
       if (!add({id:'country:' + name, kind:'country', label:DISPLAY[name] || name, country:name, words:k})) text = cut(text, k);
       break;
