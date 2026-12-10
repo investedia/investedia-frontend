@@ -112,6 +112,30 @@ body.split #div{display:block}
 #card .src{margin-top:10px;font-size:10.5px;color:var(--t3)}
 #card .nav{display:flex;gap:6px;margin-top:8px}
 #card .nav button{font-size:12px;padding:4px 9px;border-radius:7px;border:1px solid var(--ln)}
+/* past articles (owner 8 Dec 2026, "do 1"): the full published article opens in the card */
+#card.past{width:360px;max-height:calc(100vh - 150px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#card.past .pp{margin-top:8px}
+#card.past .ld{margin-top:8px;font-size:12px;color:var(--t3)}
+#card.past .ctx{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--ln)}
+#card.past .ctx p{color:var(--tx)}
+#card.past .sec{margin-top:12px}
+#card.past .sec>.k{margin-bottom:6px}
+#card.past .bg{margin-top:8px;font-size:12px;color:var(--t3);line-height:1.45}
+#card.past .chips{display:flex;flex-wrap:wrap;gap:6px}
+#card.past .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--ln2);font-size:12px;color:var(--tx);text-decoration:none;background:rgba(255,255,255,.03)}
+#card.past .chip i{width:6px;height:6px;border-radius:50%;background:#FF7A1A;box-shadow:0 0 0 3px rgba(255,122,26,.18)}
+#card.past a.chip:hover{border-color:rgba(255,122,26,.6)}
+#card.past .rel{display:block;width:100%;text-align:left;padding:7px 0;border-top:1px solid var(--ln);font-size:12.5px;line-height:1.35;color:var(--tx);background:none;cursor:pointer}
+#card.past .rel:first-of-type{border-top:0}
+#card.past .rel small{display:block;color:var(--t3);font-size:11px;margin-bottom:1px;font-variant-numeric:tabular-nums}
+#card.past .rel:hover{color:#FF9B4D}
+#card.past .chart{margin-top:12px;padding:10px 12px 8px;border-radius:12px;border:1px solid var(--ln)}
+#card.past .chart svg{display:block;width:100%;height:auto;font:10.5px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#card.past .chart .cr{margin-top:4px;font-size:10px;color:var(--t3)}
+#card.past .srcs a{color:var(--t2);text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:2px}
+#pastLn{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:24;overflow:visible}
+#pastLn text{font:600 11px Inter,system-ui,sans-serif;fill:#f4f4f5;paint-order:stroke;stroke:rgba(10,10,11,.85);stroke-width:3px}
+@media (max-width:820px){#card.past{width:auto;max-height:64vh}#card.past .ctx{display:block}}
 #line{display:none!important}  /* owner 30 Nov 2026: no line from the article card to the globe */
 /* timeline */
 #tl{position:fixed;left:16px;right:362px;bottom:16px;z-index:15;border-radius:16px;padding:12px 16px}
@@ -201,7 +225,7 @@ body.proj #pchips{display:contents}
   body.tl #tl{display:block}
   #tlBtn{display:flex!important}
   #card{left:0!important;right:0;top:auto!important;bottom:0;width:auto;max-height:64vh;overflow:auto;border-radius:20px 20px 0 0}
-  body.card #feed,body.card #tl,body.card #tlBtn{display:none!important}
+  body.card #feed,body.card #tl,body.card #tlBtn,body.card #txA{display:none!important}
   #card .why{display:none}#card .grip{display:none}
   #plegend{display:none!important}
   .na{display:none}
@@ -302,6 +326,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 </head>
 <body>
 <div id="screens" class="l1"></div><div id="div" role="separator" aria-label="Resize screens"></div>
+<svg id="pastLn" aria-hidden="true"></svg>
 <svg id="line"><line id="ln" stroke="#ff7a1a" stroke-width="1.2" stroke-dasharray="4 4" /><circle id="lp" r="4" fill="#fff"/></svg>
 
 <div id="proj"></div><svg id="draw"></svg>
@@ -333,6 +358,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
   <div class="lays" id="korient"><button class="lay" data-o="v" aria-pressed="true" aria-label="Vertical toolkit" style="width:auto;padding:0 12px;font-size:12px">Vertical</button><button class="lay" data-o="h" aria-pressed="false" aria-label="Horizontal toolkit" style="width:auto;padding:0 12px;font-size:12px">Horizontal</button></div>
   <h6>GLOBE</h6>
   <div class="mi gq-h" id="gqLabel" style="cursor:default"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.4 2.5 13.6 0 16M12 4c-2.5 2.4-2.5 13.6 0 16"/></svg>Graphics quality<small id="gqNote"></small></div>
+  <button class="mi" id="facBtn" role="menuitemcheckbox" aria-checked="false" hidden><svg class="i" viewBox="0 0 24 24"><path d="M4 20h16M6 20V10l4 3V9l4 3V6l4 3v11"/></svg>Infrastructure<small id="facSub">power plants, airports, mines</small><i class="tg" id="facTg"></i></button>
   <div class="lays gq" id="gq" role="radiogroup" aria-labelledby="gqLabel">
     <button class="lay" role="radio" data-q="high" aria-checked="false" aria-pressed="false" title="High: maximum visual fidelity">High</button>
     <button class="lay" role="radio" data-q="balanced" aria-checked="true" aria-pressed="true" title="Balanced: sharp visuals with intelligent performance adjustments">Balanced</button>
@@ -364,6 +390,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 <link rel="stylesheet" href="../globe-workspace.css">
 <script src="../runtime-config.js"></script><script src="../live-config.js"></script><script src="../live-data.js"></script><script src="../news-source.js"></script>
 <script src="../globe-workspace.js"></script>
+<script src="archive.js"></script>
 <script src="../price-chart.js"></script>
 <script>
 (() => {
@@ -378,7 +405,7 @@ const S = { stories: [], byId: {}, prices: {}, mode: 'news', cat: 'all', days: 2
 try { if (localStorage.getItem('inv-globe-perf') === '1' && !localStorage.getItem('inv-globe-quality')) localStorage.setItem('inv-globe-quality', 'performance'); localStorage.removeItem('inv-globe-perf'); } catch (e) {}
 const CATS = [['all', 'All'], ['markets', 'Markets'], ['commodities', 'Commodities'], ['economy', 'Economy'], ['companies', 'Companies'], ['crypto', 'Crypto'], ['geopolitics', 'Geopolitics'], ['technology', 'Technology']];
 const REG = [['global', 'Global', -15, 24, 1], ['na', 'North America', -97, 40, 2], ['latam', 'Latin America', -62, -16, 1.8], ['eu', 'Europe', 10, 50, 2.6], ['me', 'Middle East', 46, 26, 2.8], ['af', 'Africa', 20, 3, 1.8], ['asia', 'Asia', 108, 28, 1.8], ['oc', 'Oceania', 140, -26, 2]];
-const ago = t => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };
+const ago = t => { const m = Math.max(0, Math.round((Date.now() - Date.parse(t)) / 6e4)); if (m >= 60 * 24 * 45) { const d = new Date(t); return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear(); } return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : Math.round(m / 1440) + 'd'; };  // older articles (timeline) show their date
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2200); };
 
 // ---------- screens (each one is the existing globe page in embed mode) ----------
@@ -405,7 +432,7 @@ function frames() { return [...document.querySelectorAll('#screens iframe')]; }
 function setMode(m) {
   S.mode = m; document.body.classList.toggle('proj', m === 'projects'); document.querySelector('#feed .tabs').style.display = m === 'projects' ? 'none' : ''; MINI.style.display = m === 'projects' ? 'none' : ''; document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
   frames().forEach(f => f.contentWindow?.postMessage({ type: 'investedia-mode', mode: m }, location.origin));
-  closeCard(); if (m === 'projects') showProjects(); else renderTab();
+  closeCard(); if (m === 'projects') { showProjects(); loadProjects(); } else renderTab();
 }
 
 // ---------- story card on the pin (draggable; a line stays attached to the pin) ----------
@@ -448,7 +475,70 @@ function impactRow(i) {
   const v = p && Number.isFinite(p.d) ? `<span class="${p.d >= 0 ? 'up' : 'dn'}">${p.d >= 0 ? '▲ +' : '▼ '}${p.d.toFixed(1)}% today</span>` : `<span class="${cls}">${dir} ${i.direction === 'unclear' ? 'Unclear' : 'Expected'}</span>`;
   const tk = i.ticker || (i.asset && i.asset.px); return `<div class="row"${tk && S.prices[tk] ? ` data-tk="${esc(tk)}" role="button" tabindex="0" style="cursor:pointer"` : ''}><span>${esc(i.name)}</span>${v}</div>`;
 }
+/* Past articles (owner 8 Dec 2026, "do 1"): open the full published version in the card: summary, paragraphs, context or why it
+   matters, a chart where the article has one, the companies and assets it names, related articles and every source with its link.
+   Nothing is written here; all of it comes from the published article (InvArchive.detail). Orange lines run from the article to
+   the named assets and companies that have a real place (exchange city, Wikidata headquarters) while the card is open. */
+const fmtDate = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+function fmtVal(v, unit) { if (!Number.isFinite(v)) return ''; const a = Math.abs(v), u = String(unit || '');
+  if (u === '%' || /%/.test(u)) return (Math.round(v * 10) / 10).toLocaleString('en-US') + '%';
+  const k = a >= 1e12 ? [1e12, 'T'] : a >= 1e9 ? [1e9, 'B'] : a >= 1e6 ? [1e6, 'M'] : a >= 1e3 ? [1e3, 'K'] : [1, ''];
+  const n = (v / k[0]).toLocaleString('en-US', { maximumFractionDigits: a >= 100 * k[0] ? 0 : 1 }) + k[1];
+  const cur = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', CNY: 'CN¥', INR: '₹' }[u];
+  return cur ? (v < 0 ? '−' + cur + n.replace('-', '') : cur + n) : n + (u && u !== 'number' ? ' ' + u : ''); }
+function chartSVG(ch) {
+  const A0 = ch.points.filter(p => Number.isFinite(+p[1])), evAt = A0.findIndex(p => String(p[0]) === String(ch.event)), e0 = evAt >= 0 ? evAt : A0.findIndex(p => ch.event && String(p[0]).startsWith(String(ch.event).slice(0, 4)));
+  const st = A0.length > 12 ? Math.max(0, Math.min(A0.length - 12, (e0 >= 0 ? e0 : A0.length) - 6)) : 0, P = A0.slice(st, st + 12); if (P.length < 2) return '';  // 12 points around the article's date
+  const W = 320, H = 92, top = 16, bot = 16, v = P.map(p => +p[1]), mx = Math.max(0, ...v), mn = Math.min(0, ...v), sp = (mx - mn) || 1;
+  const y = x => top + (mx - x) / sp * (H - top - bot), bw = W / P.length, ev = e0 >= 0 ? e0 - st : -1;
+  const bars = P.map((p, i) => { const y0 = y(Math.max(0, +p[1])), y1 = y(Math.min(0, +p[1])); return `<rect x="${(i * bw + 2).toFixed(1)}" y="${y0.toFixed(1)}" width="${Math.max(2, bw - 4).toFixed(1)}" height="${Math.max(1, y1 - y0).toFixed(1)}" rx="2" fill="${i === ev ? '#FF7A1A' : 'rgba(255,255,255,.28)'}"/>`; }).join('');
+  const lab = (i, anchor) => `<text x="${(i * bw + bw / 2).toFixed(1)}" y="${H - 3}" text-anchor="${anchor}" fill="rgba(244,244,245,.55)">${esc(String(P[i][0]).slice(0, 7))}</text>`;
+  const ex = ev * bw + bw / 2, evl = ev >= 0 ? `<text x="${ex.toFixed(1)}" y="${(y(Math.max(0, v[ev])) - 4).toFixed(1)}" text-anchor="${ex < 60 ? 'start' : ex > W - 60 ? 'end' : 'middle'}" fill="#FF9B4D" font-weight="600">${esc(fmtVal(v[ev], ch.unit))}</text>` : '';
+  const zero = mn < 0 ? `<line x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="rgba(255,255,255,.2)"/>` : '';
+  return `<div class="chart"><div class="k">${esc(ch.title)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ch.title)}">${zero}${bars}${evl}${lab(0, 'start')}${ev > 0 && ev < P.length - 1 ? lab(ev, 'middle') : ''}${lab(P.length - 1, 'end')}</svg>${ch.credit ? `<div class="cr">${esc(ch.credit)}</div>` : ''}</div>`;
+}
+function pastCard(s, d, list) {
+  const t = Date.parse(s.published_at), L = d && d.links || [];
+  const srcs = d && d.sources.length ? d.sources : [{ name: s.source?.name || '', url: '' }];
+  return `<div class="k">${esc(s.category)} · ${esc(s.location?.place || s.location?.country || '')} · ${esc(fmtDate(t))}</div>
+    <h3>${esc(s.headline)}</h3>
+    ${d ? `${d.summary ? `<p>${esc(d.summary)}</p>` : ''}${d.paragraphs.map(p => `<p class="pp">${esc(p)}</p>`).join('')}` : `<p class="ld">${d === null ? 'The full article could not be loaded. Use Open article below.' : 'Loading the full article…'}</p>`}
+    ${d && (d.why || d.context) ? `<div class="ctx"><div class="k" style="margin-bottom:4px">${d.why ? 'Why it mattered' : 'Context'}</div><p>${esc(d.why || d.context)}</p></div>` : ''}
+    ${d && d.chart ? chartSVG(d.chart) : ''}
+    ${d && d.background ? `<p class="bg"><b>Background</b> · ${esc(d.background)}</p>` : ''}
+    ${L.length ? `<div class="sec"><div class="k">Named in this article</div><div class="chips">${L.map(l => { const inner = `${l.place ? '<i title="Line on the globe"></i>' : ''}${esc(l.name)}`;
+      return l.href ? `<a class="chip" href="${esc(l.href)}">${inner}</a>` : `<span class="chip">${inner}</span>`; }).join('')}</div></div>` : ''}
+    ${d && d.related.length ? `<div class="sec"><div class="k">Related articles</div>${d.related.map(r => `<button class="rel" data-rel="${esc(r.id)}" data-d="${esc(r.date || '')}"><small>${esc(r.date ? fmtDate(Date.parse(r.date)) : '')}</small>${esc(r.headline || '')}</button>`).join('')}</div>` : ''}
+    ${list && list.length > 1 ? `<div class="nav"><button data-n="-1">Previous</button><button data-n="1">Next</button><span class="m3" style="font-size:12px;align-self:center">${list.indexOf(s) + 1} of ${list.length} here</span></div>` : ''}
+    <div class="act"><a href="${esc(d ? d.href : (/^h[0-9a-f]{10}$/.test(s.id) ? '/history?id=' : '/story?id=') + encodeURIComponent(s.id))}">Open article <svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M7 17 17 7M9 7h8v8"/></svg></a></div>
+    <div class="src srcs">${srcs.map(x => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.name)}</a>` : esc(x.name)).join(' · ')} · ${esc(fmtDate(t))} · Not investment advice${d && (d.attribution || d.ai) ? `<br>${esc([d.attribution, d.ai].filter(Boolean).join(' · '))}` : ''}</div>`;
+}
+function openPast(s, win, list) {
+  S.sel = s; S.win = win || frames()[0]?.contentWindow; S.list = list || null;
+  const paint = d => { if (S.sel !== s) return; const cb = $('cb'); cb.innerHTML = pastCard(s, d, S.list);
+    cb.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const L = S.list, k = (L.indexOf(S.sel) + +b.dataset.n + L.length) % L.length; const n = L[k]; focusStory(n, S.win); openStory(n, S.win, L); });
+    cb.querySelectorAll('[data-rel]').forEach(b => b.onclick = async () => { const id = b.dataset.rel; let n = S.byId[id];
+      if (!n && window.InvArchive && b.dataset.d) { const t = Date.parse(b.dataset.d); try { const r = (await InvArchive.range(t - 864e5, t + 2 * 864e5)).find(x => x.id === id); if (r) { n = InvArchive.story(r); S.byId[id] = n; } } catch (e) {} }
+      if (n) { focusStory(n, S.win); openStory(n, S.win); } else location.href = '/history?id=' + encodeURIComponent(id); });
+    $('card').scrollTop = 0; };
+  paint(s._detail);
+  if (!s._detail && window.InvArchive) InvArchive.detail(s).then(d => paint(d || null), () => paint(null));
+  const cd = $('card'); cd.classList.add('past'); cd.classList.remove('in'); void cd.offsetWidth; cd.classList.add('on', 'in'); document.body.classList.add('card'); dragged = null; track();
+  history.replaceState(null, '', '?story=' + encodeURIComponent(s.id) + (S.layout > 1 ? '&layout=' + S.layout : ''));
+}
+function pastLines() {
+  const g = $('pastLn'), s = S.sel, d = s && s.historical && s._detail, w = S.win;
+  if (!d || !w || !w.InvGlobeXY || !$('card').classList.contains('on')) { if (g.firstChild) g.innerHTML = ''; return; }
+  const fr = frames().find(f => f.contentWindow === w); if (!fr) return; const r = fr.getBoundingClientRect(), a = w.InvGlobeXY(s.location.lat, s.location.lon);
+  let h = ''; if (a && a[2] > 0) { const ax = r.left + a[0], ay = r.top + a[1];
+    for (const l of d.links) { if (!l.place) continue; const b = w.InvGlobeXY(l.la, l.lo); if (!b || b[2] <= 0) continue; const bx = r.left + b[0], by = r.top + b[1], dx = bx - ax, dy = by - ay, dist = Math.hypot(dx, dy); if (dist < 3) continue;
+      const mx = (ax + bx) / 2 - dy * .18, my = (ay + by) / 2 + dx * .18 - dist * .12;
+      h += `<path d="M${ax.toFixed(1)},${ay.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}" fill="none" stroke="#FF7A1A" stroke-width="1.6" stroke-linecap="round" opacity=".9"/><circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.5" fill="#FF7A1A"/><text x="${(bx + 7).toFixed(1)}" y="${(by + 4).toFixed(1)}">${esc(l.name)}</text>`; } }
+  if (g.__h !== h) { g.innerHTML = h; g.__h = h; }
+}
 function openStory(s, win, list) {
+  if (s && s.historical) return openPast(s, win, list);
+  $('card').classList.remove('past');
   S.sel = s; S.win = win || frames()[0]?.contentWindow; S.list = list || null;
   const imp = (s.impacts || []).slice(0, 3);
   $('cb').innerHTML = `<div class="k">${esc(s.category)} · ${esc(s.location?.place || s.location?.country || '')}</div>
@@ -480,9 +570,10 @@ function track() {
   if (p) { const r = c.getBoundingClientRect(), cx = p.x < r.left ? r.left : p.x > r.right ? r.right : r.left + r.width / 2, cy = Math.min(r.bottom, Math.max(r.top, p.y));
     $('line').style.display = ''; const l = $('ln'); l.setAttribute('x1', p.x); l.setAttribute('y1', p.y); l.setAttribute('x2', cx); l.setAttribute('y2', cy); $('lp').setAttribute('cx', p.x); $('lp').setAttribute('cy', p.y);
   } else $('line').style.display = 'none';
+  pastLines();
   track.raf = requestAnimationFrame(track);
 }
-function closeCard() { camBack(); setTimeout(paintMini, 0); document.body.classList.remove('card'); $('card').classList.remove('on'); S.sel = null; $('line').style.display = 'none'; history.replaceState(null, '', location.pathname); }
+function closeCard() { $('pastLn').innerHTML = ''; $('pastLn').__h = ''; $('card').classList.remove('past'); camBack(); setTimeout(paintMini, 0); document.body.classList.remove('card'); $('card').classList.remove('on'); S.sel = null; $('line').style.display = 'none'; history.replaceState(null, '', location.pathname); }
 $('cx').onclick = closeCard;
 { const g = $('grip'), c = $('card'); let ox, oy;
   g.addEventListener('pointerdown', e => { g.setPointerCapture(e.pointerId); const r = c.getBoundingClientRect(); ox = e.clientX - r.left; oy = e.clientY - r.top; dragged = true; });
@@ -493,6 +584,7 @@ $('cx').onclick = closeCard;
 const isBig = s => !!(S.own && S.own[s.id]);  // only the story that owns a real ≥3% move earns the tag
 const brand = s => (s.impacts || []).some(i => i.kind === 'company' && priceOf(i));
 function visible() {
+  if (S.range) return (S.arch || []).filter(s => S.cat === 'all' || s.category === S.cat);  // timeline window (preview 8 Dec 2026): archive articles, newest first
   const cut = Date.now() - S.days * 864e5;
   return S.stories.filter(s => (S.cat === 'all' || s.category === S.cat) && Date.parse(s.published_at) >= cut);
 }
@@ -727,9 +819,13 @@ setInterval(() => { if (BR.on) paintMini(); }, 600);
 const PT = { 'Hydro energy': ['Hydro', '#6aa9ff'], 'Wind energy': ['Wind', '#7dd3a8'], 'Nuclear energy': ['Nuclear', '#c084fc'], 'Solar energy': ['Solar', '#fcd34d'], 'Data centres': ['Data centres', '#f472b6'], 'Real estate': ['Real estate', '#a1a1aa'], 'High-speed rail': ['Rail', '#fb923c'], 'Megaproject': ['Megaproject', '#ffffff'] };
 const P = { all: [], type: 'all' };
 const mw = p => { const c = p.cap; if (!c || !Number.isFinite(c.value)) return null; return c.unit === 'megawatt' ? c.value : c.unit === 'kilowatt' ? c.value / 1000 : null; };
-fetch('projects.json').then(r => r.json()).then(d => { P.all = (d.projects || []).filter(p => Number.isFinite(p.la)); if (S.mode === 'projects') showProjects();
+// Globe session 3 Dec 2026: projects.json (1.5 MB) loads only when needed (Projects mode, a country panel, search), not on every News visit
+let PLOAD = null;
+function loadProjects() { return PLOAD || (PLOAD = fetch('projects.json').then(r => r.json()).then(d => { P.all = (d.projects || []).filter(p => Number.isFinite(p.la)); if (S.mode === 'projects') showProjects();
   const want = (Q.get('project') || '').trim().toLowerCase(), hit = want && (P.all.find(p => String(p.k).toLowerCase() === want) || P.all.find(p => String(p.n || '').toLowerCase() === want));
-  if (hit) { const f = frames()[0]; let n = 0; const go = () => { if (f.contentWindow?.flyTo) openProject(hit); else if (++n < 30) setTimeout(go, 300); }; go(); } }).catch(() => {});
+  if (hit) { const f = frames()[0]; let n = 0; const go = () => { if (f.contentWindow?.flyTo) openProject(hit); else if (++n < 30) setTimeout(go, 300); }; go(); } }).catch(() => { PLOAD = null; })); }
+if (S.mode === 'projects' || Q.get('project')) loadProjects();
+$('qi')?.addEventListener('focus', () => loadProjects().then(() => { try { $('qi').dispatchEvent(new Event('input')); } catch (e) {} }), { once: true });
 $('chips').insertAdjacentHTML('beforeend', '<span id="pchips">' + [['all', 'All'], ...Object.entries(PT).map(([k, v]) => [k, v[1] ? v[0] : k])].map(([k, t]) => `<button class="chip glass" data-pt="${esc(k)}" aria-pressed="${k === 'all'}">${esc(t)}</button>`).join('') + '</span>');
 $('chips').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; P.type = b.dataset.pt; $('chips').querySelectorAll('[data-pt]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); showProjects(); });
 function projList() { const f = P.f; return P.all.filter(p => (f ? fOk(p, f) : P.type === 'all' || p.t === P.type)); }
@@ -741,7 +837,7 @@ function showProjects() {
 $('list').addEventListener('click', e => { const b = e.target.closest('[data-pk]'); if (!b) return; openProject(P.all.find(p => p.k === b.dataset.pk)); });
 function openProject(p) { if (!p) return; const w = activeWin(); camIn(w); try { w.flyTo(p.lo, p.la, 3, 1000); } catch (x) {}
   const R = P.all.filter(x => mw(x) && x.validation_status === 'verified').sort((a, b) => mw(b) - mw(a)), rank = R.indexOf(p) + 1, v = mw(p), ty = PT[p.t] || [p.t, '#fff'];
-  S.sel = null; $('cb').innerHTML = `<div class="k">${esc(ty[0])} · ${esc(p.c)}</div><h3>${esc(p.n)}</h3>
+  S.sel = null; $('card').classList.remove('past'); $('cb').innerHTML = `<div class="k">${esc(ty[0])} · ${esc(p.c)}</div><h3>${esc(p.n)}</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${[['Capacity', v ? Math.round(v).toLocaleString('en-US') + ' MW' : 'Not listed'], ['Rank', rank ? '#' + rank + ' of ' + R.length.toLocaleString('en-US') : '—']].map(([a, b]) => `<div style="padding:10px;border:1px solid var(--ln);border-radius:10px"><div class="m3" style="font-size:11px">${a}</div><b>${b}</b></div>`).join('')}<div style="grid-column:1/-1;padding:10px;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;gap:8px"><div class="m3" style="font-size:11px">Status</div>${stBadge(p) || '<span class="m3" style="font-size:12px">Not given in the source</span>'}</div></div>
     ${p.validation_status !== 'verified' ? '<p style="margin-top:8px;font-size:11.5px">Not yet verified in our source data.</p>' : ''}
     <div class="act"><a href="/news?q=${encodeURIComponent(p.n)}">Related news</a><button class="btn glass" id="plines" style="height:40px">Company lines <span class="pro">PRO</span></button></div>
@@ -822,6 +918,7 @@ S.layout = Math.min(FREE_SCREENS, Math.max(1, +Q.get('layout') || 1)); paintLays
 // owner 3 Dec 2026: Projects lives in the Globe app; old Projects links arrive as ?mode=projects (&project=<id or name>)
 if (Q.get('mode') === 'projects') S.mode = 'projects';
 buildScreens(); setDays(2);
+window.InvGlobeTL = { S, frames, renderTab: () => renderTab() };  // Globe page timelines (assets/globe/timeline.js, preview 8 Dec 2026)
 if (S.mode === 'projects') setMode('projects');
 Promise.all([window.InvNewsSource.load('news-live.json'), fetch('news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} }))]).then(([n, p]) => {
   S.stories = (n.stories || []).filter(s => s.location && Number.isFinite(s.location.lat)); S.byId = Object.fromEntries(S.stories.map(s => [s.id, s]));
@@ -850,7 +947,7 @@ async function wdCompany(q) { let d, cj = null; try { d = await jget('companies-
   if (Number.isFinite(x.la)) { HQ.on = { la: x.la, lo: x.lo, logo, n: x.n, city: x.city }; try { activeWin().flyTo(x.lo, x.la, 3.4, 1100); } catch (e) {} }
   const px = Object.values(S.prices || {}).find(a => a.n && nk(a.n) === nk(x.n)); if (px) return companyPanel(px.s);
   const intro = co && co.description ? co.description : (x.d && !/^(company|business|[a-z]+ business|[a-z]+ company)$/i.test(x.d) ? x.d[0].toUpperCase() + x.d.slice(1) + '.' : '');
-  S.sel = null; $('cb').innerHTML = `<div style="display:flex;align-items:center;gap:12px">${logo ? `<span class="cologo"><img src="${esc(logo)}" alt="" onerror="this.parentNode.remove()"></span>` : ''}<div><div class="k">${esc(x.s || 'Company')} · ${esc(x.c)}</div><h3 style="margin:2px 0 0">${esc(co ? co.name : x.n)}</h3></div></div>
+  S.sel = null; $('card').classList.remove('past'); $('cb').innerHTML = `<div style="display:flex;align-items:center;gap:12px">${logo ? `<span class="cologo"><img src="${esc(logo)}" alt="" onerror="this.parentNode.remove()"></span>` : ''}<div><div class="k">${esc(x.s || 'Company')} · ${esc(x.c)}</div><h3 style="margin:2px 0 0">${esc(co ? co.name : x.n)}</h3></div></div>
     ${intro ? `<p style="margin-top:10px">${esc(intro)}</p>` : ''}
     <div class="row"><span>Headquarters</span><span>${esc((co && co.hq) || x.city || '—')}</span></div>${co && co.founded ? `<div class="row"><span>Founded</span><span>${esc(co.founded)}</span></div>` : ''}${x.w ? `<div class="row"><span>Website</span><a href="${esc(x.w)}" target="_blank" rel="noopener" style="color:inherit">${esc(x.w.replace(/^https?:\/\/(www\.)?/, '').replace(/\/.*$/, ''))}</a></div>` : ''}
     <div class="act">${co ? `<a href="/companies/${encodeURIComponent(co.slug)}.html" target="_top">Company page</a>` : ''}<a href="/news?q=${encodeURIComponent(x.n)}">Related news</a></div><div class="src">Sources: ${co ? 'Wikipedia, ' : ''}<a href="https://www.wikidata.org/wiki/${esc(x.q)}" target="_blank" rel="noopener" style="color:inherit">Wikidata</a> · Not investment advice</div>`;
@@ -917,7 +1014,7 @@ const SPK2 = v => { const w = 320, h = 70, mx = Math.max(...v, 0), mn = Math.min
 const SPK = (v, col = '#ff7a1a') => { const w = 300, h = 46, mx = Math.max(...v), mn = Math.min(...v); return `<svg class="spk" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${v.map((y, i) => (i ? 'L' : 'M') + (i * w / (v.length - 1)).toFixed(1) + ' ' + (h - 3 - (y - mn) / ((mx - mn) || 1) * (h - 6)).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
 const bnum = x => x >= 1e12 ? (x / 1e12).toFixed(2) + ' T' : x >= 1e9 ? Math.round(x / 1e9) + ' B' : Math.round(x / 1e6) + ' M';
 async function renderCountry(b, api) { const name = CN.name; if (!name) return; api.setTitle('Country · ' + name); const nn = nrm(name);
-  b.innerHTML = `<div class="cp"><h2>${esc(name)}</h2><div class="s">Loading…</div></div>`;
+  b.innerHTML = `<div class="cp"><h2>${esc(name)}</h2><div class="s">Loading…</div></div>`; await loadProjects(); if (CN.name !== name) return;
   const arts = S.stories.filter(s => s.location?.country === name).sort((a, c) => Date.parse(c.published_at) - Date.parse(a.published_at)), PL = P.all.filter(p => p.c === nn), t = {}; PL.forEach(p => t[p.t] = (t[p.t] || 0) + 1);
   let eco = null, comps = [], brief = null; const ccb = BIDX && BIDX[name];
   const [e, c, br] = await Promise.allSettled([jget('economy.json'), jget('companies-wd.json'), ccb ? jget('briefs/' + ccb + '.json') : Promise.reject()]);
@@ -989,6 +1086,37 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
 
 })();
 
+/* Infrastructure layer in the Globe app (Globe session 3 Dec 2026): the same published facilities as the /globe page menu, applied to every globe
+   screen and to screens opened later; shown only when the bundle has points. Session-only, like the other layers. */
+(() => { const b = document.getElementById('facBtn'); if (!b) return; let on = new URLSearchParams(location.search).get('layer')?.split(',').includes('facilities') || false;
+  let credit = '', cr = null;
+  /* phone (owner 4 Dec 2026): the line lives at the top of the bottom sheet, so it moves with the sheet and stays visible collapsed, half and full;
+     larger screens: fixed under the filter chips */
+  const PHONE = matchMedia('(max-width:820px)');
+  const place = () => { if (!cr) return; const feed = document.getElementById('feed');
+    if (PHONE.matches && feed) { if (cr.parentNode !== feed) feed.insertBefore(cr, feed.firstChild);
+      const ch = document.getElementById('chips'), cb = ch && ch.getBoundingClientRect().height ? ch.getBoundingClientRect().bottom : 0, over = Math.max(0, cb + 4 - feed.getBoundingClientRect().top);  // sheet pulled up under the chips: start below them
+      Object.assign(cr.style, { position: 'relative', top: '', left: '', zIndex: '3', margin: Math.max(18, 2 + over) + 'px ' + (over ? 64 : 14) + 'px 6px 14px', maxWidth: 'none', padding: '4px 9px', background: 'rgba(255,255,255,.06)', backdropFilter: 'none', webkitBackdropFilter: 'none', fontSize: '10px', lineHeight: '1.35',
+        pointerEvents: 'auto', cursor: 'pointer', flexShrink: '0', minHeight: '1.35em', whiteSpace: cr.dataset.open ? 'normal' : 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }); return; }
+    if (cr.parentNode !== document.body) document.body.append(cr);
+    Object.assign(cr.style, { position: 'fixed', left: '12px', zIndex: '60', margin: '0', pointerEvents: 'none', cursor: '', whiteSpace: 'normal', overflow: '', textOverflow: '', maxWidth: 'min(360px,calc(100vw - 96px))', padding: '5px 9px', background: 'rgba(10,10,12,.72)', backdropFilter: 'blur(8px)', webkitBackdropFilter: 'blur(8px)', fontSize: '10.5px', lineHeight: '1.4' });
+    const ch = document.getElementById('chips'), r = ch && ch.getBoundingClientRect(); cr.style.top = Math.round((r && r.height ? r.bottom : 64) + 6) + 'px'; };
+  const showCredit = () => { if (!on || !credit) { if (cr) cr.hidden = true; return; } if (!cr) { cr = document.createElement('div'); cr.id = 'facCredit'; document.body.append(cr);
+      cr.style.cssText = 'position:fixed;left:12px;z-index:60;max-width:min(360px,calc(100vw - 96px));padding:5px 9px;border-radius:9px;background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:10.5px/1.4 Inter,system-ui,sans-serif;color:rgba(232,232,234,.8);pointer-events:none';
+      cr.setAttribute('role', 'note'); cr.title = 'Tap to show all sources';
+      cr.addEventListener('click', e => { e.stopPropagation(); if (cr.dataset.open) delete cr.dataset.open; else cr.dataset.open = '1'; place(); });  // phone: one line, tap for the full sources
+      addEventListener('resize', place); PHONE.addEventListener?.('change', place);
+      try { new ResizeObserver(() => requestAnimationFrame(place)).observe(document.getElementById('feed')); } catch (e) {} } cr.textContent = credit; cr.hidden = false; place(); };
+  const apply = () => { b.setAttribute('aria-checked', String(on)); document.getElementById('facTg')?.classList.toggle('on', on); showCredit();
+    document.querySelectorAll('#screens iframe').forEach(f => { try { const E = f.contentWindow.EarthGL; if (E && E.facilities && !!E.fac !== on) E.facilities(on); } catch (e) {} }); };
+  fetch('../facilities/index.json').then(r => r.ok ? r.json() : null).then(i => { if (!i || !i.points) return; b.hidden = false;
+    document.getElementById('facSub').textContent = i.points.toLocaleString('en-US') + ' sites';
+    credit = 'Infrastructure (' + i.points.toLocaleString('en-US') + '): ' + (i.sources || []).map(x => x.attribution).join(' · ') + '. Locations as reported by each source.'; apply(); }).catch(() => {});
+  b.addEventListener('click', e => { e.stopPropagation(); on = !on; apply(); });
+  new MutationObserver(() => { if (on) document.querySelectorAll('#screens iframe').forEach(f => f.addEventListener('load', () => setTimeout(apply, 300), { once: true })); })
+    .observe(document.getElementById('screens') || document.body, { childList: true, subtree: true });
+})();
+/* Infrastructure filters button and panel removed (owner 8 Dec 2026: "remove infrastructure settings"). */
 /* Graphics quality (owner 2 Dec 2026): High / Balanced (default) / Performance, remembered on this device (localStorage
    inv-globe-quality, the same key the globe reads), applied to every globe screen at once. Arrow keys move between options. */
 (() => { const box = document.getElementById('gq'); if (!box) return; const opts = [...box.querySelectorAll('[data-q]')];
@@ -1003,5 +1131,6 @@ document.addEventListener('click', e => { const t = e.target.closest('[data-tk]'
     if (j >= 0) { e.preventDefault(); set(opts[j].dataset.q); opts[j].focus(); } });
   paint(get()); })();
 </script>
+<script src="timeline.js"></script>
 </body>
 </html>

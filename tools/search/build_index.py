@@ -55,7 +55,7 @@ def collect():
         country = iso_names.get(e.get('country','').upper(), '')
         if not country or not e.get('name'): continue
         add('exchange:'+mic, 'exchanges', e.get('short') or e['name'],
-            'assets/globe/news.html?mode=markets&country='+quote(country)+'&exchange='+quote(mic),
+            'assets/globe/app?country='+quote(country),
             ' · '.join(filter(None,[e.get('name'), e.get('city'), country])), [mic,e['name']])
     for country, iso in countries.items():
         add('country:' + iso, 'countries', country, 'assets/globe/app?country=' + quote(country), aliases=[iso, country.removesuffix(' of America')])

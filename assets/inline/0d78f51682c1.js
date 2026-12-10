@@ -1,0 +1,1 @@
+(()=>{const a=document.getElementById('al-sub'),b=document.getElementById('nb3-sub'),c=()=>{b.textContent=a.textContent==='Loading…'?'':a.textContent};new MutationObserver(c).observe(a,{childList:true,characterData:true,subtree:true});c();})();

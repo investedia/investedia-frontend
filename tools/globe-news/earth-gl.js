@@ -2,7 +2,7 @@
 // borders, markers and connections on top exactly as before.
 // - Day: NASA Blue Marble Next Generation (GIBS), toned down to Investedia's dark look.
 // - Night: NASA Black Marble 2016 city lights, only on the night side, from the real-time sun position.
-// - Sharpness: drawn at the screen's real pixel density (up to 3x), mipmapped textures with anisotropic filtering, 4K first then 8K.
+// - Sharpness: drawn at the screen's real pixel density (up to 3x), mipmapped textures with anisotropic filtering, 4K (8K only in the Globe app on capable desktops with High quality).
 // - Fallback: no WebGL, a texture that fails, or a slow device keeps the previous 2D globe (EarthGL.ready stays false).
 (() => {
   const BASE = (document.currentScript && document.currentScript.dataset.tex) || '/assets/globe/earth/';
@@ -26,7 +26,10 @@
   E.soft = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i.test(E.renderer);
   const fullApp = new URLSearchParams(location.search).get('app') === '1';
   const phone = matchMedia('(max-width: 760px)').matches || /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);  /* 3 Dec 2026: every phone and tablet (iPadOS reports a Mac UA) stays on 4K textures */
-  const wantTier = big >= 8192 && !phone ? 8 : 4;  // phones: 4K (about 1.3 MB); desktops: 4K first, then 8K (about 4.4 MB)
+  /* Owner 4 Dec 2026: 4K day and night images everywhere (homepage, /globe, phones: fast first load). 8K only in the Globe app (?app=1),
+     only on capable desktops (8K textures, hardware graphics, 8 GB+, 4+ cores, no Data Saver), and only with Graphics quality "High". */
+  const capable8 = fullApp && !phone && big >= 8192 && !E.soft && (navigator.deviceMemory || 8) >= 8 && (navigator.hardwareConcurrency || 8) >= 4 && !(navigator.connection && navigator.connection.saveData);
+  const hi8 = () => { if (!capable8) return false; let m = E.mode; if (!m) try { m = localStorage.getItem('inv-globe-quality'); } catch (e) {} return m === 'high'; };
   const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
   const DER = !!gl.getExtension('OES_standard_derivatives');
   const FS = (DER ? '#extension GL_OES_standard_derivatives : enable\n#define DER 1\n' : '') + `precision highp float;
@@ -113,7 +116,7 @@ void main(){
   const tex = [gl.createTexture(), gl.createTexture()], have = [0, 0];
   const texParams = wrapS => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); if (ANISO) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, ANISO); };
-  const done = (i, img, tier) => { (E.gimg = E.gimg || [])[i] = img; have[i] = tier; E.tier = Math.min(have[0], have[1]); E.ready = have[0] > 0 && have[1] > 0; };
+  const done = (i, img, tier) => { (E.gimg = E.gimg || [])[i] = img; have[i] = tier; E.tier = Math.min(have[0], have[1]); E.ready = have[0] > 0 && have[1] > 0; if (E.ready && E.hiTex && !load.hi) setTimeout(E.hiTex, 400); };  // 4 Dec 2026: the 8K upgrade used to check readiness before the 4K upload had finished, so it never started
   // First image of each kind: uploaded at once (the globe has to appear). Sharper upgrades (8K, 16K) used to be uploaded and mipmapped
   // in one go too, which froze the page for a few hundred ms right after load (seconds on slow phones). Perf (1 Dec 2026): upgrades are
   // decoded off the main thread, every mip level is resized off the main thread, and the levels are copied to the GPU in strips of
@@ -157,17 +160,17 @@ void main(){
     }
     if (j.li < 0) { jobs.shift(); gl.deleteTexture(tex[j.i]); tex[j.i] = j.t; done(j.i, j.img, j.tier); }
   };
-  const load = tier => ['day', 'night'].forEach((k, i) => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
-    img.onload = () => { if (have[i] < tier) upload(i, img, tier); if (tier === 4 && wantTier === 8 && E.ready && !load.hi) { load.hi = 1; setTimeout(() => load(8), 400); } };
+  const load = (tier, kinds = ['day', 'night']) => kinds.forEach(k => { const i = k === 'night' ? 1 : 0, img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
+    img.onload = () => { if (have[i] < tier) upload(i, img, tier); };
     img.src = `${BASE}earth-${k}-${tier}k.jpg`; });
   load(4);
-  /* Owner 21 Nov 2026: sharper city lights from the start. Phones also get the 8K night image (lights only, light on memory);
-     big desktops get a 16K night image. Both come from NASA VIIRS Black Marble, the same source as the zoom tiles. */
-  const night = tier => { const img = new Image(); img.decoding = 'async'; img.crossOrigin = 'anonymous';
-    img.onload = () => { if (have[1] < tier) upload(1, img, tier); if (tier === 8 && big >= 16384 && !phone && (navigator.deviceMemory || 8) >= 8) setTimeout(() => night(16), 600); };
-    img.src = `${BASE}earth-night-${tier}k.jpg`; };
-  const nightWait = () => E.ready ? setTimeout(() => night(big >= 8192 && !phone ? 8 : 4) /* 3 Dec 2026 (from 6511175): phones 4K night only; the 8K night image (~180 MB of graphics memory) crashed iPhone Safari */, wantTier === 8 ? 1500 : 300) : setTimeout(nightWait, 250);
-  if (big >= 8192) nightWait();
+  /* Night lights (owner 8 Dec 2026): everyone gets the optimized 4K night image (made from the 8K in linear light: 454 KB instead of 527 KB, closer
+     to the 8K, correct brightness). In the whole-globe view it looks the same as the 8K, so the 8K (1.9 MB, ~45 MB of graphics memory) is fetched
+     only in the Globe app, on capable desktops with High quality, and only once the globe is zoomed in far enough for its extra detail to show
+     (globe radius over 1000 device pixels). Phones never get it (3 Dec 2026: it crashed iPhone Safari). The 8K day image stays as before. */
+  const NIGHT8_R = 1000;
+  E.night8 = (R, dpr) => { if (load.n8 || !E.ready || R * dpr < NIGHT8_R || !hi8()) return; load.n8 = 1; load(8, ['night']); };
+  E.hiTex = () => { if (!hi8()) return; if (!load.hi && E.ready) { load.hi = 1; load(8, ['day']); } };  // High chosen (now or later): the 8K day image
   // Phase 1 regional detail (owner 21 Nov 2026). Regional and metro level only: the request never asks for finer than 500 m per pixel
   // (the night-light source resolution), so close zoom stays soft and honest instead of blocky. Source: NASA GIBS (public domain).
   // Fast loading (owner 21 Nov 2026): NASA's pre-made WMTS tiles (served from NASA's CDN, ~0.3 s each, all in parallel) instead of
@@ -212,7 +215,7 @@ void main(){
   const pot = n => 2 ** Math.round(Math.log2(Math.max(1, n)));  // nearest power of two
   /* owner 22 Nov 2026: phones 2048 (stutter fixed by per-tile uploads); big, high-density desktop screens (≥3000 device px, ≥8 GB) 8192, others 4096 */
   const scrPx = Math.max(screen.width, screen.height) * (devicePixelRatio || 1);
-  const MAXC = phone ? 2048 : Math.min(big, scrPx >= 3000 && (navigator.deviceMemory || 8) >= 8 ? 8192 : 4096);
+  const MAXC = phone ? 2048 : Math.min(big, capable8 && scrPx >= 3000 ? 8192 : 4096);  // 8192 zoom canvas only in the Globe app on capable desktops (owner 4 Dec 2026)
   const request = (bb, zDay) => {
     const key = bb.join() + '|' + zDay; if (key === D.key) return; D.key = key; D.last = performance.now();
     const wide = bb[2] - bb[0] > 25, layers = LAY.map((L, i) => i === 0 && wide ? BM : L);
@@ -306,7 +309,10 @@ void main(){
       setTimeout(next, 400); };
     next();
   };
-  setTimeout(preload, 6000);  // after the page and globe have loaded
+  /* Globe session 4 Dec 2026 (first load under 5 MB): the hot-spot tiles (about 4.5 MB on desktop) are fetched once the person first touches,
+     drags, scrolls or zooms the globe, not 6 s after every visit; zooming in still finds them in the cache. Skipped with Data Saver on. */
+  const wake = () => { ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => removeEventListener(t, wake, true)); if (!(navigator.connection && navigator.connection.saveData)) setTimeout(preload, 300); };
+  ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => addEventListener(t, wake, { capture: true, passive: true }));
   // city names when zoomed in (Natural Earth, public domain): small, grey, below the orange markers; more cities the closer you get
   let CITIES = null; fetch(`${BASE}cities.json`).then(r => r.ok ? r.json() : null).then(d => { CITIES = d; }).catch(() => {});
   const labels = (ctx, W, H, cx, cy, R, lon0, lat0) => {
@@ -377,24 +383,28 @@ vec4 c=t<.35?mix(c0,c1,t/.35):mix(c1,c2,(t-.35)/.65);float a=c.a*va;gl_FragColor
   /* Release 2b facilities layer (off by default; ?layer=facilities or E.facilities(true)). WebGL points, one draw call;
      precomputed clusters from assets/facilities (8 / 2 / 0.5 degree grids by zoom), loaded only when switched on. */
   const G3 = (() => { try {
-    const vs = `attribute vec4 c;uniform vec2 view;uniform vec3 g;uniform vec2 rot;uniform float dpr;varying float vk;varying float va;
+    const vs = `attribute vec4 c;uniform vec2 view;uniform vec3 g;uniform vec2 rot;uniform float dpr;uniform float ps;varying float vk;varying float va;
 void main(){float ph=c.x,l2=c.y,cp=cos(ph);float d=l2-rot.x;float z=sin(rot.y)*sin(ph)+cos(rot.y)*cp*cos(d);
 if(z<.05){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;return;}va=min(1.,z*4.);vk=c.w;
-float x=g.x+g.z*cp*sin(d),y=g.y-g.z*(cos(rot.y)*sin(ph)-sin(rot.y)*cp*cos(d));gl_Position=vec4(x/view.x*2.-1.,1.-y/view.y*2.,0.,1.);gl_PointSize=c.z*dpr;}`;
+float x=g.x+g.z*cp*sin(d),y=g.y-g.z*(cos(rot.y)*sin(ph)-sin(rot.y)*cp*cos(d));gl_Position=vec4(x/view.x*2.-1.,1.-y/view.y*2.,0.,1.);gl_PointSize=c.z*dpr*ps;}`;
     const fs = `precision mediump float;varying float vk;varying float va;
-void main(){float t=length(gl_PointCoord-.5)*2.;if(t>1.)discard;vec3 col=vk<.5?vec3(1.,.48,.1):vk<1.5?vec3(.35,.75,1.):vk<2.5?vec3(.85,.85,.9):vk<3.5?vec3(.95,.75,.3):vec3(.6,.9,.6);
-float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
+void main(){vec2 d=gl_PointCoord-.5;float w=vk,rt=step(63.5,w);w-=64.*rt;float vf=step(31.5,w);w-=32.*vf;float pl=step(15.5,w);w-=16.*pl;float ap=step(7.5,w),k=w-8.*ap;
+float t=pl>.5?max(abs(d.x),abs(d.y))*2.:length(d)*2.;if(t>1.)discard;vec3 col=k<.5?vec3(1.,.48,.1):k<1.5?vec3(.35,.75,1.):k<2.5?vec3(.85,.85,.9):k<3.5?vec3(.95,.75,.3):vec3(.6,.9,.6);
+float a=va*(t>.72?(1.-t)/.28:.85);if(pl>.5)a=va*.95*smoothstep(.5,.6,t)*(1.-smoothstep(.9,1.,t));if(ap>.5)a=va*(pl>.5?.55:.6)*smoothstep(.45,.62,t)*(1.-smoothstep(.86,1.,t))*(pl>.5?step(.5,fract((d.x+d.y)*4.)):1.);
+if(vf>.5&&t>.8){col=vec3(1.);a=max(a,va*.95*(1.-smoothstep(.95,1.,t)));}if(rt>.5){col=mix(col,vec3(.55),.6);a*=.45;}gl_FragColor=vec4(col*a,a);}`;
     const p3 = gl.createProgram(); gl.attachShader(p3, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p3, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p3);
     if (!gl.getProgramParameter(p3, gl.LINK_STATUS)) return null;
     const L = n => gl.getUniformLocation(p3, n);
     return { p: p3, a: gl.getAttribLocation(p3, 'c'), buf: gl.createBuffer(), n: 0, z: -1, lv: {}, idx: null, maxPt: gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE)[1] || 64,
-      u: { view: L('view'), g: L('g'), rot: L('rot'), dpr: L('dpr') } };
+      u: { view: L('view'), g: L('g'), rot: L('rot'), dpr: L('dpr'), ps: L('ps') } };
   } catch (e) { return null; } })();
   const FAC_BASE = location.pathname.includes('/assets/globe/') ? '../facilities/' : 'assets/facilities/';
   E.facilities = on => { E.fac = !!on; if (on && G3 && !G3.idx) G3.idx = fetch(FAC_BASE + 'index.json').then(r => r.ok ? r.json() : null).catch(() => null);
     let cr = document.getElementById('fac-credit'); if (!on) { if (cr) cr.remove(); return; }
+    let inApp = false; try { inApp = parent !== window && !!parent.document.getElementById('facBtn'); } catch (e) {}
+    if (inApp) return;  // Globe app: the app shows the source line itself, clear of its panels and phone sheet (4 Dec 2026)
     if (G3 && G3.idx) G3.idx.then(i => { if (!i || !i.sources || !i.sources.length || !E.fac || document.getElementById('fac-credit')) return; cr = document.createElement('div'); cr.id = 'fac-credit';
-      cr.style.cssText = 'position:fixed;left:12px;bottom:8px;z-index:5;max-width:60vw;font:11px/1.4 system-ui,sans-serif;color:rgba(232,232,234,.7);pointer-events:none';
+      cr.style.cssText = 'position:fixed;left:12px;bottom:8px;z-index:30;max-width:min(330px,calc(100vw - 24px));padding:5px 9px;border-radius:9px;background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);font:10.5px/1.4 Inter,system-ui,sans-serif;color:rgba(232,232,234,.78);pointer-events:none';
       cr.textContent = 'Facilities (' + i.points.toLocaleString('en-US') + '): ' + i.sources.map(x => x.attribution).join(' · ') + '. Locations as reported by each source.'; document.body.append(cr); }); };
   try { const q = new URLSearchParams(location.search).get('layer') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('layer') : null); if (q && q.split(',').includes('facilities')) E.facilities(true); } catch (e) {}
   // Layers menu switch (Release 2b): shown only when published facilities exist; same look as the other switches
@@ -403,22 +413,142 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
       const sub = document.getElementById('fac-sub'); if (sub) sub.textContent = i.points.toLocaleString('en-US') + ' power plants, factories, airports and mines'; }).catch(() => {});
     sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', String(on)); E.facilities(on); }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', facSwitch); else facSwitch();
+  /* Globe session 3 Dec 2026: close in, real facility positions from the position tiles (30 degrees; lat, lon, kind only) (only tiles in view, at most 6 fetches
+     at a time, kept for the tab) instead of the 0.5-degree cluster grid, which looked like a dot matrix. Clusters stay for the world view. */
+  const FAC_PTS_R = 2.2, facTiles = {}, facPend = { n: 0 }, FAC_ST = { o: 0, c: 1, a: 2, x: 3 };
+  /* Release 2c (Globe session 4 Dec 2026): each point keeps status (operating / under construction / planned / retired) and flags (approximate, owner verified);
+     the style code sent to the shader is kind + 8 approximate + 16 planned or under construction + 32 owner verified + 64 retired.
+     Filters (E.facFilter) need every position tile; country, ownership class and capacity also need the s/ sidecar, fetched only when such a filter is set. */
+  E.facF = null; E.facFv = 0;
+  const facNeedSide = F => !!(F && (F.own || F.cc || F.mw));
+  const facPass = (T, j, F) => { if (F.kinds && !F.kinds.includes(T.k[j])) return false; if (F.st && !F.st.includes(T.s[j])) return false; if (F.approx === false && (T.f[j] & 1)) return false;
+    if (!facNeedSide(F)) return true; const S = T.side; if (!S) return false;
+    if (F.own && S.ow[j] < F.own) return false; if (F.cc && S.ctry[S.cc[j]] !== F.cc) return false; if (F.mw && !(S.mw[j] >= F.mw)) return false; return true; };
+  const facEnc = T => { const F = E.facF, r = Math.PI / 180, a = new Float32Array(T.n * 4); let j = 0, m = 0;
+    for (let q = 0; q < T.n; q++) { if (F && !facPass(T, q, F)) continue; const f = T.f[q], st = T.s[q], pl = st === 1 || st === 2;
+      a[j++] = T.la[q] * r; a[j++] = T.lo[q] * r; a[j++] = (f & 1 ? 5 : 4) + (pl ? .5 : 0); a[j++] = T.k[q] + (f & 1 ? 8 : 0) + (pl ? 16 : 0) + (f & 2 ? 32 : 0) + (st === 3 ? 64 : 0); m++; }
+    T.a = a.subarray(0, j); T.fv = E.facFv; T.shown = m; return T.a; };
+  const facTile = (i, key) => { const T = facTiles[key] = { st: 'loading', a: null, n: 0 }; facPend.n++;
+    Promise.all((i.pos ? [].concat(i.pos[key] || []) : i.tiles[key] || []).map(f => fetch(FAC_BASE + f).then(r => r.ok ? r.json() : { rows: [] }))).then(parts => {
+      const rows = []; for (const d of parts) { const cols = d.cols || ['lat', 'lon', 'kind'], st = cols.length, sc = d.scale || 1, iS = cols.indexOf('status'), iF = cols.indexOf('flags');
+        for (const x of d.rows || []) rows.push([x.la, x.lo, x.k, 0, 0]);
+        if (d.enc === 'd4') { for (const g of d.groups || []) { let la = 0, lo = 0; const A = g.la, B = g.lo, M = g.m;  // compact positions (8 Dec 2026): 1/10,000-degree differences, m = kind + 5 status + 20 flags
+            for (let q = 0; q < M.length; q++) { la += A[q]; lo += B[q]; const m = M[q]; rows.push([la / 1e4, lo / 1e4, m % 5, ((m / 5) | 0) % 4, (m / 20) | 0]); } } continue; }
+        for (const g of d.groups || []) { if (g.xy) for (let q = 0; q < g.xy.length; q += st) rows.push([g.xy[q] / sc, g.xy[q + 1] / sc, g.xy[q + 2], iS >= 0 ? FAC_ST[g.xy[q + iS]] ?? 0 : 0, iF >= 0 ? g.xy[q + iF] : st > 4 ? g.xy[q + 4] : 0]);
+          else for (const x of g.rows) rows.push([x[3], x[4], x[2], 0, x[8] || 0]); } }
+      const n = T.n = rows.length; T.la = new Float32Array(n); T.lo = new Float32Array(n); T.k = new Uint8Array(n); T.s = new Uint8Array(n); T.f = new Uint8Array(n);
+      rows.forEach((x, q) => { T.la[q] = x[0]; T.lo[q] = x[1]; T.k[q] = x[2]; T.s[q] = x[3]; T.f[q] = x[4]; }); facEnc(T); T.st = 'ok'; G3.sig = ''; })
+      .catch(() => { T.st = 'err'; }).finally(() => { facPend.n--; facWake(); }); };
+  /* Sidecar: one combined file s/all-*.json for all tiles (owner 8 Dec 2026: was 56 files, 9-22 s on a slow line), fetched once; co = country * 4 + ownership.
+     Older bundles with one s/<tile> file per tile still work. */
+  const facSideAll = i => G3.sideAll || (performance.now() - (G3.sideFail || -1e9) < 5000 ? Promise.reject('wait') : G3.sideAll = Promise.all([].concat(i.side_all).map(f => fetch(FAC_BASE + f).then(r => { if (!r.ok) throw r.status; return r.json(); })))
+    .then(parts => { const tiles = {}; for (const d of parts) Object.assign(tiles, d.tiles); return { countries: parts[0] ? parts[0].countries : [], tiles }; })
+    .catch(e => { G3.sideAll = null; G3.sideFail = performance.now(); throw e; }));  // a failed fetch is retried after 5 s
+  const facSideSet = (T, ctry, cc, ow, mw) => { if (cc.length === T.n) { T.side = { ctry: ctry || [], cc, ow, mw }; T.sst = 'ok'; if (!E.facCountryList) E.facCountryList = ctry; } else T.sst = 'err';  // misaligned: such filters show nothing here rather than wrong points
+    T.fv = -1; G3.sig = ''; };
+  const facSide = (i, key) => { const T = facTiles[key]; if (!T || T.sst) return;
+    if (i.side_all) { T.sst = 'loading'; facPend.n++;
+      facSideAll(i).then(A => { const cc = [], ow = [], mw = []; for (const g of A.tiles[key] || []) { for (const v of g.co) { cc.push(v >> 2); ow.push(v & 3); } mw.push(...g.mw); } facSideSet(T, A.countries, cc, ow, mw); })
+        .catch(() => { T.sst = null; }).finally(() => { facPend.n--; facWake(); }); return; }
+    if (!i.side || !i.side[key]) { T.sst = 'none'; return; } T.sst = 'loading'; facPend.n++;
+    Promise.all([].concat(i.side[key]).map(f => fetch(FAC_BASE + f).then(r => r.json()))).then(parts => { const cc = [], ow = [], mw = []; let ctry = null;
+      for (const d of parts) { ctry = ctry || d.countries; for (const g of d.groups || []) { cc.push(...g.cc); ow.push(...g.ow); mw.push(...g.mw); } }
+      facSideSet(T, ctry, cc, ow, mw); }).catch(() => { T.sst = 'err'; T.fv = -1; G3.sig = ''; }).finally(() => { facPend.n--; facWake(); }); };
+  const facWake = () => { try { if (window.__globeWake) window.__globeWake(); } catch (e) {} };  // 8 Dec 2026: an idle globe stops drawing; filter changes and arriving tiles must wake it
+  E.facFilter = F => { E.facF = F || null; E.facFv++; if (G3) G3.sig = ''; facWake(); };
+  E.facStats = () => { let shown = 0, loaded = 0, keys = 0; const i = G3 && G3.info; if (!i) return { shown: 0, loading: true };
+    const src = i.pos || i.tiles; for (const k in src) { keys++; const T = facTiles[k]; if (T && T.st === 'ok') { loaded++; shown += T.shown || 0; } }
+    return { shown, total: i.points, loading: loaded < keys || Object.values(facTiles).some(T => T.st === 'ok' && (T.fv !== E.facFv || (facNeedSide(E.facF) && (!T.sst || T.sst === 'loading')))) }; };
+  const facPoints = (i, W, H, R, lon0, lat0) => {  // which tiles the view covers (all of them while a filter is on); returns the merged buffer once they are in
+    const ang = Math.asin(Math.min(1, Math.hypot(W, H) / 2 / R)) / Math.PI * 180 + 2, dl = ang / Math.max(.15, Math.cos(Math.min(75, Math.abs(lat0) + ang * .4) * Math.PI / 180));
+    const D = i.pos ? i.pos_deg || 30 : 15, src = i.pos || i.tiles, r0 = Math.max(0, Math.floor((lat0 - ang + 90) / D)), r1 = Math.min(180 / D - 1, Math.floor((lat0 + ang + 90) / D)), keys = [];
+    if (E.facF) {  // filtered: every tile, nearest to the centre of the view first (8 Dec 2026), so the visible side of the globe fills in before the far side
+      const r = Math.PI / 180, c = k => { const [a, b] = k.split('_').map(Number), la = (a * D - 90 + D / 2) * r, lo = (b * D - 180 + D / 2) * r;
+        return Math.sin(la) * Math.sin(lat0 * r) + Math.cos(la) * Math.cos(lat0 * r) * Math.cos(lo - lon0 * r); };
+      keys.push(...Object.keys(src).sort((x, y) => c(y) - c(x))); } else
+    for (let rr = r0; rr <= r1; rr++) for (let lo = lon0 - Math.min(180, dl); lo <= lon0 + Math.min(180, dl) + D - .01; lo += D) {
+      const cc = ((Math.floor((lo + 180) / D) % (360 / D)) + 360 / D) % (360 / D), k = rr + '_' + cc; if (src[k] && !keys.includes(k)) keys.push(k); }
+    for (const k of keys) if (!facTiles[k] && facPend.n < 6) facTile(i, k);
+    if (facNeedSide(E.facF)) for (const k of keys) if (facTiles[k] && facTiles[k].st === 'ok' && !facTiles[k].sst && facPend.n < 6) facSide(i, k);
+    const ready = keys.filter(k => facTiles[k] && facTiles[k].st === 'ok');
+    for (const k of ready) if (facTiles[k].fv !== E.facFv) { facEnc(facTiles[k]); G3.sig = ''; }
+    const sig = ready.sort().join(',') + '|' + E.facFv;
+    if (sig !== G3.sig || G3.z !== 'p') { G3.sig = sig; G3.z = 'p'; let n = 0; for (const k of ready) n += facTiles[k].a.length; const a = new Float32Array(n); n = 0;
+      for (const k of ready) { a.set(facTiles[k].a, n); n += facTiles[k].a.length; } gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = n / 4; }
+    return !!E.facF || (ready.length > 0 && ready.length >= keys.length * .5);  // until half the view is in, the clusters keep showing (no empty globe); filtered: never the unfiltered clusters
+  };
+  /* Globe session 3 Dec 2026: click a facility (zoomed in, real positions) -> small card with name, type, details and source,
+     read from the detail tile that holds it */
+  const FAC_KIND = ['Power plant', 'Factory', 'Airport', 'Mine', 'Site'];
+  E.facTap = (x, y) => {
+    if (!E.fac || !G3 || G3.z !== 'p' || !G3.view || !G3.info) return false; const [W, H, cx, cy, R, lon0, lat0] = G3.view, r = Math.PI / 180, ry = lat0 * r, rx = lon0 * r;
+    let best = null, bd = 14 * 14;
+    for (const k in facTiles) { const a = facTiles[k].a; if (!a) continue;
+      for (let i = 0; i < a.length; i += 4) { const ph = a[i], d = a[i + 1] - rx, cp = Math.cos(ph), z = Math.sin(ry) * Math.sin(ph) + Math.cos(ry) * cp * Math.cos(d); if (z < .05) continue;
+        const px = cx + R * cp * Math.sin(d), py = cy - R * (Math.cos(ry) * Math.sin(ph) - Math.sin(ry) * cp * Math.cos(d)), q = (px - x) ** 2 + (py - y) ** 2;
+        if (q < bd) { bd = q; best = { la: ph / r, lo: a[i + 1] / r, k: a[i + 3] % 8, ap: Math.floor(a[i + 3] / 8) % 2 === 1, px, py }; } } }
+    if (!best) return false;
+    const TD = G3.info.pos_deg || 15, key = Math.floor((best.la + 90) / TD) + '_' + Math.floor((best.lo + 180) / TD), files = G3.info.tiles[key] || [];
+    let card = document.getElementById('fac-card'); if (!card) { card = document.createElement('div'); card.id = 'fac-card'; card.setAttribute('role', 'dialog'); document.body.append(card);
+      card.style.cssText = 'position:fixed;z-index:40;max-width:260px;padding:10px 12px;border-radius:12px;background:rgba(14,14,16,.92);border:1px solid rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font:12px/1.45 Inter,system-ui,sans-serif;color:#e8e8ea;box-shadow:0 8px 28px rgba(0,0,0,.45)';
+      addEventListener('pointerdown', e => { if (!card.contains(e.target)) card.hidden = true; }, true);
+      new MutationObserver(() => { try { if (card.hidden && card._tl) { const P = parent.document; if (card._tl.cls) P.body.classList.add('tl'); for (const el of card._tl.els) el.style.visibility = ''; card._tl = null; } } catch (e) {} }).observe(card, { attributes: true, attributeFilter: ['hidden'] }); }
+    const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+    const floor = (x0, x1) => { let y = innerHeight; try { const P = parent.document, fr = frameElement.getBoundingClientRect(), H = parent.innerHeight;  // 8 Dec 2026: stop above whatever the Globe app pins to the bottom over this frame (timeline, its button, the bottom sheet)
+        for (const el of P.body.children) { if (el.tagName === 'IFRAME' || !/fixed|absolute/.test(parent.getComputedStyle(el).position)) continue; for (const e of [el, ...el.children]) { const r = e.getBoundingClientRect();
+          if (!r.height || r.top < H * .4 || r.right - fr.left < x0 || r.left - fr.left > x1 || parent.getComputedStyle(e).visibility === 'hidden' || parent.getComputedStyle(e).display === 'none') continue; y = Math.min(y, r.top - fr.top - 6); } } } catch (e) {} return Math.max(120, y); };
+    const ceil = (x0, x1) => { let y = 8; try { const P = parent.document, fr = frameElement.getBoundingClientRect(), H = parent.innerHeight;  // 8 Dec 2026: and below the search bar, chips and buttons pinned to the top
+        for (const el of P.body.children) { if (el.tagName === 'IFRAME' || !/fixed|absolute/.test(parent.getComputedStyle(el).position)) continue; for (const e of [el, ...el.children]) { const r = e.getBoundingClientRect();
+          if (!r.height || r.top > H * .3 || r.bottom > H * .45 || r.right - fr.left < x0 || r.left - fr.left > x1 || parent.getComputedStyle(e).visibility === 'hidden') continue; y = Math.max(y, r.bottom - fr.top + 6); } } } catch (e) {} return y; };
+    const place = () => { try { const P = parent.document, B = P.body; if (parent.innerWidth <= 820 && !card._tl) { const els = ['txA', 'tlBtn'].map(id => P.getElementById(id)).filter(el => el && el.style.visibility !== 'hidden');  // 8 Dec 2026: on phones the timeline steps aside while a site card is open (as it does for news cards) and returns after
+        card._tl = { cls: B.classList.contains('tl'), els }; B.classList.remove('tl'); for (const el of els) el.style.visibility = 'hidden'; } } catch (e) {}
+      card.hidden = false; card.style.maxHeight = 'none'; const w = card.offsetWidth, x = Math.max(8, Math.min(innerWidth - w - 8, best.px + 14)), fl = floor(x, x + w), cl = Math.min(ceil(x, x + w), fl - 140);
+      card.style.maxHeight = (fl - cl - 8) + 'px'; card.style.overflowY = 'auto'; const h = card.offsetHeight; card.style.left = x + 'px'; card.style.top = Math.max(cl, Math.min(fl - h - 8, best.py - h / 2)) + 'px'; };
+    card.innerHTML = `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Loading…</div>`; place();
+    Promise.all(files.map(f => fetch(FAC_BASE + f).then(q => q.ok ? q.json() : {}).catch(() => ({})))).then(parts => { let hit = null, hd = 1e-6;
+      for (const d of parts) { const C = d.cols || [], ix = n => C.indexOf(n), I = { n: ix('name'), k: ix('kind'), la: ix('lat'), lo: ix('lon'), c: ix('country'), i: ix('info'), s: ix('source'), st: ix('status'), f: ix('flags'),
+          ov: ix('owners_verified'), op: ix('operators_reported'), ou: ix('ownership_unconfirmed'), sr: ix('status_reported'), u: ix('url'), pv: ix('parents_verified') }, g_ = (x, k) => I[k] >= 0 ? x[I[k]] : undefined;
+        if (I.la < 0) { I.la = 3; I.lo = 4; I.n = 1; I.k = 2; I.c = 5; I.i = 6; I.s = 7; I.f = 8; }  // older tiles without column names
+        for (const g of d.groups || []) for (const x of g.rows) { const q = (x[I.la] - best.la) ** 2 + (x[I.lo] - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q;
+          hit = { n: g_(x, 'n'), k: g_(x, 'k'), c: g_(x, 'c'), i: g_(x, 'i'), s: g_(x, 's'), st: g_(x, 'st'), f: g_(x, 'f') || 0, ov: g_(x, 'ov') || [], op: g_(x, 'op') || [], ou: g_(x, 'ou') || [], pv: g_(x, 'pv') || [], sr: g_(x, 'sr'), u: g_(x, 'u') }; } }
+        for (const x of d.rows || []) { const q = (x.la - best.la) ** 2 + (x.lo - best.lo) ** 2; if (q < hd || (!hit && q < 1e-6)) { hd = q; hit = { n: x.n, k: x.k, c: x.c, i: x.i, s: x.s, f: 0, ov: [], op: [], ou: [], pv: [] }; } } }
+      if (card.hidden) return; const src = hit && G3.info.sources && G3.info.sources[hit.s], dim = 'color:rgba(232,232,234,.7)';
+      const row = (dot, color, text) => `<div style="margin-top:5px;display:flex;align-items:center;gap:6px;color:${color}"><span aria-hidden="true" style="flex:none;width:9px;height:9px;${dot}"></span>${text}</div>`;
+      const ST = { o: ['Operating', 'border-radius:50%;background:currentColor', 'rgba(232,232,234,.75)'], c: ['Under construction', 'border:1.5px solid currentColor', '#8fd3ff'], a: ['Planned (announced)', 'border:1.5px solid currentColor', '#8fd3ff'], x: ['Retired or closed', 'border-radius:50%;background:currentColor;opacity:.5', 'rgba(232,232,234,.5)'] };
+      const st = hit && ST[hit.st], owners = (a, pre) => [...new Map(a.map(o => Array.isArray(o) ? [o[0], (o[1] && o[1] !== o[0] ? o[1] : String(o[0]).replace(/^lei:/i, 'LEI ').replace(/^wd:/i, 'Wikidata ')) + (typeof o[2] === 'number' ? ' (' + pre + +o[2].toFixed(1) + '%)' : '')] : [o, o])).values()],  // shares as reported by GEM (8 Dec 2026)
+        list = (label, a, c) => a.length ? `<div style="margin-top:4px;${c}"><span style="color:rgba(232,232,234,.55)">${label}:</span> ${a.map(esc).join(', ')}</div>` : '';
+      card.innerHTML = hit ? `<b style="font-weight:600">${esc(hit.n || FAC_KIND[hit.k])}</b><div style="${dim}">${esc(FAC_KIND[hit.k] || 'Site')}${hit.c ? ' · ' + esc(hit.c) : ''}</div>${hit.i ? `<div>${esc(hit.i)}</div>` : ''}`
+        + (st ? row(st[1], st[2], st[0]) + (hit.sr ? `<div style="font-size:10.5px;color:rgba(232,232,234,.5)">${esc(hit.sr)}</div>` : '') : '')
+        + ((hit.f & 1) || best.ap ? row('border-radius:50%;border:1.5px dashed currentColor', '#f5b25c', 'Approximate location') : hit.f & 4 ? row('border-radius:50%;background:currentColor', 'rgba(232,232,234,.7)', 'Exact location') : '')
+        + (hit.ov.length ? row('border-radius:50%;border:2px solid #fff', '#fff', 'Owner verified') + list('Verified owner' + (hit.ov.length > 1 ? 's' : ''), owners(hit.ov, ''), 'color:#fff') : hit.f & 2 ? row('border-radius:50%;border:2px solid #fff', '#fff', 'Owner verified') : '')
+        + list('Parent compan' + (hit.pv.length > 1 ? 'ies' : 'y') + ' (indirect, not direct owner' + (hit.pv.length > 1 ? 's' : '') + ')', owners(hit.pv, 'effective '), dim)  // 8 Dec 2026: parents through the ownership chain, kept apart from owners of record
+        + list('Operator (as reported)', hit.op, dim) + list('Ownership not confirmed', hit.ou, 'color:rgba(232,232,234,.6)')
+        + `<div style="margin-top:6px;font-size:10.5px;color:rgba(232,232,234,.55)">${esc(src ? src.attribution : '')}${src && src.reported ? ' (' + esc(src.reported) + ')' : ''}. Location as reported by the source.</div>`
+        : `<b style="font-weight:600">${FAC_KIND[best.k] || 'Site'}</b><div style="color:rgba(232,232,234,.6)">Details unavailable</div>`; place(); });
+    return true;
+  };
   const facGL = (W, H, cx, cy, R, lon0, lat0, dpr) => {
-    if (!G3 || !G3.idx) return; const z = R < 700 ? 0 : R < 2600 ? 1 : 2;
-    if (!G3.lv[z]) { G3.lv[z] = 'loading'; G3.idx.then(i => i && i.clusters && i.clusters[z] ? fetch(FAC_BASE + i.clusters[z]).then(r => r.json()) : null).then(d => {
-      if (!d) return; const r = Math.PI / 180, a = new Float32Array(d.rows.length * 4); let j = 0, mx = 1; for (const x of d.rows) mx = Math.max(mx, x[2]);
-      for (const [la, lo, n, k] of d.rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = Math.min(G3.maxPt / 3, 3 + 9 * Math.sqrt(n / mx) + (n > 1 ? 1.5 : 0)); a[j++] = k; }
-      G3.lv[z] = a; }).catch(() => { G3.lv[z] = null; }); }
-    const a = G3.lv[z]; if (!(a instanceof Float32Array)) return;
-    if (G3.z !== z) { G3.z = z; gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = a.length / 4; }
+    if (!G3 || !G3.idx) return; G3.view = [W, H, cx, cy, R, lon0, lat0]; let z = R < 700 ? 0 : 1;
+    if ((R >= FAC_PTS_R * Math.min(W, H) || E.facF) && G3.info && G3.info.tiles && facPoints(G3.info, W, H, R, lon0, lat0)) z = 'p';
+    if (!G3.info) G3.idx.then(i => { G3.info = i; });
+    if (z !== 'p') {
+      if (!G3.lv[z]) { G3.lv[z] = 'loading'; G3.idx.then(i => i && i.clusters && i.clusters[z] ? fetch(FAC_BASE + i.clusters[z]).then(r => r.json()) : null).then(d => {
+        if (!d) return; const r = Math.PI / 180, a = new Float32Array(d.rows.length * 4); let j = 0, mx = 1; for (const x of d.rows) mx = Math.max(mx, x[2]);
+        for (const [la, lo, n, k] of d.rows) { a[j++] = la * r; a[j++] = lo * r; a[j++] = Math.min(G3.maxPt / 3, 3 + 9 * Math.sqrt(n / mx) + (n > 1 ? 1.5 : 0)); a[j++] = k; }
+        G3.lv[z] = a; }).catch(() => { G3.lv[z] = null; }); }
+      const a = G3.lv[z]; if (!(a instanceof Float32Array)) return;
+      if (G3.z !== z) { G3.z = z; gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW); G3.n = a.length / 4; }
+    }
     gl.useProgram(G3.p); gl.bindBuffer(gl.ARRAY_BUFFER, G3.buf); gl.enableVertexAttribArray(G3.a); gl.vertexAttribPointer(G3.a, 4, gl.FLOAT, false, 0, 0);
     gl.uniform2f(G3.u.view, W, H); gl.uniform3f(G3.u.g, cx, cy, R); gl.uniform2f(G3.u.rot, lon0 * Math.PI / 180, lat0 * Math.PI / 180); gl.uniform1f(G3.u.dpr, dpr);
+    // dense views (GEM scale): dots shrink a little so neighbours stay apart; clusters keep their size
+    gl.uniform1f(G3.u.ps, G3.z === 'p' ? Math.max(innerWidth < 820 ? .5 : .6, Math.min(1, 1 - (G3.n - 20000) / 150000)) : 1);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArrays(gl.POINTS, 0, G3.n); gl.disable(gl.BLEND);
     gl.useProgram(pr); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(ap); gl.vertexAttribPointer(ap, 2, gl.FLOAT, false, 0, 0);
   };
   const HOT = new Float32Array(72);
   /* Quality decision for one frame (pure apart from E's own state; E.quality is also used by tests). Returns the satellite render density. */
-  E.setMode = m => { if (!['high', 'balanced', 'performance'].includes(m)) return; E.mode = m; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; try { localStorage.setItem('inv-globe-quality', m); } catch (e) {} };
+  E.setMode = m => { if (!['high', 'balanced', 'performance'].includes(m)) return; E.mode = m; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; try { localStorage.setItem('inv-globe-quality', m); } catch (e) {} if (E.hiTex) E.hiTex(); };
   E.quality = (moving, iv, devPx) => {
     if (!E.mode) { let m = null; try { const q = new URLSearchParams(location.search).get('gq') ?? (parent !== window ? new URLSearchParams(parent.location.search).get('gq') : null); if (q) localStorage.setItem('inv-globe-quality', q); m = localStorage.getItem('inv-globe-quality'); } catch (e) {}
       E.mode = ['high', 'balanced', 'performance'].includes(m) ? m : 'balanced'; E.lvl = 0; E.q = .75; E.ok = 0; E.giv = []; }
@@ -445,7 +575,7 @@ float a=va*(t>.72?(1.-t)/.28:.85);gl_FragColor=vec4(col*a,a);}`;
                     effect and city glow are paused while moving, then resolution goes to 90 %, then 80 % (the floor). Never changes mid-gesture;
                     a fast gesture earns a step back. Full quality returns with a short crossfade, so there is no visible sharpening.
        performance: the earlier behaviour: 75 % while moving (max 1.5x, 1x in the Globe app), adapting down to 55 %, extras paused. */
-    const t0 = performance.now(), iv = t0 - (E.lt || t0); E.lt = t0; const full = E.soft ? 1 : Math.min(3, devicePixelRatio || 1), dpr = E.quality(moving, iv);
+    const t0 = performance.now(), iv = t0 - (E.lt || t0); E.lt = t0; const full = E.soft ? 1 : Math.min(3, devicePixelRatio || 1), dpr = E.quality(moving, iv); E.night8(R, full);  // only starts a download; the upload itself waits for quiet frames
     // back to full after a reduced gesture: keep the last reduced frame and fade it out (no visible sharpening)
     if (!moving && E.wasMoving && E.prevDpr && E.prevDpr < dpr - .01 && cv.width > 0) { const sc = E.snapCv || (E.snapCv = document.createElement('canvas')); if (sc.width !== cv.width || sc.height !== cv.height) { sc.width = cv.width; sc.height = cv.height; }
       const g2 = sc.getContext('2d'); g2.clearRect(0, 0, sc.width, sc.height); g2.drawImage(cv, 0, 0); E.snapT = t0; E.snapCam = E.detail.cam; }

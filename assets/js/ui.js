@@ -109,7 +109,10 @@
   };
   const href = a => `asset.html?s=${a.s}`;
   // Real headlines open the publisher's article in a new tab; our own stories open on the site
-  const nhref = n => n.url ? `href="${n.url}" target="_blank" rel="noopener"` : 'href="article.html"';
+  const escHtml = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  // Feed URLs are untrusted: only http(s) links, and the value is escaped for the attribute
+  const safeUrl = u => { try { const x = new URL(String(u), location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch (e) { return ''; } };
+  const nhref = n => { const u = n.url && safeUrl(n.url); return u ? `href="${u.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])}" target="_blank" rel="noopener"` : 'href="article.html"'; };
 
   // One update per display frame, whatever the screen's refresh rate
   const rafMove = fn => { let last = null; return e => { if (last === null) requestAnimationFrame(() => { const ev = last; last = null; fn(ev); }); last = e; }; };
@@ -221,7 +224,7 @@
       ? `<li><button class="nav-link" type="button" aria-expanded="false" aria-haspopup="true" data-dd="dd-${k}" ${page === k || (k === 'more' && morePages.includes(page) && !explorePages.includes(page)) || (k === 'explore' && explorePages.includes(page)) || (k === 'education' && page === 'lesson') ? 'aria-current="page"' : ''}>${t}${icon('chev', 'chev')}</button>${dd}</li>`
       : `<li><a class="nav-link" href="${h}" ${page === k || (k === 'news' && ['analysis', 'article'].includes(page)) || (k === 'dashboard' && page === 'ai') || (k === 'education' && page === 'lesson') ? 'aria-current="page"' : ''}>${t}${isNew ? '<span class="badge-new">NEW</span>' : ''}</a></li>`).join('')}</ul>
     <div class="hdr-tools">
-      ${page === 'home' ? '' : `<a class="search-btn" href="assets/globe/news.html" aria-label="Search assets, countries and articles">${icon('search')}<span>Search assets, countries &amp; articles</span></a>`}
+      ${page === 'home' ? '' : `<a class="search-btn" href="assets/globe/app" aria-label="Search assets, countries and articles">${icon('search')}<span>Search assets, countries &amp; articles</span></a>`}
       <div class="notif-wrap"><button class="icon-btn" type="button" id="notif-btn" aria-label="Notifications" aria-expanded="false" aria-haspopup="true" title="Notifications">${icon('bell')}<span class="dot" id="notif-dot"></span></button>
         <div class="dd notif-dd" id="notif-dd" role="dialog" aria-label="Notifications"></div></div>
       <button type="button" class="icon-btn hdr-settings" data-open-settings aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -347,7 +350,7 @@
     if (on && nav) { const W = wrap.getBoundingClientRect(), n2 = els[1].getBoundingClientRect(), L = Math.max(0, n2.left - W.left), R = Math.max(0, W.right - n2.right);
       wrap.animate([{ clipPath: `inset(0 ${R}px 0 ${L}px round 999px)`, opacity: .5 }, { clipPath: 'inset(0 0 0 0 round 999px)', opacity: 1 }], { ...GLIDE, pseudoElement: '::before' }); }  // only the island background grows; the pieces stay visible
   };
-  const onScrollHdr = () => { const on = scrollY > 0; if (on === hdr.classList.contains('scrolled')) return; setScrolled(on);  /* owner 28 Nov 2026: animate on the very first scroll movement; the morph is measured in advance, nothing is measured mid-scroll */ if (!on) setTimeout(morph, 530); }; addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
+  const onScrollHdr = () => { const on = scrollY > 0; if (on === hdr.classList.contains('scrolled')) return; setScrolled(on);  /* owner 28 Nov 2026: animate on the very first scroll movement; the morph is measured in advance, nothing is measured mid-scroll */ if (!on) setTimeout(() => { const b = hdr.querySelector('.brand'); Promise.all((b ? b.getAnimations({ subtree: true }) : []).map(a => a.finished.catch(() => {}))).then(() => { if (!hdr.classList.contains('scrolled')) morph(); }); }, 60); };  /* owner 8 Dec 2026: re-measure the i-dot only once the letters have finished gliding back (a fixed 530 ms caught the i mid-glide, so the dot landed off the i) */ addEventListener('scroll', onScrollHdr, { passive: true }); onScrollHdr();
   document.addEventListener('DOMContentLoaded', () => { const m = document.querySelector('main'); if (m) { m.id = m.id || 'main'; if (!('onpagereveal' in window)) m.classList.add('enter'); } });
   // Prefetch internal pages on hover or touch so clicks open instantly
   const fetched = new Set();
@@ -397,7 +400,7 @@
   // mobile drawer
   const drawer = document.createElement('div');
   drawer.className = 'drawer';
-  drawer.innerHTML = `${page === 'home' ? '' : `<a class="search-btn" href="assets/globe/news.html">${icon('search')}<span>Search assets, countries &amp; articles</span></a>`}
+  drawer.innerHTML = `${page === 'home' ? '' : `<a class="search-btn" href="assets/globe/app">${icon('search')}<span>Search assets, countries &amp; articles</span></a>`}
     <a href="/globe">Globe</a><a href="news.html" class="ns-open" data-ns-open aria-controls="nn-screen">News ${icon('chev')}</a><details class="mm-dr mm-explore"><summary>Explore ${icon('chev')}</summary>${EXPLORE_GROUPS.map(([h, items]) => `<h6 class="mm-dr-h">${h}</h6>${items.map(moreLink).join('')}`).join('')}</details><a href="education.html">Learn</a><a href="pricing.html">Pricing</a>${MORE_GROUPS.map(([h, items], i) => `<details class="mm-dr"><summary>${h} ${icon('chev')}</summary>${items.map(moreLink).join('')}</details>`).join('')}<a href="about.html">About</a>
     <button class="drawer-settings" type="button" data-open-settings>Settings</button><div class="drawer-tseg" role="group" aria-label="Theme"><span>Theme</span><div><button type="button" data-theme-choice="light" aria-label="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></button><button type="button" data-theme-choice="dark" aria-label="Dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/></svg></button><button type="button" data-theme-choice="system" aria-label="System theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/></svg></button></div></div>
     <div class="drawer-cur"><span>Currency</span><span class="dc-host"></span></div>
@@ -421,7 +424,7 @@
     const hits = M.assets.filter(a => !s || a.s.toLowerCase().includes(s) || a.n.toLowerCase().includes(s)).slice(0, s ? 8 : 6);
     const wre = s && new RegExp('(^|[^a-z0-9])' + s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), nh = M.news.filter(n => wre && wre.test(n.t)).slice(0, 3);
     list.innerHTML = `<h6>${s ? 'Markets' : 'Trending'}</h6>` + (hits.length ? hits.map((a, i) => `<a class="pal-item" href="${href(a)}" ${i === 0 ? 'aria-selected="true"' : ''}><span>${logo(a)}</span><span class="ident"><span><b>${a.s}</b><small>${a.n} · ${a.x}</small></span></span><span class="num" data-lp="${a.s}">${fmtP(a)}</span><span class="num ${cls(a.d)}" data-lc="${a.s}">${fmtC(a.d, a.y)}</span></a>`).join('') : `<div class="pal-item muted">No markets match “${q.value}”.</div>`)
-      + (nh.length ? `<h6>News</h6>` + nh.map(n => `<a class="pal-item" ${nhref(n)} style="grid-template-columns:auto 1fr"><span class="dd-ic" style="width:28px;height:28px">${icon('news')}</span><span>${n.t}</span></a>`).join('') : '');
+      + (nh.length ? `<h6>News</h6>` + nh.map(n => `<a class="pal-item" ${nhref(n)} style="grid-template-columns:auto 1fr"><span class="dd-ic" style="width:28px;height:28px">${icon('news')}</span><span>${escHtml(n.t)}</span></a>`).join('') : '');
   }
   // Open dialogs (search, email pop-up): the page behind doesn't scroll, Tab stays inside, focus returns on close
   let lastFocus = null;
@@ -1264,5 +1267,5 @@
     el.querySelectorAll('[data-per] button').forEach(b => b.onclick = () => regionMovers(el, list, region, b.dataset.k));
   }
 
-  window.UI = { icon, fmtP, fmtC, cls, cap, logo, href, spark, colorFor, areaChart, cover, assetTable, tabs, row, impact, sTag, analysisCard, routeHash, subnav, newsNav, heatmap, heatLegend, heatColor, divBar, proChart, nhref, heatmap2, heatLegend2, heatVar, heatTip, acc: ACC, applyStudio, STUDIO_DEF, regionTabs, inRegion, regionMovers, regionLabel };
+  window.UI = { icon, fmtP, fmtC, cls, cap, logo, href, spark, colorFor, areaChart, cover, assetTable, tabs, row, impact, sTag, analysisCard, routeHash, subnav, newsNav, heatmap, heatLegend, heatColor, divBar, proChart, nhref, esc: escHtml, heatmap2, heatLegend2, heatVar, heatTip, acc: ACC, applyStudio, STUDIO_DEF, regionTabs, inRegion, regionMovers, regionLabel };
 })();

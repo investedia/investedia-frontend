@@ -1,7 +1,8 @@
+import { withSecurityHeaders } from './_lib/security-headers.js';
 import { assetJson, renderPage } from './_lib/seo-page.js';
 
 // Keep the interactive lesson URL while declaring the full public reading page canonical.
-export async function onRequestGet(context) {
+async function handleGet(context) {
   const url = new URL(context.request.url);
   const page = await context.next();
   if (!page.ok) return page;
@@ -25,3 +26,5 @@ export async function onRequestGet(context) {
     return new Response(page.body,{status:page.status,headers});
   }
 }
+
+export const onRequestGet = withSecurityHeaders(handleGet);

@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>/* owner 8 Dec 2026: the old globe layout is retired. Opened directly on investedia.com (not embedded), send
+articles to the article page and everything else to the new globe. Embeds (home, article maps, the new globe's own
+frames) and local test servers are unaffected. */(function(){try{if(window.top!==window.self)return}catch(e){return}
+if(!/(^|\.)investedia\.com$/.test(location.hostname))return;var q=new URLSearchParams(location.search);if(q.get('embed')==='1')return;
+var s=q.get('story');if(s){location.replace('/story?id='+encodeURIComponent(s));return}
+var o=new URLSearchParams();['country','project','layer'].forEach(function(k){var v=q.get(k);if(v)o.set(k,v)});if(q.get('mode')==='projects')o.set('mode','projects');
+location.replace('/assets/globe/app'+(String(o)?'?'+o:''))})();</script>
+
 <script>/* clean address investedia.com/globe serves this page: keep relative links working */if(/^\/globe\/?$/.test(location.pathname))document.write('<base href="/assets/globe/">')</script>
 <link rel="stylesheet" href="../economy-charts.css">
 <script src="../economy-charts.js"></script>
@@ -1679,7 +1687,8 @@ function nightPath() {
 // the night side is darker and shows real night-time illumination as fine warm-white points (NASA Black Marble, public domain).
 // Visual language: white/gold points = real lights at night; orange = Investedia data (markers, connections). Lights stay below the data.
 let NIGHT_LIGHTS = null, LIGHT_LAYER = null;
-fetch('night-lights.json').then(r => r.ok ? r.json() : null).then(d => { if (!Array.isArray(d)) return;  // pre-compute 3D unit vectors once: no trigonometry per point per frame
+/* Globe session 3 Dec 2026: city lights (1.3 MB) start loading once the page has loaded and the browser is idle, so they no longer compete with the globe's first frame */
+const loadNightLights = () => fetch('night-lights.json').then(r => r.ok ? r.json() : null).then(d => { if (!Array.isArray(d)) return;  // pre-compute 3D unit vectors once: no trigonometry per point per frame
   const n = d.length / 3, v = new Float32Array(n * 3), k = new Uint8Array(n);
   let seed = 7; const jit = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - .5) * .1;  // fixed random offset within each 0.1° cell: hides the data grid
   for (let i = 0; i < n; i++) { const la = (d[i * 3] / 20 + jit()) * rad, lo = (d[i * 3 + 1] / 20 + jit()) * rad, cp = Math.cos(la); v[i * 3] = cp * Math.cos(lo); v[i * 3 + 1] = cp * Math.sin(lo); v[i * 3 + 2] = Math.sin(la); k[i] = d[i * 3 + 2]; }
@@ -1687,6 +1696,7 @@ fetch('night-lights.json').then(r => r.ok ? r.json() : null).then(d => { if (!Ar
   const cell = new Map(); for (let i = 0; i < n; i++) { const key = Math.floor(d[i * 3] / 6) * 4000 + Math.floor(d[i * 3 + 1] / 6); const o = cell.get(key); if (o === undefined || k[o] < k[i]) cell.set(key, i); }
   const m = cell.size, cv = new Float32Array(m * 3), ck = new Uint8Array(m); let j = 0; for (const i of cell.values()) { cv[j * 3] = v[i * 3]; cv[j * 3 + 1] = v[i * 3 + 1]; cv[j * 3 + 2] = v[i * 3 + 2]; ck[j++] = k[i]; }
   NIGHT_LIGHTS = { full: { v, k, n }, coarse: { v: cv, k: ck, n: m } }; }).catch(() => {});
+if (document.readyState === 'complete') (window.requestIdleCallback || setTimeout)(loadNightLights, { timeout: 1500 }); else addEventListener('load', () => (window.requestIdleCallback || setTimeout)(loadNightLights, { timeout: 1500 }), { once: true });
 function drawDayNight(map) {
   const sp = sunPoint(Date.now()), sx = Math.cos(sp.la) * Math.cos(sp.lo), sy = Math.cos(sp.la) * Math.sin(sp.lo), sz = Math.sin(sp.la);
   // daytime: land a little lighter, plus a faint neutral light around the point under the sun (no blue, no strong glow)
@@ -1784,8 +1794,9 @@ const exPick = (x, y) => exHits.find(h => x >= h.x && x <= h.x + h.w && y >= h.y
 const F = { country:'', from:'', to:'', cat: 'all', lens: 'all', region: 'global', win: '24h',  // owner 24 Nov: homepage and Globe page open on the last 24 hours (fewer lines)
   mine: new URLSearchParams(location.search).get('mine') === '1' }; let play = null;
 let appWindowDays = null;
+let RANGE = null, ARCHIVE_ADDED = [];  // Globe page timeline (preview 8 Dec 2026): a dated window anywhere from 2000 to now, {a, b} in ms; null = the usual recent window
 const winMin = () => appWindowDays ? appWindowDays * 1440 : (WINS.find(w => w[0] === F.win) || [F.win, '', 2880])[2];  // '48h' is the homepage-only window (no button)
-const inTime = s => play ? s.t >= play.start && s.t <= play.cur : (!s.historical || winMin() > 2880) && T0 - s.t <= winMin() * 60000;
+const inTime = s => RANGE ? s.t >= RANGE.a && s.t <= RANGE.b : play ? s.t >= play.start && s.t <= play.cur : (!s.historical || winMin() > 2880) && T0 - s.t <= winMin() * 60000;
 // My assets: the watchlist is kept by the site in localStorage ('inv-watch': {a:[{s,...}], c:[...]}); a guest has none.
 function watchSyms() { try { const L = JSON.parse(localStorage.getItem('inv-watch') || '{}'); return new Set((L.a || []).map(x => String(x.s || '').toUpperCase()).filter(Boolean)); } catch { return new Set(); } }
 let WATCH = watchSyms();
@@ -2145,6 +2156,7 @@ function hideHover() { delete $('hover').dataset.edge; $('hover').classList.remo
 let tapEdge = null;
 function tap(x, y, touch) {
   if (PROJ.on) return projTap(x, y);
+  if (window.EarthGL && EarthGL.facTap && EarthGL.facTap(x, y)) return;  // Infrastructure layer: a click on a facility opens its card
   if (window.InvCompanies && InvCompanies.tap(x, y)) return;  // Companies tab: a click on a company pin
   if (MARKET.on) return marketTap(x,y);
   if (pinned) hideHover(); else if (touch) hideHover();
@@ -2926,6 +2938,20 @@ async function setWin(k, days=null) {
   }
   return selection === historySelection;
 }
+/* Globe page only (preview 8 Dec 2026): show any dated window from 2000 to now. Past articles come from the shared archive
+   (assets/globe/archive.js, loaded by the Globe app) and are added like the dated articles of the 7D/30D windows. */
+let rangeSel = 0;
+window.InvGlobeSetRange = async (a, b) => {
+  const sel = ++rangeSel; if (!APP_EMBED) return false;
+  if (a == null) { RANGE = null; historyLoading = false; refresh(); return true; }
+  const A = window.InvArchive || (parent !== window && parent.InvArchive); if (!A) return false;
+  RANGE = { a: +a, b: +b }; play = null; historyError = false; historyLoading = true; refresh();
+  let rows; try { await newsReady; rows = await A.range(RANGE.a, RANGE.b); } catch { if (sel === rangeSel) { historyLoading = false; historyError = true; refresh(); } return false; }
+  if (sel !== rangeSel) return false;
+  const add = []; for (const r of rows) if (!byId[r.id]) add.push(A.story(r));
+  const normalized = normalize({ stories: add }); stories = stories.concat(normalized); for (const s of normalized) byId[s.id] = s; ARCHIVE_ADDED = ARCHIVE_ADDED.concat(normalized);
+  historyLoading = false; refresh(); globeWake(); return true;
+};
 window.InvGlobeSetDays = days => {
  const d=Math.max(1,Math.min(30,Math.round(Number(days)||1)));
  return setWin(d===1?'24h':d===2?'48h':d<=7?'7d':'30d',d);
@@ -3435,6 +3461,7 @@ newsReady = window.InvNewsSource.load(NEWS_URL).finally(() => window.__globeWake
   .then(raw => {
   if (!raw.demo) { LIVE = raw; const b = $('badge'); b.className = 'demo live'; b.title = raw.notice || ''; const m = Math.max(0, Math.round((Date.now() - Date.parse(raw.updated_at)) / 60000)); b.innerHTML = '<i></i>News updated ' + (m < 1 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.floor(m / 60) + 'h ago' : Math.floor(m / 1440) + 'd ago'); }
   stories = normalize(raw); byId = Object.fromEntries(stories.map(s => [s.id, s])); incoming = {};
+  for (const s of ARCHIVE_ADDED) if (!byId[s.id]) { stories.push(s); byId[s.id] = s; }  // keep timeline articles across live refreshes (Globe page)
   for (const s of stories) for (const l of s.links) if (byId[l]) incoming[l] = s.id;
   refresh();
   const q = new URLSearchParams(location.search);
