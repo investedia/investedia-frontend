@@ -16,25 +16,25 @@ A = ROOT / "assets/globe/archive"
 class GlobeHistoryPointers(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.index = json.loads((H / "index.json").read_text())
+        cls.index = json.loads((H / "index.json").read_text(encoding="utf-8"))
         cls.find = {}
         for part in cls.index["find"]:
-            d = json.loads((H / part["file"]).read_text())
+            d = json.loads((H / part["file"]).read_text(encoding="utf-8"))
             i = d["cols"].index("shard")
             for r in d["rows"]:
                 cls.find[r[0]] = (r[i], r[2])  # id -> (shard, headline)
-        meta = json.loads((A / "meta.json").read_text())
+        meta = json.loads((A / "meta.json").read_text(encoding="utf-8"))
         cls.rows = []
         for y in meta["years"]:
             for name in meta.get("split", {}).get(y, [y]):
-                cls.rows += json.loads((A / (name + ".json")).read_text())["rows"]
+                cls.rows += json.loads((A / (name + ".json")).read_text(encoding="utf-8"))["rows"]
 
     def test_find_shards_hold_their_articles(self):
         by_shard = {}
         for id_, (n, _h) in self.find.items():
             by_shard.setdefault(n, set()).add(id_)
         for n, ids in by_shard.items():
-            rows = json.loads((H / self.index["articles"][n]["file"]).read_text())["rows"]
+            rows = json.loads((H / self.index["articles"][n]["file"]).read_text(encoding="utf-8"))["rows"]
             self.assertTrue(ids <= {r["id"] for r in rows}, "shard %d does not hold all the ids that find points to" % n)
 
     def test_every_globe_history_pointer_matches_the_bundle(self):
