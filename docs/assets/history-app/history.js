@@ -107,13 +107,16 @@ let qt;document.getElementById("q").addEventListener("input",ev=>{clearTimeout(q
  const n=hits.length;document.getElementById("side").innerHTML=`<h3>Search · ${n>=200?"200+":n} result${n===1?"":"s"} for “${ev.target.value.replace(/[<>&]/g,"")}”</h3>`+(n?hits.map(e=>`<button class="ev" data-go="${e.i}" data-jump="${e.d}"><small>${fd(e.d)}${e.cn?" · "+e.cn:""}</small><b>${e.h}</b></button>`).join(""):`<p class="k">No articles match. Try a company, country or event word.</p>`)+`<p class="foot">Not investment advice.</p>`},150)});
 
 const BASE="assets/history/";const shardCache={};
+// Charts held for verification site-wide (same list as the Globe card, assets/globe/archive/chart-holds.json), FAIL-CLOSED:
+// if the list cannot be loaded no policy-rate chart is drawn (see chart-holds.js). Articles still show either way.
+const HOLDS=window.InvChartHolds?window.InvChartHolds.create(fetch.bind(window),"assets/globe/archive/chart-holds.json"):{ready:Promise.resolve(),omit:(id,ch)=>!ch||!ch.points||!ch.points.length||ch.kind==="policy-rate"};
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function getJSON(u){const r=await fetch(BASE+u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
-function loadShard(f){if(shardCache[f])return shardCache[f];return shardCache[f]=getJSON(IDX.articles[f].file).then(d=>{for(const a of d.rows){const e=BYID[a.id];if(!e)continue;
+function loadShard(f){if(shardCache[f])return shardCache[f];return shardCache[f]=Promise.all([getJSON(IDX.articles[f].file),HOLDS.ready]).then(([d])=>{for(const a of d.rows){const e=BYID[a.id];if(!e)continue;
  const ch=a.chart||((a.macro_charts||[])[0]);
  e.p=(a.body||[]).slice(0,3).map(esc);e.s=esc((a.sources&&a.sources[0]&&a.sources[0].name)||"Source");e.u=esc((a.sources&&a.sources[0]&&a.sources[0].url)||"#");e.at=esc(a.attribution||"");e.ai=a.ai_written?esc(a.disclosure||"Prepared with AI assistance using cited source data."):"";
  e.x=a.context&&a.context.text?esc(a.context.text):null;e.bg=a.background&&a.background.text?esc(a.background.text):null;
- e.ch=ch&&ch.points&&ch.points.length?{t:esc(ch.title),pt:ch.points,em:ch.event_month||String(ch.event_year),cr:esc(ch.credit)}:null;
+ e.ch=ch&&ch.points&&ch.points.length&&!HOLDS.omit(a.id,ch)?{t:esc(ch.title),pt:ch.points,em:ch.event_month||String(ch.event_year),cr:esc(ch.credit)}:null;
  e.rl=(a.related||[]).map(r=>r.id).filter(id=>BYID[id]).slice(0,4)}})}
 let IDX=null;
 async function start(){const el=document.getElementById("side");if(!initialLinks)el.innerHTML='<p class="k">Loading historical articles…</p>';
