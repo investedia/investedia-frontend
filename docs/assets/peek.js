@@ -30,8 +30,26 @@
   .pk-s.v3 .pk-sb{width:min(1120px,100%)}.pk-s.v3 .pk-body{display:grid;grid-template-columns:200px minmax(0,1fr) 320px;min-height:0}.pk-s.v3 .pk-fl{flex-direction:column;overflow:visible;padding:16px 12px;border-right:1px solid rgba(255,255,255,.08);gap:4px}.pk-s.v3 .pk-f{border:0;background:none;border-radius:12px;height:42px;justify-content:space-between;width:100%}.pk-s.v3 .pk-f.on{background:rgba(255,255,255,.12);color:#fff}.pk-s.v3 .pk-r{max-height:min(78vh,700px)}.pk-s.v3 .pk-pv{display:block;border-left:1px solid rgba(255,255,255,.08);padding:20px;background:rgba(255,255,255,.03)}
   .pv-h{display:flex;gap:12px;align-items:center}.pv-h .ic{width:48px;height:48px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none}.pv-h .ic svg,.pv-h .ic img{width:100%;height:100%;object-fit:cover}.pv-h b{display:block;font-size:18px;letter-spacing:-.02em}.pv-h small{opacity:.6;font-size:12px}.pv-p{font:700 38px/1.1 -apple-system,"SF Pro Display",Inter,sans-serif;letter-spacing:-.04em;margin:18px 0 8px}.pk-pv .pc{font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}.pk-pv .pc.u{background:rgba(48,209,88,.16);color:#5df08a}.pk-pv .pc.d{background:rgba(255,69,58,.16);color:#ff7b72}.pk-pv .pc.o{background:rgba(255,255,255,.08)}.pv-c svg{width:100%;height:80px;margin:16px 0}.pv-r{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:13px}.pv-r span{opacity:.6}.pv-r b{font-variant-numeric:tabular-nums}.pv-go{margin-top:18px;width:100%;height:46px;border-radius:14px;border:0;background:#fff;color:#000;font:600 14px Inter,sans-serif;cursor:pointer}
   @media(max-width:800px){.pk-i{grid-template-columns:32px minmax(0,1fr) auto!important;gap:10px;min-height:54px;padding:8px 10px;border-radius:14px}.pk-i .ic{width:32px!important;height:32px!important}.pk-i .ic svg{width:66%;height:66%}.pk-i b{font-size:14.5px}.pk-i small{font-size:11.5px}.pk-i .px{font-size:15px}.pk-i .pc{font-size:11px;padding:1px 7px}.pk-s .pk-i.pk-best{grid-template-columns:40px minmax(0,1fr) auto!important;min-height:68px!important;padding:10px 12px!important}.pk-s .pk-i.pk-best .ic{width:40px!important;height:40px!important}.pk-s .pk-i.pk-best b{font-size:16px!important}.pk-s .pk-i.pk-best .px{font-size:17px!important}.pk-f{height:32px;font-size:12.5px;padding:0 12px}.pk-s .pk-sb{width:100%}.pk-in{height:64px;padding:0 18px}.pk-in input{font-size:18px!important}.pk-s.v3 .pk-body{display:block}.pk-s.v3 .pk-fl{flex-direction:row;overflow-x:auto;border:0;padding:12px 16px 4px}.pk-s.v3 .pk-f{width:auto;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05)}.pk-s.v3 .pk-pv{display:none}.pk-s.v2 .pk-i.pk-best{grid-template-columns:48px minmax(0,1fr) auto}.pk-s.v2 .pk-i.pk-best .sp{display:none}}
+  /* Intelligence V3 Search A (owner-approved 9 Dec 2026): what the search understood, as removable tokens. */
+  .pk-u{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 20px;border-bottom:1px solid rgba(255,255,255,.08);font:500 12px Inter,sans-serif}.pk-u[hidden]{display:none}.pk-u>span{color:rgba(255,255,255,.5);margin-right:4px}
+  .pk-tok{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 6px 0 11px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:600 12.5px Inter,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}.pk-tok small{font-weight:500;color:rgba(255,255,255,.55)}.pk-tok i{font-style:normal;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.1);font-size:12px;line-height:1}.pk-tok:hover{background:rgba(255,255,255,.12)}.pk-tok:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.pk-tok[aria-pressed=false]{opacity:.55;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.4)}.pk-tok[aria-pressed=false] i{text-decoration:none}.pk-tok b{font:inherit;font-weight:600;color:rgba(255,255,255,.55);text-transform:uppercase;font-size:10.5px;letter-spacing:.06em}
+  .pk-per{margin:6px 8px 4px;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:13px;line-height:1.45;color:rgba(255,255,255,.72)}.pk-per b{display:block;color:#fff;font-size:14px;margin-bottom:2px}.pk-per b span{color:#ff7a1a;font-weight:600;margin-left:6px;font-variant-numeric:tabular-nums}
+  .pk-all{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 8px 6px;height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.12);color:#fff;text-decoration:none;font:600 14px Inter,sans-serif}.pk-all:hover{background:rgba(255,255,255,.08)}.pk-all:focus-visible{outline:2px solid #ff7a1a;outline-offset:2px}.pk-none .pk-tok{margin:4px}
+  :root[data-theme=light] .pk-u{border-color:rgba(0,0,0,.08)}:root[data-theme=light] .pk-u>span,:root[data-theme=light] .pk-tok small,:root[data-theme=light] .pk-tok b{color:rgba(0,0,0,.5)}:root[data-theme=light] .pk-tok{color:#0a0a0b;border-color:rgba(0,0,0,.14);background:rgba(0,0,0,.04)}:root[data-theme=light] .pk-tok i{background:rgba(0,0,0,.08)}:root[data-theme=light] .pk-per{border-color:rgba(0,0,0,.1);background:rgba(0,0,0,.03);color:rgba(0,0,0,.7)}:root[data-theme=light] .pk-per b,:root[data-theme=light] .pk-all{color:#0a0a0b}:root[data-theme=light] .pk-all{border-color:rgba(0,0,0,.12)}
+  .pk .pk-tok{min-height:0!important;height:28px!important;min-width:0!important;margin:0}
+  @media(max-width:800px){.pk-u{padding:8px 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.pk-u::-webkit-scrollbar{display:none}.pk-u>span{flex:none}.pk-tok{flex:none}}
   .ai-c{border-radius:28%!important}.ai-c svg{width:100%!important;height:100%!important;display:block}.pk-i .ic:has(.ai-c),.pv-h .ic:has(.ai-c){border-radius:28%!important;background:none!important}
   .ai-c{width:100%!important;height:100%!important}
+  .ans{margin:6px 4px 10px;padding:8px 8px 14px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1)}
+  .ans .ans-main{min-height:64px;grid-template-columns:56px minmax(0,1fr) auto!important;gap:14px}.ans .ans-main .ic{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.08)}.ans .ans-main .ic img{border-radius:8px;object-fit:cover}.ans .ans-main b{font-size:22px;letter-spacing:-.02em}
+  .ans-k{display:block;font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45)!important;opacity:1!important;margin-bottom:4px}.ans-t{font:700 16px Inter,sans-serif}
+  .ans-kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:2px 12px 8px}.ans-kv div{border-top:1px solid rgba(255,255,255,.1);padding-top:6px;min-width:0}.ans-kv b{display:block;font-size:17px;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}.ans-kv small{font-size:12px;opacity:.6}.ans-kv .u{color:#34d399}.ans-kv .d{color:#f87171}
+  .ans-g{display:block;width:calc(100% - 24px);height:56px;margin:2px 12px 0;color:#fff}.ans>svg:not(.ans-g){display:block;width:calc(100% - 24px);height:56px;margin:2px 12px 0}
+  .ans-src{display:block;padding:4px 12px 0;font-size:11.5px;opacity:.55}.ans-p{margin:0;padding:0 12px 8px;font-size:14px;opacity:.75;line-height:1.45}.ans-def{font-size:16px;opacity:.92}
+  .ans-act{display:flex;flex-wrap:wrap;gap:8px;padding:8px 12px 0}.ans-act a,.ans-act button{cursor:pointer;background:none;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:inherit;text-decoration:none;font:600 13px Inter,sans-serif}.ans-act>:first-child{background:#fff;color:#0a0a0b;border-color:#fff}.ans-act>:hover{border-color:rgba(255,255,255,.4)}
+  .ans-read{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 12px 2px;font-size:12.5px;opacity:.75}.ans-read span{border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:2px 9px}.ans-read b{font-weight:650}
+  @media(max-width:800px){.ans{margin:4px 2px 8px;padding:4px 4px 10px;border-radius:18px}.ans .ans-main{min-height:52px;grid-template-columns:40px minmax(0,1fr) auto!important;gap:12px}.ans .ans-main .ic{width:40px!important;height:40px!important}.ans .ans-main b{font-size:18px}.ans-kv{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 10px 4px}.ans-kv b{font-size:14px}.ans-kv small{font-size:10.5px}.ans-g,.ans>svg:not(.ans-g){height:40px;width:calc(100% - 20px);margin:2px 10px 0}.ans-src{padding:2px 10px 0}.ans-p{padding:0 10px 6px;font-size:13px}.ans-act{gap:6px;padding:6px 10px 0}.ans-act a,.ans-act button{height:32px;padding:0 12px;font-size:12.5px}}
+  html[data-theme=light] .ans{background:rgba(0,0,0,.025);border-color:rgba(0,0,0,.1)}html[data-theme=light] .ans-k{color:rgba(0,0,0,.45)!important}html[data-theme=light] .ans-kv div{border-color:rgba(0,0,0,.1)}html[data-theme=light] .ans-act>*{border-color:rgba(0,0,0,.16)}html[data-theme=light] .ans-act>:first-child{background:#0a0a0b;color:#fff;border-color:#0a0a0b}html[data-theme=light] .ans-g{color:#000}html[data-theme=light] .ans-read span{border-color:rgba(0,0,0,.14)}
   .pk-sector{width:min(780px,100%)!important;height:auto!important;max-height:88vh}.pk-pbody{max-height:88vh;overflow:auto;padding:26px 26px 22px}.pk-sector .mh-p{background:none!important;border:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}.pk-sector .mh-ph{padding-right:52px}
   /* glass: the page (globe, map, lists) stays visible, blurred, behind the panels */
   .pk{background:rgba(6,6,8,.28)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2)!important;backdrop-filter:blur(14px) saturate(1.2)!important}
@@ -89,6 +107,9 @@
   if (!window.AssetIcons) { const sc = document.createElement('script'); sc.src = ROOT + 'assets/asset-icons.js'; document.head.appendChild(sc); }
   let DATA = null, loading;
   const jf = u => fetch(ROOT + u).then(r => r.json());
+  // Economy snapshot for the search answer card: one fetch per page load (module scope); a failed or empty fetch is retried next time.
+  let ECON = null;
+  const econ = () => ECON || (ECON = fetch(ROOT + 'assets/globe/economy.json').then(r => r.ok ? r.json() : null).catch(() => null).then(j => { if (!j) ECON = null; return j; }));
   const load = () => loading || (loading = Promise.all([
     jf('data/asset-importance.json').catch(() => ({ranks:{}})),
     jf('assets/globe/markets.json').catch(() => ({ assets: [] })),
@@ -165,6 +186,15 @@
  let sel = 0, F = 'all', SEC = [], generation = 0, timer, visibleLimit=12;
     const dates = document.createElement('div'); dates.className='pk-dates'; dates.innerHTML='<label>From <input type="date" aria-label="Search from date"></label> <label>To <input type="date" aria-label="Search to date"></label>'; l.querySelector('.pk-body').before(dates);
     const dateInputs = dates.querySelectorAll('input');
+    const und = document.createElement('div'); und.className = 'pk-u'; und.hidden = true; und.setAttribute('aria-label', 'Understood as'); dates.before(und);
+    const removed = new Set();
+    const intentLib = () => window.InvSearchIntent ? Promise.resolve(window.InvSearchIntent) : (window.__invIntentLoading ||= new Promise((resolve, reject) => {
+      const sc = document.createElement('script'); sc.src = ROOT + 'assets/search-intent.js'; sc.onload = () => resolve(window.InvSearchIntent); sc.onerror = () => { window.__invIntentLoading = null; reject(Error('intent')); }; document.head.appendChild(sc);
+    }));
+    const KIND = {time:'Time', period:'Period', type:'Type', country:'Country'};
+    const tokBtn = t => `<button type="button" class="pk-tok" data-tok="${esc(t.id)}" aria-pressed="${t.off ? 'false' : 'true'}" aria-label="${esc((t.off ? 'Use ' : 'Remove ') + KIND[t.kind] + ' ' + t.label)}"><b>${KIND[t.kind]}</b>${esc(t.label)}${t.detail && t.kind !== 'time' ? ` <small>${esc(t.detail)}</small>` : ''}<i aria-hidden="true">${t.off ? '+' : '×'}</i></button>`;
+    const showTokens = u => { const list = u?.tokens || []; und.hidden = !list.length; und.innerHTML = list.length ? '<span>Understood as</span>' + list.map(tokBtn).join('') : ''; };
+    und.addEventListener('click', e => { const b = e.target.closest('[data-tok]'); if (!b) return; const id = b.dataset.tok; removed.has(id) ? removed.delete(id) : removed.add(id); visibleLimit = 12; paint(); inp.focus(); });
     const recentKey = 'inv-search-recents-v1';
     const recent = () => { try { const r=JSON.parse(localStorage.getItem(recentKey)||'[]'); return Array.isArray(r)?r.filter(x=>typeof x==='string').slice(0,8):[]; } catch { return []; } };
     const remember = () => { const q=inp.value.trim().slice(0,256); if(q)try{localStorage.setItem(recentKey,JSON.stringify([q,...recent().filter(x=>x!==q)].slice(0,8)));}catch{} };
@@ -215,29 +245,68 @@
     let AIX=null;const assetFor=r=>{if(!DATA?.assets||!ASSET_CATS[r.category])return null;if(!AIX){AIX=new Map();for(const a of DATA.assets){for(const k of [nk(a.n),nk(label(a))])if(k&&!AIX.has(k))AIX.set(k,a);}}return AIX.get(nk(r.title))||null;};
     const sections=list=>{const by=new Map();for(const r of list){const k=r.category||'resources';if(!by.has(k))by.set(k,[]);by.get(k).push(r);}
       return [...by].map(([k,items])=>({key:k,title:SECTION[k]||titles[k]||k,items,type:ASSET_CATS[k]?'asset':'doc',html:(x,c)=>{const a=assetFor(x);if(a)return row(a,c);if(k==='countries'&&DATA?.iso?.[x.title]){const c=x.title,na=(DATA.stories||[]).filter(t=>t.location?.country===c).length;return lnk(ROOT+'assets/globe/app?country='+encodeURIComponent(c),`<img src="${ROOT}assets/globe/flags/${DATA.iso[c].toLowerCase()}.svg" alt="">`,c,na?na+' articles':(x.summary||'Country'),'country:'+c);}const d=x.date?new Date(x.date.slice(0,10)+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',year:x.date.slice(0,4)===String(new Date().getFullYear())?undefined:'numeric'}):'';return lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,ICON[k]||ICON.doc,x.title,[x.notice,d,x.summary].filter(Boolean).join(' · '));}}));};
+    /* Answer first (V3 Intelligent Search, owner pick S1, 9 Dec 2026): when the best result is a named thing (country, company,
+       market, glossary term) and the query names it, show it as an answer card above the grouped results, with its key
+       figures and the obvious next steps. The "Understood as" tokens (search-intent.js, #441) stay as they are.
+       Presentation only: same engine, same results, same order; the answered row is not repeated below. */
+    econ(); /* 72 KB, fetched when search opens so a country answer never waits for it (Integration live check, 9 Dec) */
+    const soon=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
+    const ANS={countries:'Country',companies:'Company',glossary:'Glossary',cmd:'Commodity',crypto:'Crypto',idx:'Index',fx:'Currency',funds:'Fund'};
+    const nq=v=>String(v||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+    const bn=v=>v>=1e12?'$'+(v/1e12).toFixed(v>=1e13?1:2)+' tn':v>=1e9?'$'+Math.round(v/1e9).toLocaleString('en')+' bn':'$'+Math.round(v).toLocaleString('en');
+    const ppl=v=>v>=1e9?(v/1e9).toFixed(2)+' bn':v>=1e6?(v/1e6).toFixed(1)+' m':Math.round(v).toLocaleString('en');
+    const lastOf=v=>Array.isArray(v)&&Array.isArray(v[0])?[...v].reverse().find(p=>typeof p[1]==='number'):(Array.isArray(v)&&typeof v[1]==='number'?v:null);
+    const sgn=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+    const gLine=(pts,w=280,h=64)=>{pts=(pts||[]).filter(p=>typeof p[1]==='number');if(pts.length<3)return '';const x0=pts[0][0],x1=pts.at(-1)[0],lo=Math.min(0,...pts.map(p=>p[1])),hi=Math.max(0,...pts.map(p=>p[1])),r=hi-lo||1,X=x=>4+(x-x0)/(x1-x0||1)*(w-8),Y=y=>4+(hi-y)/r*(h-8);let d='',pv=null;for(const[x,y]of pts){d+=(pv!==null&&x===pv+1?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pv=x;}
+      return `<svg class="ans-g" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-opacity=".25"/><path d="${d}" fill="none" stroke="#FF7A1A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;};
+    const kv=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
+    const answerFor=async(result,q)=>{
+      const top=result.results[0];if(!top||!ANS[top.category]||F!=='all'||dateInputs[0].value||dateInputs[1].value||removed.size)return null;  // never contradict a switched-off token
+      const t=nq(top.title),n=nq(q);if(!n||!(t===n||t.startsWith(n)||(n.length>=4&&t.includes(n))))return null;
+      const href=/^https:/.test(top.url)?top.url:ROOT+top.url;let body='',acts=[],icon='';
+      if(top.category==='countries'){const cc=DATA?.iso?.[top.title];if(!cc)return null;const E=await soon(econ(),400),e=E?.countries?.[cc]; /* not there yet: card without figures, never no card */
+        if(!e)econ().then(E2=>{if(E2?.countries?.[cc]&&l.isConnected&&nq(inp.value)===nq(q))paint();}); /* fill the figures in once they arrive */
+        icon=`<img src="${ROOT}assets/globe/flags/${cc.toLowerCase()}.svg" alt="">`;
+        if(e){const gd=lastOf(e.gdp),gr=lastOf(e.growth),inf=lastOf(e.infl),pp=lastOf(e.pop);body=`<div class="ans-kv">${gd?kv(bn(gd[1]),'GDP '+gd[0]):''}${gr?kv(`<span class="${gr[1]<0?'d':'u'}">${sgn(gr[1])}</span>`,'Growth '+gr[0]):''}${inf?kv(inf[1].toFixed(1)+'%','Inflation '+inf[0]):''}${pp?kv(ppl(pp[1]),'People '+pp[0]):''}</div>${gLine(e.growth)}<small class="ans-src">Real GDP growth ${e.growth?.[0]?.[0]||''}–${gr?gr[0]:''} · World Bank</small>`;}
+        acts=[[ROOT+'countries/'+cc.toLowerCase(),'Economy'],[href,'On the globe'],[ROOT+'briefing?c='+cc.toLowerCase(),'Weekly briefing']];}
+      else if(top.category==='companies'){const a=assetFor(top),bits=String(top.summary||'').split(' · ');icon=a&&window.AssetIcons?AssetIcons.icon(a):esc(top.title.slice(0,2));
+        body=`<p class="ans-p">${esc(bits.filter(Boolean).join(' · '))}</p>`+(a&&isFinite(a.p)?`<div class="ans-kv">${kv(esc(money(a.p,a)),label(a))}${isFinite(a.d)?kv(fmtP(a.d),'Today'):''}</div>`:'');
+        acts=[[href,'Company profile']];if(a)acts.push(['#a='+encodeURIComponent(a.s),'Price and chart',a.s]);}
+      else if(top.category==='glossary'){icon='<span class="ans-t">Aa</span>';body=`<p class="ans-p ans-def">${esc(top.summary)}</p>`;acts=[[href,'More in the glossary']];}
+      else{const a=assetFor(top)||DATA?.assets?.find(x=>x.n===top.title);icon=a&&window.AssetIcons?AssetIcons.icon(a):'';
+        body=a&&isFinite(a.p)?`<div class="ans-kv">${kv(esc(money(a.p,a)),label(a))}${isFinite(a.d)?kv(fmtP(a.d),'Today'):''}</div>${a.sp&&a.sp.length>1?spark(a.sp,280,56)+'<small class="ans-src">Last 30 days</small>':''}`:`<p class="ans-p">${esc(top.summary||'')}</p>`;
+        acts=a?[['#a='+encodeURIComponent(a.s),'Price, chart and news',a.s]]:[[href,'Open']];}
+      return {top,html:`<section class="ans" aria-label="Best match">${(()=>{const inner=`<span class="ic">${icon}</span><span><small class="ans-k">Best match</small><b>${esc(top.title)}</b></span><span></span>`;return acts[0][2]?`<button type="button" class="pk-i ans-main" data-a="${esc(acts[0][2])}">${inner}</button>`:`<a class="pk-i ans-main" href="${esc(acts[0][0])}">${inner}</a>`;})()}${body}<div class="ans-act">${acts.map(([u,l,s])=>s?`<button type="button" data-a="${esc(s)}">${l}</button>`:`<a href="${esc(u)}">${l}</a>`).join('')}</div></section>`};
+    };
     const paint = async () => {
       const request=++generation, q=inp.value.trim(); let h='';
       try {
         if(q || F!=='all' || dateInputs[0].value || dateInputs[1].value){
           res.setAttribute('aria-busy','true');
-          const api=await client();
-          l.classList.toggle('dated',F==='articles'||F==='events');const opts={category:F==='all'?'':F==='stocks'?'companies':F,from:dateInputs[0].value,to:dateInputs[1].value};
+          const api=await client(); const IS=await intentLib().catch(()=>null);
+          if(!q)removed.clear();
+          const u=IS&&q?IS.understand(q,{countries:Object.keys(DATA?.iso||{}),removed:[...removed]}):null; showTokens(u);if(u){removed.clear();u.removed.forEach(x=>removed.add(x));}
+          l.classList.toggle('dated',F==='articles'||F==='events');const opts={category:F==='all'?(u?.options.category||''):F==='stocks'?'companies':F,from:dateInputs[0].value||u?.options.from||'',to:dateInputs[1].value||u?.options.to||''};
           let finalReady=false;
           if(visibleLimit===12)api.suggest(q,opts).then(suggested=>{
             if(finalReady||request!==generation||!l.isConnected||!suggested.length)return;
             SEC=[{key:F,title:'Suggestions',items:suggested,html:resultRow}];
             res.innerHTML='<h6>Suggestions</h6>'+suggested.map(resultRow).join('');res.dataset.suggestions='true';sel=0;mark();
           }).catch(()=>{});
-          const result=await api.search(q,{...opts,limit:F==='all'?Math.max(visibleLimit,40):visibleLimit});finalReady=true;
+          const lim={...opts,limit:F==='all'?Math.max(visibleLimit,40):visibleLimit};
+          const result=u?await IS.run(api,u,lim):await api.search(q,lim);finalReady=true;
           if(request!==generation || !l.isConnected)return;
           // Keep the engine's cross-category relevance order. Category filters use the same engine.
           SEC=sections(result.results);
           const n=k=>k==='all'?result.results.length:result.results.filter(r=>(k==='stocks'?'companies':k)===r.category).length;
           fl.innerHTML=FILTERS.filter(([k])=>k===F||k==='all'||n(k)).map(([k,t])=>`<button type="button" class="pk-f${k===F?' on':''}" data-f="${k}">${t}<em>${n(k)}</em></button>`).join('');
-          let first=true;for(const sec of SEC){const lim=F==='all'?(sec.key==='articles'?5:4):40;h+=`<h6>${esc(sec.title)}<em>${sec.items.length}</em></h6>`+sec.items.slice(0,lim).map(x=>{const c=first&&sec.type==='asset'&&F==='all'&&assetFor(x)?'pk-best':'';first=false;return sec.html(x,c);}).join('');}
+          const per=u&&IS.periodFor(u);if(per&&result.results.length)h+=`<div class="pk-per"><b>${esc(per.title)}<span>${per.from.slice(0,4)}–${per.to.slice(0,4)}</span></b>${esc(per.line)}</div>`;
+          if(!result.results.length&&u?.tokens.some(t=>!t.off))h+=`<div class="pk-none">Nothing matches all of this.<br>Try without: ${u.tokens.filter(t=>!t.off).map(tokBtn).join('')}</div>`;
+          const ans=await answerFor(result,q);if(request!==generation||!l.isConnected)return;if(ans){h+=ans.html;SEC=SEC.map(x=>({...x,items:x.items.filter(i=>i!==ans.top)})).filter(x=>x.items.length);}let first=true;for(const sec of SEC){const lim=F==='all'?(sec.key==='articles'?5:4):40;h+=`<h6>${esc(sec.title)}<em>${sec.items.length}</em></h6>`+sec.items.slice(0,lim).map(x=>{const c=first&&sec.type==='asset'&&F==='all'&&assetFor(x)?'pk-best':'';first=false;return sec.html(x,c);}).join('');}
           if(result.total>visibleLimit&&visibleLimit<40)h+='<button type="button" class="pk-f" data-more-results>Show more results</button>';
+          if(q&&result.results.length)h+=`<a class="pk-all" href="${ROOT}search.html?q=${encodeURIComponent(q)}${removed.size?'&rm='+encodeURIComponent([...removed].join(',')):''}">See all results for “${esc(q)}”</a>`;
         }else{
-          const saved=recent();
+          showTokens(null);const saved=recent();
           if(saved.length) h='<h6>Recent searches <button type="button" data-clear-recent>Clear</button></h6>'+saved.map(q=>'<button type="button" class="pk-i" data-recent="'+esc(q)+'"><span></span><span><b>'+esc(q)+'</b></span><span></span></button>').join('');
           if(!DATA){res.innerHTML=h||'<div class="pk-none">Type to search.</div>';return;}
           SEC=legacySearch('');
@@ -254,7 +323,7 @@
     dates.addEventListener('change',paint);
     fl.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { F = b.dataset.f; visibleLimit=12; paint(); inp.focus(); } });
     const go = s => { close(true); setTimeout(() => open(s), 30); };
-    res.addEventListener('click', e => { if(e.target.closest('[data-more-results]')){visibleLimit=40;paint();return;}if(e.target.closest('[data-clear-recent]')){try{localStorage.removeItem(recentKey)}catch{}paint();return;}const r=e.target.closest('[data-recent]');if(r){inp.value=r.dataset.recent;paint();inp.focus();return;}if(e.target.closest('.pk-i'))remember(); const b = e.target.closest('[data-a]'); if (b) { go(b.dataset.a); return; } const a = e.target.closest('[data-nav]'); if (a && window.InvGlobeNav) { const [k, v] = [a.dataset.nav.split(':')[0], a.dataset.nav.slice(a.dataset.nav.indexOf(':') + 1)]; e.preventDefault(); if (InvGlobeNav[k] && InvGlobeNav[k](v)) close(true); else location.href = a.href; } });
+    res.addEventListener('click', e => { const tk=e.target.closest('[data-tok]');if(tk){removed.add(tk.dataset.tok);visibleLimit=12;paint();inp.focus();return;} if(e.target.closest('[data-more-results]')){visibleLimit=40;paint();return;}if(e.target.closest('[data-clear-recent]')){try{localStorage.removeItem(recentKey)}catch{}paint();return;}const r=e.target.closest('[data-recent]');if(r){inp.value=r.dataset.recent;paint();inp.focus();return;}if(e.target.closest('.pk-i'))remember(); const b = e.target.closest('[data-a]'); if (b) { go(b.dataset.a); return; } const a = e.target.closest('[data-nav]'); if (a && window.InvGlobeNav) { const [k, v] = [a.dataset.nav.split(':')[0], a.dataset.nav.slice(a.dataset.nav.indexOf(':') + 1)]; e.preventDefault(); if (InvGlobeNav[k] && InvGlobeNav[k](v)) close(true); else location.href = a.href; } });
     res.addEventListener('mousemove', e => { const b = e.target.closest('.pk-i'); if (b) { const i = items().indexOf(b); if (i >= 0 && i !== sel) { sel = i; mark(); } } });
     pv.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) go(b.dataset.a); });
     inp.addEventListener('keydown', e => { const it = items(); if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, it.length - 1); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); it[sel]?.scrollIntoView({ block: 'nearest' }); } else if (e.key === 'Enter') { e.preventDefault(); if(!res.hasAttribute('aria-busy')||res.dataset.suggestions==='true')it[sel]?.click(); } });
