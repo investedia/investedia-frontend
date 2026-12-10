@@ -29,12 +29,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.RC_SHA }}
-          fetch-depth: 1
+          fetch-depth: 0
           path: rc
       - name: Confirm the exact candidate and that it is on main
         working-directory: rc
         run: |
           test "$(git rev-parse HEAD)" = "$RC_SHA"
+          git fetch -q origin main
+          git merge-base --is-ancestor "$RC_SHA" origin/main
           echo "Release candidate: $RC_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
         with:
@@ -67,6 +69,7 @@ jobs:
           node tools/january-hosted/build-stage-config.mjs overlay
           cp overlay/assets/runtime-config.js site/assets/runtime-config.js
           cp overlay/_routes.json site/_routes.json
+          printf '\n/*\n  X-Robots-Tag: noindex, nofollow\n' >> site/_headers
           cat site/assets/runtime-config.js
           grep -q '"accountsEnabled":false' site/assets/runtime-config.js
           grep -q '"url":""' site/assets/runtime-config.js
@@ -90,6 +93,11 @@ jobs:
             echo "- Stage origin: $STAGE_ORIGIN (Cloudflare Pages preview, branch $STAGE_BRANCH)"
             echo "- Account UI: OFF. Supabase config: none. Registration: closed."
           } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Stop unless the stage alias is behind Cloudflare Access (before anything is published)
+        run: |
+          code=$(curl -s -o /dev/null -m 30 -w '%{http_code} %{redirect_url}' "$STAGE_ORIGIN")
+          echo "Pre-upload anonymous request: $code" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$code" in 302*cloudflareaccess.com*) ;; *) echo "::error::Stage alias is not behind Cloudflare Access; nothing was uploaded."; exit 1;; esac
       - name: Upload to the protected preview (never production)
         working-directory: rc
         env:
@@ -101,10 +109,19 @@ jobs:
             --project-name "${{ vars.CF_PAGES_PROJECT || 'investedia' }}" \
             --branch "$STAGE_BRANCH" \
             --commit-hash "$RC_SHA" \
-            --commit-dirty=true
+            --commit-dirty=true 2>&1 | tee /tmp/wrangler.out
+          grep -oE 'https://[a-z0-9]+\.investedia\.pages\.dev' /tmp/wrangler.out | sort -u > "$RUNNER_TEMP/deploy-urls.txt" || true
+          cat "$RUNNER_TEMP/deploy-urls.txt"
+          test -s "$RUNNER_TEMP/deploy-urls.txt"
       - name: Check an anonymous request is blocked by Cloudflare Access
         run: |
           sleep 20
           code=$(curl -s -o /dev/null -m 30 -w '%{http_code} %{redirect_url}' "$STAGE_ORIGIN")
           echo "Anonymous request: $code" | tee -a "$GITHUB_STEP_SUMMARY"
-          case "$code" in 302*cloudflareaccess.com*) echo "Access protection confirmed." | tee -a "$GITHUB_STEP_SUMMARY";; *) echo "::error::Stage is NOT behind Cloudflare Access. Disable the alias and tell the owner."; exit 1;; esac
+          case "$code" in 302*cloudflareaccess.com*) echo "Alias protected." | tee -a "$GITHUB_STEP_SUMMARY";; *) echo "::error::Stage alias is NOT behind Cloudflare Access. Tell the owner now."; exit 1;; esac
+          # the unique per-deployment URL must be protected too
+          while read -r u; do
+            c=$(curl -s -o /dev/null -m 30 -w '%{http_code} %{redirect_url}' "$u/")
+            echo "Deployment URL $u: $c" | tee -a "$GITHUB_STEP_SUMMARY"
+            case "$c" in 302*cloudflareaccess.com*) ;; *) echo "::error::Deployment URL $u is NOT behind Cloudflare Access. Tell the owner now."; exit 1;; esac
+          done < "$RUNNER_TEMP/deploy-urls.txt"
