@@ -38,3 +38,7 @@ test('source links: http(s) only, no credentials, escaped, plain text otherwise'
   assert.match(h, /Bad(?![^<]*<\/a>)/);
   assert.match(h, />example\.org<\/a>/);
 });
+test('inherited property names are not treated as a kind', () => {
+  assert.match(render({ text: 'x', kind: 'toString' }), /<h3>Background<\/h3>/);
+  assert.match(render({ text: 'x', kind: 'constructor' }), /General background by Investedia/);
+});
