@@ -43,6 +43,15 @@ class GlobeArchive(unittest.TestCase):
         self.assertEqual(total, sum(meta["years"].values()))
         self.assertEqual(total, sum(meta["months"].values()))
 
+    def test_company_places_are_real_headquarters(self):
+        d = load("company-places.json")
+        self.assertEqual(d["schema"], "investedia.globe-company-places/v1")
+        self.assertGreater(len(d["places"]), 1000)
+        for q, (la, lo, city) in d["places"].items():
+            self.assertRegex(q, r"^Q\d+$")
+            self.assertTrue(-90 <= la <= 90 and -180 <= lo <= 180 and (la or lo))
+            self.assertNotIn(city.lower(), {"united states", "china", "india", "russia", "brazil"}, q + ": a country, not a headquarters")
+
     @unittest.skipUnless(os.environ.get("INV_ARCHIVE_STRICT") == "1", "set INV_ARCHIVE_STRICT=1 once the news robot rebuilds the archive itself")
     def test_archive_is_up_to_date_with_the_library(self):
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/globe-news/build_globe_archive.py"), "--check"], capture_output=True, text=True, cwd=ROOT)
@@ -76,6 +85,14 @@ class ArchiveSafety(unittest.TestCase):
             src = f.read()
         self.assertIn("stale: true", src)  # a 404 is an error, never an empty year
         self.assertRegex(src, r"e\.stale && !again\) \{ metaP = null; return range\(a, b, true\)")
+
+    def test_each_archive_file_has_one_licence_entry(self):
+        import fnmatch
+        with open(os.path.join(ROOT, "tools/licensing/registry.json"), encoding="utf-8") as f:
+            entries = json.load(f)["entries"]
+        for n in sorted(os.listdir(ARC)):
+            hits = [e["id"] for e in entries if any(fnmatch.fnmatch("assets/globe/archive/" + n, g) for g in e["files"])]
+            self.assertEqual(len(hits), 1, f"{n}: {hits}")
 
 
 class ArchiveBuilderSafeguards(unittest.TestCase):
