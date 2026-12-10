@@ -4,7 +4,7 @@ An independently buildable static frontend recovered from `refactor/frontend-org
 
 ## Run
 
-Python 3.10+ is sufficient; there are no runtime npm dependencies.
+Use Python 3.10+ and Node.js (CI uses Node 22). The ordinary build needs no npm install.
 
 ```powershell
 python build.py
@@ -37,6 +37,10 @@ python build.py
 ```
 
 The sync script copies actual files without modifying their content or timestamps and refuses to overwrite a differing frozen V5 file. No automatic backend dependency is introduced into the frontend build.
+
+For a fast repeat build, run `python build.py --incremental`. Search and the article index are reused only when every input and output still matches. The local signatures are stored under `.local/dataset-build/`. A normal build regenerates both datasets.
+
+For local release packaging checks, `python build.py --no-docs --incremental --as-of YYYY-MM-DD` builds the root tree used by Cloudflare collection. The date fixes the UTC window for asset news and country briefs. Use the ordinary build for `scripts/serve.py`, which serves `docs/`.
 
 ## Checks and limits
 

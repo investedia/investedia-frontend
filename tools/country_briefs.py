@@ -31,7 +31,7 @@ def build(today=None, lib=None):
     fx = json.loads((G / 'fx-ecb.json').read_text())
     if lib is None:
         lib = []
-        for f in (G / 'library').glob('*.json'):
+        for f in sorted((G / 'library').glob('*.json')):
             try: lib.append(json.loads(f.read_text(encoding='utf-8')))
             except Exception: pass
     by = {}
@@ -75,9 +75,9 @@ def build(today=None, lib=None):
     idx.sort(key=lambda x: -x['n'])
     return {'from': a, 'to': sun.isoformat(), 'countries': idx}, out
 
-def write():
-    index, per = build()
-    for base in ('assets/globe', 'docs/assets/globe'):
+def write(*, today=None, mirror=True):
+    index, per = build(today=today)
+    for base in ('assets/globe', 'docs/assets/globe') if mirror else ('assets/globe',):
         if not (ROOT / base).is_dir(): continue
         d = ROOT / base / 'briefs'
         if d.exists(): shutil.rmtree(d)
