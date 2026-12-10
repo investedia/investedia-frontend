@@ -72,7 +72,33 @@
     return a;
   }
   const cacheYear = new Map();
+  /* Policy-rate charts store only the months when the rate changed. Draw them as the month-end series they are labelled as:
+     each month carries the last known rate, from 6 months before the article's month to 5 after, and never past the last stored point. */
+  const mIdx = m => { const [y, n] = String(m).split('-').map(Number); return y * 12 + n - 1 }, mStr = i => Math.floor(i / 12) + '-' + String(i % 12 + 1).padStart(2, '0');
+  function chartPoints(ch) {
+    if (ch.kind !== 'policy-rate' || !/^\d{4}-\d{2}$/.test(ch.event_month || '')) return ch.points;
+    const P = ch.points.filter(p => /^\d{4}-\d{2}/.test(p[0]) && Number.isFinite(+p[1])).map(p => [mIdx(p[0]), +p[1]]).sort((a, b) => a[0] - b[0]); if (P.length < 2) return ch.points;
+    const e = mIdx(ch.event_month), out = []; let j = 0, last = null;
+    for (let m = P[0][0]; m <= P[P.length - 1][0]; m++) { while (j < P.length && P[j][0] <= m) last = P[j++][1]; if (m >= e - 6 && m <= e + 5) out.push([mStr(m), last]); }
+    return out.length > 1 ? out : ch.points;
+  }
+  /* Charts on hold: their drawn months disagree with the source they cite (assets/globe/archive/chart-holds.json). The article stays, without the chart. */
+  /* Fail closed (owner, 9 Dec 2026): until the hold list has loaded and parsed, no policy-rate chart is drawn, so a network error,
+     a 404 or bad JSON can never show a held chart. A failed load is retried at most once a minute. */
+  let held = null, heldAt = 0, heldP = null;
+  const loadHeld = () => {
+    if (held || (heldP && Date.now() - heldAt < 6e4)) return heldP; heldAt = Date.now();
+    // A load that takes longer than 8 s is abandoned, so a stalled request can't hold the card open (and still shows no policy chart).
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctl && setTimeout(() => ctl.abort(), 8000);
+    return heldP = fetch(ROOT + 'archive/chart-holds.json', ctl ? { cache: 'no-cache', signal: ctl.signal } : { cache: 'no-cache' })
+      .then(r => r.ok ? r.json() : null)
+      .then(h => { if (h && Array.isArray(h.ids) && h.ids.every(x => typeof x === 'string')) held = new Set(h.ids); }, () => {})
+      .then(() => { if (timer) clearTimeout(timer); });
+  };
+  const isPolicy = ch => !!ch && (ch.kind === 'policy-rate' || /WS_CBPOL/.test(ch.url || ''));
   async function detail(s) {
+    await loadHeld();
     if (!s || !s.historical) return null; if (s._detail) return s._detail;
     const f = s.full || '', t = Date.parse(s.published_at); cacheYear.set(s.id, String(new Date(t).getUTCFullYear()));
     const P = places(); let out = null;
@@ -84,7 +110,8 @@
       for (const c of a.companies || []) { const h = c.ticker && H[c.ticker], q = !h && c.match === 'identifier' && c.qid && CP[c.qid]; links.push({ name: c.name, href: c.page ? '/companies/' + encodeURIComponent(c.page) + '.html' : '', la: h ? h.hq_lat : q && q[0], lo: h ? h.hq_lon : q && q[1], kind: 'company' }); }
       for (const x of a.assets || []) { const id = String((x && x.id) || x || ''), m = A.get(id.split(':').pop().toUpperCase()); if (m) links.push({ name: m.n, la: m.la, lo: m.lo, kind: 'asset' }); }
       out = { kind: 'history', summary: a.summary || '', paragraphs: body.slice(0, 3), context: a.context && a.context.text || '', background: a.background && a.background.text || '',
-        chart: ch && Array.isArray(ch.points) && ch.points.length > 1 ? { title: ch.title || '', unit: ch.unit || '', points: ch.points, event: String(ch.event_month || ch.event_year || ''), credit: ch.credit || '' } : null,
+        chart: !(held ? held.has(s.id) : isPolicy(ch)) && ch && Array.isArray(ch.points) && ch.points.length > 1 ? { title: ch.title || '', unit: ch.unit || '', points: chartPoints(ch), event: String(ch.event_month || ch.event_year || ''), credit: ch.credit || '' } : null,
+        holds: held ? 'checked' : 'unconfirmed',
         related: (a.related || []).slice(0, 4).map(r => ({ id: r.id, date: r.date, headline: r.headline })),
         sources: (a.sources || []).filter(x => x && x.name).map(x => ({ name: x.name, url: /^https?:\/\//.test(x.url || '') ? x.url : '' })),
         attribution: a.attribution || '', ai: a.ai_written ? (a.disclosure || 'Prepared with AI assistance using cited source data.') : '',
