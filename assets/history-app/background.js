@@ -24,8 +24,9 @@
   // returns "" when there is no background text
   function render(bg) {
     if (!bg || typeof bg.text !== "string" || !bg.text.trim()) return "";
-    const label = LABELS[bg.kind] || LABELS.prior;
-    const note = typeof bg.note === "string" && bg.note.trim() ? bg.note : (bg.kind in LABELS ? "" : LEGACY_NOTE);
+    const known = typeof bg.kind === "string" && Object.prototype.hasOwnProperty.call(LABELS, bg.kind);
+    const label = known ? LABELS[bg.kind] : LABELS.prior;
+    const note = typeof bg.note === "string" && bg.note.trim() ? bg.note : (known ? "" : LEGACY_NOTE);
     return "<h3>" + esc(label) + '</h3><p class="t-sm">' + esc(bg.text) + (note ? " <i>" + esc(note) + "</i>" : "") + "</p>" + sourceLinks(bg.sources);
   }
   const api = { render, LABELS, LEGACY_NOTE };
