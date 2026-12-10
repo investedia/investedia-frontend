@@ -11,15 +11,25 @@
   const FAM = { earnings: 'Results', acquisition: 'Acquisition', ipo: 'IPO', bankruptcy: 'Bankruptcy', restructuring: 'Restructuring', expansion: 'Expansion' };
   // Release 2 (3 Dec 2026): published timeline from the public history bundle (assets/history, ledger-published batches only).
   const PFAM = { earnings: 'earnings', annual_results: 'earnings', quarterly_results: 'earnings', acquisition: 'acquisition', ipo: 'ipo', listing: 'ipo', bankruptcy: 'bankruptcy', restructuring: 'restructuring' };
-  const pub = s => fetch('assets/history/index.json').then(r => r.ok ? r.json() : null).then(ix => {
-    const c = ix && ix.companies; if (!c || !c.pages) return null;
-    return fetch('assets/history/' + c.pages).then(r => r.json()).then(pages => {
-      const id = pages[s]; if (!id) return null;
-      return crypto.subtle.digest('SHA-1', new TextEncoder().encode(id)).then(h => {
-        const k = (new Uint8Array(h)[0] >> 4).toString(16), f = c.buckets[k]; if (!f) return null;
-        return fetch('assets/history/' + f).then(r => r.json()).then(b => { const t = b[id]; if (!t || !t.events.length) return null;
-          return { pub: true, events: t.events.map(([d, i, title, et]) => ({ d, id: i, t: title, f: PFAM[et] || et, v: true })) }; }); }); });
-  }).catch(() => null);
+  const get = path => fetch('assets/history/' + path).then(r => r.ok ? r.json() : null).catch(() => null);
+  const pub = async slug => {
+    const [index, relationships] = await Promise.all([get('index.json'), get('relationships/companies.json')]);
+    const companies = index?.companies;
+    const pages = companies?.pages && await get(companies.pages);
+    const id = pages?.[slug] || relationships?.pages?.[slug];
+    if (!id) return null;
+    const hash = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(id));
+    const file = companies?.buckets[(new Uint8Array(hash)[0] >> 4).toString(16)];
+    const bucket = file && await get(file);
+    const events = new Map((bucket?.[id]?.events || []).map(([d, id, t, type]) =>
+      [id, { d, id, t, f: PFAM[type] || type, v: true }]));
+    for (const event of relationships?.events?.[id] || []) {
+      if (!events.has(event.id)) {
+        events.set(event.id, { d: event.date, id: event.id, t: event.title, f: PFAM[event.type] || event.type, v: true });
+      }
+    }
+    return { pub: true, events: [...events.values()] };
+  };
   const big = (v, u) => { const a = Math.abs(v), s = v < 0 ? '−' : '', sym = { USD: '$', BRL: 'R$', EUR: '€', GBP: '£', JPY: '¥', CNY: 'CN¥' }[u] || (u + ' ');
     return a >= 1e12 ? `${s}${sym}${(a / 1e12).toFixed(2)}tn` : a >= 1e9 ? `${s}${sym}${(a / 1e9).toFixed(1)}bn` : `${s}${sym}${(a / 1e6).toFixed(0)}m`; };
   ((/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||new URLSearchParams(location.search).has('internal'))?fetch('assets/research/private/corp/' + slug + '.json').then(r => r.ok ? r.json() : null).catch(() => null):Promise.resolve(null)).then(d => d || pub(slug)).then(d => {
