@@ -45,6 +45,10 @@ class Contrast(unittest.TestCase):
             ("html[data-theme=light] .pr-chip.o", "#fff4eb"), ("html[data-theme=light] .pr-cmp th", "#ffffff"), ("html[data-theme=light] .pr-faq p", "#f7f7f8")):
             self.assertGreaterEqual(ratio(colour(PRICING, sel), bg), self.AA, sel)
 
+    def test_inline_links_are_not_colour_only(self):
+        # WCAG 1.4.1 (axe link-in-text-block, QA 10 Dec): the waitlist consent's privacy link sits inside a sentence
+        self.assertRegex(PRICING, r"\.pp-ck a\{[^}]*text-decoration:underline")
+
     def test_education_certificates(self):
         self.assertGreaterEqual(ratio(colour(EDUCATION, ".mini.beg .mk,.mini.beg .wmk"), "#fbfbfa"), self.AA)
         self.assertGreaterEqual(ratio(colour(EDUCATION, ".mini:not(.beg) .wmk"), "#000000"), self.AA)
