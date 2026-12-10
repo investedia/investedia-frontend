@@ -42,6 +42,11 @@ def shard(kind, key, rows):
 _holds_p = ROOT / "data/releases/licence-holds.json"
 _holds = json.load(open(_holds_p)) if _holds_p.exists() else {}
 HELD_DRAFTS, HELD_SERIES = set(_holds.get("held_draft_ids", {})), set(_holds.get("held_series", []))
+# Temporary editorial suppression (owner, 9 Dec 2026): verified generic boilerplate `background` sentences are left out of the
+# PUBLIC bundle. The raw records are not touched; delete the entry and rebuild to restore. See data/releases/boilerplate-suppress.json.
+_bp_p = ROOT / "data/releases/boilerplate-suppress.json"
+BOILERPLATE = {e["text"]: e for e in json.load(open(_bp_p)).get("suppress", [])} if _bp_p.exists() else {}
+SUPPRESSED = collections.Counter()
 _fy_p = ROOT / "data/releases/corp-fy-revenue.json"
 FY_REV = json.load(open(_fy_p))["revenue"] if _fy_p.exists() else {}
 def fix_company_chart(a):
@@ -65,6 +70,9 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
         a = dict(a, batch=bid, published=True, editorial_status="published")
         if a.get("macro_charts"): a["macro_charts"] = [c for c in a["macro_charts"] if c.get("indicator") not in HELD_SERIES]
         a = fix_company_chart(a)
+        _bg = (a.get("background") or {}).get("text")
+        if _bg in BOILERPLATE:
+            a = dict(a, background=None); SUPPRESSED[_bg] += 1
         by_year[a["date"][:4]].append(a); n += 1
     counts[bid] = n
 _bundled = {a["id"] for y in by_year for a in by_year[y]}
@@ -168,4 +176,5 @@ if live:
 idx["batches"] = [{"id": k, "articles": v} for k, v in sorted(counts.items())]
 (OUT / "index.json").write_text(json.dumps(idx, ensure_ascii=False, indent=1)); files.append("index.json")
 assert len(files) <= BUDGET, f"{len(files)} files exceeds the {BUDGET}-file budget"
-print(json.dumps({"published_batches": len(live), "articles": sum(counts.values()), "files": len(files), "out": str(OUT)}))
+print(json.dumps({"published_batches": len(live), "articles": sum(counts.values()), "files": len(files), "out": str(OUT),
+                  "background_suppressed": sum(SUPPRESSED.values())}))
