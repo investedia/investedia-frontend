@@ -224,8 +224,9 @@ def build_rows(docs, aliases, output=None):
                 'missingSources': ['Historical event catalogue: use reviewed published data/search-resources.json', 'Additional courses/glossary from open PRs remain outside main index']}
     manifest['version'] = hashlib.sha256(encode(manifest)).hexdigest()[:16]
     out.mkdir(parents=True, exist_ok=True)
+    staging = dataset_build.staging_directory(ROOT) if out == ROOT / 'assets/search' else None
     for name, data in files.items():
-        dataset_build.write_if_changed(out / descriptors[name], data)
+        dataset_build.write_if_changed(out / descriptors[name], data, staging=staging)
     # Small public entity catalogue for immediate suggestions; no article bodies or private data.
     suggestions = [[r['id'],r['title'],r['url'],r['category'],r['summary'],r['_aliases'],r['topic']]
                    for r in docs if r['category'] not in {'articles','events'}]
@@ -234,8 +235,9 @@ def build_rows(docs, aliases, output=None):
         ('suggestions-hot.json', [r for r in suggestions if r[3] not in {'cities','projects'} and not r[0].startswith('wd-company:')]),
         ('suggestions-projects.json', [r for r in suggestions if r[3]=='projects']),
     ]:
-        dataset_build.write_if_changed(out / name, encode({'version': manifest['version'], 'rows': subset}))
-    dataset_build.write_if_changed(out / 'manifest.json', encode(manifest))
+        dataset_build.write_if_changed(out / name, encode({'version': manifest['version'], 'rows': subset}),
+                                       staging=staging)
+    dataset_build.write_if_changed(out / 'manifest.json', encode(manifest), staging=staging)
     current_shards = set(descriptors.values())
     # Remove stale generated search shards only after the new manifest and shards exist.
     for p in out.glob('*.json'):

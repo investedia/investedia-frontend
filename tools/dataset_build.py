@@ -22,13 +22,19 @@ def fingerprints(root, paths):
     return result
 
 
-def write_if_changed(path, data):
+def staging_directory(root):
+    staging = root / ".local" / "dataset-build" / "staging"
+    staging.mkdir(parents=True, exist_ok=True)
+    return staging
+
+
+def write_if_changed(path, data, *, staging=None):
     try:
         if path.read_bytes() == data:
             return
     except FileNotFoundError:
         pass
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as handle:
+    with tempfile.NamedTemporaryFile(dir=staging or path.parent, delete=False) as handle:
         temp = handle.name
         try:
             handle.write(data)

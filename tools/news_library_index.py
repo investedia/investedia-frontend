@@ -118,11 +118,12 @@ def write_index(directories):
     for out in directories:
         out.mkdir(parents=True, exist_ok=True)
     keep = set()
+    staging = dataset_build.staging_directory(ROOT)
 
     def dump(name, data):
         keep.add(name)
         for out in directories:
-            dataset_build.write_if_changed(out / name, data)
+            dataset_build.write_if_changed(out / name, data, staging=staging)
 
     dump('all.json', full)
     for k in range(meta['all_parts']):
