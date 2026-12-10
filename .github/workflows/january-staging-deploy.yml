@@ -1,0 +1,110 @@
+# January protected staging deploy (owner priority, 10 Dec 2026). PREVIEW ONLY, NEVER PRODUCTION.
+# Builds one exact release-candidate commit (RC_SHA) as a guest-only site and uploads it to the Access-protected
+# Cloudflare Pages preview alias preview-globe.investedia.pages.dev (branch "preview-globe" of the existing project).
+#   - No account UI and no Supabase settings (the production auth project is never wired in).
+#   - Runtime config comes from tools/january-hosted/build-stage-config.mjs, which refuses production Supabase.
+#   - The /v1/connections Function is packaged but returns 404 until the Pages PREVIEW variables
+#     INV_STAGE_PROXY=on and INV_STAGE_PUBLIC_ORIGIN are set by the owner or the staging operator.
+#   - After deploy, the job checks that an unauthenticated request is redirected to Cloudflare Access.
+# To stage a new candidate: change RC_SHA, push this branch (qa-staging/**), review the run summary.
+name: January staging deploy (protected preview, never production)
+on:
+  push:
+    branches: ['qa-staging/**']
+  workflow_dispatch: {}
+concurrency:
+  group: january-staging-deploy
+  cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  RC_SHA: 58e9392fca83217d567d8dba5a7247b20e91c000
+  STAGE_ORIGIN: https://preview-globe.investedia.pages.dev/
+  STAGE_BRANCH: preview-globe
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RC_SHA }}
+          fetch-depth: 1
+          path: rc
+      - name: Confirm the exact candidate and that it is on main
+        working-directory: rc
+        run: |
+          test "$(git rev-parse HEAD)" = "$RC_SHA"
+          echo "Release candidate: $RC_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build, collect and validate (same steps as the release deploy)
+        working-directory: rc
+        run: |
+          python3 build.py
+          mkdir -p site
+          tar -cf - \
+            --exclude='./.git' --exclude='./.github' --exclude='./site' \
+            --exclude='./.local' --exclude='./data/historical-articles' --exclude='./data/company-intel' --exclude='./data/releases' --exclude='./data/facilities' --exclude='./docs' --exclude='./tests' --exclude='./tools' --exclude='./src' \
+            --exclude='./scripts' --exclude='./config' --exclude='./graphify-out' --exclude='./functions' \
+            --exclude='*.md' --exclude='*.py' --exclude='./package.json' \
+            --exclude='./.gitignore' --exclude='./.nojekyll' . | tar -xf - -C site
+          find site/assets/globe/library-index -name 'page-*.json' | awk -F'page-|\\.json' '$2+0 > 100' | xargs -r rm -f
+          test -f site/index.html
+          python3 tools/seo.py site
+          python3 tools/news_library_index.py --fingerprint site
+          if python3 -c "import json,sys; sys.exit(0 if json.load(open('site/assets/globe/library-index/meta.json')).get('all_parts') else 1)"; then rm -f site/assets/globe/library-index/all.json; fi
+          files=$(find site -type f | wc -l); echo "Files: $files"; test "$files" -le 20000
+          test "$(find site -type f -size +25M | wc -l)" -eq 0
+          python3 tools/seo_validate.py site
+          python3 tools/release_gate.py check site
+      - name: Guest-only staging runtime config (no accounts, no Supabase, no production settings)
+        working-directory: rc
+        env:
+          INV_STAGE_PUBLIC_ORIGIN: ${{ env.STAGE_ORIGIN }}
+        run: |
+          node tools/january-hosted/build-stage-config.mjs overlay
+          cp overlay/assets/runtime-config.js site/assets/runtime-config.js
+          cp overlay/_routes.json site/_routes.json
+          cat site/assets/runtime-config.js
+          grep -q '"accountsEnabled":false' site/assets/runtime-config.js
+          grep -q '"url":""' site/assets/runtime-config.js
+          ! grep -q 'lfjyoeusblhfpmgwbrhj' site/assets/runtime-config.js
+          mkdir -p functions && cp -r tools/january-hosted/functions/. functions/
+      - name: Offline-cache version = candidate id
+        working-directory: rc
+        run: |
+          sed -i -E "s/const VERSION = '[^']*'/const VERSION = '${RC_SHA::10}'/" site/sw.js
+          grep -q "const VERSION = '${RC_SHA::10}'" site/sw.js
+      - name: Record artifact identity
+        working-directory: rc
+        run: |
+          files=$(find site -type f | wc -l)
+          manifest=$(cd site && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+          {
+            echo "### January staging artifact"
+            echo "- Frontend candidate: \`$RC_SHA\`"
+            echo "- Files: $files"
+            echo "- Artifact manifest SHA-256 (sorted per-file sha256 list): \`$manifest\`"
+            echo "- Stage origin: $STAGE_ORIGIN (Cloudflare Pages preview, branch $STAGE_BRANCH)"
+            echo "- Account UI: OFF. Supabase config: none. Registration: closed."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload to the protected preview (never production)
+        working-directory: rc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test "$STAGE_BRANCH" != main
+          npx --yes wrangler@3 pages deploy site \
+            --project-name "${{ vars.CF_PAGES_PROJECT || 'investedia' }}" \
+            --branch "$STAGE_BRANCH" \
+            --commit-hash "$RC_SHA" \
+            --commit-dirty=true
+      - name: Check an anonymous request is blocked by Cloudflare Access
+        run: |
+          sleep 20
+          code=$(curl -s -o /dev/null -m 30 -w '%{http_code} %{redirect_url}' "$STAGE_ORIGIN")
+          echo "Anonymous request: $code" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$code" in 302*cloudflareaccess.com*) echo "Access protection confirmed." | tee -a "$GITHUB_STEP_SUMMARY";; *) echo "::error::Stage is NOT behind Cloudflare Access. Disable the alias and tell the owner."; exit 1;; esac
