@@ -63,7 +63,7 @@ const initialLinks = document.querySelector('#side [data-history-id]');
 // side panel
 function side(list){const el=document.getElementById("side");const[a,b]=range();
  if(S.sel){const e=BYID[S.sel];if(!e){S.sel=null;return side(list)}if(!e.p){if(initialLinks?.dataset.historyId!==e.i)el.innerHTML=`<p class="k">Loading article…</p>`;loadShard(e.f).then(()=>render());return}const L=inRange(),i=L.findIndex(x=>x.i===e.i);
-  el.innerHTML=`<button class="btn" data-back>← ${label()}</button><div class="det"><p class="k" style="margin-top:14px"><span class="dot"></span>${CATN[e.c]||e.c} · ${fd(e.d)} · ${e.cn||""}</p><h2>${e.h}</h2>${e.p.map(p=>`<p>${p}</p>`).join("")}${e.x?`<h3>Why it matters</h3><p>${e.x}</p>`:e.bg?`<h3>Background</h3><p class="t-sm">${e.bg} <i>General background by Investedia, not from the cited source.</i></p>`:""}${e.ch?spark(e.ch):""}${e.rl.length?`<h3>Related events</h3>${e.rl.map(id=>BYID[id]).filter(Boolean).map(r=>`<button class="ev" data-go="${r.i}" data-jump="${r.d}"><small>${fd(r.d)}</small><b>${r.h}</b></button>`).join("")}`:""}
+  el.innerHTML=`<button class="btn" data-back>← ${label()}</button><div class="det"><p class="k" style="margin-top:14px"><span class="dot"></span>${CATN[e.c]||e.c} · ${fd(e.d)} · ${e.cn||""}</p><h2>${e.h}</h2>${e.p.map(p=>`<p>${p}</p>`).join("")}${e.x?`<h3>Why it matters</h3><p>${e.x}</p>`:e.bg||""}${e.ch?spark(e.ch):""}${e.rl.length?`<h3>Related events</h3>${e.rl.map(id=>BYID[id]).filter(Boolean).map(r=>`<button class="ev" data-go="${r.i}" data-jump="${r.d}"><small>${fd(r.d)}</small><b>${r.h}</b></button>`).join("")}`:""}
    <div class="nav">${i>0?`<button class="btn" data-go="${L[i-1].i}">← Earlier</button>`:""}<span class="k" style="align-self:center">${i+1} of ${L.length} in ${label()}</span>${i<L.length-1?`<button class="btn" data-go="${L[i+1].i}">Later →</button>`:""}</div>
    ${e.co.length?`<h3>Companies</h3><div class="chips">${e.co.map(c=>`<span class="chip" data-co="${c[0]}" title="${c[2]}">${c[1]}</span>`).join("")}</div>`:""}
    <h3>Explore</h3><div class="chips">${e.cc?`<span class="chip" data-cc="${e.cc}">All of ${e.cn||e.cc}</span>`:""}<span class="chip" data-day="${e.d}">That day</span><span class="chip" data-yr="${e.d}">That year</span></div>
@@ -115,7 +115,7 @@ async function getJSON(u){const r=await fetch(BASE+u);if(!r.ok)throw new Error(u
 function loadShard(f){if(shardCache[f])return shardCache[f];return shardCache[f]=Promise.all([getJSON(IDX.articles[f].file),HOLDS.ready]).then(([d])=>{for(const a of d.rows){const e=BYID[a.id];if(!e)continue;
  const ch=a.chart||((a.macro_charts||[])[0]);
  e.p=(a.body||[]).slice(0,3).map(esc);e.s=esc((a.sources&&a.sources[0]&&a.sources[0].name)||"Source");e.u=esc((a.sources&&a.sources[0]&&a.sources[0].url)||"#");e.at=esc(a.attribution||"");e.ai=a.ai_written?esc(a.disclosure||"Prepared with AI assistance using cited source data."):"";
- e.x=a.context&&a.context.text?esc(a.context.text):null;e.bg=a.background&&a.background.text?esc(a.background.text):null;
+ e.x=a.context&&a.context.text?esc(a.context.text):null;e.bg=a.background&&a.background.text?(window.InvBackground?window.InvBackground.render(a.background):`<h3>Background</h3><p class="t-sm">${esc(a.background.text)} <i>General background by Investedia, not from the cited source.</i></p>`):null;
  e.ch=ch&&ch.points&&ch.points.length&&!HOLDS.omit(a.id,ch)?{t:esc(ch.title),pt:ch.points,em:ch.event_month||String(ch.event_year),cr:esc(ch.credit)}:null;
  e.rl=(a.related||[]).map(r=>r.id).filter(id=>BYID[id]).slice(0,4)}})}
 let IDX=null;
