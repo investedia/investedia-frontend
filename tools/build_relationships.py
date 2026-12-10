@@ -5,6 +5,7 @@ Article links are keyed by existing history shard and article ID. Company
 events and facility claims also carry the original source URLs.
 """
 import argparse
+from bisect import bisect_left
 from collections import Counter, defaultdict
 from datetime import date
 import json
@@ -37,7 +38,7 @@ def filing_url(urls, identifier):
         return None
     for url in urls:
         parts = urlsplit(url)
-        path = re.fullmatch(r"/Archives/edgar/data/([0-9]+)/(?:[0-9]{18}/[^/]+|[0-9-]+\.txt)", parts.path)
+        path = re.fullmatch(r"/Archives/edgar/data/([0-9]+)/(?:[0-9]{18}/[^/]*|[0-9-]+\.txt)", parts.path)
         if parts.hostname == "www.sec.gov" and path and cik(path[1]) == identifier:
             return url
     return None
@@ -57,7 +58,7 @@ def project_url(urls, identifier):
 
 
 def company_index(root, batches):
-    profiles, ciks, qids = {}, defaultdict(set), defaultdict(set)
+    profiles, ciks, qids, parents = {}, defaultdict(set), defaultdict(set), defaultdict(set)
     for batch in sorted(batches):
         f = root / "data/company-intel" / (batch.split("/", 1)[1] + ".json")
         for company in read(f)["companies"]:
@@ -65,6 +66,9 @@ def company_index(root, batches):
                 continue
             entity = company["id"]
             profiles[entity] = batch
+            parent = (company.get("relationships") or {}).get("gleif_direct_parent")
+            if parent and re.fullmatch(r"[A-Z0-9]{20}", parent):
+                parents[entity].add("lei:" + parent)
             ids = company.get("ids") or {}
             identifier = cik(ids.get("cik"))
             if identifier:
@@ -72,7 +76,118 @@ def company_index(root, batches):
             qid = ids.get("wikidata")
             if qid and re.fullmatch(r"Q[1-9][0-9]*", qid):
                 qids["q:" + qid].add(entity)
-    return profiles, ciks, qids
+    return profiles, ciks, qids, parents
+
+
+def listed_assets(root):
+    path = root / "data/registry.json"
+    if not path.exists():
+        return {}
+    registry = read(path)
+    sources = {}
+    for issuer in registry["companies"].values():
+        identifier = cik(issuer.get("cik"))
+        if identifier and issuer["id"] == "CO:CIK" + identifier:
+            sources[identifier] = sorted(
+                key for key in issuer.get("listings", [])
+                if key.startswith("EQ:")
+                and registry["assets"].get(key, {}).get("company") == issuer["id"]
+                and (registry["assets"][key].get("verify") or {}).get("method") == "sec-company-tickers")
+    return sources
+
+
+def wto_dispute(article):
+    if article["event_type"] != "trade-dispute":
+        return None
+    dispute = re.match(r"wto-ds([0-9]+)-", article.get("draft_id") or "")
+    if dispute:
+        for reference in article.get("sources") or []:
+            url = reference.get("url") or ""
+            parsed = urlsplit(url)
+            if (parsed.scheme == "https" and parsed.hostname == "docs.wto.org"
+                    and re.search(r"\bWT/DS" + dispute[1] + r"(?:/|\b)", reference.get("name") or "")):
+                return "wto:DS" + dispute[1], url
+    return None
+
+
+def market_observation(article, urls):
+    """Point to an observed BIS series interval already cited by this article."""
+    chart = article.get("chart") or {}
+    url = chart.get("url") or ""
+    month = article["date"][:7]
+    if chart.get("event_month") != month or url not in urls:
+        return None
+    if article["event_type"] != "currency-move" or chart.get("kind") != "fx":
+        return None
+    parts = urlsplit(url)
+    match = re.fullmatch(r"/topics/XRU/BIS,WS_XRU,([0-9.]+)/M\.([A-Z]{2})\.([A-Z]{3})\.E", parts.path)
+    if parts.hostname != "data.bis.org" or not match:
+        return None
+    asset = "FX:USD" + match[3]
+    if (match[2] not in (article.get("countries") or [])
+            or chart.get("unit") != f"{match[3]} per USD"
+            or asset not in [value.get("id") if isinstance(value, dict) else value for value in article.get("assets") or []]):
+        return None
+    year, m = map(int, month.split("-"))
+    previous = f"{year if m > 1 else year - 1:04d}-{m - 1 if m > 1 else 12:02d}"
+    endpoints = [value for period, value in chart.get("points", []) if period == previous]
+    current = [value for period, value in chart.get("points", []) if period == month]
+    if (len(endpoints) != 1 or len(current) != 1
+            or not all(type(value) in (float, int) and value > 0 for value in endpoints + current)
+            or endpoints == current):
+        return None
+    return {"series": f"BIS:WS_XRU:{match[1]}:M.{match[2]}.{match[3]}.E", "asset": asset,
+            "country": match[2], "from_period": previous, "period": month,
+            "source": url, "relation": "observed_movement"}
+
+
+def policy_observation(article, urls):
+    if article["event_type"] != "central-bank-meeting":
+        return None
+    for url in urls:
+        parts = urlsplit(url)
+        match = re.fullmatch(r"/topics/CBPOL/BIS,WS_CBPOL,[0-9.]+/D\.([A-Z]{2})", parts.path)
+        if parts.hostname == "data.bis.org" and match and match[1] in (article.get("countries") or []):
+            return (match[1], article["date"][:7]), url
+    return None
+
+
+def project_exposure_links(root, profiles):
+    path = root / "assets/globe/projects-invest.json"
+    if not path.exists():
+        return []
+    links = []
+    for project in read(path)["projects"]:
+        for exposure in project.get("exposures") or []:
+            entity = exposure.get("listed_entity_id")
+            verification = exposure.get("verification") or {}
+            listing = verification.get("listing") or {}
+            identifier = cik(listing.get("cik"))
+            if (entity not in profiles or exposure.get("owner_match") != "id"
+                    or exposure.get("type") not in {"E1", "E3"}
+                    or verification.get("category") not in {"A", "B"} or verification.get("internal_only")
+                    or not verification.get("link") or not identifier
+                    or listing.get("source_url") != f"https://data.sec.gov/submissions/CIK{identifier}.json"):
+                continue
+            links.append({"id": project["id"], "company_ref": {"id": entity, "batch": profiles[entity]},
+                          "exposure_type": exposure["type"], "verified_at": verification.get("verified_at"),
+                          "evidence_record": "/assets/globe/projects-invest.json", "listing_source": listing["source_url"]})
+    return sorted(links, key=lambda row: (row["id"], row["company_ref"]["id"], row["exposure_type"]))
+
+
+def corporate_links(parents, profiles):
+    """Resolve the other endpoint of released GLEIF accounting-parent claims."""
+    links = []
+    for child, matches in sorted(parents.items()):
+        if not child.startswith("lei:") or len(matches) != 1:
+            continue
+        parent = next(iter(matches))
+        if parent == child or parent not in profiles:
+            continue
+        links.append({"id": child, "batch": profiles[child], "role": "direct_accounting_parent",
+                      "parent": {"id": parent, "batch": profiles[parent]},
+                      "source": f"https://api.gleif.org/api/v1/lei-records/{child[4:]}/direct-parent"})
+    return links
 
 
 def indicator_links(article, countries, observations, held):
@@ -148,7 +263,8 @@ def build(root, output):
                 if article["id"] in articles:
                     raise ValueError(f"Duplicate released article ID: {article['id']}")
                 articles[article["id"]] = (article, name)
-    profiles, ciks, qids = company_index(root, public["company-registry"])
+    profiles, ciks, qids, parents = company_index(root, public["company-registry"])
+    listings = listed_assets(root)
     country_codes = {code for code in read(root / "assets/globe/iso.json").values()
                      if re.fullmatch(r"[A-Z]{2}", code)}
     observations = set()
@@ -165,7 +281,7 @@ def build(root, output):
     catalog = root / "assets/globe/library-index/meta.json"
     if catalog.exists():
         audit["news_catalog_rows_with_publication_timestamps"] = read(catalog)["total"]
-    timelines, groups = defaultdict(list), defaultdict(dict)
+    timelines, groups, markets, policy_events = defaultdict(list), defaultdict(dict), defaultdict(list), {}
     for identity, (article, filename) in articles.items():
         urls = source_urls(article)
         day = date.fromisoformat(article["date"])
@@ -186,6 +302,16 @@ def build(root, output):
         if indicators:
             files[filename][identity]["indicators"] = indicators
             audit["article_indicator_links"] += len(indicators)
+        if movement := market_observation(article, urls):
+            link = files[filename].setdefault(identity, {"batch": article["batch"], "date": article["date"]})
+            link["market_observation"] = movement
+            markets[movement["country"], movement["period"]].append((article, movement))
+            audit["economic_events_with_observed_market_movement"] += 1
+        if policy := policy_observation(article, urls):
+            policy_events[identity] = policy
+        if dispute := wto_dispute(article):
+            key, url = dispute
+            groups[key][identity] = (day, url)
         for project in article.get("projects") or []:
             identifier = project.get("id") or ""
             if url := project_url(urls, identifier):
@@ -198,7 +324,16 @@ def build(root, output):
             url = filing_url(urls, identifier)
             if not company.get("entity_id") and identifier:
                 audit["unresolved_article_cik_rows"] += 1
-            if len(matches) != 1 or not url:
+            if not url:
+                continue
+            if assets := listings.get(identifier):
+                link = files[filename].setdefault(identity, {"batch": article["batch"], "date": article["date"]})
+                issuers = link.setdefault("listed_issuers", {})
+                issuer = "CO:CIK" + identifier
+                if issuer not in issuers:
+                    issuers[issuer] = {"registry_listings": assets, "source": url}
+                    audit["financial_event_listed_issuer_links"] += 1
+            if len(matches) != 1:
                 continue
             entity = next(iter(matches))
             if company.get("entity_id") not in (None, entity):
@@ -211,14 +346,33 @@ def build(root, output):
                                           "cik": identifier, "source": url,
                                           "identity_source": f"https://data.sec.gov/submissions/CIK{identifier}.json",
                                           "company_ref": {"id": entity, "batch": profiles[entity]}})
+                if assets := listings.get(identifier):
+                    timelines[entity][-1]["registry_listings"] = assets
+                    audit["new_company_events_with_registry_listings"] += 1
                 added.add(entity)
                 audit["new_company_timeline_events"] += 1
 
+    for identity, (key, source) in policy_events.items():
+        peers = markets.get(key, [])
+        # Multiple released records for the same country and month require
+        # review before choosing one series or article as the linked endpoint.
+        if len(peers) != 1:
+            continue
+        article, filename = articles[identity]
+        peer, observation = peers[0]
+        link = files[filename].setdefault(identity, {"batch": article["batch"], "date": article["date"]})
+        link["market_context"] = {"id": peer["id"], "batch": peer["batch"], "date": peer["date"],
+                                  "period": key[1], "series": observation["series"], "source": source,
+                                  "market_source": observation["source"], "relation": "same_month_observation"}
+        audit["policy_events_with_contemporaneous_fx"] += 1
+
     related = defaultdict(dict)
     for key, group in sorted(groups.items()):
-        for identity, (day, url) in group.items():
+        ordered = sorted((day, identity, url) for identity, (day, url) in group.items())
+        for day, identity, url in ordered:
+            pivot = bisect_left(ordered, (day, identity, url))
             prior = {r["id"] for r in articles[identity][0].get("related") or []}
-            for target, (target_day, target_url) in group.items():
+            for target_day, target, target_url in ordered[max(0, pivot - 12):pivot + 13]:
                 distance = abs((day - target_day).days)
                 is_company = key.startswith("cik:")
                 if target == identity or target in prior or (is_company and distance > 365):
@@ -256,6 +410,14 @@ def build(root, output):
         "pages": {slug: value["id"] for slug, value in slugs.items() if value["id"] in timelines},
     }
     paths["facilities.json"] = claims
+    exposures = project_exposure_links(root, profiles)
+    paths["project-exposure.json"] = exposures
+    audit["verified_investment_exposure_links"] = len(exposures)
+    company_edges = corporate_links(parents, profiles)
+    # References only. Company profiles and GLEIF remain the source of the claim.
+    for offset in range(0, len(company_edges), 2000):
+        paths[f"corporate/{offset // 2000}.json"] = company_edges[offset:offset + 2000]
+    audit["direct_accounting_parent_links"] = len(company_edges)
     paths["article-countries.json"] = extra_countries
     audit["articles_with_multiple_countries"] = len(extra_countries)
     for name, data in paths.items():
@@ -266,9 +428,10 @@ def build(root, output):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(payload)
     # A rebuilt release must never leave links behind for removed/renamed article shards.
-    for path in (output / "articles").glob("*.json"):
-        if f"articles/{path.name}" not in paths:
-            path.unlink()
+    for folder in ("articles", "corporate"):
+        for path in (output / folder).glob("*.json"):
+            if f"{folder}/{path.name}" not in paths:
+                path.unlink()
     return dict(sorted(audit.items()))
 
 

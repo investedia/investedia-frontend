@@ -114,6 +114,55 @@ class BuildRelationshipsTest(unittest.TestCase):
         self.assertIsNone(filing_url([FILING], "0000000043"))
         self.assertIsNone(project_url(["https://d-portal.org/ctrack.html#view=act&aid=ABC-1234"], "iati:ABC-123"))
 
+    def test_sources_for_listings_parent_and_investment_exposure(self):
+        parent = "lei:ZZZZZZZZZZZZZZZZZZZZ"
+        issuer = "CO:CIK0000000042"
+        equity = "EQ:XNAS:TEST"
+        self.write("data/registry.json", {"companies": {issuer: {"id": issuer, "cik": 42, "listings": [equity]}},
+                                        "assets": {equity: {"company": issuer, "verify": {"method": "sec-company-tickers"}}}})
+        self.write("data/company-intel/test.json", {"companies": [
+            {"id": COMPANY, "status": "publication_ready", "ids": {"cik": 42},
+             "relationships": {"gleif_direct_parent": parent[4:]}},
+            {"id": parent, "status": "publication_ready"},
+        ]})
+        filing = FILING.removesuffix("filing.htm")
+        self.write("assets/history/articles/a.json", {"rows": [self.article("result", sources=[{"url": filing}])]})
+        verification = {"category": "B", "link": [{"url": "https://eia.gov"}],
+                        "listing": {"cik": 42, "source_url": "https://data.sec.gov/submissions/CIK0000000042.json"}}
+        exposure = {"type": "E3", "listed_entity_id": COMPANY, "owner_match": "id", "verification": verification}
+        self.write("assets/globe/projects-invest.json", {"projects": [
+            {"id": "public", "exposures": [exposure]},
+            {"id": "internal", "exposures": [dict(exposure, verification=dict(verification, internal_only=["hold"]))]},
+        ]})
+        stats = build(self.root, self.output)
+        self.assertEqual(stats["financial_event_listed_issuer_links"], 1)
+        self.assertEqual(self.get("articles/a.json")["result"]["listed_issuers"][issuer]["registry_listings"], [equity])
+        edge = self.get("corporate/0.json")[0]
+        self.assertEqual((edge["id"], edge["role"], edge["parent"]["id"]), (COMPANY, "direct_accounting_parent", parent))
+        self.assertEqual([edge["id"] for edge in self.get("project-exposure.json")], ["public"])
+
+    def test_source_series_and_period_guard_market_movement(self):
+        url = "https://data.bis.org/topics/XRU/BIS,WS_XRU,1.0/M.CA.CAD.E"
+        chart = {"kind": "fx", "url": url, "event_month": "2020-01", "unit": "CAD per USD",
+                 "points": [["2019-12", 1.31], ["2020-01", 1.32]]}
+        rows = [self.article("good", sources=[{"url": url}], event_type="currency-move",
+                             companies=[], assets=[{"id": "FX:USDCAD"}], chart=chart)]
+        rows.append(dict(rows[0], id="wrong-unit", chart=dict(chart, unit="USD per CAD")))
+        rows.append(dict(rows[0], id="missing-month", chart=dict(chart, points=chart["points"][1:])))
+        policy = "https://data.bis.org/topics/CBPOL/BIS,WS_CBPOL,1.0/D.CA"
+        rows.append(self.article("rate", companies=[], sources=[{"url": policy}], event_type="central-bank-meeting"))
+        self.write("assets/history/articles/a.json", {"rows": rows})
+        stats = build(self.root, self.output)
+        self.assertEqual(stats["economic_events_with_observed_market_movement"], 1)
+        linked = self.get("articles/a.json")
+        self.assertEqual(linked["good"]["market_observation"]["from_period"], "2019-12")
+        self.assertNotIn("market_observation", linked["wrong-unit"])
+        self.assertNotIn("market_observation", linked["missing-month"])
+        self.assertEqual(linked["rate"]["market_context"]["relation"], "same_month_observation")
+        self.assertEqual(linked["rate"]["market_context"]["id"], "good")
+        self.assertEqual(linked["rate"]["market_context"]["source"], policy)
+
+
     def test_exact_project_links_across_dates_and_removes_stale_shards(self):
         project = "https://projects.worldbank.org/en/projects-operations/project-detail/P123456"
         attrs = {"projects": [{"id": "wb:P123456"}], "sources": [{"url": project}], "companies": []}
