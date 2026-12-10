@@ -3,13 +3,30 @@
 window.InvCompany = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ticker = listing => listing?.official_symbol || listing?.s;
-  let data = null, bySym = {};
+  const qualifiedTicker = listing => listing?.mic && ticker(listing) ? `${listing.mic}:${ticker(listing)}` : null;
+  const matchesTicker = (listing, query) => {
+    if (query.includes(':')) return [qualifiedTicker(listing), listing.s].some(key => key?.toLowerCase() === query);
+    if (/^\d+$/.test(query)) return false;
+    return [ticker(listing), listing.s].some(key => key.toLowerCase().startsWith(query));
+  };
+  let data = null;
+  const bySym = new Map();
+  const byListing = new Map();
   const load = () => data ? Promise.resolve(data) : Promise.all([fetch('data/companies.json').then(r => r.json()),
     fetch('assets/globe/company-hq.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([d, hq]) => {
     // Head office: the sourced HQ file (Wikidata / GLEIF) fills companies whose directory entry has none.
     const H = hq?.companies || {};
     for (const c of d.companies) { const h = c.listings.map(l => H[l.s]).find(Boolean); if (h && Number.isFinite(h.hq_lat)) { c.lat = h.hq_lat; c.lon = h.hq_lon; c.city = h.hq_city; } if (!c.hq && h) c.hq = h.hq_city + (c.country ? ', ' + c.country : ''); }
-    data = d; for (const c of d.companies) for (const l of c.listings) bySym[l.s.toUpperCase()] = c; return d; });
+    for (const c of d.companies) for (const listing of c.listings) {
+      bySym.set(listing.s.toUpperCase(), c);
+      const qualified = qualifiedTicker(listing)?.toUpperCase();
+      if (qualified) {
+        const existing = byListing.get(qualified);
+        byListing.set(qualified, existing === undefined || existing === c ? c : null);
+      }
+    }
+    data = d; return d;
+  });
   const href = c => `companies/${c.slug}`;
   // owner 25 Nov 2026: globe points for the company globe (head office known only)
   const points = cos => cos.filter(c => Number.isFinite(c.lat)).map(c => ({ key: c.slug, name: c.name, ticker: ticker(c.listings[0]), place: [c.city, c.country].filter(Boolean).join(', '), sector: c.sector || '', lat: c.lat, lon: c.lon, logo: c.logo || '', href: href(c) }));
@@ -17,7 +34,11 @@ window.InvCompany = (() => {
   const arrow = d => d === 'up' || d > 0 ? '<span class="co-dir up" aria-label="up">↑</span>' : d === 'down' || d < 0 ? '<span class="co-dir down" aria-label="down">↓</span>' : '';
   // The one Company Entity chip used across the site: flag, optional direction, name. The whole chip opens the company page.
   const chip = (c, o = {}) => `<a class="co-chip" href="${href(c)}" title="${esc(c.name)} · company">${flag(c.cc)}${o.dir ? arrow(o.dir) : ''}<span>${esc(o.label || c.name)}</span></a>`;
-  return { load, chip, href, flag, esc, arrow, points, ticker, of: sym => bySym[String(sym || '').toUpperCase()] || null, get data() { return data; } };
+  const of = sym => {
+    const key = String(sym || '').toUpperCase();
+    return (byListing.has(key) ? byListing.get(key) : bySym.get(key)) || null;
+  };
+  return { load, chip, href, flag, esc, arrow, points, ticker, qualifiedTicker, matchesTicker, of, get data() { return data; } };
 })();
 
 const coStart = () => {
@@ -63,7 +84,7 @@ const coStart = () => {
     root.querySelector('#co-letters').innerHTML = `<button data-l="" aria-pressed="true">All</button>` + letters.map(l => `<button data-l="${l}" aria-pressed="false">${l}</button>`).join('') + `<button data-l="#" aria-pressed="false">#</button>`;
     const draw = () => {
       const q = st.q.toLowerCase();
-      let r = cos.filter(c => (!q || c.name.toLowerCase().includes(q) || c.legal_name.toLowerCase().includes(q) || c.listings.some(l => ticker(l).toLowerCase().startsWith(q) || l.s.toLowerCase().startsWith(q)))
+      let r = cos.filter(c => (!q || c.name.toLowerCase().includes(q) || c.legal_name.toLowerCase().includes(q) || c.listings.some(l => C.matchesTicker(l, q)))
         && (!st.country || c.country === st.country) && (!st.sector || (st.sector === '-' ? !c.sector : c.sector === st.sector))
         && (!st.status || (st.status === 'pub') === c.public)
         && (!st.letter || (st.letter === '#' ? !/[A-Z]/i.test(c.name[0]) : c.name[0].toUpperCase() === st.letter)));
@@ -130,7 +151,7 @@ const coStart = () => {
     const sec = (h, p, body) => `<section class="sec co2-sec"><div class="sec-head"><div><h2>${h}</h2>${p ? `<p>${p}</p>` : ''}</div></div>${body}</section>`;
     const artList = L => `<div class="card co2-news">${L.map(x => `<a href="story?id=${encodeURIComponent(x.id)}"><b>${esc(x.h)}</b><small>${esc(x.src)}${x.src ? ' · ' : ''}${Date.now() - Date.parse(x.t) < 7 * 864e5 ? ago(x.t) : new Date(x.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</small></a>`).join('')}</div>`;
     root.innerHTML = `<div class="page-head co2-head"><div class="crumbs"><a href="index.html">Home</a><span>/</span><a href="companies">Companies</a><span>/</span><span>${esc(c.name)}</span></div>
-      <div class="card co2-hero"><div class="co2-id">${logo(c)}<div><h1>${esc(c.name)}</h1><p class="co2-sub">${main ? `<span class="co2-tk">${esc(ticker(main))}</span>` : ''}${esc([c.city, c.country].filter(Boolean).join(', '))}${c.sector ? ' · ' + esc(c.sector) : ''} · ${c.public ? 'Public company' : 'Private company'}</p></div></div>
+      <div class="card co2-hero"><div class="co2-id">${logo(c)}<div><h1>${esc(c.name)}</h1><p class="co2-sub">${main ? `<span class="co2-tk">${esc(C.qualifiedTicker(main) || ticker(main))}</span>` : ''}${esc([c.city, c.country].filter(Boolean).join(', '))}${c.sector ? ' · ' + esc(c.sector) : ''} · ${c.public ? 'Public company' : 'Private company'}</p></div></div>
       ${a ? `<div class="co2-px"><div><b class="co2-p">${money(a.p, a.cur)}</b><span class="co2-mv ${cl(a.d)}">${sgn(a.d)} <small>today</small></span>${Number.isFinite(a.w) ? `<span class="co2-mv ${cl(a.w)}">${sgn(a.w)} <small>week</small></span>` : ''}</div>${spark(a.sp)}</div>` : ''}
       ${main && main.tracked ? `<a class="btn btn-primary co2-cta" href="asset.html?s=${encodeURIComponent(main.s)}">Open ${esc(ticker(main))} chart →</a>` : ''}</div></div>
       <div class="co-layout"><div class="co-main">
@@ -144,7 +165,7 @@ const coStart = () => {
       ${c.listings.length > 1 ? `<section class="card co-pad"><div class="card-head"><h3>Stocks of ${esc(c.name)}</h3></div>${c.listings.map(l => {
         const q = l.tracked && px[l.s], tag = l.tracked ? 'a' : 'div';
         const link = l.tracked ? ` href="asset.html?s=${encodeURIComponent(l.s)}"` : '';
-        return `<${tag} class="co2-lst"${link}><span><b>${esc(ticker(l))}</b><small>${esc([l.exchange, l.kind].filter(Boolean).join(' · '))}</small></span>${q ? `<span><b>${money(q.p, q.cur)}</b><small class="${cl(q.d)}">${sgn(q.d)}</small></span>` : '<small>Price not tracked yet</small>'}</${tag}>`;
+        return `<${tag} class="co2-lst"${link}><span><b>${esc(C.qualifiedTicker(l) || ticker(l))}</b><small>${esc([l.exchange, l.cur, l.kind].filter(Boolean).join(' · '))}</small></span>${q ? `<span><b>${money(q.p, q.cur)}</b><small class="${cl(q.d)}">${sgn(q.d)}</small></span>` : '<small>Price not tracked yet</small>'}</${tag}>`;
       }).join('')}</section>` : ''}
       ${related.length ? `<section class="card co-pad"><div class="card-head"><h3>Similar companies</h3></div><div class="co2-rel">${related.map(x => { const l = x.listings.find(l => l.tracked && px[l.s]), q = l && px[l.s]; return `<a href="${C.href(x)}">${logo(x)}<span><b>${esc(x.name)}</b><small>${l ? esc(ticker(l)) : esc(x.country)}</small></span>${q ? `<small class="${cl(q.d)}">${sgn(q.d)}</small>` : ''}</a>`; }).join('')}</div></section>` : ''}
       <section class="card co-pad"><div class="card-head"><h3>Learn</h3></div>${[['valuation', 'Valuing a company', 'How investors judge what a business is worth.'], ['charts', 'Reading a stock chart', 'Candles, trends and volume.']].map(([id, t, s]) => `<a class="co-art" href="lesson.html?c=${id}"><b>${t}</b><small>${s}</small></a>`).join('')}</section>
