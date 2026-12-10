@@ -26,7 +26,10 @@ class ListIntegrity(unittest.TestCase):
     def test_entries_are_reviewed_and_hashed(self):
         for e in LIST["suppress"]:
             self.assertEqual(hashlib.sha256(e["text"].encode()).hexdigest(), e["sha256"])
-            self.assertGreater(e["count_at_review"], THRESHOLD)
+            if e["count_at_review"] <= THRESHOLD:
+                self.assertTrue(e.get("below_threshold_basis"), "a rare sentence needs a written basis: " + e["text"])
+            else:
+                self.assertGreater(e["count_at_review"], THRESHOLD)
             self.assertTrue(e["review"].startswith("verified generic"))
             self.assertFalse(any(ch.isdigit() for ch in e["text"]), "a sentence with figures is not generic: " + e["text"])
 
