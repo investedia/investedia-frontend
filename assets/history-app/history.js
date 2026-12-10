@@ -101,23 +101,36 @@ cv.onpointerup=e=>{const moved=drag&&drag.m>4,fresh=drag&&performance.now()-drag
 addEventListener("resize",()=>{size();render()});cv.onpointercancel=()=>{drag=null};new MutationObserver(()=>paint()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
 
-let QIX=[];const mkQ=()=>QIX=EV.map(e=>(e.h+" "+(e.cn||"")+" "+e.co.map(c=>c[1]).join(" ")).toLowerCase());
+let QIX=null;const mkQ=()=>{QIX=null};
+function searchText(){if(!QIX)QIX=EV.map(e=>(e.h+" "+(e.cn||"")+" "+e.co.map(c=>c[1]).join(" ")).toLowerCase());return QIX}
 let qt;document.getElementById("q").addEventListener("input",ev=>{clearTimeout(qt);qt=setTimeout(async()=>{const q=ev.target.value.trim().toLowerCase();if(q.length<2){S.q="";render();return}S.q=q;
  if(!IDX)return;
  try{await loadFind(IDX.find)}catch{if(S.q===q)showLoadError();return}
  if(ev.target.value.trim().toLowerCase()!==q)return;
- const terms=q.split(/\s+/),hits=[];for(let i=EV.length-1;i>=0&&hits.length<200;i--){if(terms.every(t=>QIX[i].includes(t)))hits.push(EV[i])}
+ const terms=q.split(/\s+/),hits=[],text=searchText();for(let i=EV.length-1;i>=0&&hits.length<200;i--){if(terms.every(t=>text[i].includes(t)))hits.push(EV[i])}
  const n=hits.length;document.getElementById("side").innerHTML=`<h3>Search · ${n>=200?"200+":n} result${n===1?"":"s"} for “${ev.target.value.replace(/[<>&]/g,"")}”</h3>`+(n?hits.map(e=>`<button class="ev" data-go="${e.i}" data-jump="${e.d}"><small>${fd(e.d)}${e.cn?" · "+e.cn:""}</small><b>${e.h}</b></button>`).join(""):`<p class="k">No articles match. Try a company, country or event word.</p>`)+`<p class="foot">Not investment advice.</p>`},150)});
 
 const BASE="assets/history/";const shardCache={};
+const bodyMembers=new Map(),bodyOrder=[];
+function touchBody(f){
+ const previous=bodyOrder.indexOf(f);if(previous>=0)bodyOrder.splice(previous,1);bodyOrder.push(f);
+ while(bodyOrder.length>4){
+  const retired=bodyOrder.shift();delete shardCache[retired];
+  for(const id of bodyMembers.get(retired)||[]){
+   const entry=BYID[id];if(!entry)continue;
+   for(const field of ["p","s","u","at","ai","x","bg","ch","rl"])delete entry[field];
+  }
+  bodyMembers.delete(retired);
+ }
+}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function getJSON(u){const r=await fetch(BASE+u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
-function loadShard(f){if(shardCache[f])return shardCache[f];return shardCache[f]=getJSON(IDX.articles[f].file).then(d=>{for(const a of d.rows){const e=BYID[a.id];if(!e)continue;
+function loadShard(f){if(shardCache[f]){if(bodyMembers.has(f))touchBody(f);return shardCache[f]}return shardCache[f]=getJSON(IDX.articles[f].file).then(d=>{const members=[];for(const a of d.rows){const e=BYID[a.id];if(!e)continue;members.push(e.i);
  const ch=a.chart||((a.macro_charts||[])[0]);
  e.p=(a.body||[]).slice(0,3).map(esc);e.s=esc((a.sources&&a.sources[0]&&a.sources[0].name)||"Source");e.u=esc((a.sources&&a.sources[0]&&a.sources[0].url)||"#");e.at=esc(a.attribution||"");e.ai=a.ai_written?esc(a.disclosure||"Prepared with AI assistance using cited source data."):"";
  e.x=a.context&&a.context.text?esc(a.context.text):null;e.bg=a.background&&a.background.text?esc(a.background.text):null;
  e.ch=ch&&ch.points&&ch.points.length?{t:esc(ch.title),pt:ch.points,em:ch.event_month||String(ch.event_year),cr:esc(ch.credit)}:null;
- e.rl=(a.related||[]).map(r=>r.id).slice(0,4)}}).catch(error=>{delete shardCache[f];throw error})}
+ e.rl=(a.related||[]).map(r=>r.id).slice(0,4)}bodyMembers.set(f,members);touchBody(f)}).catch(error=>{delete shardCache[f];throw error})}
 let IDX=null;
 const findLoads=new Map(), idLoads=new Map(), loadedFind=new Set();
 function cached(map,key,load){if(!map.has(key))map.set(key,load().catch(error=>{map.delete(key);throw error}));return map.get(key)}

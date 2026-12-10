@@ -59,6 +59,7 @@ try{
   await page.waitForFunction(()=>typeof S!=='undefined'&&S.sel&&BYID[S.sel]?.p,null,{timeout:60000});
   await page.waitForFunction(()=>document.querySelector('#side h2'));
   const readyMs=Date.now()-start;
+  assert.equal(await page.evaluate(()=>QIX),null,'Search strings stay deferred until a search');
   assert.equal(await page.evaluate(()=>S.sel),pair[0][0]);
   const camera=await page.evaluate(()=>({target:S.rot,expected:[-BYID[S.sel].lo,BYID[S.sel].la*.6]}));
   assert.deepEqual(camera.target,camera.expected);
@@ -74,10 +75,24 @@ try{
   await page.waitForFunction(count=>EV.length===count,all.length,{timeout:60000});
   await page.waitForFunction(()=>document.querySelector('#side h3')?.textContent.includes('Search'));
   assert.equal(await page.evaluate(()=>EV.length),all.length);
+  await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
+  await page.evaluate(async()=>{
+   const entries=[...new Map(EV.map(row=>[row.f,row])).values()].slice(0,5);
+   if(entries.length<5)throw Error('Need five distinct article shards');
+   await loadShard(entries[0].f);
+   for(const entry of entries.slice(1))await loadShard(entry.f);
+   if(BYID[entries[0].i].p)throw Error('Evicted shard body remains in metadata');
+   if(bodyOrder.length>4)throw Error('Body cache exceeds its retention limit');
+   await loadShard(entries[0].f);
+   if(!BYID[entries[0].i].p)throw Error('Evicted article cannot reload');
+  });
+  await cdp.send('HeapProfiler.collectGarbage');
+  const heap=await cdp.send('Runtime.getHeapUsage');
   assert.deepEqual(errors,[]);
   await mkdir('.local/history-browser',{recursive:true});
   await page.screenshot({path:'.local/history-browser/search-'+width+'.png'});
-  report.push({width,readyMs,crossYearPair:pair.map(x=>x[0]),requests:requests.length,errors});
+  report.push({width,readyMs,crossYearPair:pair.map(x=>x[0]),requests:requests.length,
+   retainedBodyShards:await page.evaluate(()=>bodyOrder.length),heapUsedBytes:heap.usedSize,errors});
   await context.close();
  }
  await writeFile('.local/history-browser/'+(process.env.HISTORY_EAGER_CONTROL?'eager':'report')+'.json',JSON.stringify(report,null,2));
