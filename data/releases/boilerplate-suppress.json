@@ -1,0 +1,70 @@
+{
+ "schema": "investedia.boilerplate-suppress/v1",
+ "status": "TEMPORARY (owner approved 9 Dec 2026): suppress verified generic boilerplate until Historical Context Enrichment supplies specific, sourced context",
+ "how": "tools/bundle_history.py omits `background` from the PUBLIC bundle when its text is listed here. data/historical-articles/ is not changed. The History reader, the edge-rendered article pages (functions/history.js) and any future consumer read the same bundle shards, so they stay consistent. Search and the sitemap never contained this text.",
+ "revert": "Delete an entry (or this file) and run python3 tools/bundle_history.py; the original records still hold every sentence.",
+ "threshold": {
+  "repeats_over": 50,
+  "use": "detection only: a sentence repeated more than 50 times is a candidate and must be reviewed by a person before it is added here (tests/test_boilerplate_suppress.py fails on an unreviewed repeat). Nothing is removed because of the count alone."
+ },
+ "reviewed": {
+  "by": "Final Review (editorial)",
+  "date": "2026-12-09"
+ },
+ "suppress": [
+  {
+   "text": "Development-bank financing often funds infrastructure and public services on terms that private lenders do not offer.",
+   "sha256": "1be4066b01d0e1cd630ac0cbd540633c998c68d4ed6ac8df5f37a33c58ac58de",
+   "count_at_review": 9658,
+   "review": "verified generic: generic statement about development-bank financing; no project-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  },
+  {
+   "text": "A listing gives investors a public market price for the company and is often used to raise capital.",
+   "sha256": "6fa997c846ed45c5a9f3a4ace1a2e72ff7d8702b09eb82c4644a86257d163c40",
+   "count_at_review": 3132,
+   "review": "verified generic: generic statement about stock listings; no company- or exchange-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  },
+  {
+   "text": "Development-finance investments aim to bring in private capital alongside public money in emerging markets.",
+   "sha256": "953832a734b51abf1b59195c9b35377383be981062ee314ceedc3aed9936d280",
+   "count_at_review": 1087,
+   "review": "verified generic: generic statement about development-finance investments; no investee-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  },
+  {
+   "text": "A change of owner shifts control of a company's strategy, assets and cash flows.",
+   "sha256": "6fc20697dafeceafca1951cfcacc5d5a1e2b71300dffd309691eaf51eae2c536",
+   "count_at_review": 278,
+   "review": "verified generic: generic statement about ownership changes; no company-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  },
+  {
+   "text": "Anti-dumping and countervailing duties raise the cost of the targeted imports for buyers in the importing country.",
+   "sha256": "c7b63ff828434e000880d7d35b8a3e8e16601f37327e00ac54906d5b7869ae00",
+   "count_at_review": 199,
+   "review": "verified generic: generic statement about trade-remedy duties; no case-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  },
+  {
+   "text": "A WTO dispute can end in a ruling that allows retaliatory tariffs if the measures are not brought into line.",
+   "sha256": "954281b56bc9ef90e13655f3a80193984e3ba7ff8b79621228d8f14db8529c2b",
+   "count_at_review": 181,
+   "review": "verified generic: generic statement about WTO dispute outcomes; no dispute-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  },
+  {
+   "text": "Budget-support financing is usually tied to policy reforms agreed with the government.",
+   "sha256": "923c92b8c270ff8ab66b00fd28f10831e9a30ff91c2a970f35e9d0270d71606d",
+   "count_at_review": 170,
+   "review": "verified generic: generic statement about budget-support financing; no programme-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  },
+  {
+   "text": "New transport infrastructure adds capacity that can lower journey times and freight costs over time.",
+   "sha256": "847ad0a9c32687cf53c71a5b7c300b715ece82c8e1bcdbb4460785a5d7950d75",
+   "count_at_review": 137,
+   "review": "verified generic: generic statement about transport infrastructure; no project-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  },
+  {
+   "text": "New generating capacity changes a country's power supply and energy mix.",
+   "sha256": "1242be2bfe22511302e4168de67a8424adf3d9eec0a0d8d1a0223dc82d0ce42d",
+   "count_at_review": 71,
+   "review": "verified generic: generic statement about new power capacity; no plant- or country-specific fact; labelled 'General background written by Investedia; not from the cited source'; no figures, names or dates"
+  }
+ ]
+}
