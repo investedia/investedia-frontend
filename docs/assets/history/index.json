@@ -1263,34 +1263,160 @@
  "note": "Only batches the release ledger marks published. Not investment advice.",
  "find": [
   {
-   "file": "find/all-0-a9fec3722f.json",
-   "rows": 6421
+   "file": "find/2000-0-cfa718d8bc.json",
+   "key": "2000",
+   "rows": 841
   },
   {
-   "file": "find/all-1-caaf8caa6c.json",
-   "rows": 6438
+   "file": "find/2001-0-8729440865.json",
+   "key": "2001",
+   "rows": 942
   },
   {
-   "file": "find/all-2-f00def92f2.json",
-   "rows": 6339
+   "file": "find/2002-0-97ca716f44.json",
+   "key": "2002",
+   "rows": 893
   },
   {
-   "file": "find/all-3-86f9c7fd3b.json",
-   "rows": 6138
+   "file": "find/2003-0-fb15b8f7df.json",
+   "key": "2003",
+   "rows": 906
   },
   {
-   "file": "find/all-4-4ce80d36cf.json",
-   "rows": 6254
+   "file": "find/2004-0-ad6c875a0d.json",
+   "key": "2004",
+   "rows": 1003
   },
   {
-   "file": "find/all-5-8586ffceea.json",
-   "rows": 6250
+   "file": "find/2005-0-f66dfbd4b5.json",
+   "key": "2005",
+   "rows": 969
   },
   {
-   "file": "find/all-6-e46e42f3fc.json",
-   "rows": 2114
+   "file": "find/2006-0-9081bc7ad3.json",
+   "key": "2006",
+   "rows": 1030
+  },
+  {
+   "file": "find/2007-0-5e1c5fb504.json",
+   "key": "2007",
+   "rows": 1136
+  },
+  {
+   "file": "find/2008-0-9e55204c3f.json",
+   "key": "2008",
+   "rows": 1322
+  },
+  {
+   "file": "find/2009-0-0c6353b892.json",
+   "key": "2009",
+   "rows": 1344
+  },
+  {
+   "file": "find/2010-0-ac03ec4a5a.json",
+   "key": "2010",
+   "rows": 1266
+  },
+  {
+   "file": "find/2011-0-f355cfa3da.json",
+   "key": "2011",
+   "rows": 1172
+  },
+  {
+   "file": "find/2012-0-729692c079.json",
+   "key": "2012",
+   "rows": 1009
+  },
+  {
+   "file": "find/2013-0-cc79c3f73f.json",
+   "key": "2013",
+   "rows": 1100
+  },
+  {
+   "file": "find/2014-0-9776557ac1.json",
+   "key": "2014",
+   "rows": 1199
+  },
+  {
+   "file": "find/2015-0-92762dbc91.json",
+   "key": "2015",
+   "rows": 1310
+  },
+  {
+   "file": "find/2016-0-e761b52d9d.json",
+   "key": "2016",
+   "rows": 1768
+  },
+  {
+   "file": "find/2017-0-2e34d8da92.json",
+   "key": "2017",
+   "rows": 1923
+  },
+  {
+   "file": "find/2018-0-1e470c9d0b.json",
+   "key": "2018",
+   "rows": 2054
+  },
+  {
+   "file": "find/2019-0-d84d7128a5.json",
+   "key": "2019",
+   "rows": 2206
+  },
+  {
+   "file": "find/2020-0-a30b683775.json",
+   "key": "2020",
+   "rows": 2661
+  },
+  {
+   "file": "find/2021-0-8f3a28ceb7.json",
+   "key": "2021",
+   "rows": 2808
+  },
+  {
+   "file": "find/2022-0-27e77f54eb.json",
+   "key": "2022",
+   "rows": 2980
+  },
+  {
+   "file": "find/2023-0-9bf25ae7ab.json",
+   "key": "2023",
+   "rows": 2542
+  },
+  {
+   "file": "find/2024-0-a8a6ebdb51.json",
+   "key": "2024",
+   "rows": 2001
+  },
+  {
+   "file": "find/2025-0-e193125bf3.json",
+   "key": "2025",
+   "rows": 1556
+  },
+  {
+   "file": "find/2026-0-b1aa830811.json",
+   "key": "2026",
+   "rows": 13
   }
  ],
+ "find_ids": {
+  "0": "find/ids-0-a983a0c63d.json",
+  "1": "find/ids-1-b6111371b2.json",
+  "2": "find/ids-2-0177d0e3f4.json",
+  "3": "find/ids-3-e1540e2ff8.json",
+  "4": "find/ids-4-51acd95f2c.json",
+  "5": "find/ids-5-149a1bfe19.json",
+  "6": "find/ids-6-2e0b1e2824.json",
+  "7": "find/ids-7-d7e1ba513d.json",
+  "8": "find/ids-8-41ab147c26.json",
+  "9": "find/ids-9-3c2fb20686.json",
+  "a": "find/ids-a-ef7f222ad8.json",
+  "b": "find/ids-b-f75a0f2605.json",
+  "c": "find/ids-c-b081daad60.json",
+  "d": "find/ids-d-b0b628d737.json",
+  "e": "find/ids-e-364535d38d.json",
+  "f": "find/ids-f-e39d7af8ae.json"
+ },
+ "find_latest": "2026-06-10",
  "companies": {
   "buckets": {
    "0": "companies/t0-aeebb7b12c.json",

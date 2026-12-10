@@ -335,6 +335,12 @@ def mirror_docs():
         if pathlib.Path(directory).resolve() == (ROOT / "assets" / "research").resolve(): source_only = source_only | {"private"}
         return [name for name in names if name in source_only or re.search(r' \d+(?:\.|$)',name)]
     shutil.copytree(ROOT / "assets", docs / "assets", dirs_exist_ok=True, ignore=ignore_copies)
+    # History shards are generated with content hashes. Retire obsolete mirrored versions.
+    history = ROOT / "assets" / "history"
+    if (history / "index.json").exists():
+        for stale in (docs / "assets" / "history").rglob("*.json"):
+            if not (history / stale.relative_to(docs / "assets" / "history")).exists():
+                stale.unlink()
     shutil.copytree(ROOT / "data", docs / "data", dirs_exist_ok=True, ignore=ignore_copies)
     shutil.copytree(ROOT / ".well-known", docs / ".well-known", dirs_exist_ok=True, ignore=ignore_copies)
     if (ROOT / "companies").exists(): shutil.copytree(ROOT / "companies", docs / "companies", dirs_exist_ok=True, ignore=ignore_copies)

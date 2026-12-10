@@ -62,7 +62,7 @@ function paint(){const list=LAST,light=document.documentElement.dataset.theme===
 const initialLinks = document.querySelector('#side [data-history-id]');
 // side panel
 function side(list){const el=document.getElementById("side");const[a,b]=range();
- if(S.sel){const e=BYID[S.sel];if(!e){S.sel=null;return side(list)}if(!e.p){if(initialLinks?.dataset.historyId!==e.i)el.innerHTML=`<p class="k">Loading article…</p>`;loadShard(e.f).then(()=>render());return}const L=inRange(),i=L.findIndex(x=>x.i===e.i);
+ if(S.sel){const e=BYID[S.sel];if(!e){S.sel=null;return side(list)}if(!e.p){if(initialLinks?.dataset.historyId!==e.i)el.innerHTML=`<p class="k">Loading article…</p>`;loadShard(e.f).then(()=>render()).catch(()=>showLoadError(e.i));return}const L=inRange(),i=L.findIndex(x=>x.i===e.i);
   el.innerHTML=`<button class="btn" data-back>← ${label()}</button><div class="det"><p class="k" style="margin-top:14px"><span class="dot"></span>${CATN[e.c]||e.c} · ${fd(e.d)} · ${e.cn||""}</p><h2>${e.h}</h2>${e.p.map(p=>`<p>${p}</p>`).join("")}${e.x?`<h3>Why it matters</h3><p>${e.x}</p>`:e.bg?`<h3>Background</h3><p class="t-sm">${e.bg} <i>General background by Investedia, not from the cited source.</i></p>`:""}${e.ch?spark(e.ch):""}${e.rl.length?`<h3>Related events</h3>${e.rl.map(id=>BYID[id]).filter(Boolean).map(r=>`<button class="ev" data-go="${r.i}" data-jump="${r.d}"><small>${fd(r.d)}</small><b>${r.h}</b></button>`).join("")}`:""}
    <div class="nav">${i>0?`<button class="btn" data-go="${L[i-1].i}">← Earlier</button>`:""}<span class="k" style="align-self:center">${i+1} of ${L.length} in ${label()}</span>${i<L.length-1?`<button class="btn" data-go="${L[i+1].i}">Later →</button>`:""}</div>
    ${e.co.length?`<h3>Companies</h3><div class="chips">${e.co.map(c=>`<span class="chip" data-co="${c[0]}" title="${c[2]}">${c[1]}</span>`).join("")}</div>`:""}
@@ -101,31 +101,81 @@ cv.onpointerup=e=>{const moved=drag&&drag.m>4,fresh=drag&&performance.now()-drag
 addEventListener("resize",()=>{size();render()});cv.onpointercancel=()=>{drag=null};new MutationObserver(()=>paint()).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 
 
-let QIX=[];const mkQ=()=>QIX=EV.map(e=>(e.h+" "+(e.cn||"")+" "+e.co.map(c=>c[1]).join(" ")).toLowerCase());
-let qt;document.getElementById("q").addEventListener("input",ev=>{clearTimeout(qt);qt=setTimeout(()=>{const q=ev.target.value.trim().toLowerCase();if(q.length<2){S.q="";render();return}S.q=q;
- const terms=q.split(/\s+/),hits=[];for(let i=EV.length-1;i>=0&&hits.length<200;i--){if(terms.every(t=>QIX[i].includes(t)))hits.push(EV[i])}
+let QIX=null;const mkQ=()=>{QIX=null};
+function searchText(){if(!QIX)QIX=EV.map(e=>(e.h+" "+(e.cn||"")+" "+e.co.map(c=>c[1]).join(" ")).toLowerCase());return QIX}
+let qt;document.getElementById("q").addEventListener("input",ev=>{clearTimeout(qt);qt=setTimeout(async()=>{const q=ev.target.value.trim().toLowerCase();if(q.length<2){S.q="";render();return}S.q=q;
+ if(!IDX)return;
+ try{await loadFind(IDX.find)}catch{if(S.q===q)showLoadError();return}
+ if(ev.target.value.trim().toLowerCase()!==q)return;
+ const terms=q.split(/\s+/),hits=[],text=searchText();for(let i=EV.length-1;i>=0&&hits.length<200;i--){if(terms.every(t=>text[i].includes(t)))hits.push(EV[i])}
  const n=hits.length;document.getElementById("side").innerHTML=`<h3>Search · ${n>=200?"200+":n} result${n===1?"":"s"} for “${ev.target.value.replace(/[<>&]/g,"")}”</h3>`+(n?hits.map(e=>`<button class="ev" data-go="${e.i}" data-jump="${e.d}"><small>${fd(e.d)}${e.cn?" · "+e.cn:""}</small><b>${e.h}</b></button>`).join(""):`<p class="k">No articles match. Try a company, country or event word.</p>`)+`<p class="foot">Not investment advice.</p>`},150)});
 
 const BASE="assets/history/";const shardCache={};
+const bodyMembers=new Map(),bodyOrder=[];
+function touchBody(f){
+ const previous=bodyOrder.indexOf(f);if(previous>=0)bodyOrder.splice(previous,1);bodyOrder.push(f);
+ while(bodyOrder.length>4){
+  const retired=bodyOrder.shift();delete shardCache[retired];
+  for(const id of bodyMembers.get(retired)||[]){
+   const entry=BYID[id];if(!entry)continue;
+   for(const field of ["p","s","u","at","ai","x","bg","ch","rl"])delete entry[field];
+  }
+  bodyMembers.delete(retired);
+ }
+}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 async function getJSON(u){const r=await fetch(BASE+u);if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
-function loadShard(f){if(shardCache[f])return shardCache[f];return shardCache[f]=getJSON(IDX.articles[f].file).then(d=>{for(const a of d.rows){const e=BYID[a.id];if(!e)continue;
+function loadShard(f){if(shardCache[f]){if(bodyMembers.has(f))touchBody(f);return shardCache[f]}return shardCache[f]=getJSON(IDX.articles[f].file).then(d=>{const members=[];for(const a of d.rows){const e=BYID[a.id];if(!e)continue;members.push(e.i);
  const ch=a.chart||((a.macro_charts||[])[0]);
  e.p=(a.body||[]).slice(0,3).map(esc);e.s=esc((a.sources&&a.sources[0]&&a.sources[0].name)||"Source");e.u=esc((a.sources&&a.sources[0]&&a.sources[0].url)||"#");e.at=esc(a.attribution||"");e.ai=a.ai_written?esc(a.disclosure||"Prepared with AI assistance using cited source data."):"";
  e.x=a.context&&a.context.text?esc(a.context.text):null;e.bg=a.background&&a.background.text?esc(a.background.text):null;
  e.ch=ch&&ch.points&&ch.points.length?{t:esc(ch.title),pt:ch.points,em:ch.event_month||String(ch.event_year),cr:esc(ch.credit)}:null;
- e.rl=(a.related||[]).map(r=>r.id).filter(id=>BYID[id]).slice(0,4)}})}
+ e.rl=(a.related||[]).map(r=>r.id).slice(0,4)}bodyMembers.set(f,members);touchBody(f)}).catch(error=>{delete shardCache[f];throw error})}
 let IDX=null;
+const findLoads=new Map(), idLoads=new Map(), loadedFind=new Set();
+function cached(map,key,load){if(!map.has(key))map.set(key,load().catch(error=>{map.delete(key);throw error}));return map.get(key)}
+async function loadFind(entries){
+ const pending=entries.filter(x=>!loadedFind.has(x.file));
+ for(let i=0;i<pending.length;i+=4)await Promise.all(pending.slice(i,i+4).map(x=>cached(findLoads,x.file,async()=>{
+  const p=await getJSON(x.file);
+  const shardOrder=IDX.find.indexOf(x);
+  for(const [rowOrder,r] of p.rows.entries()){if(BYID[r[0]])continue;const e={i:r[0],d:r[1],t:r[2],h:esc(r[2]),la:r[3],lo:r[4],c:r[5],cn:esc(r[6]||""),cc:r[7],co:(r[8]||[]).map(c=>[c[0],esc(c[1]),"company"]),f:r[9],shardOrder,rowOrder};EV.push(e);BYID[e.i]=e;for(const c of e.co)HN.cos[c[0]]=HN.cos[c[0]]||c[1]}
+  loadedFind.add(x.file);
+ })));
+ if(pending.length){EV.sort((a,b)=>a.d.localeCompare(b.d)||a.shardOrder-b.shardOrder||a.rowOrder-b.rowOrder);mkQ()}
+}
+async function loadArticleYear(id){
+ if(BYID[id])return;
+ if(!IDX.find_ids)return loadFind(IDX.find);
+ const file=IDX.find_ids[id.slice(-1)];
+ if(!file)return;
+ const ids=await cached(idLoads,file,()=>getJSON(file));
+ if(Object.hasOwn(ids,id))await loadFind(IDX.find.filter(x=>x.key===ids[id]));
+}
+function showLoadError(id){if(id&&S.sel!==id||initialLinks?.dataset.historyId===S.sel)return;
+ document.getElementById("side").innerHTML='<p class="k">Historical articles could not be loaded. Please try again later.</p>'}
 async function start(){const el=document.getElementById("side");if(!initialLinks)el.innerHTML='<p class="k">Loading historical articles…</p>';
- try{IDX=await getJSON("index.json");if(!IDX.find||!IDX.find.length){el.innerHTML='<p class="k">Historical articles are not available yet.</p>';return}
-  const parts=await Promise.all(IDX.find.map(x=>getJSON(x.file)));
-  for(const p of parts)for(const r of p.rows){const e={i:r[0],d:r[1],t:r[2],h:esc(r[2]),la:r[3],lo:r[4],c:r[5],cn:esc(r[6]||""),cc:r[7],co:(r[8]||[]).map(c=>[c[0],esc(c[1]),"company"]),f:r[9]};EV.push(e);BYID[e.i]=e;for(const c of e.co)HN.cos[c[0]]=HN.cos[c[0]]||c[1]}
-  EV.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);mkQ();
- }catch(err){if(!initialLinks)el.innerHTML='<p class="k">Historical articles could not be loaded. Please try again later.</p>';return}
- S.d=EV.length?EV[EV.length-1].d:S.d;
  const u=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
- const id=u.get("id")||h.get("ev");if(h.get("d"))S.d=h.get("d");if(h.get("g"))S.g=h.get("g");if(h.get("cc"))S.cc=h.get("cc");
- if(id&&BYID[id]){const e=BYID[id];S.sel=id;S.d=e.d;e.la!=null&&(S.rot=[-e.lo,e.la*.6])}
+ const id=u.get("id")||h.get("ev");
+ try{IDX=await getJSON("index.json");if(!IDX.find?.length){el.innerHTML='<p class="k">Historical articles are not available yet.</p>';return}
+  if(!IDX.find_latest)await loadFind(IDX.find);
+  S.d=h.get("d")||IDX.find_latest||EV.at(-1)?.d||S.d;
+  if(h.get("g"))S.g=h.get("g");if(h.get("cc"))S.cc=h.get("cc");
+  if(id){await loadArticleYear(id);if(BYID[id]){S.sel=id;S.d=BYID[id].d}}
+ }catch{if(!initialLinks)showLoadError();return}
  size();render()}
-const _render=render;render=function(){_render();try{const e=S.sel&&BYID[S.sel];const url=e?"history?id="+e.i:"history";if(location.pathname.split("/").pop()+location.search!==url)history.replaceState(null,"",url+(e?"":location.hash));document.title=e?e.t+" · Investedia":"Historical articles · Investedia"}catch(_){}};
+let renderRevision=0;
+const _render=render;render=async function(){
+ if(!IDX?.find?.length)return;
+ const revision=++renderRevision;
+ const [from,to]=range();
+ const entries=IDX.find.filter(x=>!x.key||S.co||x.key>=from.slice(0,4)&&x.key<=to.slice(0,4));
+ try{
+  await loadFind(entries);
+  const e=BYID[S.sel];
+  if(e?.p)await Promise.allSettled(e.rl.map(loadArticleYear));
+ }catch{if(revision===renderRevision)showLoadError();return}
+ if(revision!==renderRevision)return;
+ _render();try{const e=S.sel&&BYID[S.sel];const url=e?"history?id="+e.i:"history";if(location.pathname.split("/").pop()+location.search!==url)history.replaceState(null,"",url+(e?"":location.hash));document.title=e?e.t+" · Investedia":"Historical articles · Investedia"}catch(_){}
+};
 start();
