@@ -1,13 +1,15 @@
 name: Frontend checks
 on:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: frontend-ci-${{ github.event.pull_request.number }}
+  group: frontend-ci-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 jobs:
   build-and-test:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -43,23 +45,10 @@ jobs:
       # Windows checkout changes line endings; rebuild per-file asset hashes first.
       - run: python -X utf8 build.py
       # Intentionally use the platform's default encoding to catch missing UTF-8 reads.
-      - run: python tests/windows_portability.py
-
-  windows-portability-baseline:
-    if: github.head_ref == 'codex/actions-efficiency'
-    runs-on: windows-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      # Windows checkout changes line endings; rebuild per-file asset hashes first.
-      - run: python -X utf8 build.py
-      # Intentionally use the platform's default encoding to catch missing UTF-8 reads.
-      - run: python -m unittest discover -s tests -p 'test_*.py'
+      - if: github.event_name == 'pull_request'
+        run: python tests/windows_portability.py
+      - if: github.event_name == 'workflow_dispatch'
+        run: python -m unittest discover -s tests -p 'test_*.py'
 
   search-browser-preview:
     runs-on: ubuntu-latest
