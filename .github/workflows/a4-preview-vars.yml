@@ -12,7 +12,7 @@ concurrency:
   group: a4-preview-vars
   cancel-in-progress: false
 env:
-  MODE: inspect   # inspect | apply
+  MODE: apply   # inspect | apply
   PROJECT: investedia
 jobs:
   preview-vars:
