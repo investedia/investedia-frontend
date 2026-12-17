@@ -5,7 +5,7 @@ import json
 import re
 from urllib.parse import quote
 
-from tools import seo
+from tools import seo, seo_sitemap
 
 COMPANY_ID = re.compile(r"(?:lei:[A-Z0-9]{20}|q:Q\d+|cik:\d{1,10})")
 BUCKET = re.compile(r"b/[0-7][0-9a-f]-[0-9a-f]{10}\.json")
@@ -15,7 +15,9 @@ def path(company_id):
     return "/company?id=" + quote(company_id, safe="")
 
 
-def generate(site, template, countries, company_profiles, company_pages):
+def generate(site, template, countries, company_profiles, company_pages, dates=None, approved=None):
+    dates = {} if dates is None else dates
+    approved = approved or {}
     index_file = site / "assets/companies-intel/index.json"
     if not index_file.is_file():
         return [], {}
@@ -56,6 +58,9 @@ def generate(site, template, countries, company_profiles, company_pages):
                     entries[company_id]["country"] = ["/countries/" + cc, countries[cc] + " economic indicators"]
                 routes[company_id] = (route, name)
                 directory.append((route, name))
+                if approved.get(company.get("batch")):
+                    # A registry profile goes live on its batch's release-ledger approval date.
+                    dates[route] = approved[company["batch"]]
 
     seo.write(site / "assets/seo-registry.json", json.dumps(entries, ensure_ascii=False, separators=(",", ":")))
     directory.sort(key=lambda row: (row[1].casefold(), row[0]))
@@ -69,6 +74,9 @@ def generate(site, template, countries, company_profiles, company_pages):
         seo.write(site / (route.lstrip("/") + ".html"), seo.page_for(template, route, title, description, body,
                   {"@type": "CollectionPage", "name": title, "description": description, "url": seo.canonical(route)}))
         pages.append((route, title))
+        listed = [dates[r] for r, _ in directory[offset:offset + 500] if dates.get(r)]
+        if listed:
+            dates[route] = seo_sitemap.latest(*listed)
     if pages:
         hub = site / "companies.html"
         html = seo.read(hub)

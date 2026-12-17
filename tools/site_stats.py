@@ -48,6 +48,13 @@ def write():
         print('site_stats: company count unavailable:', e)
     out = json.dumps({'articles': arts, 'news': news, 'historical': hist, 'sources': len(sources), 'projects': projects, 'companies': companies,
                       'company_profiles': parts}, separators=(',', ':'))
+    # The /companies page carries the same count in its HTML (first paint, no wait for this file); tools/seo.py does the same at deploy.
+    if companies is not None:
+        try:
+            for site in (ROOT, ROOT / 'docs'):
+                if (site / 'companies.html').is_file(): seo.stamp_company_count(site, companies, parts['registry'])
+        except Exception as e:
+            print('site_stats: company count not written into companies.html:', e)
     for d in ('assets/globe', 'docs/assets/globe'):
         p = ROOT / d / 'site-stats.json'
         if p.parent.is_dir() and (not p.exists() or p.read_text() != out): p.write_text(out)

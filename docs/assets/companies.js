@@ -42,6 +42,9 @@ const coStart = () => {
 
   function list(d, live, stats) {
     const cos = d.companies, inNews = {};
+    // The count is written into the page at build and deploy (data-companies, data-registry; COUNTS.md), so the lede is complete
+    // on first paint. site-stats.json only corrects the number in place if a newer one differs.
+    const fmtN = n => Number.isFinite(n) && n > 0 ? n.toLocaleString('en-US') : '', built = { companies: +root.dataset.companies, registry: +root.dataset.registry };
     for (const s of live?.stories || []) { const hit = new Set(); for (const x of [...(s.impacts || []), ...(s.entities || [])]) { const c = C.of(x.ticker || x.sym); if (c) hit.add(c.slug); } hit.forEach(k => inNews[k] = (inNews[k] || 0) + 1); }
     const count = (k) => cos.reduce((o, c) => (o[c[k] || ''] = (o[c[k] || ''] || 0) + 1, o), {});
     const opts = (o, all) => `<option value="">${all}</option>` + Object.entries(o).filter(([k]) => k).sort().map(([k, n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join('') + (o[''] ? `<option value="-">Not classified yet (${o['']})</option>` : '');
@@ -50,7 +53,7 @@ const coStart = () => {
     const popular = ['apple', 'nvidia', 'safaricom', 'asml', 'hsbc', 'petrobras'].map(k => cos.find(c => c.slug === k)).filter(Boolean);
     /* owner 25 Nov 2026: centred title, search with rotating examples, sector buttons and the company globe */
     root.innerHTML = `<div class="page-head cog-head"><div class="crumbs"><a href="index.html">Home</a><span>/</span><a href="markets.html">Markets</a><span>/</span><span>Companies</span></div>
-      <h1>Companies</h1><p class="lede">The businesses behind the stocks, by sector and by place.<span id="co-total"></span></p>
+      <h1>Companies</h1><p class="lede">The businesses behind the stocks, by sector and by place.<span id="co-total">${fmtN(built.companies) ? ` <span id="co-total-n">${fmtN(built.companies)}</span> companies so far.` : ''}</span></p>
       <label class="co-search cog-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="co-q" type="search" placeholder="Try &quot;Nvidia&quot;" autocomplete="off" aria-label="Search companies or tickers"></label>
       ${popular.length ? `<p class="cog-pop">Popular: ${popular.map(c => `<a href="${C.href(c)}">${esc(c.name)}</a>`).join('')}</p>` : ''}
       <div class="cog-secs" id="cog-secs" role="group" aria-label="Sector"><button type="button" data-s="" aria-pressed="true">All</button>${secs.map(k => `<button type="button" data-s="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('')}</div>
@@ -84,10 +87,12 @@ const coStart = () => {
     const known = new Set(cos.map(c => c.name.toLowerCase()));
     root.querySelector('#co-grid').closest('section').insertAdjacentHTML('afterend', '<section class="sec" id="co-reg" hidden><div class="sec-head"><div><h2>Company registry</h2><p id="co-reg-p"></p></div></div><div class="co-grid" id="co-reg-grid"></div><div class="co-more"><button class="btn" id="co-reg-more" hidden>Show more</button></div></section><div class="co-more"><button class="btn" id="co-reg-open" hidden>Browse the company registry</button></div>');
     // the one company count, and the registry's part of it (profiles with their own page), not the raw registry file size
-    stats.then(st => { if (Number.isFinite(st?.companies)) root.querySelector('#co-total').textContent = ` ${st.companies.toLocaleString('en-US')} companies so far.`; });
-    Promise.all([fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null).catch(() => null), stats]).then(([i, st]) => { if (!i || !i.companies) return;
-      const b = root.querySelector('#co-reg-open'), n = st?.company_profiles?.registry; b.hidden = false;
-      b.textContent = Number.isFinite(n) ? `Browse the company registry (${n.toLocaleString('en-US')} verified profiles)` : 'Browse the company registry'; });
+    stats.then(st => { const n = fmtN(st?.companies); if (!n || st.companies === built.companies) return;
+      const el = root.querySelector('#co-total-n'); if (el) el.textContent = n; else root.querySelector('#co-total').textContent = ` ${n} companies so far.`; });
+    const regBtn = n => { const b = root.querySelector('#co-reg-open'); b.textContent = fmtN(n) ? `Browse the company registry (${fmtN(n)} verified profiles)` : 'Browse the company registry'; };
+    fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null).catch(() => null).then(i => { if (!i || !i.companies) return;
+      root.querySelector('#co-reg-open').hidden = false; regBtn(built.registry);
+      stats.then(st => { const n = st?.company_profiles?.registry; if (Number.isFinite(n) && n !== built.registry) regBtn(n); }); });
     function regDraw() {
       const q = st.q.toLowerCase(), box = root.querySelector('#co-reg'); if (!box) return;
       if (!regOpen && q.length < 2 && !st.country) { box.hidden = true; return; }

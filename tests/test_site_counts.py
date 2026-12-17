@@ -71,6 +71,27 @@ class CompanyCount(unittest.TestCase):
         self.assertEqual(n, 2)
         self.assertEqual(stats, {"articles": 7, "companies": 2, "projects": 2, "company_profiles": {"directory": 1, "registry": 1}})
 
+    def test_companies_page_carries_the_count_in_its_html(self):
+        stats = load("assets/globe/site-stats.json")
+        for rel in ("companies.html", "companies/index.html", "docs/companies.html", "docs/companies/index.html"):
+            page = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertIn(f'<div id="co" data-view="list" data-companies="{stats["companies"]}" '
+                          f'data-registry="{stats["company_profiles"]["registry"]}">', page, rel)
+
+    def test_deploy_stamps_the_count_into_the_companies_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = pathlib.Path(tmp)
+            (site / "companies").mkdir()
+            for rel in ("companies.html", "companies/index.html"):
+                (site / rel).write_text('<main><div id="co" data-view="list" data-companies="1" data-registry="0"></div></main>', encoding="utf-8")
+            seo.publish_company_count(site, ["/companies/a", "/companies/b", "/company?id=q%3AQ1"])
+            for rel in ("companies.html", "companies/index.html"):
+                self.assertEqual((site / rel).read_text(encoding="utf-8"),
+                                 '<main><div id="co" data-view="list" data-companies="3" data-registry="1"></div></main>')
+            (site / "companies.html").write_text("<main></main>", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                seo.stamp_company_count(site, 3, 1)
+
     def test_companies_page_uses_site_stats(self):
         js = (ROOT / "assets/js/companies.js").read_text(encoding="utf-8")
         self.assertIn("get('assets/globe/site-stats.json')", js)
