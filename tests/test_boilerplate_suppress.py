@@ -76,8 +76,10 @@ class Reversible(unittest.TestCase):
                 t = (a.get("background") or {}).get("text")
                 if t in SUPPRESS:
                     found[t] += 1
+        # Sentences replaced by sourced text (History enrichment, I7) are counted in replaced_by_enrichment;
+        # every other occurrence must still be in the raw records, so the suppression stays reversible.
         for t, e in SUPPRESS.items():
-            self.assertEqual(found[t], e["count_at_review"], t)
+            self.assertEqual(found[t], e["count_at_review"] - e.get("replaced_by_enrichment", 0), t)
 
 
 if __name__ == "__main__":
