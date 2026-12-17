@@ -27,6 +27,9 @@ class Withdrawals(unittest.TestCase):
                 text = f.read_text(encoding="utf-8")
                 for i in ids: self.assertNotIn(i, text, f"{i} in {f}")
 
+    def test_raw_records_are_never_mirrored_into_docs(self):
+        self.assertFalse((ROOT / "docs/data/historical-articles").exists())
+
     def test_ledger_counts_match_live_articles(self):
         ledger = {b["id"]: b["count"] for b in json.load(open(ROOT / "data/releases/ledger.json"))["batches"] if "count" in b}
         for f in glob.glob(str(ROOT / "data/historical-articles/batch-*/articles.json")):

@@ -6,7 +6,9 @@ For each id: sets editorial_status to "editorial-hold" and appends the reason to
 removes its event from the batch's events/ files, records the change in the batch manifest (corrections, published_count)
 and lowers the batch count in data/releases/ledger.json. The bundler skips editorial-hold articles, so run
 tools/bundle_history.py and tools/globe-news/build_globe_archive.py afterwards and copy the docs mirror.
-Reverse: set editorial_status back to "awaiting_owner_approval", drop the review_flag, restore counts, rebuild.
+Reverse: `git revert` the withdrawal commit (the event rows removed from events/ are only in git history; the Globe archive
+builder reads events/, which is why they are removed), then rebuild. Do not mirror raw data into docs/ (only
+docs/assets/history and docs/assets/globe/archive are mirrored).
 Needs the owner's per-set approval before it is merged or deployed."""
 import argparse, collections, glob, json, pathlib, sys
 
