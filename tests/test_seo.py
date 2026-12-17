@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
-from tools import seo
+from tools import seo, seo_sitemap, seo_sitemap_verify
 
 
 class Page(HTMLParser):
@@ -79,7 +79,9 @@ class SeoReleaseTest(unittest.TestCase):
 
     def test_sitemap_shards_and_canonical_metadata_agree(self):
         index = locations(self.site / "sitemap.xml")
-        self.assertEqual(len(index), len(self.sections))
+        # One file per non-empty section, except articles, which have one file per publication month.
+        months = {a["published"][:7] for a in seo.pilot_articles(self.site)}
+        self.assertEqual(len(index), len(self.sections) - 1 + len(months))
         paths = []
         titles = []
         for url in index:
@@ -102,6 +104,33 @@ class SeoReleaseTest(unittest.TestCase):
                 self.assertEqual(page.meta["og:title"], page.meta["twitter:title"])
                 titles.append(page.meta["og:title"])
         self.assertFalse([title for title, count in Counter(titles).items() if count > 1])
+
+    def test_lastmod_comes_from_the_content_data(self):
+        def rows(name):
+            tree = ElementTree.parse(self.site / name)
+            return {node.findtext(f"{{{seo.NS}}}loc"): node.findtext(f"{{{seo.NS}}}lastmod")
+                    for node in tree.getroot()}
+        index = rows("sitemap.xml")
+        dated = {}
+        for child, child_lastmod in index.items():
+            entries = rows(urlsplit(child).path[1:])
+            dated.update(entries)
+            self.assertEqual(child_lastmod, seo_sitemap.latest(*entries.values()), child)
+        for article in seo.pilot_articles(self.site):
+            url = seo.SITE + seo.story_path(article)
+            self.assertEqual(dated[url], seo_sitemap.latest(*article["modified"]))
+            self.assertIn(seo.SITE + f"/sitemap-articles-{article['published'][:7]}.xml", index)
+        economy = json.loads(seo.read(self.site / "assets/globe/economy.json"))
+        self.assertEqual(dated[seo.SITE + "/countries"], seo_sitemap.w3c(economy["asof"]))
+        self.assertEqual(dated[seo.SITE + "/privacy"], "2026-10-22")  # the page's own "Last updated" date
+        self.assertIsNone(dated[seo.SITE + "/"])  # no data timestamp: left undated, never the build time
+        self.assertTrue(all(value is None or seo_sitemap.W3C.fullmatch(value) for value in dated.values()))
+
+    def test_coverage_verifier_passes_on_the_release_fixture(self):
+        report = seo_sitemap_verify.verify_built(self.site)
+        self.assertTrue(report["ok"], report["issues"])
+        self.assertEqual(report["canonical_checks"].get("story (edge): ok"), len(self.sections["articles"]))
+        self.assertEqual(report["sitemap_urls"], sum(len(rows) for rows in self.sections.values()))
 
     def test_nonpublic_and_empty_routes_are_excluded(self):
         for name in ("profile", "watchlist", "admin", "dashboard", "404", "article", "story", "lesson",
