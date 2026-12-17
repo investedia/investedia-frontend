@@ -1,0 +1,32 @@
+# One-off JAN-09 hosted check (owner request 17 Dec 2026). Read-only GETs against the protected preview.
+name: JAN-09 hosted connections check (one-off)
+on:
+  push:
+    branches: ['claude/jan09-hosted-check']
+    paths: ['.github/workflows/jan09-hosted-check.yml']
+permissions:
+  contents: read
+jobs:
+  jan09:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Which credentials exist (true/false only)
+        env:
+          ID: ${{ secrets.INV_STAGE_ACCESS_ID }}
+          SECRET: ${{ secrets.INV_STAGE_ACCESS_SECRET }}
+        run: |
+          echo "Access client id present: $([ -n "$ID" ] && echo true || echo false)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Access client secret present: $([ -n "$SECRET" ] && echo true || echo false)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: JAN-09 freshness and Function check at the protected preview
+        env:
+          INV_STAGE_PUBLIC_ORIGIN: https://preview-globe.investedia.pages.dev/
+          INV_STAGE_ACCESS_ID: ${{ secrets.INV_STAGE_ACCESS_ID }}
+          INV_STAGE_ACCESS_SECRET: ${{ secrets.INV_STAGE_ACCESS_SECRET }}
+        run: node tools/january-hosted/check-freshness.mjs | tee -a "$GITHUB_STEP_SUMMARY"
