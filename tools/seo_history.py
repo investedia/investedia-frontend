@@ -15,6 +15,13 @@ def article_path(article_id):
     return ROOT + "?id=" + article_id
 
 
+def lastmod(approved_day, row):
+    """Sitemap lastmod of a history page: the later of the batch approval date and the date sourced background was
+    added to the row (`updated`, from data/releases/history-enrichment-ledger.json). None when neither exists."""
+    days = [d for d in (approved_day, row.get("updated")) if d]
+    return max(days) if days else None
+
+
 def published_articles(site):
     root = site / "assets/history"
     index_file = root / "index.json"
@@ -27,6 +34,7 @@ def published_articles(site):
     holds = release_gate.load_licence_holds()
     held_ids = release_gate.held_history_ids(holds)
     held_drafts = set(holds.get("held_draft_ids", {}))
+    withdrawn = seo.withdrawn_ids()
     articles, identities = {}, set()
     for shard in index["articles"]:
         file = shard["file"]
@@ -35,7 +43,7 @@ def published_articles(site):
         for row in json.loads(seo.read(root / file))["rows"]:
             if row.get("id") in held_ids or row.get("draft_id") in held_drafts:
                 raise ValueError(f"Licence-held article in public history shard: {file}")
-            if (row.get("published") is not True or row.get("editorial_status") != "published"
+            if (row.get("id") in withdrawn or row.get("published") is not True or row.get("editorial_status") != "published"
                     or row.get("batch") not in batches or not seo.public_record(row)):
                 continue
             article_id = row["id"]
