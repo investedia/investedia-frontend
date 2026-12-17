@@ -108,10 +108,21 @@ class Handler(SimpleHTTPRequestHandler):
         super().end_headers()
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8765);parser.add_argument('--api-proxy',choices=[PROXY_UPSTREAM],help='Opt in to public first-party API reads through loopback');args=parser.parse_args()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--port', type=int, default=8765)
+    parser.add_argument('--api-proxy', choices=[PROXY_UPSTREAM],
+                        help='Opt in to public first-party API reads through loopback')
+    parser.add_argument('--site-dir', type=Path, default=ROOT / 'docs',
+                        help='Serve a previously generated site artifact from loopback')
+    args = parser.parse_args()
+    site = args.site_dir.resolve()
+    if ROOT.is_relative_to(site):
+        parser.error('Choose a generated site directory, separate from the repository root.')
     load_config()
-    if not (ROOT/'docs/index.html').exists():raise SystemExit('Build first: python build.py')
-    server=ThreadingHTTPServer(('127.0.0.1',args.port),lambda *a,**kw:Handler(*a,directory=str(ROOT/'docs'),**kw))
+    if not (site / 'index.html').is_file():
+        raise SystemExit('Build the site first: python build.py')
+    server = ThreadingHTTPServer(('127.0.0.1', args.port),
+                                lambda *a, **kw: Handler(*a, directory=str(site), **kw))
     server.api_proxy=bool(args.api_proxy)
     print(f'Investedia frontend: http://127.0.0.1:{args.port} ({"live API proxy" if server.api_proxy else "saved snapshot/local API mode"}; loopback only)',flush=True)
     try:server.serve_forever()
