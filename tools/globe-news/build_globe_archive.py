@@ -5,7 +5,8 @@ Inputs (published files only, already served by the site):
   assets/globe/library-index/all-*.json   the article library (2016 to now)
   assets/history/library/all-*.json        the published history archive (2000 to now)
 Output:
-  assets/globe/archive/meta.json           per-month and per-year counts for the timeline
+  assets/globe/archive/meta.json           per-month and per-year counts for the timeline, and "articles": the site's one
+                                           count of unique published articles (exact duplicates excluded; COUNTS.md)
   assets/globe/archive/duplicates.json     news articles left out because they repeat another from the same source, headline, day and place (id -> kept id)
   assets/globe/archive/company-places.json Wikidata headquarters coordinates of the companies history articles name, by Wikidata id
   assets/globe/archive/YYYY.json           small years: {"y", "src": [source names], "rows": [[id, headline, category,
@@ -254,11 +255,13 @@ def main():
     except InputError as e:
         print(f"input error, nothing written: {e}")
         sys.exit(3)
-    seen, years = set(), defaultdict(list)
+    seen, years, published = set(), defaultdict(list), set()
     mapnames, news_ids, filled_country, renamed, richness = map_countries(), set(), 0, 0, {}
     sources = [("n", r) for r in news] + [("h", r) for r in hist]
     for tag, r in sources:
         rid, head, t = r.get("id"), (r.get("h") or "").strip(), r.get("t")
+        if rid and head:
+            published.add(rid)  # every published article counts once, with or without a place on the map
         la, lo = r.get("la"), r.get("lo")
         if not rid or rid in seen or not head or not t or not isinstance(la, (int, float)) or not isinstance(lo, (int, float)):
             continue
@@ -400,8 +403,13 @@ def main():
         total += len(rows)
     first = min(m for y in years for m, *_ in years[y])
     last = max(m for y in years for m, *_ in years[y])
-    meta = {"schema": "investedia.globe-archive/v1", "total": total, "first": first, "last": last,
-            "years": per_year, "split": split, "months": dict(sorted(months.items()))}
+    # The site's one article count (homepage, Cloudflare site-stats Function, tools/site_stats.py; see COUNTS.md):
+    # unique published articles = distinct ids across the news library and the history library, minus the exact
+    # duplicates left out above. "total" stays the number of rows on the Globe (articles with a place).
+    counts = {"library_rows": len(news) + len(hist), "unique_ids": len(published), "duplicates": len(dropped),
+              "without_place": len(published - seen)}
+    meta = {"schema": "investedia.globe-archive/v1", "total": total, "articles": len(published) - len(dropped), "counts": counts,
+            "first": first, "last": last, "years": per_year, "split": split, "months": dict(sorted(months.items()))}
     put("meta.json", json.dumps(meta, separators=(",", ":")))
     put("duplicates.json", json.dumps({"schema": "investedia.globe-archive-duplicates/v1", "rule": "news articles with the same source, headline, day and place; the one that opens a full article, then has a picture, then more sources, then the lowest id is kept",
                                       "dropped": dict(sorted(dropped.items()))}, separators=(",", ":")))
@@ -440,7 +448,7 @@ def main():
                     os.remove(os.path.join(o, name))
                     changed.append(name + " (removed)")
     full = sum(1 for y in years for r in years[y] if r[-1])
-    print(f"{total} articles, {len(per_year)} years, {min(per_year)}-{max(per_year)}; {full} with a full article to open; {len(split)} years stored by month; {renamed} country names matched to the map, {filled_country} countries and {filled_region} regions filled, {len(dropped)} exact duplicates left out")
+    print(f"{len(published) - len(dropped)} unique published articles; {total} on the Globe, {len(per_year)} years, {min(per_year)}-{max(per_year)}; {full} with a full article to open; {len(split)} years stored by month; {renamed} country names matched to the map, {filled_country} countries and {filled_region} regions filled, {len(dropped)} exact duplicates left out")
     names = sorted(set(changed))
     print(("out of date: " if CHECK else "written: ") + (", ".join(names) if len(names) <= 12 else f"{len(names)} files, e.g. {names[0]}, {names[-1]}") if names else ("up to date: " if CHECK else "written: ") + "nothing changed")
     if CHECK and changed:

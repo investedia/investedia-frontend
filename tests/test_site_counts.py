@@ -1,0 +1,82 @@
+"""One article count and one company count across the site (COUNTS.md, 17 Dec 2026)."""
+import json
+import os
+import pathlib
+import sys
+import tempfile
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools import seo  # noqa: E402
+
+
+def load(rel):
+    return json.loads((ROOT / rel).read_text(encoding="utf-8"))
+
+
+def rows(data):
+    return data if isinstance(data, list) else data.get("rows") or data.get("articles") or []
+
+
+class ArticleCount(unittest.TestCase):
+    def test_archive_publishes_unique_published_articles(self):
+        meta = load("assets/globe/archive/meta.json")
+        ids = set()
+        for i in range(1, load("assets/globe/library-index/meta.json")["all_parts"] + 1):
+            ids |= {r["id"] for r in rows(load(f"assets/globe/library-index/all-{i}.json")) if r.get("id") and (r.get("h") or "").strip()}
+        for part in load("assets/history/index.json")["library"]:
+            ids |= {r["id"] for r in rows(load("assets/history/" + part["file"])) if r.get("id") and (r.get("h") or "").strip()}
+        dropped = load("assets/globe/archive/duplicates.json")["dropped"]
+        self.assertLessEqual(set(dropped), ids)
+        self.assertEqual(meta["articles"], len(ids) - len(dropped))
+        self.assertEqual(meta["counts"]["duplicates"], len(dropped))
+        self.assertEqual(meta["articles"], meta["total"] + meta["counts"]["without_place"])
+
+    def test_site_stats_takes_the_archive_count_not_a_sum(self):
+        stats = load("assets/globe/site-stats.json")
+        self.assertEqual(stats["articles"], load("assets/globe/archive/meta.json")["articles"])
+        mirror = ROOT / "docs/assets/globe/site-stats.json"
+        if mirror.exists():
+            self.assertEqual(json.loads(mirror.read_text(encoding="utf-8")), stats)
+
+    def test_homepage_ignores_the_live_service_totals_for_articles_and_companies(self):
+        page = (ROOT / "src/pages/site/index.html").read_text(encoding="utf-8")
+        self.assertIn("const { sources, articles, companies, ...rest } = d.stats", page)
+
+
+class CompanyCount(unittest.TestCase):
+    def test_site_stats_companies_are_the_sitemap_profiles(self):
+        stats = load("assets/globe/site-stats.json")
+        routes = seo.company_profile_routes(ROOT)
+        self.assertEqual(stats["companies"], len(routes))
+        self.assertEqual(stats["company_profiles"]["directory"] + stats["company_profiles"]["registry"], stats["companies"])
+        self.assertEqual(len(routes), len(set(routes)))
+        self.assertFalse([r for r in routes if seo.REGISTRY_PAGE.fullmatch(r)], "registry browse pages are not profiles")
+
+    def test_counting_writes_nothing(self):
+        watched = [ROOT / "countries.html", ROOT / "companies.html", ROOT / "assets/seo-registry.json",
+                   *sorted((ROOT / "companies").glob("*.html"))[:20]]
+        before = {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched}
+        seo.company_profile_routes(ROOT)
+        self.assertEqual(before, {p: (p.stat().st_mtime_ns if p.exists() else None) for p in watched})
+
+    def test_deploy_writes_the_sitemap_count_into_site_stats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = pathlib.Path(tmp)
+            (site / "assets/globe").mkdir(parents=True)
+            (site / "assets/globe/site-stats.json").write_text('{"articles":7,"companies":1,"projects":2}', encoding="utf-8")
+            n = seo.publish_company_count(site, ["/companies/a", "/companies/registry-1", "/company?id=q%3AQ1", "/companies/a"])
+            stats = json.loads((site / "assets/globe/site-stats.json").read_text(encoding="utf-8"))
+        self.assertEqual(n, 2)
+        self.assertEqual(stats, {"articles": 7, "companies": 2, "projects": 2, "company_profiles": {"directory": 1, "registry": 1}})
+
+    def test_companies_page_uses_site_stats(self):
+        js = (ROOT / "assets/js/companies.js").read_text(encoding="utf-8")
+        self.assertIn("get('assets/globe/site-stats.json')", js)
+        self.assertNotIn("${cos.length} companies so far", js)
+        self.assertNotIn("${i.companies.toLocaleString", js)
+
+
+if __name__ == "__main__":
+    unittest.main()

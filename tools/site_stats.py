@@ -1,5 +1,5 @@
-"""Homepage numbers: every article in the permanent library (assets/globe/library), the news sources behind them,
-and the projects on the globe. Written to assets/globe/site-stats.json (and the docs mirror) on every site build."""
+"""Homepage numbers: the site's one article count and one company count (definitions in COUNTS.md), the news sources
+behind the articles, and the projects on the globe. Written to assets/globe/site-stats.json (and the docs mirror) on every site build."""
 import json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -19,21 +19,35 @@ def write():
         if int(meta.get('total') or 0) > arts: arts = int(meta['total'])
         if int(meta.get('sources') or 0) > len(sources): sources = set(range(int(meta['sources'])))
     except Exception: pass
-    # Release 2b (owner 3 Dec 2026): one authoritative article count = unique published news + unique published historical
-    # articles. Historical = assets/history (ledger-published batches only, rebuilt each release); ids are unique in the
-    # bundle and never share an id with the news library ("h" + hash vs news ids), so the sum has no double counting.
+    # News and historical parts, kept for information only; neither is shown as "articles" and they are never summed for it.
     news = arts; hist = 0
     try:
         hi = json.loads((ROOT / 'assets/history/index.json').read_text(encoding='utf-8'))
         hist = sum(b.get('articles', 0) for b in hi.get('batches', []))
     except Exception: pass
-    arts = news + hist
+    # The one article count (COUNTS.md, 17 Dec 2026): unique published articles, exact duplicates excluded, exactly as the
+    # Globe archive build publishes it (tools/globe-news/build_globe_archive.py -> assets/globe/archive/meta.json "articles").
+    arts = None
+    try:
+        n = json.loads((ROOT / 'assets/globe/archive/meta.json').read_text(encoding='utf-8')).get('articles')
+        if isinstance(n, int) and n > 0: arts = n
+    except Exception: pass
     try: projects = len(json.loads((ROOT / 'assets/globe/projects.json').read_text())['projects'])
     except Exception: projects = None
-    # companies the site recognises (Wikidata list behind the company pages and news tagging); owner 24 Nov 2026
-    try: companies = len(json.loads((ROOT / 'assets/globe/companies-wd.json').read_text(encoding='utf-8'))['companies'])
-    except Exception: companies = None
-    out = json.dumps({'articles': arts, 'news': news, 'historical': hist, 'sources': len(sources), 'projects': projects, 'companies': companies}, separators=(',', ':'))
+    # The one company count (COUNTS.md): distinct company profiles listed in the companies sitemap (directory profiles that
+    # can be indexed plus registry profiles with their own page), computed by the same code that writes the sitemap.
+    companies, parts = None, None
+    try:
+        import sys
+        sys.path.insert(0, str(ROOT))
+        from tools import seo
+        routes = seo.company_profile_routes(ROOT)
+        companies = len(routes)
+        parts = {'directory': sum(r.startswith('/companies/') for r in routes), 'registry': sum(not r.startswith('/companies/') for r in routes)}
+    except Exception as e:
+        print('site_stats: company count unavailable:', e)
+    out = json.dumps({'articles': arts, 'news': news, 'historical': hist, 'sources': len(sources), 'projects': projects, 'companies': companies,
+                      'company_profiles': parts}, separators=(',', ':'))
     for d in ('assets/globe', 'docs/assets/globe'):
         p = ROOT / d / 'site-stats.json'
         if p.parent.is_dir() and (not p.exists() or p.read_text() != out): p.write_text(out)
