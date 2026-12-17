@@ -9,7 +9,6 @@ import sys
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
-from xml.etree import ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://www.investedia.com"
@@ -137,16 +136,10 @@ def file_url(name):
     return "/" if name == "index" else "/" + name
 
 
-def sitemap(path, urls, *, index=False):
-    base, item = ("sitemapindex", "sitemap") if index else ("urlset", "url")
-    root = ET.Element(base, xmlns=NS)
-    for url in sorted(urls):
-        ET.SubElement(ET.SubElement(root, item), "loc").text = canonical(url)
-    ET.indent(root)
-    write(path, '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode") + "\n")
+LAST_UPDATED = re.compile(r'Last updated <time datetime="(\d{4}-\d{2}-\d{2})">')
 
 
-def base_pages(site):
+def base_pages(site, dates=None):
     # Source metadata and the allowlist constrain eligibility. Account templates are excluded
     # independently of the overlapping account PR, including new pages under that source folder.
     account = {p.stem for p in (ROOT / "src/pages/account").rglob("*.html")}
@@ -162,6 +155,9 @@ def base_pages(site):
                     and 'content="noindex' not in page and 'http-equiv="refresh"' not in page)
         if eligible:
             urls.append(file_url(name))
+            # Policy pages carry their own visible revision date; other shells have none.
+            if dates is not None and (found := LAST_UPDATED.search(page)):
+                dates[file_url(name)] = found[1]
         write(path, head(page, file_url(name) if eligible else None, index=eligible))
     return urls
 
@@ -294,7 +290,7 @@ def countries(site, template, articles):
     return result
 
 
-def companies(site, country_names):
+def companies(site, country_names, dates=None):
     catalog = json.loads(read(site / "data/companies.json"))["companies"]
     result = []
     known = set()
@@ -344,6 +340,10 @@ def companies(site, country_names):
         page = page.replace(initial + placeholder, initial + "<!-- seo-company -->" + body + "<!-- /seo-company -->", 1)
         write(file, head(page, path, title=title, description=excerpt(description), schema=org))
         result.append((path, name))
+        if dates is not None:
+            # The profile's visible facts are its cited sources; use the newest recorded source check.
+            from tools.seo_sitemap import latest
+            dates[path] = latest(*(s.get("checked_at") for s in sources))
     eligible_paths = {path for path, _ in result}
     for file, slug in duplicates:
         target = "/companies/" + COMPANY_CANONICALS[slug]
@@ -424,6 +424,17 @@ def public_education(site, template):
     return [gp, *(p for p, _ in lessons)], len(glossary), legacy_routes
 
 
+def withdrawn_ids():
+    """Article IDs withdrawn from publication (owner rule, 9 Dec 2026). They never enter a sitemap."""
+    file = ROOT / "tools/globe-news/archive-withdrawals.json"
+    if not file.is_file():
+        return set()
+    data = json.loads(read(file))
+    if data.get("schema") != "investedia.globe-archive-withdrawals/v1":
+        raise ValueError("Unsupported archive withdrawals file")
+    return {row["id"] for row in data.get("withdrawn", [])}
+
+
 def story_path(article):
     return "/story?id=" + article["id"]
 
@@ -447,13 +458,22 @@ def article_record(data, article_id, iso, *, reviewed=False):
     except ValueError:
         return None
     location = data.get("location") or {}
+    # The reader page exists from ingestion and changes only when the record is re-processed.
+    modified = [published, *(data.get(key) for key in ("retrieved_at", "backfilled_at") if isinstance(data.get(key), str))]
     return {"id": article_id, "headline": headline, "published": published, "source": source["url"],
+            "modified": modified, "month": published[:7],
             "country": iso.get(location.get("country")), "country_name": location.get("country"),
             "text": headline + " " + summary + " " + context,
             "entities": [item for item in (data.get("entities") or []) + (data.get("impacts") or []) if isinstance(item, dict)]}
 
 
-def pilot_articles(site):
+def pilot_articles(site, excluded=None):
+    """Indexable news articles: the reviewed pilot list plus the reviewed publication manifest.
+
+    ``excluded`` (optional dict) receives {article id: reason} for every selected ID that is dropped.
+    """
+    excluded = {} if excluded is None else excluded
+    withdrawn = withdrawn_ids()
     globe = site / "assets/globe"
     iso = json.loads(read(globe / "iso.json"))
     archive = json.loads(read(globe / "library-days/ids.json"))
@@ -472,6 +492,9 @@ def pilot_articles(site):
     for article_id in selected:
         if not ARTICLE_ID.fullmatch(article_id):
             raise ValueError(f"Invalid pilot article ID: {article_id}")
+        if article_id in withdrawn:
+            excluded[article_id] = "withdrawn (tools/globe-news/archive-withdrawals.json)"
+            continue
         single = globe / "library" / (article_id + ".json")
         if single.is_file():
             data = json.loads(read(single))
@@ -481,17 +504,21 @@ def pilot_articles(site):
                 bundles[day] = json.loads(read(globe / "library-days" / (day + ".json")))
             data = bundles[day].get(article_id)
         else:
+            excluded[article_id] = "article data not in the collected library"
             continue
         if article_id in reviewed and data.get("status") != "published":
+            excluded[article_id] = "reviewed manifest entry is not published"
             continue
         row = article_record(data, article_id, iso, reviewed=article_id in reviewed)
         if not row:
+            excluded[article_id] = "not public or below the article quality gate"
             continue
         u = urlsplit(row["source"])
         source = (u.hostname.removeprefix("www."), u.path.rstrip("/") or "/",
                   "&".join(part for part in u.query.split("&") if not part.lower().startswith(("utm_", "fbclid=", "gclid="))))
         headline = re.sub(r"\W+", " ", row["headline"].casefold()).strip()
         if source in sources or headline in headlines:
+            excluded[article_id] = "duplicate source URL or headline of a listed article"
             continue
         sources.add(source)
         headlines.add(headline)
@@ -501,18 +528,20 @@ def pilot_articles(site):
 
 def generate(site):
     sys.path.insert(0, str(ROOT))
-    from tools import seo_content, seo_history, seo_registry
-    base = base_pages(site)
+    from tools import release_gate, seo_content, seo_history, seo_registry, seo_sitemap
+    # URL -> data timestamp of its last content change. URLs without a real timestamp stay undated.
+    dates = {}
+    base = base_pages(site, dates)
     template = read(site / "about.html")
     articles = pilot_articles(site)
     country_names = countries(site, template, articles)
-    company_profiles = companies(site, country_names)
+    company_profiles = companies(site, country_names, dates)
     education, glossary_count, legacy_routes = public_education(site, template)
     expanded, terms = seo_content.glossary(site, template)
     courses, module_routes, lesson_links = seo_content.completed_courses(site, template, terms)
-    more_companies = seo_content.expanded_companies(site, country_names)
+    more_companies = seo_content.expanded_companies(site, country_names, dates)
     company_profiles.extend(more_companies)
-    project_rows, country_projects, company_projects = seo_content.projects(site, template, country_names, company_profiles)
+    project_rows, country_projects, company_projects = seo_content.projects(site, template, country_names, company_profiles, dates)
     if expanded:
         education = [url for url in education if url != "/education/glossary"] + expanded
         glossary_count = len(terms)
@@ -582,21 +611,40 @@ def generate(site):
         "projects": [path for path, _ in project_rows],
     }
     history_articles, history_company_pages = seo_history.published_articles(site)
-    registry, registry_routes = seo_registry.generate(site, template, country_names, company_profiles, history_company_pages)
+    # Owner-published data reaches the site on its release-ledger approval date.
+    ledger = release_gate.load() if Path(release_gate.LEDGER).is_file() else {}
+    approved = {b["id"]: b.get("approved_at") for b in ledger.get("batches", []) if b.get("status") == "published"}
+    registry, registry_routes = seo_registry.generate(site, template, country_names, company_profiles, history_company_pages,
+                                                      dates=dates, approved=approved)
     sections["companies"].extend(path for path, _ in registry)
     history = seo_history.generate(site, template, country_names, company_profiles, module_routes,
                                    history_articles, history_company_pages, registry_routes,
                                    {article["id"]: article for article in articles})
     if history:
         sections["history"] = history
-    shards = []
-    for section, urls in sections.items():
-        for number, at in enumerate(range(0, max(1, len(urls)), 10000), 1):
-            suffix = "" if len(urls) <= 10000 else f"-{number}"
-            name = f"sitemap-{section}{suffix}.xml"
-            sitemap(site / name, urls[at:at + 10000])
-            shards.append("/" + name)
-    sitemap(site / "sitemap.xml", shards, index=True)
+    months = {}
+    for a in articles:
+        dates[story_path(a)] = seo_sitemap.latest(*a["modified"])
+        months[story_path(a)] = a["month"]
+    if articles:
+        dates["/articles"] = seo_sitemap.latest(*(dates[story_path(a)] for a in articles), dates.get("/articles"))
+    economy = json.loads(read(site / "assets/globe/economy.json"))
+    for cc in country_names:
+        brief = site / f"assets/globe/briefs/{cc}.json"
+        week = json.loads(read(brief)).get("to") if brief.is_file() else None
+        dates["/countries/" + cc] = seo_sitemap.latest(economy.get("asof"), week)
+    dates["/countries"] = seo_sitemap.latest(economy.get("asof"))
+    if history:
+        by_year = {}
+        for article_id, (_, row) in history_articles.items():
+            day = approved.get(row.get("batch"))
+            dates[seo_history.article_path(article_id)] = seo_sitemap.latest(day)
+            by_year.setdefault(row["date"][:4], []).append(day)
+        for url in history:  # year listings, including any paginated "/history/YYYY/page-N" routes
+            if year := re.fullmatch(re.escape(seo_history.ROOT) + r"/(\d{4})(?:/page-\d+)?", url):
+                dates[url] = seo_sitemap.latest(*by_year.get(year[1], []))
+        dates[seo_history.ROOT] = seo_sitemap.latest(*(day for days in by_year.values() for day in days))
+    shards = seo_sitemap.write(site, sections, {url: value for url, value in dates.items() if value}, months)
 
     history_link = [("/history", "Historical articles")] if history else []
     for name, additions in {
@@ -625,6 +673,7 @@ def generate(site):
     write(redirects, existing + "\n\n" + marker + "\n" + rules)
     print("Sitemap URLs:", ", ".join(f"{key}={len(value)}" for key, value in sections.items()),
           f"| glossary definitions={glossary_count}")
+    print("Sitemap files:", ", ".join(f"{s['file']}={s['urls']} ({s['dated']} dated)" for s in shards))
     return sections
 
 

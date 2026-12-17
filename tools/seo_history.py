@@ -27,6 +27,7 @@ def published_articles(site):
     holds = release_gate.load_licence_holds()
     held_ids = release_gate.held_history_ids(holds)
     held_drafts = set(holds.get("held_draft_ids", {}))
+    withdrawn = seo.withdrawn_ids()
     articles, identities = {}, set()
     for shard in index["articles"]:
         file = shard["file"]
@@ -35,7 +36,7 @@ def published_articles(site):
         for row in json.loads(seo.read(root / file))["rows"]:
             if row.get("id") in held_ids or row.get("draft_id") in held_drafts:
                 raise ValueError(f"Licence-held article in public history shard: {file}")
-            if (row.get("published") is not True or row.get("editorial_status") != "published"
+            if (row.get("id") in withdrawn or row.get("published") is not True or row.get("editorial_status") != "published"
                     or row.get("batch") not in batches or not seo.public_record(row)):
                 continue
             article_id = row["id"]

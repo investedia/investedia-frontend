@@ -3,7 +3,7 @@ import json
 import re
 from collections import defaultdict
 
-from . import seo
+from . import seo, seo_sitemap
 
 
 def load(site, relative, default):
@@ -116,7 +116,8 @@ def completed_courses(site, template, terms):
     return urls, route_map, article_links
 
 
-def expanded_companies(site, country_names):
+def expanded_companies(site, country_names, dates=None):
+    dates = {} if dates is None else dates
     catalog = load(site, 'data/companies-more.json', {}).get('companies', [])
     result, manifest, buckets = [], {}, {}
     existing = {c['slug'] for c in load(site, 'data/companies.json', {}).get('companies', [])}
@@ -140,6 +141,9 @@ def expanded_companies(site, country_names):
         if cc in country_names:
             manifest[slug]['country'] = {'path': '/countries/' + cc, 'label': country_names[cc] + ' economic indicators'}
         result.append((path, full['name']))
+        checked = [value for value in (full.get('updated_at'), *(s.get('checked_at') for s in sources)) if value]
+        if checked:
+            dates[path] = seo_sitemap.latest(*checked)
     shards = defaultdict(dict)
     for company in load(site, 'data/companies.json', {}).get('companies', []):
         slug = company.get('slug', '')
@@ -167,6 +171,9 @@ def expanded_companies(site, country_names):
             body += '<p>' + seo.link('/companies', 'Companies') + '</p>'
             render(site, template, path, title, 'Browse source-backed company descriptions and profiles by name.', body,
                    {'@type': 'CollectionPage', 'name': title, 'url': seo.canonical(path)})
+            listed = [dates[p] for p, _ in ordered[i * 100:(i + 1) * 100] if dates.get(p)]
+            if listed:
+                dates[path] = seo_sitemap.latest(*listed)
         for file in ('companies.html', 'companies/index.html'):
             target = site / file
             if target.is_file():
@@ -178,7 +185,8 @@ def expanded_companies(site, country_names):
     return result
 
 
-def projects(site, template, country_names, companies):
+def projects(site, template, country_names, companies, dates=None):
+    dates = {} if dates is None else dates
     data = load(site, 'assets/globe/projects-invest.json', {})
     if data.get('schema') != 'investedia.projects.invest.v1':
         return [], {}, {}
@@ -238,5 +246,7 @@ def projects(site, template, country_names, companies):
                {'@type': 'WebPage', 'name': title, 'description': description, 'url': seo.canonical(path),
                 'citation': source['url']})
         rows.append((path, project['name']))
+        # The page shows the dataset's reporting date and each connection's verification date.
+        dates[path] = seo_sitemap.latest(data.get('as_of'), *(e['verification']['verified_at'] for e in exposures))
     # owner 3 Dec 2026: no standalone Projects page; the project pages stay and are listed in the sitemap
     return rows, by_country, by_company
