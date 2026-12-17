@@ -1,0 +1,73 @@
+# Owner-approved (17 Dec 2026, item A4): set two PREVIEW-only variables on the Cloudflare Pages project.
+# Runs only on pushes to this one branch. Never touches Production: the job fails if the production
+# configuration hash changes. Prints variable NAMES and types only, plus the two plain-text values set here.
+name: A4 preview variables (Preview only)
+on:
+  push:
+    branches: ['claude/a4-preview-vars']
+    paths: ['.github/workflows/a4-preview-vars.yml']
+permissions:
+  contents: read
+concurrency:
+  group: a4-preview-vars
+  cancel-in-progress: false
+env:
+  MODE: inspect   # inspect | apply
+  PROJECT: investedia
+jobs:
+  preview-vars:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read project (names and types only)
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/$PROJECT"
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" "$api" > /tmp/before.json
+          jq -e '.success' /tmp/before.json >/dev/null || { jq '{success,errors}' /tmp/before.json; exit 1; }
+          jq -S '.result.deployment_configs.production' /tmp/before.json | sha256sum | cut -d' ' -f1 > /tmp/prod-before
+          {
+            echo "### Before"
+            echo "- Production config hash: \`$(cat /tmp/prod-before)\`"
+            echo "- Production variable names: $(jq -r '.result.deployment_configs.production.env_vars // {} | to_entries | map(.key+" ("+.value.type+")") | join(", ")' /tmp/before.json)"
+            echo "- Preview variable names: $(jq -r '.result.deployment_configs.preview.env_vars // {} | to_entries | map(.key+" ("+.value.type+")") | join(", ")' /tmp/before.json)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          jq -r '.result.deployment_configs.preview.env_vars // {} | keys[]' /tmp/before.json | sort > /tmp/preview-names-before
+      - name: Set the two Preview variables
+        if: env.MODE == 'apply'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/$PROJECT"
+          body='{"deployment_configs":{"preview":{"env_vars":{"INV_STAGE_PROXY":{"type":"plain_text","value":"on"},"INV_STAGE_PUBLIC_ORIGIN":{"type":"plain_text","value":"https://preview-globe.investedia.pages.dev"}}}}}'
+          curl -sS -X PATCH -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' --data "$body" "$api" > /tmp/patch.json
+          jq -e '.success' /tmp/patch.json >/dev/null || { jq '{success,errors}' /tmp/patch.json; exit 1; }
+      - name: Verify (production unchanged, preview kept every earlier name, two values set)
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/pages/projects/$PROJECT"
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" "$api" > /tmp/after.json
+          prod_after=$(jq -S '.result.deployment_configs.production' /tmp/after.json | sha256sum | cut -d' ' -f1)
+          jq -r '.result.deployment_configs.preview.env_vars // {} | keys[]' /tmp/after.json | sort > /tmp/preview-names-after
+          {
+            echo "### After ($MODE)"
+            echo "- Production config hash: \`$prod_after\`"
+            echo "- Preview variable names: $(jq -r '.result.deployment_configs.preview.env_vars // {} | to_entries | map(.key+" ("+.value.type+")") | join(", ")' /tmp/after.json)"
+            echo "- INV_STAGE_PROXY = $(jq -r '.result.deployment_configs.preview.env_vars.INV_STAGE_PROXY.value // "unset"' /tmp/after.json)"
+            echo "- INV_STAGE_PUBLIC_ORIGIN = $(jq -r '.result.deployment_configs.preview.env_vars.INV_STAGE_PUBLIC_ORIGIN.value // "unset"' /tmp/after.json)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$prod_after" = "$(cat /tmp/prod-before)" || { echo "::error::Production configuration changed"; exit 1; }
+          missing=$(comm -23 /tmp/preview-names-before /tmp/preview-names-after)
+          test -z "$missing" || { echo "::error::Preview variables disappeared: $missing"; exit 1; }
+          if [ "$MODE" = apply ]; then
+            test "$(jq -r '.result.deployment_configs.preview.env_vars.INV_STAGE_PROXY.value' /tmp/after.json)" = on
+            test "$(jq -r '.result.deployment_configs.preview.env_vars.INV_STAGE_PUBLIC_ORIGIN.value' /tmp/after.json)" = https://preview-globe.investedia.pages.dev
+          fi
