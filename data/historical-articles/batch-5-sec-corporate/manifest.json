@@ -45,5 +45,15 @@
  },
  "articles_sha256": "f3e12c825e5a7436a11b65bfc3f8db61a4763fb8771bf17e881c81dba414c596",
  "crosslinked": true,
- "release_2a_fix": "14 SEC dividend/buyback articles removed (event date not verifiable against original filings); Cango h1b7acd1177 re-dated (owner, 3 Dec)"
+ "release_2a_fix": "14 SEC dividend/buyback articles removed (event date not verifiable against original filings); Cango h1b7acd1177 re-dated (owner, 3 Dec)",
+ "corrections": [
+  {
+   "date": "2026-12-17",
+   "what": "1 articles withdrawn (editorial-hold): listings that were not first company listings (transfers, renames, other securities), wrong-company and wrong-date articles; proposals #511-#534, owner review D12",
+   "ids": [
+    "hf9afbf55b6"
+   ]
+  }
+ ],
+ "published_count": 5978
 }
