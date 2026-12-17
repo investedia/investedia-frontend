@@ -58,6 +58,15 @@ def fix_company_chart(a):
     pts = [[y, rev[y]] for y, _ in c.get("points") or [] if y in rev]
     if len(pts) < 2 or len(pts) != len(c.get("points") or []): return dict(a, chart=None)
     return dict(a, chart=dict(c, points=pts, title="Annual revenue (fiscal year, as reported)", source="US SEC EDGAR, XBRL company facts, annual reports (public domain)"))
+
+# Public background shape (Editorial & Data Standards I1): text, kind, note and a slim source list. Evidence fields
+# (data_urls, retrieved_at, locator, quote, review_ref, claims) stay in the raw record and are never published.
+SLIM_SOURCE_KEYS = ("url", "publisher", "title", "published", "licence", "evidence_id")
+def slim_background(bg):
+    out = {k: bg[k] for k in ("text", "kind", "note") if k in bg}
+    if isinstance(bg.get("sources"), list):
+        out["sources"] = [{k: x[k] for k in SLIM_SOURCE_KEYS if k in x and x[k] is not None} for x in bg["sources"] if isinstance(x, dict)]
+    return out
 by_year, counts = collections.defaultdict(list), {}
 SHARD_OF = {}
 for env_p in sorted(SRC.glob("batch-*/articles.json")):
@@ -73,6 +82,8 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
         _bg = (a.get("background") or {}).get("text")
         if _bg in BOILERPLATE:
             a = dict(a, background=None); SUPPRESSED[_bg] += 1
+        elif isinstance(a.get("background"), dict):
+            a = dict(a, background=slim_background(a["background"]))
         by_year[a["date"][:4]].append(a); n += 1
     counts[bid] = n
 _bundled = {a["id"] for y in by_year for a in by_year[y]}

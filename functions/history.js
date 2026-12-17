@@ -1,5 +1,6 @@
 import { withSecurityHeaders } from './_lib/security-headers.js';
 import { assetJson, escape, publicRecord, renderPage } from './_lib/seo-page.js';
+import { backgroundSection } from './_lib/background.js';
 
 const ARTICLE_ID = /^h[0-9a-f]{10}$/;
 const ARTICLE_SHARD = /^articles\/\d{4}-\d+-[0-9a-f]{10}\.json$/;
@@ -49,9 +50,8 @@ async function handleGet(context) {
     let body = '<article class="det"><p class="k">Event date <time datetime="' + escape(article.date) + '">' +
       escape(article.date) + '</time></p><h2>' + escape(headline) + '</h2>';
     body += article.body.map(paragraph => '<p>' + escape(paragraph) + '</p>').join('');
-    for (const [section, text] of [['Why it matters', article.context?.text], ['Background', article.background?.text]]) {
-      if (text) body += '<h3>' + section + '</h3><p>' + escape(text) + '</p>';
-    }
+    if (article.context?.text) body += '<h3>Why it matters</h3><p>' + escape(article.context.text) + '</p>';
+    body += backgroundSection(article.background);
     body += '<div class="src"><h3>Sources</h3><ul>' + sources.map(source =>
       '<li><a href="' + escape(source.url) + '">' + escape(source.name) + '</a></li>').join('') + '</ul>';
     body += '<p>' + escape(article.attribution) + '</p>';

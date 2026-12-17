@@ -17,6 +17,8 @@ class BackgroundBlock(unittest.TestCase):
         self.assertLess(html.index("history-app/background.js"), html.index("assets/history-app/history.js"))
         js = (ROOT / "assets/history-app/history.js").read_text(encoding="utf-8")
         self.assertIn("InvBackground.render", js)
+        # sourced background sits next to "Why it matters", it no longer replaces it
+        self.assertIn('${e.x?`<h3>Why it matters</h3><p>${e.x}</p>`:""}${e.bg||""}', js)
 
 
 if __name__ == "__main__":

@@ -228,6 +228,24 @@ test('a historical article shows a Background section only when its record carri
   }
 });
 
+test('a historical article labels Background by kind and links its sources, next to Why it matters', async t => {
+  const id = 'h3000000001', file = 'articles/2000-3-46a78f31bd.json';
+  const events = rewriter(t);
+  const background = {text: 'Financing came from IDA.', kind: 'mixed', note: 'Built from the IATI record, retrieved 10 December 2026.',
+    sources: [{url: 'https://d-portal.org/ctrack.html#view=act&aid=X-1', publisher: 'IATI', title: 'Activity X-1', published: '2020-01-02'}]};
+  const assets = {
+    '/assets/seo-history/0c.json': {[id]: {file, links: []}},
+    ['/assets/history/' + file]: {rows: [{...historyArticle, id, context: {text: 'Computed context.'}, background}]},
+  };
+  const response = await history(context('/history?id=' + id, assets));
+  assert.equal(response.status, 200);
+  const html = events['#side'].inner;
+  assert.match(html, /<h3>Why it matters<\/h3><p>Computed context\.<\/p><h3>Background and what happened next<\/h3>/);
+  assert.match(html, /Built from the IATI record, retrieved 10 December 2026\./);
+  assert.match(html, /<a href="https:\/\/d-portal\.org\/ctrack\.html#view=act&amp;aid=X-1"[^>]*>IATI, Activity X-1<\/a> \(2020-01-02\)/);
+  assert.doesNotMatch(html, /General background by Investedia/);
+});
+
 test('unknown, repeated and unpublished historical IDs cannot render an article', async t => {
   rewriter(t);
   for (const [path, assets, origin] of [
