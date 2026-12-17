@@ -48,7 +48,7 @@
   const MAJOR=['USD','EUR','GBP'],nextHigh=()=>{const up=rows.filter(e=>e.type==='economic'&&e.imp===3&&Date.parse(e.at)>Date.now()-60000).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at));return up.find(e=>MAJOR.includes(e.c))||up[0];};
   function detail(){const box=$('cal-detail'),e=rows.find(r=>r.i===sel);if(!e){box.innerHTML='';box.classList.remove('open');return;}
     const d=new Date(e.at),earn=e.type==='earnings',names=(WATCH[e.c]||[]).map(s=>markets.find(a=>a.s===s)).filter(Boolean),art=related(e),f=regions[e.c]?.[0]||e.c;
-    const when=d<Date.now()?'Released':left(d-Date.now());
+    const when=d<Date.now()?(e.actual?'Released':'Awaiting data'):left(d-Date.now());  // 17 Dec 2026: a past event without an actual value is not "Released"
     box.innerHTML=`<button type="button" class="cal-chip cal-close" id="cal-close">Close</button><div class="cal-ttl">Selected · ${d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}${e.dateOnly?'':' · '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})}</div><h2>${esc(e.t)}</h2><div class="cal-sub">${esc(f)} · ${earn?'Earnings':({3:'High',2:'Medium',1:'Low'})[e.imp]+' impact'} · ${when}${e.src?` · Source: ${esc(e.src)}`:''}</div>
     <div class="cal-tri"><div><span>${earn?'EPS forecast':'Forecast'}</span><b>${esc(e.fc||'—')}</b></div><div><span>Previous</span><b>${esc(e.prev||'—')}</b></div><div><span>Actual</span><b>${e.actual?arrow(e)+esc(e.actual):'—'}</b></div></div>
     ${names.length?`<div class="cal-ttl">Watch these markets</div><div class="cal-mk">${names.map(a=>`<button type="button" data-s="${esc(a.s)}">${esc(PAIR(a.s)||a.n)} ${pct(a.d)}</button>`).join('')}</div>`:''}

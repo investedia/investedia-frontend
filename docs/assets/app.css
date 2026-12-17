@@ -1677,3 +1677,5 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 
 /* Registration closed (ui.js REG_OPEN): hide every sign-up entry point; log-in stays */
 .reg-closed .hdr-signup,.reg-closed [data-auth="up"],.reg-closed .reg-only{display:none!important}
+/* No newsletter service yet (ui.js .nl-off, 17 Dec 2026): hide every "subscribe to the brief" entry point */
+.nl-off [data-subscribe],.nl-off .nl-only{display:none!important}

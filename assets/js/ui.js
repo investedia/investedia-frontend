@@ -499,9 +499,12 @@
   }, 30000);
 
   // ---------- live crypto: Coinbase's free public feed, applied at most once a second ----------
+  // Consent (17 Dec 2026, /cookies): the socket opens only once the visitor allows "Live prices" (Accept all or the live-prices choice).
+  // Until then, and after it is withdrawn, crypto shows the site's own delayed prices (quotes file / Worker), as every other asset does.
   (function liveCrypto() {
     const syms = M.assets.filter(a => a.c === 'crypto' && a.real && !['BNB', 'USDC'].includes(a.s)).map(a => a.s);
     if (!('WebSocket' in window) || !syms.length) return;
+    const liveOk = () => !!(window.InvConsent && window.InvConsent.allows('live'));
     let ws = null, pending = {}, timer = 0, retry = 2000;
     const flush = () => {
       timer = 0;
@@ -512,13 +515,16 @@
       document.dispatchEvent(new CustomEvent('inv:tick'));
     };
     const connect = () => {
-      if (ws || document.hidden) return;
+      if (ws || document.hidden || !liveOk()) return;
       ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
       ws.onopen = () => { retry = 2000; ws.send(JSON.stringify({ type: 'subscribe', product_ids: syms.map(s => s + '-USD'), channels: ['ticker'] })); };
       ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type !== 'ticker') return; pending[m.product_id.split('-')[0]] = { p: +m.price }; if (!timer) timer = setTimeout(() => requestAnimationFrame(flush), 1000); };
-      ws.onclose = () => { ws = null; if (!document.hidden) setTimeout(connect, retry = Math.min(retry * 2, 60000)); };
+      ws.onclose = () => { ws = null; if (!document.hidden && liveOk()) setTimeout(connect, retry = Math.min(retry * 2, 60000)); };
     };
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ws) { ws.onclose = null; ws.close(); ws = null; } } else connect(); });
+    const disconnect = () => { if (ws) { ws.onclose = null; ws.close(); ws = null; } };
+    document.addEventListener('visibilitychange', () => { if (document.hidden) disconnect(); else connect(); });
+    // consent given or withdrawn (this tab or another): open or close the feed; without it the delayed prices take over again
+    addEventListener('inv-consent-change', () => { if (liveOk()) connect(); else { disconnect(); clearTimeout(timer); timer = 0; pending = {}; syms.forEach(s => { if (M.bySym[s]) M.bySym[s].live = false; }); } });
     connect();
   })();
 
@@ -535,15 +541,12 @@
   ftr.className = 'ftr ftr2';
   ftr.innerHTML = `<div class="wrap ftr2-in">
     <div class="ftr2-top"><div class="ftr2-brand"><div class="ftr-brand">${brandStatic}</div><p class="ftr2-desc">News, insights and projects in one place.</p>
-      <form class="ftr2-nl" novalidate><label for="ftr2-em">The daily brief, free by email</label><div><input id="ftr2-em" type="email" placeholder="you@email.com" autocomplete="email"><button type="submit" class="btn btn-primary">Subscribe</button></div></form>
       <span class="ftr-socials"><a class="icon-btn" href="https://www.linkedin.com/company/investedia/" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1zM7.1 20.5H3.6V9h3.5v11.5z"/></svg></a><a class="icon-btn" href="https://x.com/investedia" aria-label="X" title="X"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M18.2 2H21l-6.5 7.4L22 22h-6.1l-4.8-6.3L5.6 22H2.8l7-8L2 2h6.2l4.3 5.7L18.2 2zm-1.1 18h1.7L7 3.9H5.2L17.1 20z"/></svg></a><a class="icon-btn" href="https://www.youtube.com/@investedia" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9l5.8 3.1z"/></svg></a><a class="icon-btn" href="https://www.instagram.com/investedia/" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a><a class="icon-btn" href="mailto:contact@investedia.com" aria-label="Email contact@investedia.com" title="contact@investedia.com"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a></span></div>
     <nav class="ftr2-cols" aria-label="Footer"><details class="ftr2-col"><summary><h6>Explore</h6></summary><ul><li><a href="/globe">Globe</a></li><li><a href="news.html">News</a></li><li><a href="companies.html">Companies</a></li><li><a href="/assets/globe/app?mode=projects">Projects</a></li><li><a href="briefings.html">Country briefings</a></li></ul></details><details class="ftr2-col"><summary><h6>Resources</h6></summary><ul><li><a href="education.html">Library</a></li><li><a href="calculator.html">Calculators</a></li><li><a href="calendar.html">Calendar</a></li><li><a href="sources.html">Sources</a></li><li><a href="editorial-policy.html">Editorial policy</a></li></ul></details><details class="ftr2-col"><summary><h6>Company</h6></summary><ul><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li><li><a href="pricing.html">Pricing</a></li><li><a href="about.html#app">Get the app</a></li></ul></details><details class="ftr2-col"><summary><h6>Legal</h6></summary><ul><li><a href="privacy.html">Privacy</a></li><li><a href="terms.html">Terms</a></li><li><a href="accessibility.html">Accessibility</a></li><li><a href="disclaimer.html">Disclaimer</a></li><li><button type="button" class="ftr2-linkbtn" data-cookie-settings>Cookie settings</button></li><li><a href="legal.html">All legal</a></li></ul></details></nav></div>
     <div class="ftr2-bar"><span>© 2026 Investedia</span><span class="ftr2-na">Not investment advice</span><span class="ftr2-ctl"><span class="ftr-lang"></span><span class="ftr2-theme"></span><button type="button" class="ftr-top-btn" aria-label="Back to top">↑</button></span></div>
   </div>`;
-  // Daily brief: opens the real sign-up with the email filled in and "Send me the daily brief" ticked (logged-in members go to their profile).
-  ftr.querySelector('.ftr2-nl').addEventListener('submit', e => { e.preventDefault(); const em = ftr.querySelector('#ftr2-em').value.trim();
-    if (window.invUser) { location.href = 'profile.html'; return; } if (!window.openAuth) return; openAuth('up');
-    const a = document.querySelector('.auth form, #auth form') || document; const f = a.querySelector('[name=email]'), n = a.querySelector('[name=news]'); if (f && em) f.value = em; if (n) n.checked = true; });
+  // Daily-brief sign-up form removed from the footer (17 Dec 2026): registration is closed and no double-opt-in newsletter exists,
+  // so "Subscribe" only opened the login dialog. Put it back with a real newsletter service.
   // phones: footer sections fold into tap-to-open rows; wider screens: always open
   const ftrQ = matchMedia('(max-width: 760px)'), ftrFold = () => ftr.querySelectorAll('.ftr2-col').forEach(d => { d.open = !ftrQ.matches; });
   ftrFold(); ftrQ.addEventListener?.('change', ftrFold);
@@ -731,35 +734,14 @@
   function heatLegend(el) { el.className = 'heat-legend'; el.innerHTML = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map(v => `<span style="background:${v === 0 ? '#29292D' : heatColor(v)}">${v > 0 ? '+' : ''}${v}%</span>`).join(''); }
   // Diverging bar row (sectors, strength)
   const divBar = (n, v, mx = 2, suffix) => `<div class="divbar"><span class="muted">${n}</span><div class="divbar-track"><i class="mid"></i><i class="bar" style="${v >= 0 ? `left:50%;width:${v / mx * 50}%;background:var(--up)` : `right:50%;width:${-v / mx * 50}%;background:var(--down)`}"></i></div><span class="num ${cls(v)}">${suffix ? (v > 0 ? '+' : '') + v.toFixed(1) + suffix : fmtC(v)}</span></div>`;
-  // Email sign-up pop-up
-  const pop = document.createElement('div');
-  pop.className = 'palette'; pop.hidden = true;
-  pop.innerHTML = `<div class="palette-box pop" role="dialog" aria-modal="true" aria-labelledby="pop-t">
-    <button class="icon-btn pop-x" type="button" aria-label="Close">${icon('x')}</button>
-    <div class="pop-art">${mark}</div>
-    <span class="eyebrow">The Investedia Brief</span>
-    <h2 id="pop-t" style="margin:10px 0 6px;font-size:24px">Markets in five minutes, every morning.</h2>
-    <p class="muted" style="margin:0 0 18px">Join the list for the daily brief: the news that moved markets, in context. Free, unsubscribe anytime.</p>
-    <form class="subscribe" id="pop-f"><input class="input" type="email" id="pop-email" placeholder="you@email.com" aria-label="Email address" required><button class="btn btn-primary" type="submit">Join free</button></form>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px">${['Daily brief', 'Weekly charts', 'Crypto', 'Product updates'].map((t, i) => `<button type="button" class="chip ${i < 2 ? 'on' : ''}" aria-pressed="${i < 2}" onclick="this.setAttribute('aria-pressed',this.classList.toggle('on'))">${t}</button>`).join('')}</div>
-    <p class="pop-ok up" hidden style="margin:14px 0 0;font-weight:550">You’re on the list. Check your inbox to confirm.</p>
-  </div>`;
+  // Email sign-up pop-up: switched off (owner-approved fix, 17 Dec 2026). There is no double-opt-in newsletter yet, so nothing on the
+  // site may ask for an email for a newsletter or say "You're on the list". The scroll/timer pop-up, its form and its fake confirmation
+  // (which stored inv-sub and sent nothing) are gone; "Subscribe" buttons for the brief ([data-subscribe]) are hidden via .nl-off.
+  // Bring a pop-up back only together with a real double-opt-in service.
+  const pop = { hidden: true };  // kept so the account dialog and app banner checks below still read "no pop-up open"
+  const closePop = () => {};
   const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
-  const openPop = () => { if (pop.hidden) modalOpen(pop); pop.hidden = false; store('inv-pop', '1'); setTimeout(() => pop.querySelector('input').focus(), 30); };
-  const closePop = () => { if (pop.hidden) return; pop.hidden = true; modalClose(pop); };
-  pop.querySelector('.pop-x').onclick = closePop;
-  pop.onclick = e => { if (e.target === pop) closePop(); };
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
-  pop.querySelector('#pop-f').onsubmit = e => { e.preventDefault(); store('inv-sub', '1'); pop.querySelector('#pop-f').hidden = true; pop.querySelector('.pop-ok').hidden = false; setTimeout(closePop, 2200); };
-  document.addEventListener('DOMContentLoaded', () => {
-    document.body.append(pop);
-    document.querySelectorAll('[data-subscribe]').forEach(b => b.onclick = openPop);
-    if (!isLegalPage && !store('inv-pop') && !store('inv-sub') && store('inv-auth-seen')) {
-      const t = setTimeout(openPop, 12000);
-      const onScroll = () => { if (scrollY > (document.body.scrollHeight - innerHeight) * .6) { clearTimeout(t); removeEventListener('scroll', onScroll); if (!store('inv-pop')) openPop(); } };
-      addEventListener('scroll', onScroll, { passive: true });
-    }
-  });
+  document.documentElement.classList.add('nl-off');
   // ---------- accounts (Supabase: email + Google). Fill both values to switch accounts on. ----------
   const SB_URL = (window.INV_CONFIG && window.INV_CONFIG.supabase && window.INV_CONFIG.supabase.url) || '', SB_KEY = (window.INV_CONFIG && window.INV_CONFIG.supabase && window.INV_CONFIG.supabase.publishableKey) || '';
   const authOn = !!(SB_URL && SB_KEY && window.INV_CONFIG?.accountsEnabled !== false);
