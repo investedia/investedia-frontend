@@ -67,6 +67,8 @@ def slim_background(bg):
     if isinstance(bg.get("sources"), list):
         out["sources"] = [{k: x[k] for k in SLIM_SOURCE_KEYS if k in x and x[k] is not None} for x in bg["sources"] if isinstance(x, dict)]
     return out
+_ENR = SRC.parent / "releases/history-enrichment-ledger.json"
+ENRICHED = json.load(open(_ENR, encoding="utf-8")) if _ENR.exists() else {}
 by_year, counts = collections.defaultdict(list), {}
 SHARD_OF = {}
 for env_p in sorted(SRC.glob("batch-*/articles.json")):
@@ -84,6 +86,9 @@ for env_p in sorted(SRC.glob("batch-*/articles.json")):
             a = dict(a, background=None); SUPPRESSED[_bg] += 1
         elif isinstance(a.get("background"), dict):
             a = dict(a, background=slim_background(a["background"]))
+            # `updated` = the date sourced background was added (data/releases/history-enrichment-ledger.json); only rows whose
+            # background has sources carry it, so a sitemap lastmod can move when the page text really changed.
+            if a["background"].get("sources") and a["id"] in ENRICHED: a["updated"] = ENRICHED[a["id"]]
         by_year[a["date"][:4]].append(a); n += 1
     counts[bid] = n
 _bundled = {a["id"] for y in by_year for a in by_year[y]}

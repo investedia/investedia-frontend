@@ -79,6 +79,150 @@
    "date": "2026-12-08",
    "reason": "2 subsidiary bankruptcy articles withdrawn: same joint 8-K as the parent's article (owner-approved audit)",
    "ref": "data/historical-articles/batch-15-backfill16-2016-2026/manifest.json"
+  },
+  {
+   "id": "h045358d250",
+   "date": "2000-10-27",
+   "reason": "wrong company: Accelera is not Hydrogenics; no verified event under the headline name",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h0d6ec6cd2f",
+   "date": "2004-08-04",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h16aac03beb",
+   "date": "2019-03-19",
+   "reason": "ticker or name change presented as a listing (SEC EDGAR formerNames); no listing event on this date",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h1e22d98e63",
+   "date": "2007-07-23",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h39b0e6c404",
+   "date": "2015-09-29",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h456225d2da",
+   "date": "2007-02-07",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h471b969fa7",
+   "date": "2008-02-26",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h6e70860dde",
+   "date": "2000-06-07",
+   "reason": "another class of an already-listed company (SEC EDGAR: reporting since 1997, 8-A dated 2000-05-17), not a first listing; headline uses the later name",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h74298f35d3",
+   "date": "2019-02-12",
+   "reason": "preferred depositary shares of an already-listed company (SEC EDGAR: reporting since 1995, preferred 8-A12B dated 2019-12-06), not the company's listing",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h7d48b33e67",
+   "date": "2005-05-06",
+   "reason": "headline names the company by its 2026 name and the 2005 Amsterdam date cannot be verified",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h898c7d7781",
+   "date": "2022-06-09",
+   "reason": "ticker or name change presented as a listing (SEC EDGAR formerNames); no listing event on this date",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h91f92fc7e2",
+   "date": "2006-07-20",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h9d127e9e90",
+   "date": "2023-02-27",
+   "reason": "ticker or name change presented as a listing (SEC EDGAR formerNames); no listing event on this date",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h9e2492a343",
+   "date": "2016-04-28",
+   "reason": "ticker or name change presented as a listing (SEC EDGAR formerNames); no listing event on this date",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hbd3197eb66",
+   "date": "2025-01-22",
+   "reason": "ticker or name change presented as a listing (SEC EDGAR formerNames); no listing event on this date",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hc0030b80b3",
+   "date": "2010-07-29",
+   "reason": "the Nasdaq registration was in May 2015 (SEC EDGAR 8-A12B), not July 2010",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hc219f6cac1",
+   "date": "2000-06-05",
+   "reason": "wrong company: the Wikidata CIK is First Community Bancorp (now PacWest), not CapitalSource",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hd387ff91b8",
+   "date": "2010-07-09",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hec204f7557",
+   "date": "2008-06-24",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hee8646511e",
+   "date": "2003-02-10",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hf02276e63e",
+   "date": "2016-01-05",
+   "reason": "ticker or name change presented as a listing (SEC EDGAR formerNames); no listing event on this date",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hf40049b6cc",
+   "date": "2014-12-11",
+   "reason": "the cited listing is a US-dollar preference-share issue, not a company listing (ICBC H shares listed in 2006)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hf91b6d0892",
+   "date": "2002-06-03",
+   "reason": "transfer from the Growth Enterprise Market to the Main Board, not a new listing (HKEX Fact Book footnote #)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "hf9afbf55b6",
+   "date": "2019-02-20",
+   "reason": "the Form 25-NSE delisting was filed by Orbotech, not Ormat; wrong company (SEC EDGAR)",
+   "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
   }
  ]
 }
