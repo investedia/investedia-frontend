@@ -18,7 +18,7 @@ concurrency:
 permissions:
   contents: read
 env:
-  RC_SHA: 58e9392fca83217d567d8dba5a7247b20e91c000
+  RC_SHA: 08cfd6907f89f69c3482a3f034fc496caaca69a3
   STAGE_ORIGIN: https://preview-globe.investedia.pages.dev/
   STAGE_BRANCH: preview-globe
 jobs:
