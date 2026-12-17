@@ -118,7 +118,8 @@ globeFirst.then(loadNews).then(d => {
   hnLive.innerHTML = '<i></i>' + updatedText(d.updated);
   // "news sources" comes only from site-stats.json: publications behind the articles visitors can open (owner, 15 Nov 2026).
   // The live service's count (1,835) covers the robot's whole history, most of which is not on the site.
-  if (d.stats) { const { sources, ...rest } = d.stats; showStats(rest); }
+  // Articles and companies also come only from site-stats.json, the site's one count of each (COUNTS.md, 17 Dec 2026).
+  if (d.stats) { const { sources, articles, companies, ...rest } = d.stats; showStats(rest); }
   fetch('assets/globe/news-prices.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(pr => { hnTop.innerHTML = mmEditorial(d.stories || d.top, pr && pr.assets); });
   // confirmedSection hidden (owner, 15 Nov 2026)
 
