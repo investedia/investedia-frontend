@@ -3,7 +3,12 @@ browser never loads thousands of articles. Written on every site build (and to t
   library-index/meta.json    totals, category and region counts, first date, page count
   library-index/page-N.json  24 rows per page (all articles, newest first)
   library-index/all.json     compact rows for search and filters, loaded only when a filter is used"""
-import hashlib, json, pathlib, shutil
+import hashlib, json, pathlib
+
+if __name__ == '__main__':
+    import sys
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+from tools import dataset_build
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PER = 24
 
@@ -57,13 +62,33 @@ def fingerprint(root):
     return meta
 
 
-def write():
+def write(*, mirror=True, incremental=False):
+    bases = [ROOT / 'assets/globe']
+    if mirror and (ROOT / 'docs/assets/globe').is_dir():
+        bases.append(ROOT / 'docs/assets/globe')
+    directories = [base / 'library-index' for base in bases if base.is_dir()]
+    if incremental and directories:
+        def inputs():
+            return [ROOT / 'tools/news_library_index.py',
+                    *(ROOT / 'assets/globe/library').glob('*.json'),
+                    *(ROOT / 'assets/globe/library-days').glob('????-??-??.json')]
+
+        def outputs():
+            return [file for directory in directories for file in directory.glob('*.json')]
+
+        name = 'article-index-with-mirror' if len(directories) > 1 else 'article-index'
+        dataset_build.run(ROOT, name, inputs, outputs, lambda: write_index(directories))
+        return json.loads((directories[0] / 'meta.json').read_bytes())
+    return write_index(directories)
+
+
+def write_index(directories):
     rows = []
     by = {}  # owner 21 Nov 2026: company pages list every article that names one of the company's tickers, back to 2022
     def tick(d):
         ts = {str(x.get('ticker') or x.get('sym') or '').upper() for x in (d.get('impacts') or []) + (d.get('entities') or []) if isinstance(x, dict)}
         for t in ts - {''}: by.setdefault(t, []).append([d['id'], d['headline'], d['published_at'], (d.get('source') or {}).get('name', '')])
-    for f in (ROOT / 'assets/globe/library').glob('*.json'):
+    for f in sorted((ROOT / 'assets/globe/library').glob('*.json')):
         try: d = json.loads(f.read_text(encoding='utf-8'))
         except Exception: continue
         if d.get('demo') or not d.get('id') or not d.get('headline') or not d.get('published_at'): continue
@@ -85,24 +110,37 @@ def write():
     meta = {'total': len(rows), 'sources': len({(r['s'] or '').strip().lower() for r in rows if r['s']}), 'first': rows[-1]['t'] if rows else None,
             'per_page': PER, 'pages': pages, 'all_parts': max(1, -(-len(rows) // PART)), 'categories': dict(sorted(cats.items(), key=lambda x: -x[1])), 'regions': regs}
     # Cloudflare listings may replace this exact static catalog, never a newer archive.
-    meta['catalog_sha256'] = hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
-    # summaries only for the lead article candidates on page 1 (keeps files small)
-    for base in ('assets/globe', 'docs/assets/globe'):
-        out = ROOT / base / 'library-index'
-        if not (ROOT / base).is_dir(): continue
-        if out.exists(): shutil.rmtree(out)
-        out.mkdir(parents=True)
-        dump = lambda name, obj: (out / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
-        dump('meta.json', meta)
-        dump('all.json', rows)
-        # owner 25 Nov 2026: all.json passed 21 MB (Cloudflare's per-file limit is 25 MB). The site reads these parts; all.json stays
-        # in the repository for the catalog fingerprint and the Cloudflare readers, and is left out of the deploy.
-        for k in range(meta['all_parts']): dump(f'all-{k + 1}.json', rows[k * PART:(k + 1) * PART])
-        for p in range(pages): dump(f'page-{p + 1}.json', rows[p * PER:(p + 1) * PER])
-        shards = {}
-        for t, L in by.items():
-            L.sort(key=lambda r: r[2], reverse=True); shards.setdefault(t[0] if t[0].isalpha() else '_', {})[t] = L[:30]
-        for k, v in shards.items(): dump(f'tick-{k}.json', v)
+    def encode(value):
+        return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode()
+
+    full = encode(rows)
+    meta['catalog_sha256'] = hashlib.sha256(full).hexdigest()
+    for out in directories:
+        out.mkdir(parents=True, exist_ok=True)
+    keep = set()
+    staging = dataset_build.staging_directory(ROOT)
+
+    def dump(name, data):
+        keep.add(name)
+        for out in directories:
+            dataset_build.write_if_changed(out / name, data, staging=staging)
+
+    dump('all.json', full)
+    for k in range(meta['all_parts']):
+        dump(f'all-{k + 1}.json', encode(rows[k * PART:(k + 1) * PART]))
+    for p in range(pages):
+        dump(f'page-{p + 1}.json', encode(rows[p * PER:(p + 1) * PER]))
+    shards = {}
+    for ticker, articles in sorted(by.items()):
+        articles.sort(key=lambda r: r[2], reverse=True)
+        shards.setdefault(ticker[0] if ticker[0].isalpha() else '_', {})[ticker] = articles[:30]
+    for key, shard in shards.items():
+        dump(f'tick-{key}.json', encode(shard))
+    dump('meta.json', encode(meta))
+    for out in directories:
+        for path in out.glob('*.json'):
+            if path.name not in keep:
+                path.unlink()
     return meta
 
 if __name__ == '__main__':

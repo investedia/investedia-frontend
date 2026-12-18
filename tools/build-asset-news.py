@@ -1,6 +1,6 @@
 """Per-asset news index for asset charts: the last 35 days of the event archive (assets/globe/events/*.json), keyed by ticker.
 Writes assets/globe/asset-news.json. Small and static, so the asset sheet can place older articles on Week/Month charts."""
-import json, glob, os, time
+import argparse, datetime as dt, json, glob, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 G = os.path.join(ROOT, 'assets', 'globe')
 _IMG = {}
@@ -9,8 +9,10 @@ def img(i):
         try: _IMG[i] = (json.load(open(os.path.join(G, 'library', i + '.json'))).get('image') or {}).get('file') or ''
         except Exception: _IMG[i] = ''
     return _IMG[i]
-def main():
-    cut = time.strftime('%Y-%m-%d', time.gmtime(time.time() - 35 * 86400)); by = {}
+def main(today=None):
+    today = today or dt.datetime.now(dt.timezone.utc).date()
+    cut = (today - dt.timedelta(days=35)).isoformat()
+    by = {}
     for f in sorted(glob.glob(os.path.join(G, 'events', '*.json'))):
         if os.path.basename(f)[:10] < cut: continue
         try: evs = json.load(open(f)).get('events', [])
@@ -25,4 +27,7 @@ def main():
     out = {t: sorted(v.values(), key=lambda x: x['at'], reverse=True)[:25] for t, v in by.items() if t in tracked}
     json.dump({'schema': 1, 'since': cut, 'by': out}, open(os.path.join(G, 'asset-news.json'), 'w'), separators=(',', ':'))
     print(len(out), 'assets')
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--as-of', type=dt.date.fromisoformat)
+    main(parser.parse_args().as_of)

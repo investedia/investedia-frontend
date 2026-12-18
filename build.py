@@ -1,6 +1,7 @@
 """Build the static site: wraps each page in src/pages/ with the shared <head> and scripts.
 Run:  python3 build.py   (outputs the .html files at the project root)"""
 import subprocess, sys
+import datetime as dt
 import json, pathlib, re, html
 from tools import legal_check
 
@@ -182,7 +183,7 @@ def publish_assets(root=None, *, update=False):
         if not target.exists() or target.read_bytes() != source.read_bytes():
             shutil.copy2(source, target)
 
-def build(release=False, publish=False):
+def build(release=False, publish=False, *, incremental=False, mirror=True, as_of=None):
     from scripts.runtime_config import build_config
     build_config()
     if release and legal_check.main():
@@ -190,8 +191,10 @@ def build(release=False, publish=False):
     values = legal_check.config()
     pages = page_sources()
     publish_assets(update=publish)
+    from tools import news_library_index
     from tools.search.build_index import build as build_search
-    build_search()
+    news_library_index.write(mirror=mirror, incremental=incremental)
+    build_search(incremental=incremental)
     ver = code_version(pages)
     for p in pages:
         first, body = p.read_text().split("\n", 1)
@@ -229,13 +232,17 @@ def build(release=False, publish=False):
     (ROOT / '.well-known/security.txt').write_text(security)
     write_companies()
     clean_inline()
-    try: subprocess.run([sys.executable, str(ROOT / 'tools' / 'build-asset-news.py')], check=False)
+    asset_news = [sys.executable, str(ROOT / 'tools' / 'build-asset-news.py')]
+    if as_of is not None:
+        asset_news.extend(['--as-of', as_of.isoformat()])
+    try: subprocess.run(asset_news, check=False)
     except Exception: pass
     write_sw(pages)
     print(f"Built {len(pages)} pages: " + ", ".join(p.name for p in pages))
-    mirror_docs()
-    from scripts.runtime_config import write_build_config
-    write_build_config(ROOT)
+    if mirror:
+        mirror_docs()
+        from scripts.runtime_config import write_build_config
+        write_build_config(ROOT)
 
 def write_companies():
     """Clean company addresses on a static host: /companies and /companies/<slug> are copies of companies.html and company.html
@@ -344,8 +351,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--release", action="store_true", help="Fail if owner facts remain unresolved")
     parser.add_argument("--publish-assets", action="store_true", help="Publish reviewed UI source edits to flat compatibility copies")
+    parser.add_argument('--incremental', action='store_true', help='Reuse verified article and search datasets')
+    parser.add_argument('--no-docs', action='store_true', help='Build only the root tree used by Cloudflare collection')
+    parser.add_argument('--as-of', type=dt.date.fromisoformat,
+                        help='Use this UTC date (YYYY-MM-DD) for time-dependent datasets')
     args = parser.parse_args()
-    build(release=args.release, publish=args.publish_assets)
-    import tools.site_stats as site_stats; site_stats.write()  # homepage numbers
-    import tools.news_library_index as news_index; news_index.write()  # articles.html pages
-    import tools.country_briefs as briefs; briefs.write()  # briefing.html / briefings.html
+    as_of = args.as_of or dt.datetime.now(dt.timezone.utc).date()
+    build(release=args.release, publish=args.publish_assets, incremental=args.incremental,
+          mirror=not args.no_docs, as_of=as_of)
+    from tools import country_briefs, site_stats
+    site_stats.write(mirror=not args.no_docs)
+    country_briefs.write(today=as_of, mirror=not args.no_docs)
