@@ -120,7 +120,7 @@ body.split #div{display:block}
 #card.past .ctx p{color:var(--tx)}
 #card.past .sec{margin-top:12px}
 #card.past .sec>.k{margin-bottom:6px}
-#card.past .bg{margin-top:8px;font-size:12px;color:var(--t3);line-height:1.45}
+#card.past .bg{margin-top:8px;font-size:12px;color:var(--t3);line-height:1.45}#card.past .bg h3{margin:0 0 3px;font-size:12px;font-weight:600;color:var(--tx)}#card.past .bg p{margin:0 0 4px}#card.past .bg a{color:inherit;text-decoration:underline}
 #card.past .chips{display:flex;flex-wrap:wrap;gap:6px}
 #card.past .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--ln2);font-size:12px;color:var(--tx);text-decoration:none;background:rgba(255,255,255,.03)}
 #card.past .chip i{width:6px;height:6px;border-radius:50%;background:#FF7A1A;box-shadow:0 0 0 3px rgba(255,122,26,.18)}
@@ -390,7 +390,7 @@ html[data-theme=light] *{scrollbar-color:rgba(0,0,0,.2) transparent}html[data-th
 <link rel="stylesheet" href="../globe-workspace.css">
 <script src="../runtime-config.js"></script><script src="../live-config.js"></script><script src="../live-data.js"></script><script src="../news-source.js"></script>
 <script src="../globe-workspace.js"></script>
-<script src="archive.js"></script>
+<script src="../history-app/background.js"></script><script src="archive.js"></script>
 <script src="../price-chart.js"></script>
 <script>
 (() => {
@@ -497,6 +497,11 @@ function chartSVG(ch) {
   const zero = mn < 0 ? `<line x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="rgba(255,255,255,.2)"/>` : '';
   return `<div class="chart"><div class="k">${esc(ch.title)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ch.title)}">${zero}${bars}${evl}${lab(0, 'start')}${ev > 0 && ev < P.length - 1 ? lab(ev, 'middle') : ''}${lab(P.length - 1, 'end')}</svg>${ch.credit ? `<div class="cr">${esc(ch.credit)}</div>` : ''}</div>`;
 }
+/* Background by kind with its note and source links, the same block as the History page and the edge pages (assets/history-app/background.js). */
+function bgBlock(d) {
+  if (window.InvBackground && d.backgroundRec) return `<div class="bg">${window.InvBackground.render(d.backgroundRec)}</div>`;
+  return `<p class="bg"><b>Background</b> · ${esc(d.background)}</p>`;
+}
 function pastCard(s, d, list) {
   const t = Date.parse(s.published_at), L = d && d.links || [];
   const srcs = d && d.sources.length ? d.sources : [{ name: s.source?.name || '', url: '' }];
@@ -505,7 +510,7 @@ function pastCard(s, d, list) {
     ${d ? `${d.summary ? `<p>${esc(d.summary)}</p>` : ''}${d.paragraphs.map(p => `<p class="pp">${esc(p)}</p>`).join('')}` : `<p class="ld">${d === null ? 'The full article could not be loaded. Use Open article below.' : 'Loading the full article…'}</p>`}
     ${d && (d.why || d.context) ? `<div class="ctx"><div class="k" style="margin-bottom:4px">${d.why ? 'Why it mattered' : 'Context'}</div><p>${esc(d.why || d.context)}</p></div>` : ''}
     ${d && d.chart ? chartSVG(d.chart) : ''}
-    ${d && d.background ? `<p class="bg"><b>Background</b> · ${esc(d.background)}</p>` : ''}
+    ${d && d.background ? bgBlock(d) : ''}
     ${L.length ? `<div class="sec"><div class="k">Named in this article</div><div class="chips">${L.map(l => { const inner = `${l.place ? '<i title="Line on the globe"></i>' : ''}${esc(l.name)}`;
       return l.href ? `<a class="chip" href="${esc(l.href)}">${inner}</a>` : `<span class="chip">${inner}</span>`; }).join('')}</div></div>` : ''}
     ${d && d.related.length ? `<div class="sec"><div class="k">Related articles</div>${d.related.map(r => `<button class="rel" data-rel="${esc(r.id)}" data-d="${esc(r.date || '')}"><small>${esc(r.date ? fmtDate(Date.parse(r.date)) : '')}</small>${esc(r.headline || '')}</button>`).join('')}</div>` : ''}
