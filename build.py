@@ -333,6 +333,8 @@ def mirror_docs():
         source_only = {"css", "js", "ASSET-OUTPUT.md"} if pathlib.Path(directory).resolve() == (ROOT / "assets").resolve() else set()
         # unpublished historical drafts and unlicensed studies stay out of the publish copy (owner rule: never in docs/)
         if pathlib.Path(directory).resolve() == (ROOT / "assets" / "research").resolve(): source_only = source_only | {"private"}
+        # raw historical records (incl. withdrawn and held drafts) are never mirrored into docs/ (tests/test_withdrawals.py)
+        if pathlib.Path(directory).resolve() == (ROOT / "data").resolve(): source_only = source_only | {"historical-articles"}
         return [name for name in names if name in source_only or re.search(r' \d+(?:\.|$)',name)]
     shutil.copytree(ROOT / "assets", docs / "assets", dirs_exist_ok=True, ignore=ignore_copies)
     shutil.copytree(ROOT / "data", docs / "data", dirs_exist_ok=True, ignore=ignore_copies)
