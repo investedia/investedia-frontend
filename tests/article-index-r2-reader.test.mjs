@@ -21,8 +21,9 @@ function fixture(path = "page-1.json", method = "GET") {
     env: { ASSETS: { fetch: async req => {
       const url = new URL(req.url); calls.push(url.pathname);
       if (url.pathname === "/assets/globe/library-index/meta.json") return Response.json({ catalog_sha256: baseline });
-      assert.equal(url.pathname, "/assets/globe/site-stats.json"); return Response.json({ articles: 1, sources: 1, projects: 2797 });
-    } }, ARTICLE_STORE: {} }, calls, manifest };
+      if (url.pathname === "/assets/globe/archive/meta.json") return context.archive ? Response.json(context.archive) : new Response("missing", { status: 404 });
+      assert.equal(url.pathname, "/assets/globe/site-stats.json"); return Response.json({ articles: 1, sources: 1, projects: 2797, companies: 18222 });
+    } }, ARTICLE_STORE: {} }, calls, manifest, archive: { total: 146639, articles: 146639 } };
   const object = (key, options) => {
     calls.push([key, options]);
     if (key === "published/library-index/current.json") return { size: JSON.stringify(manifest).length, text: async () => JSON.stringify(manifest) };
@@ -81,9 +82,16 @@ test("malformed manifests and unfulfilled ranges fail closed", async () => {
   ctx.env.ARTICLE_STORE.get = async (key, options) => { const object = await get(key, options); if (options) object.range = undefined; return object; };
   assert.equal(await (await onRequest(ctx)).text(), "static");
 });
-test("homepage totals change only article/source counts and preserve project totals", async () => {
+test("homepage totals: articles are the archive's unique count, never news + history; companies and projects pass through", async () => {
   const ctx = fixture(); const response = await statsRequest(ctx);
-  assert.deepEqual(await response.json(), { articles: real.length, news: real.length, sources: JSON.parse(meta.toString()).sources, projects: 2797 });
+  assert.deepEqual(await response.json(), { articles: 146639, news: real.length, sources: JSON.parse(meta.toString()).sources, projects: 2797, companies: 18222 });
+  assert.ok(!/meta\.total\s*\+/.test(statsSource), "the live library total must not be added to the article count");
+});
+test("homepage totals keep the deployed site-stats article count when the archive count is unavailable", async () => {
+  for (const archive of [null, { total: 5 }, { articles: -1 }]) {
+    const ctx = fixture(); ctx.archive = archive;
+    assert.equal((await (await statsRequest(ctx)).json()).articles, 1);
+  }
 });
 test("homepage totals retain the static response if the catalog changed or publication is unavailable", async () => {
   for (const change of [ctx => ctx.manifest.baseline_sha256 = sha("different"), ctx => ctx.env.ARTICLE_STORE.get = async () => null]) {
