@@ -547,7 +547,8 @@ def company_profile_routes(site):
         country_names = countries(site, template, pilot_articles(site))
         profiles = companies(site, country_names) + seo_content.expanded_companies(site, country_names)
         _, history_company_pages = seo_history.published_articles(site)
-        registry, _ = seo_registry.generate(site, template, country_names, profiles, history_company_pages)
+        registry, _ = seo_registry.generate(site, template, country_names, profiles,
+                                            seo_history.company_identities(site, history_company_pages))
     finally:
         for m, w in saved.items():
             m.write = w
@@ -671,7 +672,8 @@ def generate(site):
     # Owner-published data reaches the site on its release-ledger approval date.
     ledger = release_gate.load() if Path(release_gate.LEDGER).is_file() else {}
     approved = {b["id"]: b.get("approved_at") for b in ledger.get("batches", []) if b.get("status") == "published"}
-    registry, registry_routes = seo_registry.generate(site, template, country_names, company_profiles, history_company_pages,
+    registry, registry_routes = seo_registry.generate(site, template, country_names, company_profiles,
+                                                      seo_history.company_identities(site, history_company_pages),
                                                       dates=dates, approved=approved)
     sections["companies"].extend(path for path, _ in registry)
     history = seo_history.generate(site, template, country_names, company_profiles, module_routes,
