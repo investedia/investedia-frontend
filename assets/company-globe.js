@@ -7,8 +7,15 @@ window.InvCoGlobe = (() => {
   for (let j = 0; j < LH; j++) { const la = 90 - (j + .5) * 180 / LH, step = Math.max(1, Math.round(1 / Math.cos(la * RAD)));
     for (let i = 0; i < LW; i += 1) if (i % step === 0 && LAND[j * LW + i] === '1') DOTS.push([la, (i + .5) * 360 / LW - 180]); }
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const imgs = {};
-  const img = src => { if (!src) return null; if (!imgs[src]) { const i = new Image(); i.decoding = 'async'; i.src = src; imgs[src] = i; } return imgs[src]; };
+  // Logos load only once the page has finished loading, only for companies on the visible side of the globe, a few at a time,
+  // front-most first (17 Dec 2026: fetching all ~450 logos at once held the /companies load event for 10-19 s on the live site).
+  // Until its logo arrives a tile shows the company's initial, as before.
+  const imgs = {}, LIMIT = 6; let wanted = [], active = 0, pageLoaded = document.readyState === 'complete';
+  const pump = () => { while (pageLoaded && active < LIMIT && wanted.length) { const [src, then] = wanted.pop(); if (imgs[src]) continue;
+    const i = imgs[src] = new Image(), done = () => { active--; then(); pump(); }; active++;
+    i.addEventListener('load', done, { once: true }); i.addEventListener('error', done, { once: true }); i.decoding = 'async'; i.src = src; } };
+  if (!pageLoaded) addEventListener('load', () => { pageLoaded = true; pump(); }, { once: true });
+  const want = (srcs, then) => { wanted = srcs.filter(src => src && !imgs[src]).map(src => [src, then]); pump(); };
   return function make(box, o) {
     box.classList.add('cog'); box.innerHTML = '<canvas aria-label="Globe of company head offices"></canvas><div class="cog-tip" hidden></div>';
     const cv = box.firstChild, tip = box.lastChild, x = cv.getContext('2d');
@@ -22,10 +29,11 @@ window.InvCoGlobe = (() => {
       vis = []; const s = Math.max(22, Math.min(32, W / 28));
       for (const c of items) { if (sector && c.sector !== sector && c.key !== o.focus) continue; const p = proj(c.lat, c.lon); if (p[2] > .05) vis.push([c, p[0], p[1], p[2]]); }
       vis.sort((a, b) => (a[0].key === o.focus) - (b[0].key === o.focus) || (a[0] === hov) - (b[0] === hov) || a[3] - b[3]);
+      if (shown) want(vis.map(v => v[0].logo), redraw);  // only the visible logos, listed back to front, so the front-most load first
       for (const [c, px, py, z] of vis) { const big = c.key === o.focus || c === hov, sz = s * (big ? 1.35 : 1) * (.7 + .3 * z);
         x.globalAlpha = .45 + .55 * z; x.fillStyle = '#1c1c21'; x.beginPath(); x.roundRect(px - sz / 2, py - sz / 2, sz, sz, sz * .25); x.fill();
         x.strokeStyle = big ? '#FF7A1A' : 'rgba(255,255,255,.12)'; x.lineWidth = big ? 2 : 1; x.stroke();
-        const im = img(c.logo);
+        const im = imgs[c.logo];
         if (im && im.complete && im.naturalWidth) { const k = Math.min(sz * .78 / im.naturalWidth, sz * .78 / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; x.drawImage(im, px - w / 2, py - h / 2, w, h); }
         else { x.fillStyle = '#ececee'; x.font = '600 ' + Math.round(sz * .45) + 'px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((c.name || '?')[0], px, py + 1); }
         x.globalAlpha = 1; } };
@@ -45,7 +53,9 @@ window.InvCoGlobe = (() => {
         else if (p && e.pointerType !== 'mouse') { hov = p[0]; show(p); redraw(); } } });
     cv.addEventListener('pointerleave', () => { if (!drag) { hov = null; show(null); redraw(); } });
     new ResizeObserver(size).observe(box);
-    for (const c of items) { const i = img(c.logo); if (i) i.addEventListener('load', redraw, { once: true }); }
+    // logos are requested only while the globe is on (or near) the screen
+    let shown = !window.IntersectionObserver;
+    if (!shown) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); shown = true; redraw(); } }, { rootMargin: '200px' }); io.observe(box); }
     return { setSector(s) { sector = s || ''; redraw(); }, setItems(v) { items = v; redraw(); } };
   };
 })();

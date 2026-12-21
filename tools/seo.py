@@ -15,6 +15,7 @@ SITE = "https://www.investedia.com"
 NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 ARTICLE_ID = re.compile(r"[a-zA-Z0-9_-]{4,80}")
+REGISTRY_PAGE = re.compile(r"/companies/registry-\d+")  # browse pages of the company registry, listed with the profiles
 COMPANY_CANONICALS = {
     # Two listings for the same corporate profile. Keep the listing-specific UI accessible.
     "rio-tinto-gb": "rio-tinto",
@@ -526,6 +527,62 @@ def pilot_articles(site, excluded=None):
     return sorted(articles, key=lambda a: (a["published"], a["id"]), reverse=True)
 
 
+def profile_routes(company_routes):
+    """Distinct company profiles among the companies sitemap's URLs: every profile once, the registry's browse pages left out."""
+    return sorted({path for path in company_routes if not REGISTRY_PAGE.fullmatch(path)})
+
+
+def company_profile_routes(site):
+    """The company profiles generate() lists in the companies sitemap, computed read-only (no page is written).
+    tools/site_stats.py publishes their number as the site's one company count (COUNTS.md); generate() writes the same
+    number into the collected site's site-stats.json, so the homepage, /companies and the sitemap always agree."""
+    sys.path.insert(0, str(ROOT))
+    from tools import seo as package, seo_content, seo_history, seo_registry
+    modules = {sys.modules[__name__], package}
+    saved = {m: m.write for m in modules}
+    for m in modules:
+        m.write = lambda path, content: None
+    try:
+        template = read(site / "about.html")
+        country_names = countries(site, template, pilot_articles(site))
+        profiles = companies(site, country_names) + seo_content.expanded_companies(site, country_names)
+        _, history_company_pages = seo_history.published_articles(site)
+        registry, _ = seo_registry.generate(site, template, country_names, profiles, history_company_pages)
+    finally:
+        for m, w in saved.items():
+            m.write = w
+    return profile_routes([path for path, _ in profiles] + [path for path, _ in registry])
+
+
+COMPANY_LIST = re.compile(r'<div id="co" data-view="list"[^>]*>')
+
+
+def stamp_company_count(site, total, registry):
+    """Write the one company count into the /companies page itself (data-companies / data-registry on the list root), so the
+    page shows its count on first paint without waiting for site-stats.json. Pages: companies.html and its clean-URL copy."""
+    tag = f'<div id="co" data-view="list" data-companies="{int(total)}" data-registry="{int(registry)}">'
+    for file in (site / "companies.html", site / "companies/index.html"):
+        if file.is_file():
+            page = read(file)
+            if not COMPANY_LIST.search(page):
+                raise ValueError(f"Missing company list root: {file}")
+            write(file, COMPANY_LIST.sub(tag, page, count=1))
+
+
+def publish_company_count(site, company_routes):
+    """Put the sitemap's company profile count (and its two parts) into the collected site's homepage numbers and into the
+    /companies page."""
+    routes = profile_routes(company_routes)
+    file = site / "assets/globe/site-stats.json"
+    stats = json.loads(read(file)) if file.is_file() else {}
+    stats["companies"] = len(routes)
+    stats["company_profiles"] = {"directory": sum(r.startswith("/companies/") for r in routes),
+                                 "registry": sum(not r.startswith("/companies/") for r in routes)}
+    write(file, json.dumps(stats, separators=(",", ":")))
+    stamp_company_count(site, stats["companies"], stats["company_profiles"]["registry"])
+    return len(routes)
+
+
 def generate(site):
     sys.path.insert(0, str(ROOT))
     from tools import release_gate, seo_content, seo_history, seo_registry, seo_sitemap
@@ -622,6 +679,7 @@ def generate(site):
                                    {article["id"]: article for article in articles})
     if history:
         sections["history"] = history
+    publish_company_count(site, sections["companies"])
     months = {}
     for a in articles:
         dates[story_path(a)] = seo_sitemap.latest(*a["modified"])

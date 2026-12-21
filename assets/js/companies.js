@@ -26,18 +26,25 @@ const coStart = () => {
   const ago = t => { const m = Math.max(1, Math.round((Date.now() - Date.parse(t)) / 6e4)); return m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
   const pct = d => Number.isFinite(d) ? `<span class="pct ${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}">${d > 0 ? '↑' : d < 0 ? '↓' : '↔︎'} ${Math.abs(d).toFixed(2)}%</span>` : '';
   const money = (p, cur) => { if(window.InvPrefs){const text=InvPrefs.fmt(p,{cur:cur||'USD',t:'stocks'});return !cur||cur==='USD'?`<span data-usd-value="${p}" data-usd-kind="price">${text}</span>`:text;}try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur||'USD',maximumFractionDigits:p<10?3:2}).format(p);}catch{return String(p);} };
-  const logo = c => c.logo ? `<img class="co-logo" src="${esc(c.logo)}" alt="" loading="lazy">` : `<span class="co-logo co-mono">${esc(c.name[0])}</span>`;
+  // width/height reserve the tile before the image arrives (the stylesheet sets the shown size); lazy + async decode keep logos off the critical path
+  const logo = c => c.logo ? `<img class="co-logo" src="${esc(c.logo)}" alt="" width="44" height="44" loading="lazy" decoding="async">` : `<span class="co-logo co-mono">${esc(c.name[0])}</span>`;
   const slug = (location.pathname.match(/companies\/([a-z0-9-]+)/) || [])[1] || new URLSearchParams(location.search).get('c');
   const news = () => Promise.all([get('assets/globe/news-live.json'), get('assets/globe/news-archive.json')]).then(([a, b]) => {
     const seen = new Set(); return [...(a?.stories || []), ...(b?.stories || [])].filter(s => s && !seen.has(s.id) && seen.add(s.id)).sort((x, y) => Date.parse(y.published_at) - Date.parse(x.published_at)); });
   // An article involves a company only when one of its confirmed tickers is in the article's impacts or named entities.
   const involves = (s, syms) => (s.impacts || []).some(i => syms.has(String(i.ticker || '').toUpperCase())) || (s.entities || []).some(e => syms.has(String(e.ticker || e.sym || '').toUpperCase()));
 
-  if (root.dataset.view === 'list') return C.load().then(d => Promise.all([d, get('assets/globe/news-live.json')])).then(([d, live]) => list(d, live));
+  // site-stats.json carries the site's one company count (COUNTS.md). It loads alongside the directory but never holds it back
+  // (on the live site it is answered by a Cloudflare Function); the count is written into the lede when it arrives.
+  if (root.dataset.view === 'list') { const stats = get('assets/globe/site-stats.json');
+    return Promise.all([C.load(), get('assets/globe/news-live.json')]).then(([d, live]) => list(d, live, stats)); }
   Promise.all([C.load(), get('assets/globe/markets.json'), news()]).then(([d, m, all]) => page(d, m, all));
 
-  function list(d, live) {
+  function list(d, live, stats) {
     const cos = d.companies, inNews = {};
+    // The count is written into the page at build and deploy (data-companies, data-registry; COUNTS.md), so the lede is complete
+    // on first paint. site-stats.json only corrects the number in place if a newer one differs.
+    const fmtN = n => Number.isFinite(n) && n > 0 ? n.toLocaleString('en-US') : '', built = { companies: +root.dataset.companies, registry: +root.dataset.registry };
     for (const s of live?.stories || []) { const hit = new Set(); for (const x of [...(s.impacts || []), ...(s.entities || [])]) { const c = C.of(x.ticker || x.sym); if (c) hit.add(c.slug); } hit.forEach(k => inNews[k] = (inNews[k] || 0) + 1); }
     const count = (k) => cos.reduce((o, c) => (o[c[k] || ''] = (o[c[k] || ''] || 0) + 1, o), {});
     const opts = (o, all) => `<option value="">${all}</option>` + Object.entries(o).filter(([k]) => k).sort().map(([k, n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join('') + (o[''] ? `<option value="-">Not classified yet (${o['']})</option>` : '');
@@ -46,7 +53,7 @@ const coStart = () => {
     const popular = ['apple', 'nvidia', 'safaricom', 'asml', 'hsbc', 'petrobras'].map(k => cos.find(c => c.slug === k)).filter(Boolean);
     /* owner 25 Nov 2026: centred title, search with rotating examples, sector buttons and the company globe */
     root.innerHTML = `<div class="page-head cog-head"><div class="crumbs"><a href="index.html">Home</a><span>/</span><a href="markets.html">Markets</a><span>/</span><span>Companies</span></div>
-      <h1>Companies</h1><p class="lede">The businesses behind the stocks, by sector and by place. ${cos.length} companies so far.</p>
+      <h1>Companies</h1><p class="lede">The businesses behind the stocks, by sector and by place.<span id="co-total">${fmtN(built.companies) ? ` <span id="co-total-n">${fmtN(built.companies)}</span> companies so far.` : ''}</span></p>
       <label class="co-search cog-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="co-q" type="search" placeholder="Try &quot;Nvidia&quot;" autocomplete="off" aria-label="Search companies or tickers"></label>
       ${popular.length ? `<p class="cog-pop">Popular: ${popular.map(c => `<a href="${C.href(c)}">${esc(c.name)}</a>`).join('')}</p>` : ''}
       <div class="cog-secs" id="cog-secs" role="group" aria-label="Sector"><button type="button" data-s="" aria-pressed="true">All</button>${secs.map(k => `<button type="button" data-s="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('')}</div>
@@ -79,7 +86,13 @@ const coStart = () => {
       .then(i => i && i.directory ? Promise.all(i.directory.files.map(f => fetch('assets/companies-intel/' + f).then(r => r.json()))).then(l => l.flatMap(x => x.rows.map(r => [r[0], r[2], r[3], r[6] || r[5]]))) : []).catch(() => []));
     const known = new Set(cos.map(c => c.name.toLowerCase()));
     root.querySelector('#co-grid').closest('section').insertAdjacentHTML('afterend', '<section class="sec" id="co-reg" hidden><div class="sec-head"><div><h2>Company registry</h2><p id="co-reg-p"></p></div></div><div class="co-grid" id="co-reg-grid"></div><div class="co-more"><button class="btn" id="co-reg-more" hidden>Show more</button></div></section><div class="co-more"><button class="btn" id="co-reg-open" hidden>Browse the company registry</button></div>');
-    fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null).then(i => { if (!i || !i.companies) return; const b = root.querySelector('#co-reg-open'); b.hidden = false; b.textContent = `Browse the company registry (${i.companies.toLocaleString('en-US')} verified profiles)`; }).catch(() => {});
+    // the one company count, and the registry's part of it (profiles with their own page), not the raw registry file size
+    stats.then(st => { const n = fmtN(st?.companies); if (!n || st.companies === built.companies) return;
+      const el = root.querySelector('#co-total-n'); if (el) el.textContent = n; else root.querySelector('#co-total').textContent = ` ${n} companies so far.`; });
+    const regBtn = n => { const b = root.querySelector('#co-reg-open'); b.textContent = fmtN(n) ? `Browse the company registry (${fmtN(n)} verified profiles)` : 'Browse the company registry'; };
+    fetch('assets/companies-intel/index.json').then(r => r.ok ? r.json() : null).catch(() => null).then(i => { if (!i || !i.companies) return;
+      root.querySelector('#co-reg-open').hidden = false; regBtn(built.registry);
+      stats.then(st => { const n = st?.company_profiles?.registry; if (Number.isFinite(n) && n !== built.registry) regBtn(n); }); });
     function regDraw() {
       const q = st.q.toLowerCase(), box = root.querySelector('#co-reg'); if (!box) return;
       if (!regOpen && q.length < 2 && !st.country) { box.hidden = true; return; }
