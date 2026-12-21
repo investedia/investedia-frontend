@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-18",
+ "what": "Czech ownership-change articles contradicted by the Czech commercial register or presenting institutional shareholdings as ownership changes; tracker #538, E&R OWNERSHIP-CZ-ARES-2026-12-17",
+ "owner_approval": "PENDING (gate 2; withdrawals need the owner's per-set approval)",
+ "items": [
+  {
+   "id": "h5492301f4f",
+   "reason": "contradicted by the Czech commercial register: the 100% holder of Glomex MS on 2018-01-16 was Glomex Invest; Skupina appears only from 2020-01-25 (ARES)"
+  },
+  {
+   "id": "h21c422051b",
+   "reason": "date not supported by the Czech commercial register: no entry near 2020-01-27 and Karel Janecek has held Decision 21 since 2015 (ARES)"
+  },
+  {
+   "id": "hf360c0f8f9",
+   "reason": "institutional shareholding (BlackRock in CEZ) presented as an ownership change; not an acquisition of the company"
+  },
+  {
+   "id": "h8c4e440bec",
+   "reason": "institutional shareholding (Goldman Sachs in Moneta Money Bank) presented as an ownership change; not an acquisition of the company"
+  },
+  {
+   "id": "h42855d8ffe",
+   "reason": "institutional shareholding (JPMorgan Chase in Moneta Money Bank) presented as an ownership change; not an acquisition of the company"
+  },
+  {
+   "id": "hc0f35e91c8",
+   "reason": "institutional shareholding (BlackRock in Komercni banka) presented as an ownership change; not an acquisition of the company"
+  }
+ ]
+}

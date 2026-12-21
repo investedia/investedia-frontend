@@ -161,6 +161,10 @@ if live:
     cp = (json.load(open(SRC / "integration/company-pages.json")).get("pages", {}) if (SRC / "integration/company-pages.json").exists() else {})
     pages = {slug: v["id"] for slug, v in cp.items() if v.get("id") in tl}
     idx["companies"]["pages"] = write("companies/pages", pages)[0]
+    # Identity only (slug -> company id, no article content), for every resolved company page whether or not it has a
+    # published event, so that withdrawing or holding an article never changes which registry row is the same company
+    # as a directory profile (D25, 21 Dec: Komercni banka was counted twice once its only article was withdrawn).
+    idx["companies"]["identities"] = write("companies/identities", {slug: v["id"] for slug, v in sorted(cp.items()) if v.get("id")})[0]
     idx["companies"]["entities"] = len(tl); idx["companies"]["slugs"] = len(pages)
 # Release 2b: News article library rows (articles.html / news.html), same compact shape as library-index/all-*.json
 # {id, h, c, t, s, n, g, la, lo} plus hist: 1. Original publication dates; never merged into the live feed.

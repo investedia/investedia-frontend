@@ -101,3 +101,28 @@ class CompanyCount(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CompanyIdentity(unittest.TestCase):
+    """A company is one profile whatever happens to its articles: withdrawing or holding an article must not split it
+    into a directory profile plus a registry profile (D25, 21 Dec 2026: Komercni banka, KBC, Intesa Sanpaolo)."""
+
+    def test_identity_map_covers_companies_without_published_events(self):
+        from tools import seo_history
+        _, pages = seo_history.published_articles(ROOT)
+        ids = seo_history.company_identities(ROOT, pages)
+        self.assertEqual(ids.get("komercni-banka"), "lei:IYKCAVNFR8QGF00HV840")
+        self.assertNotIn("komercni-banka", pages)  # its only article is withdrawn
+        self.assertTrue(set(pages.items()) <= set(ids.items()))
+
+    def test_withdrawn_article_does_not_add_a_registry_profile(self):
+        routes = set(seo.company_profile_routes(ROOT))
+        for company_id in ("lei%3AIYKCAVNFR8QGF00HV840", "lei%3A213800X3Q9LSAKRUWY91", "lei%3A2W8N8UU78PMDQKZENC08"):
+            self.assertNotIn("/company?id=" + company_id, routes)
+        self.assertIn("/companies/komercni-banka", routes)
+
+    def test_identity_file_holds_identity_only(self):
+        index = load("assets/history/index.json")["companies"]
+        data = load("assets/history/" + index["identities"])
+        self.assertTrue(data and all(isinstance(k, str) and isinstance(v, str) for k, v in data.items()))
+        self.assertEqual(load("docs/assets/history/index.json"), load("assets/history/index.json"))

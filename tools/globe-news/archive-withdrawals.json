@@ -223,6 +223,66 @@
    "date": "2019-02-20",
    "reason": "the Form 25-NSE delisting was filed by Orbotech, not Ormat; wrong company (SEC EDGAR)",
    "ref": "data/releases/withdrawals/2026-12-17-nonlistings.json (owner approval pending; branch claude/history-withdraw-nonlistings)"
+  },
+  {
+   "id": "h5492301f4f",
+   "date": "2018-01-16",
+   "reason": "contradicted by the Czech commercial register: the 100% holder of Glomex MS on 2018-01-16 was Glomex Invest; Skupina appears only from 2020-01-25 (ARES)",
+   "ref": "data/releases/withdrawals/2026-12-18-czech-ownership.json (owner approval pending; branch claude/history-gate2-czech-withdrawals)"
+  },
+  {
+   "id": "h21c422051b",
+   "date": "2020-01-27",
+   "reason": "date not supported by the Czech commercial register: no entry near 2020-01-27 and Karel Janecek has held Decision 21 since 2015 (ARES)",
+   "ref": "data/releases/withdrawals/2026-12-18-czech-ownership.json (owner approval pending; branch claude/history-gate2-czech-withdrawals)"
+  },
+  {
+   "id": "hf360c0f8f9",
+   "date": "2016-06-14",
+   "reason": "institutional shareholding (BlackRock in CEZ) presented as an ownership change; not an acquisition of the company",
+   "ref": "data/releases/withdrawals/2026-12-18-czech-ownership.json (owner approval pending; branch claude/history-gate2-czech-withdrawals)"
+  },
+  {
+   "id": "h8c4e440bec",
+   "date": "2017-10-20",
+   "reason": "institutional shareholding (Goldman Sachs in Moneta Money Bank) presented as an ownership change; not an acquisition of the company",
+   "ref": "data/releases/withdrawals/2026-12-18-czech-ownership.json (owner approval pending; branch claude/history-gate2-czech-withdrawals)"
+  },
+  {
+   "id": "h42855d8ffe",
+   "date": "2018-08-02",
+   "reason": "institutional shareholding (JPMorgan Chase in Moneta Money Bank) presented as an ownership change; not an acquisition of the company",
+   "ref": "data/releases/withdrawals/2026-12-18-czech-ownership.json (owner approval pending; branch claude/history-gate2-czech-withdrawals)"
+  },
+  {
+   "id": "hc0f35e91c8",
+   "date": "2019-01-16",
+   "reason": "institutional shareholding (BlackRock in Komercni banka) presented as an ownership change; not an acquisition of the company",
+   "ref": "data/releases/withdrawals/2026-12-18-czech-ownership.json (owner approval pending; branch claude/history-gate2-czech-withdrawals)"
+  },
+  {
+   "id": "h7a44584b14",
+   "date": "2013-11-29",
+   "reason": "register shareholding of a natural person overstated as ownership (34% holding); the owner chose withdrawal over correction (D25, 21 Dec 2026)",
+   "ref": "data/releases/withdrawals/2026-12-21-czech-natural-persons.json (owner approved D25(c), 21 Dec 2026)"
+  },
+  {
+   "id": "hbe0c167a37",
+   "date": "2023-02-23",
+   "reason": "register shareholding of a natural person overstated as ownership (50% holding); the owner chose withdrawal over correction (D25, 21 Dec 2026)",
+   "ref": "data/releases/withdrawals/2026-12-21-czech-natural-persons.json (owner approved D25(c), 21 Dec 2026)"
+  },
+  {
+   "id": "h33c946c225",
+   "date": "2013-03-20",
+   "reason": "company foundation presented as an acquisition by a natural person; the owner chose withdrawal over correction (D25, 21 Dec 2026)",
+   "ref": "data/releases/withdrawals/2026-12-21-czech-natural-persons.json (owner approved D25(c), 21 Dec 2026)"
+  },
+  {
+   "id": "hcc82eeb093",
+   "date": "2015-02-25",
+   "reason": "company foundation presented as an acquisition by a natural person; the owner chose withdrawal over correction (D25, 21 Dec 2026)",
+   "ref": "data/releases/withdrawals/2026-12-21-czech-natural-persons.json (owner approved D25(c), 21 Dec 2026)"
   }
  ]
 }

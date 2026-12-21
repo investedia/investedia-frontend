@@ -1,0 +1,158 @@
+{
+ "date": "2026-12-21",
+ "what": "12 sourced corrections approved as D25(b) (docs claude/backfill16-final-review de1a63fb, GATE2-CORRECTIONS-BEFORE-AFTER-2026-12-18.json)",
+ "owner_approval": "D25 approved by the owner on 21 Dec 2026 (relayed by December Integration); deploy needs the normal merge approval",
+ "items": [
+  {
+   "id": "h41ec36933a",
+   "change": "date (register 30 April 2024, article 1 May)",
+   "headline": "Maspex entered as a shareholder of Jan Becher – Karlovarská Becherovka (April 2024)",
+   "summary": "On 30 April 2024, Maspex was entered in the Czech commercial register as a shareholder of Jan Becher – Karlovarská Becherovka.",
+   "before_headline": "Maspex became the owner of Jan Becher – Karlovarská Becherovka (May 2024)",
+   "body": [
+    "On 30 April 2024, Maspex was entered in the Czech commercial register as a shareholder of Jan Becher – Karlovarská Becherovka.",
+    "The register does not show the size of the holding or deal terms."
+   ],
+   "date": "2024-04-30"
+  },
+  {
+   "id": "heff500123d",
+   "change": "name at event (H14)",
+   "headline": "Cash America shares removed from the New York Stock Exchange after its merger with First Cash Financial (September 2016)",
+   "summary": "On 2 September 2016, New York Stock Exchange notified the SEC (Form 25) that it was removing Cash America International's Common Stock from listing, citing Rule 12d2-2(a)(3) of the Securities Exchange Act, after its merger with First Cash Financial.",
+   "before_headline": "FirstCash shares removed from New York Stock Exchange after a completed transaction (September 2016)",
+   "body": [
+    "On 2 September 2016, New York Stock Exchange notified the SEC (Form 25) that it was removing Cash America International's Common Stock from listing, citing Rule 12d2-2(a)(3) of the Securities Exchange Act, after its merger with First Cash Financial.",
+    "A current report (Form 8-K, Item 2.01, Completion of Acquisition or Disposition of Assets) reporting the completion of a transaction was filed on 2 September 2016.",
+    "A Form 15-12G was filed with the SEC on 12 September 2016 to terminate the registration of its securities, which corroborates the delisting."
+   ],
+   "company_from": "FirstCash",
+   "company_to": "Cash America International"
+  },
+  {
+   "id": "hfa2f88c2ca",
+   "change": "name at event (H14)",
+   "headline": "Gannett Co. (now Gannett Media Corp.) shares removed from the New York Stock Exchange after a completed transaction (November 2019)",
+   "summary": "On 20 November 2019, New York Stock Exchange notified the SEC (Form 25) that it was removing the Common Stock of the pre-2019 Gannett Co., Inc. (now Gannett Media Corp.) from listing, citing Rule 12d2-2(a)(3) of the Securities Exchange Act, after its merger with New Media.",
+   "before_headline": "USA Today Co. shares removed from New York Stock Exchange after a completed transaction (November 2019)",
+   "body": [
+    "On 20 November 2019, New York Stock Exchange notified the SEC (Form 25) that it was removing the Common Stock of the pre-2019 Gannett Co., Inc. (now Gannett Media Corp.) from listing, citing Rule 12d2-2(a)(3) of the Securities Exchange Act, after its merger with New Media.",
+    "A current report (Form 8-K, Item 2.01, Completion of Acquisition or Disposition of Assets) reporting the completion of a transaction was filed on 20 November 2019.",
+    "A Form 15-12B was filed with the SEC on 29 November 2019 to terminate the registration of its securities, which corroborates the delisting."
+   ],
+   "company_from": "USA Today Co.",
+   "company_to": "Gannett Co."
+  },
+  {
+   "id": "haed9e60e4d",
+   "change": "name at event (H14)",
+   "headline": "Umpqua Holdings shares removed from Nasdaq after a completed transaction (March 2023)",
+   "summary": "On 1 March 2023, Nasdaq notified the SEC (Form 25) that it was removing Umpqua Holdings Corporation's Common Stock from listing, citing Rule 12d2-2(a)(3) of the Securities Exchange Act, after its merger with Columbia Banking System.",
+   "before_headline": "Columbia Bank shares removed from Nasdaq after a completed transaction (March 2023)",
+   "body": [
+    "On 1 March 2023, Nasdaq notified the SEC (Form 25) that it was removing Umpqua Holdings Corporation's Common Stock from listing, citing Rule 12d2-2(a)(3) of the Securities Exchange Act, after its merger with Columbia Banking System.",
+    "A current report (Form 8-K, Item 2.01, Completion of Acquisition or Disposition of Assets) reporting the completion of a transaction was filed on 1 March 2023.",
+    "A Form 15-12G was filed with the SEC on 13 March 2023 to terminate the registration of its securities, which corroborates the delisting."
+   ],
+   "company_from": "Columbia Bank",
+   "company_to": "Umpqua Holdings"
+  },
+  {
+   "id": "h04ad825b9b",
+   "change": "wrong label (Isac is not the listed company)",
+   "headline": "TreeHouse Foods listed on the New York Stock Exchange (June 2005)",
+   "summary": "On 28 June 2005, TreeHouse Foods began trading on the New York Stock Exchange under the ticker THS, according to Wikidata; SEC EDGAR (CIK 0001320695) identifies the company as TreeHouse Foods, Inc.",
+   "before_headline": "Isac listed on the New York Stock Exchange (June 2005)",
+   "body": [
+    "On 28 June 2005, TreeHouse Foods began trading on the New York Stock Exchange under the ticker THS, according to Wikidata; SEC EDGAR (CIK 0001320695) identifies the company as TreeHouse Foods, Inc.",
+    "The listing date comes from Wikidata's structured record (CC0) and the reference cited there; it may be a first listing, a transfer or a secondary listing, and the record does not give the amount raised."
+   ],
+   "company_from": "Isac",
+   "company_to": "TreeHouse Foods"
+  },
+  {
+   "id": "hdf14eb2bb2",
+   "change": "wrong label (Xively was a product)",
+   "headline": "LogMeIn listed on the Nasdaq (July 2009)",
+   "summary": "On 1 July 2009, LogMeIn began trading on the Nasdaq under the ticker LOGM, according to Wikidata; SEC EDGAR (CIK 0001420302) identifies the company as LogMeIn, Inc.",
+   "before_headline": "Xively listed on the Nasdaq (July 2009)",
+   "body": [
+    "On 1 July 2009, LogMeIn began trading on the Nasdaq under the ticker LOGM, according to Wikidata; SEC EDGAR (CIK 0001420302) identifies the company as LogMeIn, Inc.",
+    "The listing date comes from Wikidata's structured record (CC0) and the reference cited there; it may be a first listing, a transfer or a secondary listing, and the record does not give the amount raised."
+   ]
+  },
+  {
+   "id": "hdbbff814b1",
+   "change": "wrong label (Kelso & Company is a separate firm)",
+   "headline": "BlackRock Kelso Capital listed on the Nasdaq (June 2007)",
+   "summary": "On 27 June 2007, BlackRock Kelso Capital began trading on the Nasdaq under the ticker BKCC, according to Wikidata; SEC EDGAR (CIK 0001326003) identifies the company as BlackRock Kelso Capital Corp.",
+   "before_headline": "Kelso & Company listed on the Nasdaq (June 2007)",
+   "body": [
+    "On 27 June 2007, BlackRock Kelso Capital began trading on the Nasdaq under the ticker BKCC, according to Wikidata; SEC EDGAR (CIK 0001326003) identifies the company as BlackRock Kelso Capital Corp.",
+    "The listing date comes from Wikidata's structured record (CC0) and the reference cited there; it may be a first listing, a transfer or a secondary listing, and the record does not give the amount raised."
+   ],
+   "company_from": "Kelso & Company",
+   "company_to": "BlackRock Kelso Capital"
+  },
+  {
+   "id": "h5fd0f99a7e",
+   "change": "date (IPO prospectus filed 7 June 2006)",
+   "headline": "LoopNet listed on the Nasdaq (June 2006)",
+   "summary": "SEC EDGAR shows LoopNet's initial public offering prospectus (Form 424B4) filed on 7 June 2006, with Nasdaq registration (Form 8-A12G) filed on 1 June 2006; Wikidata's April 2006 date is not supported.",
+   "before_headline": "LoopNet listed on the Nasdaq (April 2006)",
+   "body_keep_old": [
+    1
+   ],
+   "body_last": "The date is the filing date of the initial public offering prospectus (Form 424B4) on SEC EDGAR, not necessarily the first day of trading; the record does not give the amount raised.",
+   "date": "2006-06-07"
+  },
+  {
+   "id": "hc5b95009c9",
+   "change": "date (IPO prospectus filed 7 April 2000)",
+   "headline": "Lexicon Pharmaceuticals listed on the Nasdaq (April 2000)",
+   "summary": "SEC EDGAR shows Lexicon's initial public offering prospectus (Form 424B4) filed on 7 April 2000; Wikidata's June 2000 date is not supported.",
+   "before_headline": "Lexicon Pharmaceuticals listed on the Nasdaq (June 2000)",
+   "body_keep_old": [
+    1
+   ],
+   "body_last": "The date is the filing date of the initial public offering prospectus (Form 424B4) on SEC EDGAR, not necessarily the first day of trading; the record does not give the amount raised.",
+   "date": "2000-04-07"
+  },
+  {
+   "id": "ha6e8507984",
+   "change": "date (IPO prospectus filed 19 November 2004)",
+   "headline": "Monolithic Power Systems listed on the Nasdaq (November 2004)",
+   "summary": "SEC EDGAR shows Monolithic Power Systems' initial public offering prospectus (Form 424B4) filed on 19 November 2004; Wikidata's May 2005 date is not supported.",
+   "before_headline": "Monolithic Power Systems listed on the Nasdaq (May 2005)",
+   "body_keep_old": [
+    1
+   ],
+   "body_last": "The date is the filing date of the initial public offering prospectus (Form 424B4) on SEC EDGAR, not necessarily the first day of trading; the record does not give the amount raised.",
+   "date": "2004-11-19"
+  },
+  {
+   "id": "h61ffb2bf0c",
+   "change": "event date (completion 1 July 2016)",
+   "headline": "Wyle Inc. became part of KBR, Inc. (July 2016)",
+   "summary": "On 1 July 2016, KBR, Inc. completed its acquisition of Wyle Inc. (Form 8-K, Item 2.01, filed 5 July 2016).",
+   "before_headline": "Wyle Laboratories became part of KBR, Inc. (July 2016)",
+   "body": [
+    "On 1 July 2016, KBR, Inc. completed its acquisition of Wyle Inc. (Form 8-K, Item 2.01, filed 5 July 2016).",
+    "Dates come from the SEC filing; Wikidata's structured record (CC0) gave the original 5 July 2016 date."
+   ],
+   "date": "2016-07-01"
+  },
+  {
+   "id": "h01c74cb592",
+   "change": "buyer named in the filing (H14)",
+   "headline": "Activision Blizzard became part of Microsoft (October 2023)",
+   "summary": "On 13 October 2023, Microsoft Corporation completed its acquisition of Activision Blizzard (Form 8-K); Activision Blizzard became a wholly owned subsidiary of Microsoft Corporation.",
+   "before_headline": "Activision Blizzard became part of Xbox Game Studios (October 2023)",
+   "body_keep_old": [
+    1,
+    2
+   ],
+   "body_last": "The event date and the Form 8-K come from SEC EDGAR; Wikidata's structured record (CC0) named Xbox Game Studios as the parent organisation."
+  }
+ ]
+}

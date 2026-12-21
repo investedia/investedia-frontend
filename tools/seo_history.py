@@ -66,6 +66,19 @@ def published_articles(site):
     return articles, {}
 
 
+def company_identities(site, company_pages):
+    """Directory slug -> company id for every resolved company, published events or not (identity only). Used to match
+    registry rows to directory profiles; falls back to the published company pages when the bundle has no identity map."""
+    root = site / "assets/history"
+    index_file = root / "index.json"
+    if not index_file.is_file():
+        return dict(company_pages)
+    name = json.loads(seo.read(index_file)).get("companies", {}).get("identities")
+    if not (name and re.fullmatch(r"companies/identities-[0-9a-f]{10}\.json", name)):
+        return dict(company_pages)
+    return {**json.loads(seo.read(root / name)), **company_pages}
+
+
 def generate(site, template, countries, company_profiles, modules, articles, company_pages, registry, news):
     if not articles:
         return []
