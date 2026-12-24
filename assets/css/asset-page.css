@@ -107,7 +107,7 @@ html.embed .ap-ch{height:150px}
 .ap-rgs{display:block;margin-top:8px;color:var(--fg-3);font-size:12px}
 /* watch star */
 .ap-star{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;vertical-align:-3px;margin-right:6px;transition:fill .15s,stroke .15s}
-:root{--star:#FFD60A}.ap-star{flex:none}#ap-watch[aria-pressed=true]{color:inherit;border-color:color-mix(in srgb,var(--star) 45%,transparent)}#ap-watch[aria-pressed=true] .ap-star{fill:var(--star);stroke:var(--star)}
+:root{--star:#F5B800}.ap-star{flex:none}#ap-watch[aria-pressed=true]{color:inherit;border-color:color-mix(in srgb,var(--star) 45%,transparent)}#ap-watch[aria-pressed=true] .ap-star{fill:var(--star);stroke:var(--star)}
 #ap-watch.pop .ap-star{animation:ap-pop .32s ease-out}@keyframes ap-pop{40%{transform:scale(1.3)}}@media(prefers-reduced-motion:reduce){#ap-watch.pop .ap-star{animation:none}}
 .ap-go{flex:none;margin-left:5px;vertical-align:-2px}.n-hq{display:inline-flex;align-items:center}.n-hq span{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--fg-3)}.n-hq .ap-go{color:var(--fg-2)}.n-hq:hover span{text-decoration-color:currentColor}
 /* phones: vertical scroll only */
