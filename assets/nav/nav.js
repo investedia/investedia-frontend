@@ -22,7 +22,7 @@
   var ORIGIN = location.origin;
   // ---- 1. final URLs ----
   function finalUrl(href) {
-    var u; try { u = new URL(href, location.href); } catch (e) { return null; }
+    var u; try { u = new URL(href, document.baseURI); } catch (e) { return null; }
     if (u.origin !== ORIGIN) return null;
     var p = u.pathname, q = p, search = u.search;
     if (/\/index\.html$/.test(p)) q = p.replace(/index\.html$/, '');
