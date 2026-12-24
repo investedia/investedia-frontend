@@ -2,10 +2,10 @@
 """Ownership guard: no published ownership article may say more than its evidence.
 
 Runs in CI through tests/test_ownership_guard.py on the public bundle. Every published `ownership-change` article needs an
-entry in data/releases/ownership-evidence.json (class of the recorded relationship, end date, hold reason); a new batch
-without entries fails. Entries are produced by ownership_audit.py in the private docs repository.
+entry in data/releases/ownership-evidence.json (owner, target, class of the recorded relationship, end date, hold reason); a new
+batch without entries fails, and so does any headline, summary or body text that the entry does not support. Entries are produced by ownership_audit.py in the private docs repository.
 usage: ownership_guard.py            check the public bundle (exit 1 on any finding)"""
-import datetime as dt, json, pathlib, re, sys
+import json, pathlib, re, sys, unicodedata, urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 EVIDENCE = ROOT / "data/releases/ownership-evidence.json"
@@ -23,63 +23,97 @@ ALLOWED = {
     "reduction": ("reduced its stake in",),
     "exit": ("ceased to be an owner of",),
 }
-VERBS = sorted({v for a in ALLOWED.values() for v in a}, key=len, reverse=True)
-PRESENT = re.compile(r"\b(?:currently|today|now (?:owns?|owned|part of|holds?)|still (?:owns?|holds?|owned)|remains? (?:a|an|the|part|owned|under)|"
-                     r"(?:is|are) (?:now |a |an |the )?(?:wholly[ -]owned|majority[ -]owned|owned|controlled|(?:sole |majority |largest )?(?:owner|shareholder|parent|subsidiary)\b)|"
+MONTHS = "January February March April May June July August September October November December".split()
+SOURCE_NOTE = "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+# A name must be a name: no second claim can hide inside it.
+CLAIM_IN_NAME = re.compile(r"\b(?:became|become|acquir\w+|bought|took|takes|sold|merged|owns?|owned|owner|shareholder|controls?|controlled|increased|reduced|ceased|after|when|while)\b", re.I)
+PRESENT = re.compile(r"\b(?:currently|today|now (?:owns?|owned|part of|holds?)|still (?:owns?|holds?|owned)|remains? (?:a|an|the|part|owned|under)|belongs? to|"
+                     r"(?:is|are) (?:now |currently |still )?(?:a |an |the )?(?:wholly[ -]owned|majority[ -]owned|owned|controlled|part of|(?:sole |majority |largest )?(?:owner|shareholder|parent|subsidiary)\b)|"
                      r"(?:owns|holds|controls) (?:a |an |the |all |\d))", re.I)
-SHARE = re.compile(r"\d(?:[.,]\d+)?\s?(?:%|per cent|percent)|\bwholly[ -]owned\b|\ball (?:of the )?(?:outstanding )?shares\b", re.I)
+SHARE = re.compile(r"%|\bper ?cent\b|\bwholly[ -]owned\b|\ball (?:of the )?(?:outstanding )?shares\b|\b(?:half|(?:one|two|three)[ -](?:third|quarter)s?) of\b", re.I)
 YEAR = re.compile(r"\b(?:19|20)\d\d\b")
 REGISTER = ("ares.gov.cz", "or.justice.cz", "sec.gov", "gleif.org")
 
 
-def day_ok(d):
-    try: dt.date.fromisoformat(d); return True
-    except (TypeError, ValueError): return False
+def norm(t): return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", t or "")).strip()   # no-break spaces, full-width digits and signs
+def sentences(t): return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", t) if s]
 
 
-def sentences(t): return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", t or "") if s]
+def official(url):
+    """True only for a page ON an official host, not a link that merely contains its name."""
+    try: u = urllib.parse.urlsplit(url or "")
+    except ValueError: return False
+    return u.scheme in ("http", "https") and any(u.hostname == r or (u.hostname or "").endswith("." + r) for r in REGISTER)
 
 
-def check(a, ev, pending=()):
-    """Findings for one published article row; [] when it is safe."""
+def long(d): return f"{int(d[8:10])} {MONTHS[int(d[5:7]) - 1]} {d[:4]}"
+def when(d): return d[:4] if d[5:10] == "01-01" else f"{MONTHS[int(d[5:7]) - 1]} {d[:4]}"       # 1 January marks year precision
+
+
+def expected(date, ev):
+    """Everything an article may say for its evidence: (headlines, lead sentences, closing sentences). Built here, never matched loosely."""
+    c, o, t, on = ev["class"], ev["owner"], ev["target"], f"On {long(date)}, "
+    mon = f"({MONTHS[int(date[5:7]) - 1]} {date[:4]})"; part = "became part of"
+    heads = {f"{t} {v} {o} {mon}" if v == part else f"{o} {v} {t} {mon}" for v in ALLOWED.get(c, ())}
+    plain = f"{on}{o} became an owner of {t}, according to Wikidata."
+    lead = {"sole": plain, "unknown": plain, "parent": plain[:-1] + f", which also records {o} as its parent organisation.",
+            "parent_only": f"{on}{o} became the parent organisation of {t}, according to Wikidata.", "part_of": f"{on}{o} became the parent organisation of {t}, according to Wikidata.",
+            "reduction": f"{on}{o}'s stake in {t} was reduced, according to Wikidata."}.get(c)
+    lead = {lead} if lead else {f"{on}{o} {v} {t}, according to Wikidata." for v in ALLOWED.get(c, ()) if v != part}
+    what = "parent relationship" if c == "part_of" else "ownership"
+    close = {f"Wikidata records a later change in this holding in {when(ev['changed_later'])}."} if ev.get("changed_later") else \
+            {f"Wikidata records that this {what} ended in {when(ev['ended'])}."} if ev.get("ended") else set()
+    return heads, lead, close
+
+
+def check(a, ev):
+    """Findings for one published article row; [] when it is safe. Text is safe only if it is one of the sentences expected() builds from the
+    evidence, or a sentence recorded word for word in the entry's `approved` list after a review."""
     if not ev: return ["no ownership evidence entry: run the ownership audit before publishing"]
-    out, body = [], a.get("body") or []
+    out, body = [], [norm(p) for p in a.get("body") or []]
     if ev.get("hold"): out.append("held by the audit but published: " + ev["hold"])
-    if ev.get("person") and a["id"] not in pending: out.append("names a private individual as owner without an owner decision")
-    h = a["headline"]; verb = next((v for v in VERBS if v in h), None); waiting = ev.get("person") and a["id"] in pending
-    if not waiting:
-        if verb is None: out.append("headline uses no approved ownership wording")
-        elif verb not in ALLOWED.get(ev["class"], ()): out.append(f"headline says '{verb}' but the evidence class is {ev['class']}")
-        text = " ".join(body)
-        if ev.get("ended") and not re.search(r"\bended\b|\blater change\b|\bto \d{1,2} \w+ (?:19|20)\d\d", text): out.append(f"relationship ended {ev['ended']} but the article does not say so")
-        if ev.get("changed_later") and not re.search(r"\bended\b|\blater change\b", text): out.append(f"holding changed {ev['changed_later']} but the article does not say so")
-    urls = " ".join(s.get("url") or "" for s in a.get("sources") or [])
-    for s in sentences(" ".join([h + ".", a.get("summary") or ""] + body)):
-        if s.startswith("Wikidata describes"): continue                       # quoted description, attributed
+    if ev.get("person") and not ev.get("owner_approved"): out.append("names a private individual as owner without an owner decision")
+    if not ev.get("owner") or not ev.get("target"): return out + ["evidence entry does not name the owner and the target"]
+    for n in (ev["owner"], ev["target"]):
+        if CLAIM_IN_NAME.search(n): out.append("ownership wording inside a name: " + n[:90])
+    ev = dict(ev, owner=norm(ev["owner"]), target=norm(ev["target"])); approved = {norm(x) for x in ev.get("approved") or []}
+    heads, lead, close = expected(a["date"], ev); h, summary = norm(a["headline"]), norm(a.get("summary"))
+    if h not in heads: out.append(f"headline is not the approved wording for evidence class {ev['class']}: " + h[:120])
+    if summary not in lead | approved: out.append(f"summary is not the approved wording for evidence class {ev['class']}: " + summary[:120])
+    quoted = f"Wikidata describes {ev['target']} as: "
+    for p in body:
+        if p in lead | close | approved or p == SOURCE_NOTE: continue
+        if (p.startswith(quoted) or p.startswith("Recorded industry: ")) and len(sentences(p.replace(quoted, "", 1))) == 1: continue   # one quoted phrase, attributed
+        out.append(f"text not approved for evidence class {ev['class']}: " + p[:120])
+    told = " ".join(p for p in body if p in approved)
+    if close and not close & set(body) and not re.search(r"\bended on \d|\bto \d{1,2} \w+ (?:19|20)\d\d", told):
+        out.append(f"holding changed {ev['changed_later']} but the article does not say so" if ev.get("changed_later") else f"relationship ended {ev['ended']} but the article does not say so")
+    filed = any(official(s.get("url")) for s in a.get("sources") or [])
+    for s in sentences(" ".join([h + ".", summary] + body)):
         if PRESENT.search(s): out.append("present-tense ownership: " + s[:90])
-        if SHARE.search(s) and not (YEAR.search(s) and any(r in urls for r in REGISTER)): out.append("share size without a dated register or filing source: " + s[:90])
-    bg = a.get("background") or {}
-    if bg.get("text"):
+        if SHARE.search(s) and not (YEAR.search(s) and filed): out.append("share size without a dated register or filing source: " + s[:90])
+    bg = a.get("background") or {}; text, note = norm(bg.get("text")), norm(bg.get("note"))
+    if text:
         src = bg.get("sources") or []
         if not src: out.append("background without sources")
         for x in src:
             if not re.match(r"https?://", x.get("url") or "") or not x.get("licence") or str(x["licence"]).lower().startswith("hold"): out.append("background source without a link or an accepted licence")
-        dated = YEAR.search(bg["text"])
-        for s in sentences(bg["text"]):
+        dated = YEAR.search(text)
+        for s in sentences(text):
             if PRESENT.search(s): out.append("present-tense ownership in background: " + s[:90])
-            if SHARE.search(s) and not dated: out.append("undated share size in background: " + s[:90])
+            if SHARE.search(s) and not (dated and any(official(x.get("url")) for x in src)): out.append("share size in background without a date and an official source: " + s[:90])
             if re.search(r"NON_PUBLIC|no parent|parent is (?:unknown|not known)", s, re.I): out.append("a GLEIF reporting exception must be described as one: " + s[:90])
-        if any("gleif.org" in (x.get("url") or "") for x in src) and not re.search(r"\b(?:read|recorded|retrieved)\b[^.]*\b20\d\d\b", bg["text"] + " " + (bg.get("note") or "")): out.append("GLEIF fact without the date it was read")
+        if any("gleif.org" in (x.get("url") or "") for x in src) and not re.search(r"\b(?:read|recorded|retrieved)\b[^.]*\b20\d\d\b", text + " " + note): out.append("GLEIF fact without the date it was read")
     return out
-
-
-def load(): return json.loads(EVIDENCE.read_text(encoding="utf-8"))
 
 
 def findings(row, e):
     """check() for a published row, less the one finding another correction set is recorded as fixing (`corrected_elsewhere`)."""
     known = e.get("corrected_elsewhere", {}).get(row["id"], {}).get("finding")
-    return [f for f in check(row, e["articles"].get(row["id"]), e.get("owner_decision_pending", ())) if not (known and f.startswith(known))]
+    return [f for f in check(row, e["articles"].get(row["id"])) if not (known and f.startswith(known))]
+
+
+def load(): return json.loads(EVIDENCE.read_text(encoding="utf-8"))
 
 
 def bundle():
