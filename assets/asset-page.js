@@ -4,30 +4,29 @@
   const ALIAS = { XAU: 'GC=F', XAG: 'SI=F', WTI: 'CL=F', BRENT: 'BZ=F', NG: 'NG=F', HG: 'HG=F', PL: 'PL=F', ZW: 'ZW=F', ZC: 'ZC=F', ZS: 'ZS=F', KC: 'KC=F', SB: 'SB=F', BTC: 'BTC-USD', ETH: 'ETH-USD', SOL: 'SOL-USD', XRP: 'XRP-USD', SPX: '^GSPC', NDX: '^NDX', DJI: '^DJI', FTSE: '^FTSE', DAX: '^GDAXI', N225: '^N225' };
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nf = v => v == null || !isFinite(v) ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: Math.abs(v) >= 1 ? 2 : 4, minimumFractionDigits: Math.abs(v) >= 1 ? 2 : 4 });
-  const money = v => window.InvPrefs ? InvPrefs.fmt(v, S.a) : nf(v);
+  const money = v => S.a?.t === 'fx' && Number.isFinite(v) ? v.toLocaleString('en-US', v >= 20 ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { minimumFractionDigits: 4, maximumFractionDigits: 4 }) : window.InvPrefs ? InvPrefs.fmt(v, S.a) : nf(v);
   const fmt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) >= 10 ? 1 : 2) + '%';
   const cls = v => v > 0.005 ? 'u' : v < -0.005 ? 'd' : 'o', arrow = v => v > 0.005 ? '↑' : v < -0.005 ? '↓' : '↔︎', col = v => v > 0.005 ? '#34d399' : v < -0.005 ? '#f87171' : '#8b8b94';
   const pc = (a, b) => b ? (a / b - 1) * 100 : 0;
-  const S = { win: 'd', a: null, intra: {}, live: null, hist: null };
+  const S = { win: 'm', a: null, intra: {}, live: null, hist: null };
   const std = sp => { const r = (sp || []).slice(-22).map((x, i, v) => i ? (x / v[i - 1] - 1) * 100 : null).slice(1); if (r.length < 8) return null; const m = r.reduce((t, x) => t + x, 0) / r.length; return Math.sqrt(r.reduce((t, x) => t + (x - m) ** 2, 0) / r.length); };
-  const series = (a, k) => k === 'd' ? (S.intra[a.s]?.d1?.c?.length > 3 ? S.intra[a.s].d1.c : (a.sp || []).slice(-6)) : k === 'w' ? (a.sp || []).slice(-6) : (a.sp || []);
-  const chg = (a, k) => k === 'd' ? a.d : k === 'w' ? a.w : pc((a.sp || [])[a.sp.length - 1], (a.sp || [])[0]);
-  const area = (v, c, w = 600, h = 220) => { if (!v || v.length < 2) return ''; const lo = Math.min(...v), hi = Math.max(...v), r = hi - lo || 1, pts = v.map((y, i) => [i / (v.length - 1) * w, h - 6 - (y - lo) / r * (h - 12)]), d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''); return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}L${w} ${h}L0 ${h}Z" fill="${c}" opacity=".12"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`; };
+  // dated points per period (assets/js/price-series.js); a period without real data is null
+  const periods = () => InvSeries.periods(S.a, { hist: S.hist, d1: S.intra[S.a.s]?.d1, asof: S.live ? Date.now() : Date.parse(S.mAsof || '') || Date.now(), price: S.live?.p ?? S.a.p });
   // Chart (2026-11 design): price axis left, time axis below, soft gradient fill, glowing line, news markers with an article card
   const NEWS_IC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>';
-  function chart(a, v, c, rel) {
-    if (!v || v.length < 2) return '';
+  function chart(a, pts, c, rel) {
+    if (!pts || pts.length < 2) return '';
+    const v = pts.map(p => p.v);
     const W = 600, H = 220, lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo) * .08 || hi * .002 || 1, room = rel && rel.length ? (hi - lo + 2 * pad) * .3 : 0, L0 = lo - pad - (MK === 'c' ? room : 0), H0 = hi + pad + (MK === 'b' ? room : 0), r = H0 - L0;  // free lane for the news markers (top for b, bottom for c)
     const X = i => i / (v.length - 1) * W, Y = y => H - (y - L0) / r * H;
     const d = v.map((y, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1)).join(''), gid = 'apg' + Math.random().toString(36).slice(2, 7);
     const dec = r < 2 ? 2 : r < 20 ? 1 : 0, tick = k => (L0 + r * k / 4);
+    const yw = Math.round(8 + 7.1 * Math.max(...[4, 3, 2, 1, 0].map(k => money(tick(k)).length)));
     const yl = [4, 3, 2, 1, 0].map(k => `<span style="top:${(100 - k * 25).toFixed(1)}%">${money(tick(k))}</span>`).join('');
     const grid = [1, 2, 3].map(k => `<line x1="0" x2="${W}" y1="${H * k / 4}" y2="${H * k / 4}"/>`).join('');
-    const t = S.intra[a.s]?.d1?.t, now = Date.now(), win = S.win;
-    const tOk = win === 'd' && t?.length > 1 && t[t.length - 1] - t[0] > 1800;  // real intraday times
-    const t0 = tOk ? t[0] * 1000 : now - (win === 'd' ? 864e5 : (win === 'w' ? 7 : 30) * 864e5), t1 = tOk ? t[t.length - 1] * 1000 : now;
-    const xl = Array.from({ length: 6 }, (_, k) => { const ts = t0 + (t1 - t0) * k / 5; const lab = win === 'd' ? new Date(ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); return `<span style="left:${k * 20}%">${lab}</span>`; }).join('');
-    return `<div class="ap-yax">${yl}</div><div class="ap-plot"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="color:${c}"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><g class="ap-grid">${grid}</g><path d="${d}L${W} ${H}L0 ${H}Z" fill="url(#${gid})"/><path class="ap-ln" d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${pins(a, rel, v, L0, r)}</div><div class="ap-xax">${xl}</div>`;
+    const n = Math.min(innerWidth < 700 ? 4 : 6, pts.length), day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const xl = Array.from({ length: n }, (_, k) => { const i = Math.round(k * (pts.length - 1) / (n - 1)), p = pts[i]; return `<span style="left:${(i / (pts.length - 1) * 100).toFixed(1)}%">${p.time ? new Date(p.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : day(p.t)}</span>`; }).join('');
+    return `<div class="ap-yax" style="width:${yw}px">${yl}</div><div class="ap-plot" style="left:${yw}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="color:${c}"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".28"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><g class="ap-grid">${grid}</g><path d="${d}L${W} ${H}L0 ${H}Z" fill="url(#${gid})"/><path class="ap-ln" d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>${pins(a, rel, pts, L0, r)}</div><div class="ap-xax" style="left:${yw}px">${xl}</div>`;
   }
   // News pins on the chart: each article that names the asset sits on the line at its publication time; same numbers as the list below
   const MK = (new URLSearchParams(location.search).get('mk') || 'b').replace(/[^abc]/g, '') || 'a';
@@ -40,14 +39,13 @@
     if (IC === '4') return `<b>${dir === 'up' ? '↑' : dir === 'down' ? '↓' : '↔︎'}</b>`;
     if (IC === '5') return `<b>${x.num}</b>`;
     return NEWS_IC; };
-  function pins(a, rel, v, L0, rr) {
-    if (!v || v.length < 2 || !rel.length) return '';
-    const t = S.intra[a.s]?.d1?.t, end = S.win === 'd' && t?.length ? t[t.length - 1] * 1000 : Date.now(), start = S.win === 'd' ? (t?.length ? t[0] * 1000 : end - 864e5) : end - (S.win === 'w' ? 7 : 30) * 864e5;
-    const lo = L0 ?? Math.min(...v), r = rr ?? (Math.max(...v) - lo || 1), big = a.m === 1 || a.t !== 'stocks' || a.g === 'Index', max = innerWidth < 700 ? 5 : 7, gap = innerWidth < 700 ? 12 : 7, used = [];
-    const L = rel.map(({ s, i }, n) => ({ s, i, num: rel.length - n })).filter(x => { const ts = Date.parse(x.s.published_at); return ts >= start && ts <= end + 36e5; }).slice(0, max).map(x => ({ ...x, f: Math.round(Math.max(0, Math.min(1, (Date.parse(x.s.published_at) - start) / (end - start))) * (v.length - 1)) / (v.length - 1) })).sort((p, q) => p.f - q.f);
-    let prev = -99; for (const x of L) { x.left = Math.max(x.f * 100, prev + gap); prev = x.left; }
-    for (let k = L.length - 1, lim = 96; k >= 0; k--) { if (L[k].left > lim) L[k].left = lim; lim = L[k].left - gap; }
-    return L.map(x => { x.left = Math.max(1, x.left); const fi = Math.min(v.length - 1, x.left / 100 * (v.length - 1)), i0 = Math.floor(fi), y = v[i0] + ((v[Math.min(v.length - 1, i0 + 1)] - v[i0]) * (fi - i0)), top = 100 - (y - lo) / r * 100;
+  function pins(a, rel, pts, L0, rr) {
+    if (!pts || pts.length < 2 || !rel.length) return '';
+    const v = pts.map(p => p.v), by = InvSeries.place(rel.map(({ s }, n) => ({ at: s.published_at, n })), pts), at = {}; for (const [i, L] of Object.entries(by)) for (const e of L) at[e.n] = +i;
+    const lo = L0 ?? Math.min(...v), r = rr ?? (Math.max(...v) - lo || 1), max = innerWidth < 700 ? 5 : 7, gap = innerWidth < 700 ? 12 : 7;
+    // one marker per day, on that day (the newest article); markers that would touch are left out, never moved to another day
+    const L = []; for (const x of rel.map(({ s, i }, n) => ({ s, i, num: rel.length - n, left: at[n] / (v.length - 1) * 100 })).filter(x => Number.isFinite(x.left))) if (L.length < max && L.every(y => Math.abs(y.left - x.left) >= gap)) L.push(x);
+    return L.map(x => { const fi = Math.min(v.length - 1, x.left / 100 * (v.length - 1)), i0 = Math.floor(fi), y = v[i0] + ((v[Math.min(v.length - 1, i0 + 1)] - v[i0]) * (fi - i0)), top = 100 - (y - lo) / r * 100;
       return `<button type="button" class="ap-pin n" style="left:${Math.max(1, x.left).toFixed(1)}%;top:${top.toFixed(1)}%;--y:${top.toFixed(1)}%;--yv:${top.toFixed(2)}" data-n="${x.num}" aria-label="Article ${x.num}: ${esc(x.s.headline)}"><i class="ap-pin-ic ic-${IC}">${pinGlyph(x)}</i></button>`;
     }).join('');
   }
@@ -58,11 +56,88 @@
     for (const s of stories) { const i = (s.impacts || []).find(i => { const t = String(i.ticker || '').toUpperCase(); return t === sym || t === base || (name.length > 3 && String(i.name || '').toLowerCase() === name); }); if (i) out.push({ s, i }); }
     const seen = new Set(out.map(x => x.s.id));
     for (const e of (S.an2?.by?.[sym] || S.an2?.by?.[base] || [])) if (!seen.has(e.id)) { seen.add(e.id); out.push({ s: { id: e.id, headline: e.h, published_at: e.at, source: { name: e.src }, url: e.url, image: e.img ? { file: e.img } : null, event_type: e.fam, old: !e.lib }, i: { direction: e.dir === 'up' ? 'up' : e.dir === 'down' ? 'down' : 'mixed' } }); }
-    return out.sort((x, y) => Date.parse(y.s.published_at) - Date.parse(x.s.published_at)).slice(0, 25);
+    const heads = new Set(out.map(x => x.s.headline));
+    for (const [id, headline, at, src] of S.lib || []) if (!seen.has(id) && !heads.has(headline)) { seen.add(id); out.push({ s: { id, headline, published_at: at, source: { name: src } }, i: { direction: 'mixed' } }); }
+    out.sort((x, y) => Date.parse(y.s.published_at) - Date.parse(x.s.published_at)); S.arts = out.map(({ s }) => ({ at: s.published_at, id: s.id, h: s.headline, src: s.source?.name || '', url: s.old ? s.url : '' }));
+    return out.slice(0, 25);
   }
   if (window.InvPrefs) InvPrefs.onChange(() => { if (S.a) render(); });
+  // Pop-up (owner 24 Dec 2026, option B3): price, one large chart that follows the finger, white dots on days with articles,
+  // exact high and low on the price scale, then each figure once.
+  const PER = { d: ['1D', 'today'], w: ['5D', '5 days'], m: ['1M', 'month'], q: ['3M', '3 months'], y: ['1Y', 'year'], f: ['5Y', '5 years'] };
+  function popup({ a, W, live, price, dayChg, sym, rel, an, base, level, dayLo, dayHi, vol, H, lastD, vd, lo, hi }) {
+    if (!W[S.nw]) S.nw = W.m ? 'm' : W.w ? 'w' : 'm';
+    const k = S.nw, pts = W[k] || [], phone = innerWidth < 700, kind = ({ stocks: a.g === 'Index' ? 'Index' : 'Stock', crypto: 'Crypto', cmd: 'Commodity', fx: 'Currency pair' })[a.t] || '';
+    const dF = (t, o) => new Date(t).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o }), dm = t => dF(t, { day: 'numeric', month: 'short' }), adm = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+    const badge = v => `<i class="n-ar ${cls(v)}">${arrow(v)}</i>${fmt(v)}`, asof = Date.parse(S.mAsof || '');
+    const bar = (l, x, y) => Number.isFinite(x) && Number.isFinite(y) && y > x ? `<div class="n-rg"><span>${l}</span><div class="n-tr"><i style="left:${Math.max(0, Math.min(100, (price - x) / (y - x) * 100)).toFixed(1)}%"></i></div><div class="n-re"><b>${money(x)}</b><b>${money(y)}</b></div></div>` : '';
+    const row = (l, v) => v ? `<div><dt>${l}</dt><dd>${v}</dd></div>` : '', fresh = !!(W.q || W.y || W.f), closes = (W.m || []).map(p => p.v);
+    const usual = !live?.v && lastD?.[5] && vd.length >= 10 ? (lastD[5] / (vd.reduce((x, y) => x + y, 0) / vd.length)).toFixed(2) + '×' : '';
+    const perf = Object.entries({ w: '5D', m: '1M', q: '3M', y: '1Y' }).filter(([x]) => W[x]).map(([x, l]) => { const v = pc(W[x].at(-1).v, W[x][0].v); return `<div><small>${l}</small><span>${badge(v)}</span></div>`; }).join('');
+    const href = e => e.url ? esc(e.url) : 'story?id=' + encodeURIComponent(e.id), tgt = e => e.url ? 'target="_blank" rel="noopener"' : 'target="_top"', arts = S.arts || [];
+    const first = pts[0]?.v;
+    root.innerHTML = `<div class="n${pts.length && pts.at(-1).v < first ? ' n-dn' : ''}">
+      <header class="n-h"><span class="ap-ic">${window.AssetIcons ? AssetIcons.icon(a) : ''}</span><div><h1>${esc(a.n)}</h1><small>${[esc(sym), phone && a.g && a.g !== 'Index' ? '' : kind, a.g && a.g !== 'Index' ? esc(a.g) : ''].filter(Boolean).join(' · ')}</small></div>
+        <button type="button" class="ap-btn" id="ap-watch" aria-pressed="false"><svg class="ap-star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span>Watch</span></button></header>
+      <div class="n-g"><section class="n-main">
+        <div class="n-px"><b data-k="p">${money(price)}</b><div class="n-ch"></div><small class="pa-asof"></small></div>
+        <div class="n-chart" tabindex="0" role="slider" aria-label="${esc(a.n)} price chart, ${PER[k][1]}" aria-valuemin="0" aria-valuemax="${Math.max(0, pts.length - 1)}"></div>
+        <div class="n-seg" role="group" aria-label="Period">${Object.entries(PER).filter(([x]) => W[x] || x === 'd').map(([x, w]) => `<button type="button" class="n-b" data-n="${x}" aria-pressed="${x === k}"${W[x] ? '' : ' disabled title="No fresh prices for today"'}>${w[0]}</button>`).join('')}</div>
+        <a class="n-news"></a></section>
+      <aside class="n-cd"><h3>Key figures</h3>${dayHi > dayLo ? bar('Day range', dayLo, dayHi) : ''}${bar('1-month range', Math.min(...closes), Math.max(...closes))}${fresh ? bar('52-week range', H?.lo52, H?.hi52) : ''}
+        <dl>${fresh || live?.v ? row(live?.v ? 'Volume, 24 hours' : `Volume, ${dm(lastD?.[0] * 1000)}`, vol) + row('Compared with 20-day average', usual) : ''}${row('Country', esc(a.k || ''))}${HQ[a.s] ? row('Headquarters', `<a href="assets/globe/app?company=${encodeURIComponent(a.s)}" target="_top">${esc(HQ[a.s].hq_city)} ↗</a>`) : ''}${a.t === 'stocks' && a.g !== 'Index' ? '<div class="n-co"><dt>Company</dt><dd><span class="ap-co-slot"></span></dd></div>' : ''}</dl></aside></div>
+      ${arts.length ? `<section class="n-cd"><div class="n-hd"><h3>Latest news</h3><a href="news.html?asset=${encodeURIComponent(a.s)}" target="_top">View all →</a></div>${arts.slice(0, 4).map(e => `<a class="n-li" href="${href(e)}" ${tgt(e)}><b>${esc(e.h)}</b><small>${esc(e.src)} · ${adm(e.at)}</small></a>`).join('')}</section>` : ''}
+      <section class="n-cd"><div class="n-hd"><h3>Analysis</h3>${level ? `<span class="ap-lv">${level[0]}</span>` : ''}</div><p class="n-tx">${esc(an ? an.text : (base || 'Not enough price history to measure volatility yet.'))}</p>${an ? `<small class="ap-meta">${an.ai ? 'Written with AI from the price data and the linked articles' : 'Generated from the price data and the linked articles'}</small>` : ''}${perf ? `<div class="n-pf">${perf}</div>` : ''}</section>
+      <p class="mv-note">${live ? 'Live price.' : 'Prices are delayed.'} Dots mark days with articles, not proof that an article moved the price. Not investment advice.</p></div>`;
+
+    const q = x => root.querySelector(x), box = q('.n-chart'), by = 'yf'.includes(k) ? {} : InvSeries.place(arts, pts);
+    // the article list keeps the newest ones only; days before it starts are not "days without news"
+    const oldest = S.lib?.length >= 30 && arts.length ? S.lib[S.lib.length - 1][2].slice(0, 10) : '';
+    const name = p => p.time ? new Date(p.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : p.latest ? 'Latest price' : (p.week ? 'Week of ' : p.about ? 'About ' : '') + dF(p.t, 'yf'.includes(k) ? { day: 'numeric', month: 'short', year: 'numeric' } : { weekday: 'short', day: 'numeric', month: 'short' }) + (p.week ? '' : ', close');
+    const card = (L, none) => { const el = q('.n-news'); if (!arts.length) { el.hidden = true; return; } const e = L?.[0];
+      if (e) { el.href = href(e); el.target = e.url ? '_blank' : '_top'; el.rel = 'noopener'; } else el.removeAttribute('href');
+      el.innerHTML = `<i aria-hidden="true">${PAPER_IC}</i><span>${e ? `<small>${adm(e.at)} · ${esc(e.src)}${L.length > 1 ? ` · ${L.length} articles` : ''}</small><b>${esc(e.h)}</b>` : `<b class="no">${none}</b>`}</span>`; };
+    let G = null, on = null;
+    const draw = () => {
+      if (!pts.length || !box.clientWidth) return; const v = pts.map(p => p.v), w = box.clientWidth, h = innerWidth < 700 ? 258 : 330, top = 16, bot = 34, ph = h - top - bot, L = Math.min(...v), M = Math.max(...v), pad = (M - L) * .06 || Math.abs(M) * .002 || 1;
+      const raw = (M - L || pad) / 3, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(x => x * mag).find(x => x >= raw * .999), lab = t => money(t).replace(/\.00$/, '');
+      const Y = t => top + (1 - (t - L + pad) / (M - L + 2 * pad)) * ph, ticks = []; for (let t = Math.ceil((L - pad) / step) * step; t <= M + pad; t += step) if ([L, M].every(x => Y(t) < Y(x) - 16 || Y(t) > Y(x) + 30)) ticks.push(t);
+      const gut = Math.min(w * .32, 10 + 7.1 * Math.max(...[money(L), money(M), ...ticks.map(lab)].map(x => x.length))), pw = w - gut, X = i => 5 + i / (pts.length - 1) * (pw - 10), n = Math.min(innerWidth < 700 ? 4 : 6, pts.length);
+      const line = v.map((y, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1)).join(''), xl = p => p.time ? name(p) : dF(p.t, k === 'f' ? { year: 'numeric' } : k === 'y' ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' });
+      const ext = (i, t) => { const y = Y(v[i]); return `<line class="el" x1="${X(i).toFixed(1)}" x2="${(pw + 2).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}"/><text class="hl" x="${w}" y="${(y + 1).toFixed(1)}" text-anchor="end">${money(v[i])}</text><text x="${w}" y="${(y + 15).toFixed(1)}" text-anchor="end">${t}</text>`; };
+      // one dot per day with articles; days closer than a dot share one, on the latest of them
+      const dots = []; for (const i of Object.keys(by).map(Number).sort((x, y) => x - y)) { const g = dots.at(-1); if (g && X(i) - X(g.from) < 11) g.i = i; else dots.push({ from: i, i }); }
+      box.innerHTML = `<svg width="${w}" height="${h}" aria-hidden="true"><defs><linearGradient id="n-gr" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>
+        ${ticks.map(t => `<line class="gr" x1="0" x2="${pw}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text x="${w}" y="${(Y(t) + 4).toFixed(1)}" text-anchor="end">${lab(t)}</text>`).join('')}<line class="bs" x1="0" x2="${pw}" y1="${Y(first).toFixed(1)}" y2="${Y(first).toFixed(1)}"/>
+        <path d="${line}L${X(pts.length - 1)} ${top + ph}L${X(0)} ${top + ph}Z" fill="url(#n-gr)"/><path class="ap-ln n-ln" d="${line}"/>${M > L ? ext(v.lastIndexOf(M), 'High') + ext(v.lastIndexOf(L), 'Low') : ''}
+        <circle class="n-end" cx="${X(pts.length - 1)}" cy="${Y(v.at(-1))}" r="4.5"/>${dots.map(g => `<circle class="n-dot" data-from="${g.from}" data-to="${g.i}" cx="${X(g.i).toFixed(1)}" cy="${Y(v[g.i]).toFixed(1)}" r="4.5"/>`).join('')}
+        ${Array.from({ length: n }, (_, j) => { const i = Math.round(j * (pts.length - 1) / (n - 1)); return `<text x="${j === 0 ? 0 : j === n - 1 ? pw : X(i).toFixed(1)}" y="${h - 4}" text-anchor="${j === 0 ? 'start' : j === n - 1 ? 'end' : 'middle'}">${xl(pts[i])}</text>`; }).join('')}
+        <g class="n-cur" visibility="hidden"><line y1="4" y2="${top + ph}"/><circle r="5.5"/></g></svg>`;
+      G = { X, Y, pw }; show(on);
+    };
+    function show(i) {
+      on = i; const p = pts[i ?? pts.length - 1], now = S.live?.p ?? price, c = p ? pc(i == null ? now : p.v, first) : 0, day = S.live?.o ? pc(S.live.p, S.live.o) : dayChg;
+      q('.n-px>b').textContent = money(i == null ? now : p.v);
+      q('.n-ch').innerHTML = i == null ? `<span>${badge(day)} <em>day</em></span>${k === 'd' || !p ? '' : `<span>${badge(c)} <em>${PER[k][1]}</em></span>`}` : `<span>${badge(c)} <em>since ${pts[0].time ? name(pts[0]) : (pts[0].about ? 'about ' : '') + dF(pts[0].t, 'yf'.includes(k) ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })}</em></span>`;
+      q('.pa-asof').textContent = i != null ? name(p) : S.live ? 'Live' : 'Delayed' + (Number.isFinite(asof) ? ' · updated ' + new Date(asof).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
+      box.setAttribute('aria-valuenow', i ?? Math.max(0, pts.length - 1)); if (p) box.setAttribute('aria-valuetext', `${money(p.v)}, ${name(p)}`);
+      const g = q('.n-cur'); if (g && G) { g.setAttribute('visibility', i == null ? 'hidden' : 'visible'); if (i != null) { const x = G.X(i), [l, d] = g.children; l.setAttribute('x1', x); l.setAttribute('x2', x); d.setAttribute('cx', x); d.setAttribute('cy', G.Y(p.v)); } }
+      const keys = Object.keys(by).map(Number), sel = i ?? (keys.length ? Math.max(...keys) : -1), L = by[sel];
+      root.querySelectorAll('.n-dot').forEach(e => e.classList.toggle('on', !!L && sel >= +e.dataset.from && sel <= +e.dataset.to));
+      card(i == null || 'yf'.includes(k) ? L || arts.slice(0, 1) : L, oldest && p && !p.time && p.d < oldest ? `Article dots start on ${dm(Date.parse(oldest))}` : 'No articles on this day');
+    }
+    draw(); if (!pts.length) show(null);
+    S.draw = () => { if (box.isConnected) draw(); }; S.tick = () => { if (on == null && box.isConnected) show(null); };
+    const at = e => { if (G) show(Math.max(0, Math.min(pts.length - 1, Math.round((e.clientX - box.getBoundingClientRect().left - 5) / (G.pw - 10) * (pts.length - 1))))); };
+    box.onpointerdown = box.onpointermove = at;
+    // a mouse leaving the chart block, or a tap outside it, goes back to the latest price; after a touch the day stays, so its article can be opened
+    q('.n-main').onpointerleave = e => { if (e.pointerType === 'mouse') show(null); };
+    root.onpointerdown = e => { if (on != null && !e.target.closest('.n-chart,.n-news')) show(null); };
+    box.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1, Home: -1e4, End: 1e4 }[e.key]; if (d) { e.preventDefault(); show(Math.max(0, Math.min(pts.length - 1, (on ?? pts.length - 1) + d))); } }; box.onblur = () => { if (on != null && matchMedia('(hover: hover)').matches) show(null); };
+  }
   function render() {
-    const a = S.a, live = S.live, price = live?.p ?? a.p, m = S.win === 'd' && live?.o ? pc(live.p, live.o) : chg(a, S.win), sd = std(a.sp), z = sd ? a.d / sd : null, rel = S.rel, an = S.an?.[a.s];
+    const W = periods(); if (!W[S.win]) S.win = W.m ? 'm' : 'w'; S.nw ||= W.d ? 'd' : 'm';
+    const a = S.a, live = S.live, price = live?.p ?? a.p, dayChg = live?.o ? pc(live.p, live.o) : a.d, m = EMB || S.win === 'd' ? dayChg : W[S.win] ? pc(W[S.win].at(-1).v, W[S.win][0].v) : 0, sd = std(a.sp), z = sd ? a.d / sd : null, rel = S.rel, an = Math.abs(Date.parse(S.mAsof) - Date.parse(S.anAsof)) < 1.5 * 864e5 ? S.an?.[a.s] : null;  // an old analysis text ("down 10% today") is never shown beside a newer price
     const level = z == null ? null : Math.abs(z) >= 2 ? ['Unusually large move', 'big'] : Math.abs(z) >= 1.3 ? ['Notable move', 'mid'] : ['Within normal range', 'ok'];
     const lo = Math.min(...(a.sp || [a.p])), hi = Math.max(...(a.sp || [a.p])), pos = hi === lo ? 50 : (price - lo) / (hi - lo) * 100;
     const sym = a.s.replace(/=F$/, '').replace(/^\^/, '').replace(/=X$/, '').replace('-USD', '');
@@ -71,41 +146,19 @@
     const rgc = (l, lo, hi, cur, kind) => { if (!(isFinite(lo) && isFinite(hi) && hi > lo)) return ''; const f = Math.max(0, Math.min(1, (cur - lo) / (hi - lo))), bar = (f * 100).toFixed(0);
       const sub = kind === 'd' ? (f >= .8 ? 'Near day high' : f <= .2 ? 'Near day low' : 'Mid day range') : kind === 'y' ? `${Math.round(f * 100)}% through 52W range` : (f <= .5 ? `${Math.round((cur / lo - 1) * 100)}% above monthly low` : `${Math.round((1 - cur / hi) * 100)}% below monthly high`);
       return cell(l, `${money(lo)} – ${money(hi)}`, bar, sub, kind === 'd' ? money(cur) : ''); };
-    const d1 = (S.intra[a.s]?.d1?.c || []).filter(isFinite), H = S.hist, lastD = H?.daily?.[H.daily.length - 1];
-    const vd = (H?.daily || []).slice(-21, -1).map(r => r[5]).filter(v => v > 0), volAvg = !live?.v && lastD?.[5] && vd.length >= 10 ? `${(lastD[5] / (vd.reduce((x, y) => x + y, 0) / vd.length)).toFixed(2)}× 20D avg` : '';
+    const d1 = (S.intra[a.s]?.d1?.c || []).filter(isFinite), H = W.bar >= 0 ? S.hist : null, lastD = H?.daily[W.bar];
+    const vd = (H?.daily || []).slice(Math.max(0, W.bar - 20), W.bar).map(r => r[5]).filter(v => v > 0), volAvg = !live?.v && lastD?.[5] && vd.length >= 10 ? `${(lastD[5] / (vd.reduce((x, y) => x + y, 0) / vd.length)).toFixed(2)}× 20D avg` : '';
     const dayLo = live?.l ?? (d1.length > 3 ? Math.min(...d1) : null), dayHi = live?.h ?? (d1.length > 3 ? Math.max(...d1) : null);
     const vol = live?.v ? (window.InvPrefs ? InvPrefs.compact(live.v, { t: 'crypto' }) : null) : (lastD && lastD[5] ? new Intl.NumberFormat(window.InvPrefs ? undefined : 'en', { notation: 'compact', maximumFractionDigits: 1 }).format(lastD[5]) : null);
-    const figs = [rgc('Day range', dayLo, dayHi, price, 'd'), rgc('52-week range', H?.lo52, H?.hi52, price, 'y'), rgc('1-month range', lo, hi, price, 'm'), vol ? cell('Volume', vol, null, volAvg) : '', cell('Week', `<span class="${cls(a.w)}">${arrow(a.w)} ${fmt(a.w || 0)}</span>`), cell('Month', `<span class="${cls(chg(a, 'm'))}">${arrow(chg(a, 'm'))} ${fmt(chg(a, 'm'))}</span>`)].filter(Boolean);
+    const mon = W.m ? pc(W.m.at(-1).v, W.m[0].v) : 0;
+    const figs = [rgc('Day range', dayLo, dayHi, price, 'd'), rgc('52-week range', H?.lo52, H?.hi52, price, 'y'), rgc('1-month range', lo, hi, price, 'm'), vol ? cell('Volume', vol, null, volAvg) : '', cell('Week', `<span class="${cls(a.w)}">${arrow(a.w)} ${fmt(a.w || 0)}</span>`), cell('Month', `<span class="${cls(mon)}">${arrow(mon)} ${fmt(mon)}</span>`)].filter(Boolean);
     document.title = `${a.n} (${sym}) · Investedia`;
-    if (EMB) { // Pop-up design A (owner 15 Nov 2026): header with actions, price with key figures, chart + key data, range cards, then Overview / News / Analysis tabs
-      const kind = ({ stocks: a.g === 'Index' ? 'Index' : 'Stock', crypto: 'Crypto', cmd: 'Commodity', fx: 'Currency pair' })[a.t] || '';
-      const asof = (() => { const t = Date.parse(S.mAsof || ''); return isFinite(t) ? new Date(t).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; })();
-      const stat = (l, v) => v ? `<div class="pa-st"><small>${l}</small><b class="mono">${v}</b></div>` : '';
-      const rng = (l, lo2, hi2) => { if (!(isFinite(lo2) && isFinite(hi2) && hi2 > lo2)) return ''; const f = Math.max(0, Math.min(100, (price - lo2) / (hi2 - lo2) * 100)); return `<div class="pa-rg"><small>${l}</small><b class="mono">${money(lo2)} – ${money(hi2)}</b><div class="mh-rg ap-rgb"><s style="width:${f}%"></s><i style="left:${f}%"></i></div></div>`; };
-      const kv = (l, v) => v ? `<div class="pa-kv"><span>${l}</span><b>${v}</b></div>` : '';
-      const pchip = (l, v) => isFinite(v) ? `<div><small>${l}</small><span class="ap-chip ${cls(v)}">${arrow(v)} ${fmt(v)}</span></div>` : '';
-      const tab = S.tab || 'ov';
-      const artLi = ({ s }) => `<a class="pa-art" href="${s.old ? esc(s.url) : 'story?id=' + encodeURIComponent(s.id)}"${s.old ? ' target="_blank" rel="noopener"' : ' target="_top"'}>${s.image?.file ? `<img src="assets/globe/${esc(s.image.file)}" alt="" loading="lazy">` : '<span class="ap-rc-noimg"></span>'}<span><b>${esc(s.headline)}</b><small>${esc(s.source?.name || '')} · ${new Date(s.published_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span></a>`;
-      const news = rel.length ? rel.slice(0, tab === 'news' ? 12 : 3).map(artLi).join('') : '<p class="ap-none">No article in our feed names this asset right now.</p>';
-      const analysis = `<p class="ap-tx">${esc(an ? an.text : (base || 'Not enough price history to measure volatility yet.'))}</p>${level ? `<span class="ap-lv">${level[0]}</span>` : ''}${an ? `<small class="ap-meta">${an.ai ? 'Written with AI from the price data and the linked articles' : 'Generated from the price data and the linked articles'}</small>` : ''}`;
-      root.innerHTML = `<div class="pa">
-        <header class="pa-h"><span class="ap-ic">${window.AssetIcons ? AssetIcons.icon(a) : ''}</span><div class="pa-hn"><h1>${esc(a.n)}</h1><small>${esc(sym)}${kind ? ' · ' + kind : ''}${a.g && a.g !== 'Index' ? `<span class="pa-tag">${esc(a.g)}</span>` : ''}${a.t === 'stocks' && a.g !== 'Index' ? '<span class="ap-co-slot"></span>' : ''}</small></div>
-          <button type="button" class="ap-btn" id="ap-watch" aria-pressed="false"><svg class="ap-star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span>Watch</span></button></header>
-        <div class="pa-top"><div><div class="ap-px"><span class="ap-p mono" data-k="p">${money(price)}</span><span class="ap-chip ${cls(m)}" data-k="c">${arrow(m)} ${fmt(m)}</span></div><small class="pa-asof">${live ? 'Live' : 'Delayed'}${asof && !live ? ' · last update ' + asof : ''}</small></div>
-          <div class="pa-sts">${stat('Day range', isFinite(dayLo) && isFinite(dayHi) ? `${money(dayLo)} – ${money(dayHi)}` : '')}${stat('Volume', vol)}${stat('vs 20-day avg', volAvg.replace(' 20D avg', ''))}${stat('52W range', H?.lo52 && H?.hi52 ? `${money(H.lo52)} – ${money(H.hi52)}` : '')}</div></div>
-        <div class="pa-g"><div class="pa-c"><div class="ap-seg">${[['d', '1D'], ['w', '5D'], ['m', '1M']].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === S.win}">${l}</button>`).join('')}</div><div class="ap-ch"><div class="ap-cv mk-${MK}">${chart(a, series(a, S.win), col(m), rel)}<div class="ap-tip" hidden></div></div></div></div>
-          <div class="pa-c"><h3>Key data</h3>${kv('Type', kind)}${kv('Sector', a.g && a.g !== 'Index' ? esc(a.g) : '')}${kv('Country', esc(a.k || ''))}${kv('Currency', esc(a.cur || ''))}${kv('Volume', vol)}${kv('vs 20-day avg', volAvg.replace(' 20D avg', ''))}${HQ[a.s] ? kv('Headquarters', `<a href="assets/globe/app?company=${encodeURIComponent(a.s)}" target="_top">${esc(HQ[a.s].hq_city)} ↗</a>`) : ''}</div></div>
-        <div class="pa-rgs">${rng('Day range', dayLo, dayHi)}${rng('1-month range', lo, hi)}${rng('52-week range', H?.lo52, H?.hi52)}</div>
-        <div class="pa-tabs" role="tablist">${[['ov', 'Overview'], ['news', `News${rel.length ? ' ' + rel.length : ''}`], ['an', 'Analysis']].map(([k, l]) => `<button type="button" role="tab" data-pt="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>
-        ${tab === 'ov' ? `<div class="pa-ov"><div class="pa-c"><h3>Performance</h3><div class="pa-perf">${pchip('1D', a.d)}${pchip('1W', a.w)}${pchip('1M', chg(a, 'm'))}${(() => { const H = S.hist, d = H?.daily || [], v = Number.isFinite(H?.perf?.['1Y']) ? H.perf['1Y'] : d.length >= 245 ? (d[d.length - 1][4] / d[Math.max(0, d.length - 252)][4] - 1) * 100 : NaN; return isFinite(v) ? pchip('1Y', v) : `<div><small>1Y</small><span class="ap-chip o" title="No one-year price history for this asset yet">—</span></div>`; })()}</div>${(() => { const w = (S.hist?.weekly || []).slice(-53).map(x => x[4]).filter(Number.isFinite); if (w.length < 20) return ''; const lo = Math.min(...w), hi = Math.max(...w), r = hi - lo || 1, up = w[w.length - 1] >= w[0], c = up ? '#34d399' : '#f87171'; const pts = w.map((v, i) => `${(i * 300 / (w.length - 1)).toFixed(1)},${(4 + (1 - (v - lo) / r) * 52).toFixed(1)}`).join(' '); return `<div class="pa-12m"><small>Last 12 months</small><svg viewBox="0 0 300 60" preserveAspectRatio="none" aria-label="Price over the last 12 months"><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><div class="pa-12m-ax"><span>${money(lo)} low</span><span>${money(hi)} high</span></div></div>`; })()}</div><div class="pa-c"><div class="pa-ch"><h3>Latest news</h3>${rel.length ? '<button type="button" data-pt="news">View all →</button>' : ''}</div>${news}</div></div>` : tab === 'news' ? `<div class="pa-c">${news}</div>` : `<div class="pa-c">${analysis}</div>`}
-        <p class="mv-note">${live ? 'Live price.' : 'Prices are delayed.'} Analysis describes the news around a move, not proof it caused it. Not investment advice.</p></div>`;
-      return;
-    }
+    if (EMB) { popup({ a, W, live, price, dayChg, sym, rel, an, base, level, dayLo, dayHi, vol, H, lastD, vd, lo, hi }); return; }
     root.innerHTML = `<a class="ap-back" href="markets.html">← Markets</a>
       <header class="ap-h"><span class="ap-ic">${window.AssetIcons ? AssetIcons.icon(a) : ''}</span><div><h1>${esc(a.n)}</h1><small>${esc(sym)} · ${({ stocks: a.g === 'Index' ? 'Index' : 'Stock', crypto: 'Crypto', cmd: 'Commodity', fx: 'Currency pair' })[a.t] || ''}${a.t === 'stocks' && a.g !== 'Index' ? '<span class="ap-co-slot"></span>' : ''}</small></div><span class="ap-st ${live ? 'live' : ''}"><i></i>${live ? 'Live' : 'Delayed'}</span></header>
       <div class="ap-px"><span class="ap-p mono" data-k="p">${money(price)}</span><span class="ap-chip ${cls(m)}" data-k="c">${arrow(m)} ${fmt(m)}</span></div>
-      <div class="ap-seg">${[['d', 'Today'], ['w', 'Week'], ['m', 'Month']].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === S.win}">${l}</button>`).join('')}</div>
-      <div class="ap-ch"><div class="ap-cv mk-${MK}">${chart(a, series(a, S.win), col(m), rel)}<div class="ap-tip" hidden></div></div></div>
+      <div class="ap-seg">${[['d', 'Today'], ['w', 'Week'], ['m', 'Month']].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === S.win}"${W[k] ? '' : ' disabled title="No fresh prices for this period"'}>${l}</button>`).join('')}</div>
+      <div class="ap-ch"><div class="ap-cv mk-${MK}">${chart(a, W[S.win], col(m), rel)}<div class="ap-tip" hidden></div></div></div>
       <div class="ap-fig">${figs.join('')}</div>
       <div class="ap-act">${tvSym(a) ? (EMB ? `<a class="ap-btn p" href="asset.html?s=${encodeURIComponent(a.s)}&chart=1#ap-chart" target="_top">Full chart <span aria-hidden="true">↗</span></a>` : '<button type="button" class="ap-btn p" id="ap-full">Full chart</button>') : ''}<button type="button" class="ap-btn" id="ap-watch" aria-pressed="false"><svg class="ap-star" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg><span>Watch</span></button>${HQ[a.s] ? `<a class="ap-btn" href="assets/globe/app?company=${encodeURIComponent(a.s)}" target="_top">Headquarters · ${esc(HQ[a.s].hq_city)} ↗</a>` : ''}</div>
       <section class="ap-card ${level ? level[1] : ''}"><div class="ap-ch2 ap-ma-h"><i class="ap-ma-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></i><h3>Move Analysis</h3>${level ? `<span class="ap-lv"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${level[1] === 'ok' ? '<path d="m5 12.5 4.5 4.5L19 7.5"/>' : '<path d="M12 7v6M12 17h.01"/>'}</svg>${level[0]}</span>` : ''}</div>
@@ -128,17 +181,19 @@
     box.innerHTML = '<p class="ap-tvn">The full chart is provided by TradingView. Loading it connects your browser to TradingView, which receives your IP address and may set its own cookies. Nothing loads until you press the button.</p><button type="button" class="ap-btn p" id="ap-tvgo">Load TradingView chart</button>';
     box.querySelector('#ap-tvgo').onclick = () => { box.style.height = 'clamp(460px, 72vh, 760px)'; box.id = 'ap-chart'; box.scrollIntoView({ block: 'start', behavior: 'smooth' }); box.innerHTML = '<div class="tradingview-widget-container" style="height:100%"><div class="tradingview-widget-container__widget" style="height:calc(100% - 22px)"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Chart by TradingView</a> · data may be delayed</div></div>'; const sc = document.createElement('script'); sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; sc.async = true; sc.text = JSON.stringify({ autosize: true, symbol: tvSym(S.a), interval: 'D', theme: 'dark', style: '1', locale: 'en', backgroundColor: '#0e0e10', hide_side_toolbar: true, allow_symbol_change: false, withdateranges: true, details: false, calendar: false }); box.querySelector('.tradingview-widget-container').append(sc); };
   }
-  const poll = () => { if (!window.INV_LIVE_URL || S.a.t !== 'crypto') return; const t = async () => { if (!window.InvConsent?.allows('live')) return; try { const j = await (await fetch(INV_LIVE_URL, { cache: 'no-store' })).json(), v = j.p?.[S.a.s]; if (v) { const first = !S.live; S.live = { p: v.p, o: v.o || v.p / (1 + (v.pc || 0) / 100), h: v.h, l: v.l, v: v.v }; if (first) render(); else { const p = root.querySelector('[data-k=p]'), c = root.querySelector('[data-k=c]'); if (p) { p.textContent = money(v.p); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); } const m = S.win === 'd' ? pc(S.live.p, S.live.o) : null; if (c && m != null) { c.className = 'ap-chip ' + cls(m); c.textContent = `${arrow(m)} ${fmt(m)}`; } } } } catch {} }; t(); setInterval(() => { if (!document.hidden) t(); }, 3000); };
+  const poll = () => { if (!window.INV_LIVE_URL || S.a.t !== 'crypto') return; const t = async () => { if (!window.InvConsent?.allows('live')) return; try { const j = await (await fetch(INV_LIVE_URL, { cache: 'no-store' })).json(), v = j.p?.[S.a.s]; if (v) { const first = !S.live; S.live = { p: v.p, o: v.o || v.p / (1 + (v.pc || 0) / 100), h: v.h, l: v.l, v: v.v }; if (first) render(); else if (EMB) S.tick?.(); else { const p = root.querySelector('[data-k=p]'), c = root.querySelector('[data-k=c]'); if (p) { p.textContent = money(v.p); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); } const m = S.win === 'd' ? pc(S.live.p, S.live.o) : null; if (c && m != null) { c.className = 'ap-chip ' + cls(m); c.textContent = `${arrow(m)} ${fmt(m)}`; } } } } catch {} }; t(); setInterval(() => { if (!document.hidden) t(); }, 3000); };
   const s = qs.get('s') || qs.get('asset') || '';
-  Promise.all([AssetIcons.ready, fetch('assets/globe/company-hq.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('assets/globe/markets.json').then(r => r.json()), fetch('assets/globe/news-prices.json').then(r => r.json()).catch(() => ({ assets: {} })), fetch('assets/intraday.json').then(r => r.json()).catch(() => ({ s: {} })), fetch('assets/globe/news-archive.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('assets/globe/analysis.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null), fetch('assets/globe/asset-news.json').then(r => r.ok ? r.json() : null).catch(() => null)])
-    .then(async ([, hqd, m, np, i, arc, an, an2]) => {
+  Promise.all([AssetIcons.ready, fetch('assets/globe/company-hq.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('assets/globe/markets.json').then(r => r.json()), fetch('assets/globe/news-prices.json').then(r => r.json()).catch(() => ({ assets: {} })), fetch('assets/intraday.json').then(r => r.json()).catch(() => ({ s: {} })), fetch('assets/globe/news-archive.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('assets/globe/analysis.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null), fetch('assets/globe/asset-news.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch('assets/globe/price-map.json').then(r => r.ok ? r.json() : null).catch(() => null)])
+    .then(async ([, hqd, m, np, i, arc, an, an2, pm]) => {
       HQ = (hqd && hqd.companies) || {};
-      const by = Object.fromEntries((m.assets || []).map(a => [a.s, a])); Object.assign(by, np.assets || {});
+      const by = Object.fromEntries((m.assets || []).map(a => [a.s, a])); Object.assign(by, np.assets || {}); const mine = !!np.assets?.[s];
       const a = s && find(by, s); if (!a) { root.innerHTML = `<a class="ap-back" href="markets.html">← Markets</a><div class="nb-none">We couldn’t find “${esc(s)}”. Try the search in the News menu.</div>`; return; }
-      try { S.hist = await (await fetch('assets/hist/' + encodeURIComponent(a.s.replace(/-USD$|=F$|^\^/g, '')) + '.json')).json(); } catch { S.hist = null; }
-      S.a = a; S.mAsof = m.asof; S.an2 = an2; S.intra = i.s || {}; S.an = an?.items || {}; S.anAsof = an?.asof; S.rel = related(a, (arc && arc.stories) || []); render(); poll(); if (qs.get('chart') === '1' && !EMB) setTimeout(() => { fullChart(); root.querySelector('.ap-ch')?.scrollIntoView({ block: 'start' }); }, 50);
+      const getJ = u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null), tk = a.t === 'fx' ? a.s + '=X' : a.s, shard = /^[A-Z]/.test(tk) ? tk[0] : '_';
+      const file = Object.entries(pm?.map || {}).find(([, y]) => y === tk)?.[0] || a.s.replace(/-USD$|=F$|^\^/g, '');  // GC=F -> XAU, ^GSPC -> SPX
+      const [hist, lib] = await Promise.all([getJ('assets/hist/' + encodeURIComponent(file) + '.json'), getJ('assets/globe/library-index/tick-' + shard + '.json')]); S.hist = hist; S.lib = lib?.[tk] || [];
+      S.a = a; S.mAsof = mine ? np.asof : m.asof; S.an2 = an2; S.intra = InvSeries.intra(i); S.an = an?.items || {}; S.anAsof = an?.asof; S.rel = related(a, (arc && arc.stories) || []); render(); poll(); if (qs.get('chart') === '1' && !EMB) setTimeout(() => { fullChart(); root.querySelector('.ap-ch')?.scrollIntoView({ block: 'start' }); }, 50);
       root.addEventListener('click', e => { const b = e.target.closest('.ap-seg button'); if (b) { S.win = b.dataset.k; render(); paintWatch(); return; }
-        const pt = e.target.closest('[data-pt]'); if (pt) { S.tab = pt.dataset.pt; render(); paintWatch(); return; }
+        const nb = e.target.closest('[data-n].n-b'); if (nb) { S.nw = nb.dataset.n; render(); paintWatch(); root.querySelector(`.n-b[data-n=${S.nw}]`)?.focus({ preventScroll: true }); return; }
         if (e.target.closest('#ap-watch') && window.INVWATCH) { INVWATCH.toggle({ kind: 'asset', src: 'site', s: S.a.s }); paintWatch(); return; }
         if (e.target.closest('#ap-full')) { fullChart(); return; }
         const pin = e.target.closest('.ap-pin'); const tip = root.querySelector('.ap-tip');
@@ -160,7 +215,7 @@
       if (EMB) addEventListener('keydown', e => { if (e.key === 'Escape') { try { parent.postMessage({ inv: 'peek-close' }, location.origin); } catch {} } });
       // "View in Companies": shown once the company directory page is published (it lives on its own page)
       const coLink = () => { const slot = root.querySelector('.ap-co-slot'); if (!slot) return; (window.__invCo ??= fetch('data/companies.json').then(r => r.ok ? r.json() : null).catch(() => null)).then(d => { const c = d?.companies?.find(c => (c.listings || []).some(l => l.s === S.a.s)); if (c && slot.isConnected) slot.innerHTML = `<a class="ap-co" href="companies/${encodeURIComponent(c.slug)}.html" ${EMB ? 'target="_top"' : ''}><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V8l8-4 8 4v12M9 20v-6h6v6"/></svg>Company profile</a>`; }); };
-      coLink(); new MutationObserver(coLink).observe(root, { childList: true });
+      coLink(); new MutationObserver(coLink).observe(root, { childList: true }); addEventListener('resize', () => S.draw?.());
       paintWatch();
     }).catch(e => { console.error('asset', e); root.innerHTML = '<div class="nb-none">Asset data could not load. Please refresh.</div>'; });
 })();
