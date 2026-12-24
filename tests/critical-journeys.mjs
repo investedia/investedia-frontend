@@ -119,8 +119,8 @@ try{
   await check('asset-chart',async({page,load})=>{
    await load('/asset.html?s=AAPL');await page.locator('.ap-ln').waitFor({state:'attached'});
    const before=await page.locator('.ap-ln').getAttribute('d');
-   await page.locator('.ap-seg button[data-k="m"]').click();
-   assert.equal(await page.locator('.ap-seg button[data-k="m"]').getAttribute('aria-pressed'),'true');
+   await page.locator('.ap-seg button[data-k="w"]').click();
+   assert.equal(await page.locator('.ap-seg button[data-k="w"]').getAttribute('aria-pressed'),'true');
    assert.notEqual(await page.locator('.ap-ln').getAttribute('d'),before,'range changes rendered series');
    assert.match(await page.locator('.pa-asof,.ap-st').first().innerText(),/Delayed|Live/i);
    await page.locator('#ap-watch').click();await page.getByRole('dialog',{name:/Sign in|Log in/}).waitFor();

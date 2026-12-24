@@ -49,6 +49,6 @@
   });
   window.MV = { S, move, fmt, cls, detail, chart, storiesFor, ready: null };
   window.MV.ready = Promise.all([fetch('assets/globe/markets.json', { cache: 'no-cache' }).then(r => r.json()), fetch('assets/intraday.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ s: {} })), loadNews()])
-    .then(([m, i, n]) => { S.assets = m.assets; S.by = Object.fromEntries(m.assets.map(a => [a.s, a])); S.intra = i.s || {}; S.stories = n.stories || []; ($('mv-up') || {}).textContent = 'Updated ' + new Date(m.asof).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); draw(); drawStories(); return S; })
+    .then(([m, i, n]) => { S.assets = m.assets; S.by = Object.fromEntries(m.assets.map(a => [a.s, a])); S.intra = InvSeries.intra(i); S.stories = n.stories || []; ($('mv-up') || {}).textContent = 'Updated ' + new Date(m.asof).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); draw(); drawStories(); return S; })
       .catch(e => { console.error('movers', e); $('mv-list').innerHTML = '<div class="nb-none">Market data could not load. Please refresh.</div>'; });
 })();

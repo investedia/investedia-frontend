@@ -188,7 +188,7 @@
   const params = new URLSearchParams(location.search); if (VIEW.some(v => v[0] === params.get('view'))) S.view = params.get('view'); { const r = (params.get('region') || '').toLowerCase(), hit = [...IDX.map(x => x[0]), 'All'].find(x => x.toLowerCase() === r || (REGSHORT[x] || '').toLowerCase() === r); if (hit) S.region = hit; }
   draw();
   const refresh = () => Promise.all([AssetIcons.ready, fetch('assets/globe/markets.json', { cache: 'no-cache' }).then(r => r.json()), fetch('assets/globe/news-prices.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ assets: {} })), fetch('assets/intraday.json', { cache: 'no-cache' }).then(r => r.json()).catch(() => ({ s: {} }))])
-    .then(([, m, np, i]) => { S.by = Object.fromEntries((m.assets || []).map(a => [a.s, a])); Object.assign(S.by, np.assets || {}); S.intra = i.s || {}; $('mh-up').textContent = 'Updated ' + new Date(m.asof).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); S.ready = true; draw(); })
+    .then(([, m, np, i]) => { S.by = Object.fromEntries((m.assets || []).map(a => [a.s, a])); Object.assign(S.by, np.assets || {}); S.intra = InvSeries.intra(i); $('mh-up').textContent = 'Updated ' + new Date(m.asof).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); S.ready = true; draw(); })
     .catch(e => { console.error('markets', e); $('mh-body').innerHTML = '<div class="nb-none">Market data could not load. Please refresh.</div>'; });
   refresh().then(connect); setInterval(() => { if (!document.hidden) refresh().then(() => { if (!S.sel) { /* keep selection panel stable */ } }); }, 60000);
 })();
