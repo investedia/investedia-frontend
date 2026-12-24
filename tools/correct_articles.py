@@ -2,7 +2,7 @@
 """Apply owner-approved corrections to published historical articles, reversibly.
 
 Input: data/releases/corrections/*.json {"date", "what", "items": [{id, headline, summary, body | body_keep_old + body_last,
-date?, company_from?, company_to?, before_headline}]}. For each id the raw record in data/historical-articles/<batch>/articles.json
+date?, add_sources?, company_from?, company_to?, before_headline}]}. For each id the raw record in data/historical-articles/<batch>/articles.json
 gets the new headline, summary and body; a new `date` also moves the article's event (events/<day>.json), the macro chart's event
 year, and the related-article copies of the headline and date in every batch. A company display name is changed together with the
 "<name> headquarters" place. review_flags says it was corrected (the old headline stays in the manifest, never in a public file), so the change can be
@@ -25,12 +25,14 @@ def main():
             x = items.get(a["id"])
             if x:
                 found[a["id"]] = f
-                if a["headline"] == x["headline"]: continue            # already applied: idempotent
-                if a["headline"] != x["before_headline"]: sys.exit(f"{a['id']}: headline is neither the before nor the after text")
+                if a["headline"] == x["headline"] and a["summary"] == x["summary"] and ("body" not in x or a["body"] == x["body"]) and not any(s["url"] not in {y.get("url") for y in a["sources"]} for s in x.get("add_sources", [])): continue   # already applied: idempotent
+                if a["headline"] not in (x["before_headline"], x["headline"]): sys.exit(f"{a['id']}: headline is neither the before nor the after text")
                 old_date = a["date"]
                 a["headline"], a["summary"] = x["headline"], x["summary"]
                 old = a["body"]
                 a["body"] = x["body"] if "body" in x else [x["summary"]] + [old[i] for i in x["body_keep_old"]] + [x["body_last"]]
+                for s in x.get("add_sources", []):
+                    if s["url"] not in {y.get("url") for y in a["sources"]}: a["sources"].append(s)
                 if x.get("company_from"):
                     for c in a.get("companies", []):
                         if c["name"] == x["company_from"]: c["name"] = x["company_to"]

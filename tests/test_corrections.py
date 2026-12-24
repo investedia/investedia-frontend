@@ -25,7 +25,7 @@ class Corrections(unittest.TestCase):
                 if x.get("date") and ma.get("event_year"): self.assertEqual(ma["event_year"], int(x["date"][:4]), x["id"])
 
     def test_old_headlines_and_names_are_gone_from_public_files(self):
-        olds = [x["before_headline"] for x in items()]
+        olds = [x["before_headline"] for x in items() if x["before_headline"] != x["headline"]]   # some corrections only change the body
         for sub in ("assets/history", "assets/globe/archive"):
             for f in (ROOT / sub).rglob("*.json"):
                 t = f.read_text(encoding="utf-8")
