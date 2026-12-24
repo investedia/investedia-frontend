@@ -10,7 +10,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-01-14"
   },
   "h01988b6ae9": {
    "owner": "Groupe Bull",
@@ -19,7 +20,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2008-10-07"
   },
   "h01c74cb592": {
    "owner": "Microsoft",
@@ -29,6 +31,7 @@
    "changed_later": null,
    "person": false,
    "hold": null,
+   "parent_date": "2023-10-13",
    "approved": [
     "On 13 October 2023, Microsoft Corporation completed its acquisition of Activision Blizzard (Form 8-K); Activision Blizzard became a wholly owned subsidiary of Microsoft Corporation.",
     "The event date and the Form 8-K come from SEC EDGAR; Wikidata's structured record (CC0) named Xbox Game Studios as the parent organisation."
@@ -41,7 +44,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-03-25"
   },
   "h05ea381ec3": {
    "owner": "Energias de Portugal",
@@ -59,7 +63,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2011-04-06"
   },
   "h06e4a58635": {
    "owner": "Rainbow",
@@ -68,7 +73,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-07-30"
   },
   "h071c8f4486": {
    "owner": "Agrofert",
@@ -78,6 +84,7 @@
    "changed_later": null,
    "person": false,
    "hold": null,
+   "parent_date": "2013-10-16",
    "approved": [
     "The Czech commercial register showed AGROFERT, a.s. as MAFRA's shareholder from 16 October 2013 to 1 February 2024. It does not show the size of the holding."
    ]
@@ -89,7 +96,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-01-19"
   },
   "h084b610d83": {
    "owner": "Maxar Technologies",
@@ -98,7 +106,8 @@
    "ended": "2020-04-08",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-10-05"
   },
   "h086d70a3e2": {
    "owner": "Geely",
@@ -116,7 +125,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-05-08"
   },
   "h091c8890c6": {
    "owner": "GeoPost",
@@ -134,7 +144,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-07-11"
   },
   "h0a35dddbb3": {
    "owner": "GE HealthCare",
@@ -143,7 +154,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2004-04-08"
   },
   "h0b616cf8d8": {
    "owner": "Lockheed Martin",
@@ -152,7 +164,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-10-30"
   },
   "h0bef1ee1da": {
    "owner": "Kanadevia Inova",
@@ -161,7 +174,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-03-07"
   },
   "h0cacdee07d": {
    "owner": "Walt Disney Studios",
@@ -170,7 +184,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-03-20"
   },
   "h0cfe3dcde8": {
    "owner": "Microsoft",
@@ -179,7 +194,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-03-09"
   },
   "h109c447882": {
    "owner": "Unimex Group",
@@ -197,7 +213,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-10-25"
   },
   "h10d528c4f0": {
    "owner": "Unison Capital",
@@ -206,7 +223,8 @@
    "ended": "2024-10-01",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-03-30"
   },
   "h118e192cd5": {
    "owner": "Possehl",
@@ -215,7 +233,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-12-19"
   },
   "h1313afd069": {
    "owner": "Symphony Technology Group",
@@ -224,12 +243,13 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-10-08"
   },
   "h13e90a507e": {
    "owner": "Elsevier",
    "target": "Bepress",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -242,7 +262,8 @@
    "ended": "2020-10-22",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-01-30"
   },
   "h146043bff6": {
    "owner": "Micro Focus International",
@@ -251,7 +272,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-09-01"
   },
   "h1538877c27": {
    "owner": "Invitrogen",
@@ -260,7 +282,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2003-07-02"
   },
   "h15649c905d": {
    "owner": "Zensho Holdings",
@@ -269,7 +292,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-02-20"
   },
   "h15857c3e88": {
    "owner": "Magnum Semiconductor",
@@ -314,7 +338,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-09-03"
   },
   "h1972fb066f": {
    "owner": "DiaSorin",
@@ -323,7 +348,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-07-14"
   },
   "h19eb962c29": {
    "owner": "UBS",
@@ -332,7 +358,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-06-12"
   },
   "h1be60348b7": {
    "owner": "Thermo Fisher Scientific Inc.",
@@ -341,7 +368,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-02-03"
   },
   "h1c25a98f39": {
    "owner": "Toyota Tsusho",
@@ -350,7 +378,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-04-28"
   },
   "h1d3c6dcf78": {
    "owner": "Ondas",
@@ -359,7 +388,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-10-29"
   },
   "h1d407352dd": {
    "owner": "Indorama Corporation",
@@ -368,7 +398,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-01-17"
   },
   "h1dbcb2ac9b": {
    "owner": "Penguin Random House Grupo Editorial",
@@ -377,7 +408,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-05-03"
   },
   "h1e86720921": {
    "owner": "Agence des participations de l'État",
@@ -386,7 +418,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-10-26"
   },
   "h1fbddc6c9f": {
    "owner": "Microsoft",
@@ -395,7 +428,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-10-21"
   },
   "h21c422051b": {
    "class": "sole",
@@ -447,12 +481,13 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-01-02"
   },
   "h27bab2ccdc": {
    "owner": "LVMH",
    "target": "Tiffany & Co.",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -474,7 +509,8 @@
    "ended": "2021-01-06",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2011-08-01"
   },
   "h2a77f3ad84": {
    "owner": "Avex Music Creative",
@@ -492,7 +528,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-02-15"
   },
   "h2b217a8f50": {
    "owner": "Elbit Systems Ltd.",
@@ -501,7 +538,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2003-07-01"
   },
   "h2cc1f1ad9f": {
    "owner": "Equifax",
@@ -510,7 +548,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2013-11-19"
   },
   "h2d89c6a373": {
    "owner": "Woven Digital",
@@ -537,7 +576,8 @@
    "ended": "2014-07-24",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2000-07-10"
   },
   "h33c946c225": {
    "class": "sole",
@@ -549,7 +589,7 @@
   "h3544d3a137": {
    "owner": "Genpact",
    "target": "Rightpoint",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -562,7 +602,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-08-03"
   },
   "h35d1717dfe": {
    "owner": "BlackRock",
@@ -580,7 +621,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-10-31"
   },
   "h37bd73ae09": {
    "owner": "VEON",
@@ -589,7 +631,8 @@
    "ended": "2023-10-09",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2010-04-21"
   },
   "h380b58a96e": {
    "owner": "Wellington Management Company",
@@ -616,7 +659,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-12-04"
   },
   "h3a47bff5c3": {
    "owner": "People Incorporated",
@@ -625,7 +669,8 @@
    "ended": "2021-05-25",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2006-08-15"
   },
   "h3bbf4760cd": {
    "owner": "Canon Inc.",
@@ -634,7 +679,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2016-12-19"
   },
   "h3c43634109": {
    "owner": "Live Nation Entertainment",
@@ -643,7 +689,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-04-11"
   },
   "h3dc2cc3dfa": {
    "owner": "Vale",
@@ -661,7 +708,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-01-03"
   },
   "h41ec36933a": {
    "owner": "Maspex",
@@ -684,16 +732,21 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-11-03"
   },
   "h4265a2e3e8": {
    "owner": "Československá obchodní banka",
    "target": "Patria Finance",
-   "class": "parent",
+   "class": "registered",
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "approved": [
+    "On 5 December 2017, Československá obchodní banka was entered in the Czech commercial register as a shareholder of Patria Finance.",
+    "The register does not show the size of the holding or deal terms."
+   ]
   },
   "h42855d8ffe": {
    "owner": "JPMorgan Chase",
@@ -729,7 +782,8 @@
    "ended": "2013-10-12",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2008-07-09"
   },
   "h48f1b6a0bf": {
    "owner": "Hanseatische Krankenkasse",
@@ -747,7 +801,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-11-04"
   },
   "h4957bafd42": {
    "owner": "Emerald Publishing Limited",
@@ -756,7 +811,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-05-06"
   },
   "h4a1d0489c7": {
    "owner": "L3Harris Technologies",
@@ -765,7 +821,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-07-27"
   },
   "h4a2c4dedca": {
    "owner": "Jaypee Group",
@@ -792,7 +849,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-07-28"
   },
   "h4ee892873e": {
    "owner": "Upcoop",
@@ -801,7 +859,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-08-24"
   },
   "h5010d24d2a": {
    "owner": "Pacific Biosciences",
@@ -810,7 +869,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-08-03"
   },
   "h52471a48d2": {
    "owner": "Agilent Technologies",
@@ -819,7 +879,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-03-06"
   },
   "h52bdb9c2f3": {
    "class": "majority",
@@ -835,7 +896,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-11-03"
   },
   "h53f36eb05e": {
    "owner": "Zomato",
@@ -871,7 +933,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2000-08-08"
   },
   "h55dd7cf908": {
    "owner": "Companhia Siderúrgica Nacional",
@@ -916,7 +979,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-08-21"
   },
   "h5e595aae51": {
    "owner": "Elisa",
@@ -925,7 +989,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2016-12-13"
   },
   "h5e93a763cb": {
    "owner": "Federal Network Agency",
@@ -934,7 +999,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-04-04"
   },
   "h5f10cff38d": {
    "owner": "Lawson",
@@ -961,7 +1027,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2016-11-21"
   },
   "h60425a60c8": {
    "owner": "Dena",
@@ -986,7 +1053,8 @@
    "ended": "2021-12-27",
    "changed_later": null,
    "person": false,
-   "hold": "the source itself marks this record as deprecated"
+   "hold": "the source itself marks this record as deprecated",
+   "parent_date": null
   },
   "h61ffb2bf0c": {
    "owner": "KBR, Inc.",
@@ -996,6 +1064,7 @@
    "changed_later": null,
    "person": false,
    "hold": null,
+   "parent_date": "2016-07-01",
    "approved": [
     "On 1 July 2016, KBR, Inc. completed its acquisition of Wyle Inc. (Form 8-K, Item 2.01, filed 5 July 2016).",
     "Dates come from the SEC filing; Wikidata's structured record (CC0) gave the original 5 July 2016 date."
@@ -1008,7 +1077,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-02-03"
   },
   "h6453767651": {
    "owner": "Brookfield Asset Management",
@@ -1026,7 +1096,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2016-04-14"
   },
   "h6620dd446b": {
    "owner": "Danaher Corporation",
@@ -1035,7 +1106,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2015-08-31"
   },
   "h676acd8c28": {
    "owner": "Amazon",
@@ -1044,7 +1116,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2009-11-02"
   },
   "h676fd783ad": {
    "owner": "Amazon",
@@ -1053,7 +1126,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-08-25"
   },
   "h69248add86": {
    "owner": "J. Front Retailing",
@@ -1062,7 +1136,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-03-23"
   },
   "h69622bd753": {
    "owner": "Euronext",
@@ -1071,7 +1146,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-01-15"
   },
   "h6a37fa4bc0": {
    "owner": "Pale Fire Capital",
@@ -1080,7 +1156,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-02-07"
   },
   "h6d05258457": {
    "owner": "Kohlberg Kravis Roberts",
@@ -1116,7 +1193,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2015-07-02"
   },
   "h6f32a9a6de": {
    "owner": "team.blue",
@@ -1125,7 +1203,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-10-14"
   },
   "h700b458d5a": {
    "owner": "RWE",
@@ -1152,7 +1231,8 @@
    "ended": "2016-12-01",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-04-21"
   },
   "h7545307921": {
    "owner": "Lactalis",
@@ -1161,7 +1241,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2007-07-18"
   },
   "h757b2a2270": {
    "owner": "Dyn Sport",
@@ -1170,7 +1251,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-01-11"
   },
   "h7581569f17": {
    "owner": "Saint-Gobain Glass Deutschland",
@@ -1179,7 +1261,8 @@
    "ended": "2010-08-25",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2003-01-27"
   },
   "h7594a38614": {
    "owner": "Smartwings",
@@ -1204,7 +1287,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-10-22"
   },
   "h78e6000896": {
    "owner": "Italian Rugby Federation",
@@ -1218,7 +1302,7 @@
   "h79a246ca33": {
    "owner": "Johnson & Johnson",
    "target": "Janssen Vaccines",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -1231,7 +1315,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-11-24"
   },
   "h7a09128a5b": {
    "owner": "GeoPost",
@@ -1256,7 +1341,8 @@
    "ended": "2025-01-01",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-09-07"
   },
   "h7b9191ff7a": {
    "owner": "GFG Alliance",
@@ -1274,7 +1360,8 @@
    "ended": "2020-03-01",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-08-03"
   },
   "h7d039a8e86": {
    "owner": "Naftan oil refinery",
@@ -1283,7 +1370,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2008-12-01"
   },
   "h7dd9e8b4be": {
    "owner": "Vy",
@@ -1310,7 +1398,8 @@
    "ended": "2023-04-02",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-06-26"
   },
   "h8048d46780": {
    "owner": "LG Group",
@@ -1319,7 +1408,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-04-24"
   },
   "h8058247a5a": {
    "owner": "Nine Entertainment Co.",
@@ -1328,7 +1418,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-12-07"
   },
   "h810f242429": {
    "owner": "Auren Energia",
@@ -1342,7 +1433,7 @@
   "h81e4f6fab3": {
    "owner": "Best Buy",
    "target": "Geek Squad",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -1355,7 +1446,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-04-05"
   },
   "h82d0b7daaf": {
    "owner": "Verlag Herder",
@@ -1382,7 +1474,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-04-09"
   },
   "h834a9b6d07": {
    "owner": "SAP",
@@ -1391,7 +1484,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-09-12"
   },
   "h8422a9e566": {
    "owner": "Penta Investments Limited",
@@ -1400,7 +1494,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2007-06-05"
   },
   "h84d7651c69": {
    "owner": "Smarsh",
@@ -1409,7 +1504,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-02-20"
   },
   "h85387e5a51": {
    "owner": "Capital Group Companies",
@@ -1459,7 +1555,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-04-24"
   },
   "h86e8420b4c": {
    "owner": "Genda",
@@ -1468,7 +1565,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-08-01"
   },
   "h87bba3b51f": {
    "owner": "Vale",
@@ -1495,7 +1593,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-09-01"
   },
   "h8b5b02176e": {
    "owner": "Companhia Energética de Minas Gerais",
@@ -1522,7 +1621,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-04-29"
   },
   "h8def2fcef7": {
    "owner": "AirTrip",
@@ -1531,7 +1631,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-05-31"
   },
   "h8eff426ec6": {
    "owner": "Caisse des Dépôts et Consignations",
@@ -1563,7 +1664,7 @@
   "h8fd442be8b": {
    "owner": "Bouygues",
    "target": "Equans",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -1585,7 +1686,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-10-01"
   },
   "h90a9116b58": {
    "owner": "KDDI",
@@ -1594,7 +1696,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-08-21"
   },
   "h90b05cb3f0": {
    "owner": "Capital Group Companies",
@@ -1639,7 +1742,8 @@
    "ended": "2025-10-17",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-05-28"
   },
   "h94ea56f1e0": {
    "owner": "LGC Group",
@@ -1648,7 +1752,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2015-04-15"
   },
   "h955f26e75a": {
    "owner": "JPMorgan Chase",
@@ -1675,7 +1780,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2015-05-11"
   },
   "h9743bdb857": {
    "owner": "Canadian Pacific Kansas City",
@@ -1684,7 +1790,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-04-14"
   },
   "h98d063c38b": {
    "owner": "Finlay Enterprises",
@@ -1693,7 +1800,8 @@
    "ended": "2009-09-24",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2007-11-12"
   },
   "h99991cf82b": {
    "owner": "Verint Systems",
@@ -1702,7 +1810,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-12-19"
   },
   "h9ce054575d": {
    "owner": "Sevcon",
@@ -1720,7 +1829,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-12-22"
   },
   "h9e53a1e8f9": {
    "owner": "Myer",
@@ -1729,7 +1839,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-01-26"
   },
   "h9eaec6d96d": {
    "owner": "SoftBank Group",
@@ -1747,7 +1858,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-10-25"
   },
   "ha27434e3be": {
    "owner": "Apollo Global Management",
@@ -1756,7 +1868,8 @@
    "ended": "2021-01-01",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2013-03-22"
   },
   "ha2d46037e2": {
    "owner": "Atalian",
@@ -1765,7 +1878,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-05-17"
   },
   "ha374265119": {
    "owner": "Rakuten Securities Holdings",
@@ -1783,7 +1897,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-06-28"
   },
   "ha4475274f7": {
    "owner": "American Airlines Group",
@@ -1792,7 +1907,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2013-12-09"
   },
   "ha681deb6fd": {
    "owner": "Bell Canada",
@@ -1815,7 +1931,7 @@
   "ha8369a8ad5": {
    "owner": "Amedia",
    "target": "Berlingske Media",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -1828,7 +1944,8 @@
    "ended": "2022-09-07",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-06-30"
   },
   "haa4a265eb3": {
    "owner": "G/O Media",
@@ -1864,12 +1981,13 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2012-04-25"
   },
   "hadb90dc340": {
    "owner": "HTC",
    "target": "S3 Graphics",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -1891,7 +2009,8 @@
    "ended": "2019-06-01",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-09-01"
   },
   "hb5a8b5d765": {
    "owner": "Fairfax Media",
@@ -1900,7 +2019,8 @@
    "ended": "2018-12-07",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2003-06-30"
   },
   "hb5ec66bad0": {
    "owner": "VimpelCom",
@@ -1918,7 +2038,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2025-10-17"
   },
   "hb8f0e3016b": {
    "owner": "Germany",
@@ -1936,7 +2057,8 @@
    "ended": "2026-02-05",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-03-11"
   },
   "hbb4b23b7f3": {
    "owner": "Taylor & Francis",
@@ -1945,7 +2067,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2009-07-21"
   },
   "hbc223684b2": {
    "owner": "Huddersfield Town A.F.C.",
@@ -1997,7 +2120,8 @@
    "ended": "2026-02-05",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2015-09-25"
   },
   "hc0b7eeb419": {
    "owner": "Fast Retailing",
@@ -2006,7 +2130,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2005-03-03"
   },
   "hc0f35e91c8": {
    "owner": "BlackRock",
@@ -2038,7 +2163,7 @@
   "hc564f795a8": {
    "owner": "Shell",
    "target": "Limejump",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -2069,7 +2194,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-02-03"
   },
   "hcabf08c468": {
    "owner": "Lynx Software Technologies",
@@ -2078,7 +2204,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2023-12-12"
   },
   "hcbebdee2cc": {
    "owner": "JBS S.A.",
@@ -2087,7 +2214,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2021-11-17"
   },
   "hcc82eeb093": {
    "class": "sole",
@@ -2121,7 +2249,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-10-31"
   },
   "hce12b9406b": {
    "owner": "Amazon",
@@ -2130,7 +2259,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-06-26"
   },
   "hd3bd1604ca": {
    "owner": "BRT",
@@ -2157,7 +2287,8 @@
    "ended": "2019-06-30",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-12-07"
   },
   "hd85842ee87": {
    "owner": "Signet Jewelers Limited",
@@ -2166,7 +2297,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-05-29"
   },
   "hda36f528a4": {
    "owner": "United Online",
@@ -2175,7 +2307,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2001-06-07"
   },
   "hdaa13017dc": {
    "owner": "Bio-Techne",
@@ -2184,7 +2317,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2014-06-17"
   },
   "hdbd9d22a12": {
    "owner": "Rakuten Group, Inc.",
@@ -2211,12 +2345,13 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2012-09-25"
   },
   "hde8ce52615": {
    "owner": "Planet Labs",
    "target": "Terra Bella",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -2229,7 +2364,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-04-27"
   },
   "he0ac932758": {
    "owner": "Aurelius Group",
@@ -2247,12 +2383,13 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2011-10-27"
   },
   "he124550485": {
    "owner": "Å Energi",
    "target": "Fredrikstad Energi",
-   "class": "parent",
+   "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
@@ -2274,7 +2411,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2018-03-19"
   },
   "he287544224": {
    "owner": "Kirklees Metropolitan Borough Council",
@@ -2328,7 +2466,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-06-01"
   },
   "hedd3619550": {
    "owner": "PJSC Inter RAO",
@@ -2337,7 +2476,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2011-06-15"
   },
   "hee603b7b72": {
    "owner": "Abrdn",
@@ -2346,7 +2486,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-08-14"
   },
   "heee0e253ce": {
    "owner": "Emerald Publishing Limited",
@@ -2355,7 +2496,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-11-22"
   },
   "hf0e468e9b1": {
    "owner": "Dena",
@@ -2373,7 +2515,8 @@
    "ended": "2022-10-01",
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-07-01"
   },
   "hf2d64c8602": {
    "owner": "Meta Platforms",
@@ -2382,7 +2525,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2020-06-18"
   },
   "hf360c0f8f9": {
    "owner": "BlackRock",
@@ -2409,7 +2553,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2019-07-09"
   },
   "hf6dcf8c300": {
    "class": "unknown",
@@ -2434,7 +2579,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2024-03-25"
   },
   "hf98be36e78": {
    "owner": "Seino Holdings",
@@ -2443,7 +2589,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2009-04-24"
   },
   "hf9cc59556e": {
    "owner": "AkzoNobel",
@@ -2452,7 +2599,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2008-01-02"
   },
   "hfca2d807f7": {
    "owner": "Vale",
@@ -2470,7 +2618,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2017-01-31"
   },
   "hfe0e767a40": {
    "owner": "Elsevier",
@@ -2479,7 +2628,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2013-01-07"
   },
   "hff2346944c": {
    "owner": "Abrdn",
@@ -2488,7 +2638,8 @@
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "parent_date": "2022-05-30"
   },
   "hffb1181b51": {
    "owner": "Investor",

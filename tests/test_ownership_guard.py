@@ -48,7 +48,19 @@ class Rules(unittest.TestCase):
     def test_new_article_without_evidence_fails(self): self.finds(art(), None, "no ownership evidence")
     def test_evidence_must_name_both_companies(self): self.finds(art(), {k: v for k, v in EV.items() if k != "owner"}, "does not name the owner")
     def test_the_owner_needs_a_recorded_100_percent(self):
-        for c in ("unknown", "minority", "majority", "parent", "increase", "reduction", "exit"): self.finds(art(), cls(c), "evidence class " + c)
+        for c in ("unknown", "owner_parent_undated", "registered", "minority", "majority", "parent", "increase", "reduction", "exit"): self.finds(art(), cls(c), "evidence class " + c)
+    def test_dated_parent_claim_needs_a_dated_parent_record(self):
+        lead = "On 1 May 2015, Alpha became an owner of Beta, according to Wikidata, which also records Alpha as its parent organisation from that date."
+        a = art(headline="Alpha became the parent company of Beta (May 2015)", summary=lead, body=[lead, NOTE])
+        self.assertEqual(G.check(a, cls("parent", parent_date="2015-05-01")), [])
+        for d in (None, "2019-12-17"): self.finds(a, cls("parent", parent_date=d), "parent claim without a source")
+        self.finds(a, cls("owner_parent_undated"), "headline is not")
+        lead = lead.replace("from that date", "without a date")
+        self.assertEqual(G.check(art(headline="Alpha became an owner of Beta (May 2015)", summary=lead, body=[lead, NOTE]), cls("owner_parent_undated")), [])
+    def test_register_entry_needs_reviewed_sentences(self):
+        t = "On 1 May 2015, Alpha was entered in the Czech commercial register as a shareholder of Beta."
+        a = art(headline="Alpha became registered shareholder of Beta (May 2015)", summary=t, body=[t])
+        self.assertEqual(G.check(a, cls("registered", approved=[t])), []); self.finds(a, cls("registered"), "summary is not")
     def test_minority_holder_is_not_a_parent(self): self.finds(minority(headline="Beta became part of Alpha (May 2015)"), cls("minority"), "headline is not")
     def test_summary_and_body_are_held_to_the_class_too(self):
         for t in ("On 1 May 2015, Alpha became the owner of Beta, according to Wikidata.", "Alpha acquired Beta outright and took control."):

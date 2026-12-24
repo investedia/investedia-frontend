@@ -2,7 +2,7 @@
 """Apply owner-approved corrections to published historical articles, reversibly.
 
 Input: data/releases/corrections/*.json {"date", "what", "items": [{id, headline, summary, body | body_keep_old + body_last,
-date?, add_sources?, company_from?, company_to?, before_headline, before_summary?, before_body?}]}. The before texts are required
+date?, add_sources? (with `sources`, the full list afterwards), company_from?, company_to?, before_headline, before_summary?, before_body?}]}. The before texts are required
 when the headline stays the same. For each id the raw record in data/historical-articles/<batch>/articles.json
 gets the new headline, summary and body; a new `date` also moves the article's event (events/<day>.json), the macro chart's event
 year, and the related-article copies of the headline and date in every batch. A company display name is changed together with the
@@ -48,6 +48,7 @@ def main():
                 a["body"] = x["body"] if "body" in x else [x["summary"]] + [old[i] for i in x["body_keep_old"]] + [x["body_last"]]
                 for s in x.get("add_sources", []):
                     if s["url"] not in {y.get("url") for y in a["sources"]}: a["sources"].append(s)
+                if "sources" in x and a["sources"] != x["sources"]: sys.exit(f"{a['id']}: the sources do not end up as the manifest lists them")
                 if x.get("company_from"):
                     for c in a.get("companies", []):
                         if c["name"] == x["company_from"]: c["name"] = x["company_to"]

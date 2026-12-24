@@ -24,6 +24,8 @@ class Corrections(unittest.TestCase):
             self.assertEqual(r["headline"], x["headline"], x["id"])
             self.assertEqual(r["summary"], x["summary"], x["id"])
             self.assertEqual(r["body"][0], x["summary"], x["id"])
+            if "sources" in x: self.assertEqual(r["sources"], x["sources"], x["id"])
+            self.assertTrue("sources" in x or "add_sources" not in x, x["id"])
             if x.get("date"): self.assertEqual(r["date"], x["date"], x["id"])
             for ma in r.get("macro_charts") or []:
                 if x.get("date") and ma.get("event_year"): self.assertEqual(ma["event_year"], int(x["date"][:4]), x["id"])

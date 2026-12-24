@@ -16,6 +16,8 @@ ALLOWED = {
     "majority": ("became the majority owner of",),
     "minority": ("became a shareholder of", "entered as a shareholder of"),
     "unknown": ("became an owner of",),
+    "owner_parent_undated": ("became an owner of",),            # a dated ownership and an undated parent record are not one dated event
+    "registered": ("became registered shareholder of",),        # a register entry without a share size; its sentences are reviewed one by one
     "parent": ("became the parent company of",),
     "parent_only": ("became the parent company of",),
     "part_of": ("became part of",),
@@ -56,10 +58,11 @@ def expected(date, ev):
     mon = f"({MONTHS[int(date[5:7]) - 1]} {date[:4]})"; part = "became part of"
     heads = {f"{t} {v} {o} {mon}" if v == part else f"{o} {v} {t} {mon}" for v in ALLOWED.get(c, ())}
     plain = f"{on}{o} became an owner of {t}, according to Wikidata."
-    lead = {"sole": plain, "unknown": plain, "parent": plain[:-1] + f", which also records {o} as its parent organisation.",
+    lead = {"sole": plain, "unknown": plain, "parent": plain[:-1] + f", which also records {o} as its parent organisation from that date.",
+            "owner_parent_undated": plain[:-1] + f", which also records {o} as its parent organisation without a date.",
             "parent_only": f"{on}{o} became the parent organisation of {t}, according to Wikidata.", "part_of": f"{on}{o} became the parent organisation of {t}, according to Wikidata.",
             "reduction": f"{on}{o}'s stake in {t} was reduced, according to Wikidata."}.get(c)
-    lead = {lead} if lead else {f"{on}{o} {v} {t}, according to Wikidata." for v in ALLOWED.get(c, ()) if v != part}
+    lead = {lead} if lead else set() if c == "registered" else {f"{on}{o} {v} {t}, according to Wikidata." for v in ALLOWED.get(c, ()) if v != part}
     what = "parent relationship" if c == "part_of" else "ownership"
     close = {f"Wikidata records a later change in this holding in {when(ev['changed_later'])}."} if ev.get("changed_later") else \
             {f"Wikidata records that this {what} ended in {when(ev['ended'])}."} if ev.get("ended") else set()
@@ -74,6 +77,8 @@ def check(a, ev):
     if ev.get("hold"): out.append("held by the audit but published: " + ev["hold"])
     if ev.get("person") and not ev.get("owner_approved"): out.append("names a private individual as owner without an owner decision")
     if not ev.get("owner") or not ev.get("target"): return out + ["evidence entry does not name the owner and the target"]
+    if ev["class"] in ("parent", "parent_only", "part_of") and ev.get("parent_date") != a["date"]:
+        out.append("parent claim without a source that states the parent relationship on that date")
     for n in (ev["owner"], ev["target"]):
         if CLAIM_IN_NAME.search(n): out.append("ownership wording inside a name: " + n[:90])
     ev = dict(ev, owner=norm(ev["owner"]), target=norm(ev["target"])); approved = {norm(x) for x in ev.get("approved") or []}
