@@ -32,11 +32,18 @@ class PublishedArticles(unittest.TestCase):
         for i in people: self.assertFalse({"owner", "target"} & set(e[i]), i)
 
     def test_a_finding_left_to_another_correction_excuses_only_that_finding(self):
-        e = {"articles": {"h1": ev(ended="2020-03-01")}, "corrected_elsewhere": {"h1": {"finding": "relationship ended 2020-03-01", "reason": "r"}}}
+        e = {"articles": {"h1": ev(ended="2020-03-01")}, "corrected_elsewhere": {"h1": {"finding": "relationship ended 2020-03-01 but the article does not say so", "reason": "r"}}}
         self.assertEqual(G.findings(art(), e), [])
         self.assertTrue(any("present-tense" in f for f in G.findings(art(body=OK["body"] + ["Alpha currently owns Beta."]), e)))
         self.assertTrue(G.findings(art(id="h2"), dict(e, articles={"h2": ev(ended="2020-03-01")})))
-        for i, x in G.load()["corrected_elsewhere"].items(): self.assertTrue(x["finding"] and x["reason"], i)
+        for part in ("relationship ended", "r", ""): self.assertEqual(len(G.findings(art(), dict(e, corrected_elsewhere={"h1": {"finding": part, "reason": "r"}}))), 1, part)
+        live, rows = G.load(), {r["id"]: r for r in G.bundle()}
+        for i, x in live["corrected_elsewhere"].items():
+            self.assertTrue(x["reason"], i); self.assertIn(x["finding"], G.check(rows[i], live["articles"][i]), f"{i}: no longer needed, remove the entry")
+
+    def test_one_known_share_size_does_not_excuse_another(self):
+        t = ["Alpha held 60% in 2015.", "Alpha held 70% in 2016."]; a, v = art(body=OK["body"] + t), ev(approved=t); f = G.check(a, v); self.assertEqual(len(f), 2)
+        self.assertEqual(G.findings(a, {"articles": {"h1": v}, "corrected_elsewhere": {"h1": {"finding": f[0], "reason": "r"}}}), f[1:])
 
 
 class Rules(unittest.TestCase):
@@ -59,7 +66,7 @@ class Rules(unittest.TestCase):
         self.assertEqual(G.check(art(headline="Alpha became an owner of Beta (May 2015)", summary=lead, body=[lead, NOTE]), cls("owner_parent_undated")), [])
     def test_register_entry_needs_reviewed_sentences(self):
         t = "On 1 May 2015, Alpha was entered in the Czech commercial register as a shareholder of Beta."
-        a = art(headline="Alpha became registered shareholder of Beta (May 2015)", summary=t, body=[t])
+        a = art(headline="Alpha became a registered shareholder of Beta (May 2015)", summary=t, body=[t])
         self.assertEqual(G.check(a, cls("registered", approved=[t])), []); self.finds(a, cls("registered"), "summary is not")
     def test_minority_holder_is_not_a_parent(self): self.finds(minority(headline="Beta became part of Alpha (May 2015)"), cls("minority"), "headline is not")
     def test_summary_and_body_are_held_to_the_class_too(self):
@@ -67,6 +74,15 @@ class Rules(unittest.TestCase):
             self.finds(minority(summary=t), cls("minority"), "summary is not")
         for t in ("Alpha bought Beta.", "Alpha took a majority stake.", "Alpha swallowed Beta whole.", "Wikidata describes Beta as: a shop. Alpha bought it.", "Recorded industry: retail. Alpha bought it."):
             self.finds(minority(body=MIN["body"] + [t]), cls("minority"), "text not approved")
+    def test_quoted_description_carries_no_ownership_claim(self):
+        for t in ("company acquired by Alpha in 2015; Alpha took full control.", "subsidiary of Alpha.", "retailer, majority-owned by Alpha.", "shop, part of Alpha Group.", "maker of parts, later sold to Alpha."):
+            for lead in ("Wikidata describes Beta as: ", "Recorded industry: "): self.finds(minority(body=MIN["body"] + [lead + t]), cls("minority"), "text not approved")
+        self.assertEqual(G.check(minority(body=MIN["body"] + ["Wikidata describes Beta as: former holding company in Prague."]), cls("minority")), [])
+    def test_names_of_the_event_date_say_where_they_come_from(self):
+        e, t = ev(names_from="SEC EDGAR"), "The owner's name is the one used on the event date, according to SEC EDGAR."
+        self.finds(art(), e, "does not say where"); self.assertEqual(G.check(art(body=OK["body"] + [t]), e), [])
+        self.finds(art(body=OK["body"] + [t]), ev(), "text not approved"); self.finds(art(), ev(names_from="a blog"), "does not say where")
+    def test_approved_text_has_a_length_limit(self): self.finds(art(), ev(approved=["x" * 401]), "approved text longer")
     def test_headline_carries_one_claim_only(self):
         for h in ("Alpha became the owner of Gamma and became a shareholder of Beta (May 2015)", "Alpha became a shareholder of Beta after it acquired Gamma (May 2015)", "Alpha became a shareholder of Beta (June 2015)"):
             self.finds(minority(headline=h), cls("minority"), "headline is not")

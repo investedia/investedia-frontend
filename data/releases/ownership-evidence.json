@@ -625,14 +625,15 @@
    "parent_date": "2022-10-31"
   },
   "h37bd73ae09": {
-   "owner": "VEON",
+   "owner": "VimpelCom Ltd. (now VEON)",
    "target": "VimpelCom",
    "class": "part_of",
    "ended": "2023-10-09",
    "changed_later": null,
    "person": false,
    "hold": null,
-   "parent_date": "2010-04-21"
+   "parent_date": "2010-04-21",
+   "names_from": "SEC EDGAR"
   },
   "h380b58a96e": {
    "owner": "Wellington Management Company",
@@ -663,14 +664,15 @@
    "parent_date": "2018-12-04"
   },
   "h3a47bff5c3": {
-   "owner": "People Incorporated",
+   "owner": "IAC/InterActiveCorp",
    "target": "Vimeo",
    "class": "parent",
    "ended": "2021-05-25",
    "changed_later": null,
    "person": false,
    "hold": null,
-   "parent_date": "2006-08-15"
+   "parent_date": "2006-08-15",
+   "names_from": "SEC EDGAR"
   },
   "h3bbf4760cd": {
    "owner": "Canon Inc.",
@@ -1265,13 +1267,14 @@
    "parent_date": "2003-01-27"
   },
   "h7594a38614": {
-   "owner": "Smartwings",
+   "owner": "Travel Service (now Smartwings)",
    "target": "Czech Airlines",
    "class": "increase",
    "ended": "2022-04-01",
    "changed_later": "2022-04-01",
    "person": false,
-   "hold": null
+   "hold": null,
+   "names_from": "the Czech commercial register"
   },
   "h76484eb3f0": {
    "class": "sole",
@@ -1823,14 +1826,15 @@
    "hold": null
   },
   "h9d70011025": {
-   "owner": "RTX",
+   "owner": "Raytheon Technologies (now RTX)",
    "target": "Blue Canyon Technologies",
    "class": "part_of",
    "ended": null,
    "changed_later": null,
    "person": false,
    "hold": null,
-   "parent_date": "2020-12-22"
+   "parent_date": "2020-12-22",
+   "names_from": "SEC EDGAR"
   },
   "h9e53a1e8f9": {
    "owner": "Myer",
@@ -2161,13 +2165,14 @@
    "hold": null
   },
   "hc564f795a8": {
-   "owner": "Shell",
+   "owner": "Royal Dutch Shell (now Shell)",
    "target": "Limejump",
    "class": "owner_parent_undated",
    "ended": null,
    "changed_later": null,
    "person": false,
-   "hold": null
+   "hold": null,
+   "names_from": "SEC EDGAR"
   },
   "hc5c026fcc6": {
    "owner": "Teledyne Technologies",
@@ -2519,14 +2524,15 @@
    "parent_date": "2022-07-01"
   },
   "hf2d64c8602": {
-   "owner": "Meta Platforms",
+   "owner": "Facebook (now Meta Platforms)",
    "target": "Mapillary",
    "class": "part_of",
    "ended": null,
    "changed_later": null,
    "person": false,
    "hold": null,
-   "parent_date": "2020-06-18"
+   "parent_date": "2020-06-18",
+   "names_from": "SEC EDGAR"
   },
   "hf360c0f8f9": {
    "owner": "BlackRock",
@@ -2653,11 +2659,11 @@
  },
  "corrected_elsewhere": {
   "h109c447882": {
-   "finding": "relationship ended 2023-01-01",
+   "finding": "relationship ended 2023-01-01 but the article does not say so",
    "reason": "the end date comes with the separate Czech ownership correction; remove this entry when that is merged"
   },
   "h01c74cb592": {
-   "finding": "share size without a dated register or filing source",
+   "finding": "share size without a dated register or filing source: On 13 October 2023, Microsoft Corporation completed its acquisition of Activision Blizzard",
    "reason": "the text cites the 13 October 2023 Form 8-K without a link; remove this entry when the link is added"
   }
  }

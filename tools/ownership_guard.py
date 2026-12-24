@@ -17,7 +17,7 @@ ALLOWED = {
     "minority": ("became a shareholder of", "entered as a shareholder of"),
     "unknown": ("became an owner of",),
     "owner_parent_undated": ("became an owner of",),            # a dated ownership and an undated parent record are not one dated event
-    "registered": ("became registered shareholder of",),        # a register entry without a share size; its sentences are reviewed one by one
+    "registered": ("became a registered shareholder of",),        # a register entry without a share size; its sentences are reviewed one by one
     "parent": ("became the parent company of",),
     "parent_only": ("became the parent company of",),
     "part_of": ("became part of",),
@@ -29,6 +29,10 @@ MONTHS = "January February March April May June July August September October No
 SOURCE_NOTE = "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
 # A name must be a name: no second claim can hide inside it.
 CLAIM_IN_NAME = re.compile(r"\b(?:became|become|acquir\w+|bought|took|takes|sold|merged|owns?|owned|owner|shareholder|controls?|controlled|increased|reduced|ceased|after|when|while)\b", re.I)
+# In a quoted Wikidata description or industry line these words are an undated, unverified ownership claim.
+OWNERSHIP_WORDS = re.compile(r"\b(?:own(?:s|ed|er|ers|ership|ing)?|acqui\w+|bought|buys|purchas\w+|took|takes|taken|takeover|control\w*|subsidiar\w+|parent|part of|belong\w*|merge\w*|sold|stakes?|sharehold\w+|majority|minority|division of|unit of|spun|joint venture)\b", re.I)
+NAMES_FROM = ("SEC EDGAR", "the Czech commercial register")
+MAX_APPROVED = 400
 PRESENT = re.compile(r"\b(?:currently|today|now (?:owns?|owned|part of|holds?)|still (?:owns?|holds?|owned)|remains? (?:a|an|the|part|owned|under)|belongs? to|"
                      r"(?:is|are) (?:now |currently |still )?(?:a |an |the )?(?:wholly[ -]owned|majority[ -]owned|owned|controlled|part of|(?:sole |majority |largest )?(?:owner|shareholder|parent|subsidiary)\b)|"
                      r"(?:owns|holds|controls) (?:a |an |the |all |\d))", re.I)
@@ -41,11 +45,12 @@ def norm(t): return re.sub(r"\s+", " ", unicodedata.normalize("NFKC", t or "")).
 def sentences(t): return [s for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", t) if s]
 
 
-def official(url):
-    """True only for a page ON an official host, not a link that merely contains its name."""
+def on_host(url, hosts):
+    """True only for a page ON one of the hosts, not a link that merely contains its name."""
     try: u = urllib.parse.urlsplit(url or "")
     except ValueError: return False
-    return u.scheme in ("http", "https") and any(u.hostname == r or (u.hostname or "").endswith("." + r) for r in REGISTER)
+    return u.scheme in ("http", "https") and any(u.hostname == r or (u.hostname or "").endswith("." + r) for r in hosts)
+def official(url): return on_host(url, REGISTER)
 
 
 def long(d): return f"{int(d[8:10])} {MONTHS[int(d[5:7]) - 1]} {d[:4]}"
@@ -85,10 +90,14 @@ def check(a, ev):
     heads, lead, close = expected(a["date"], ev); h, summary = norm(a["headline"]), norm(a.get("summary"))
     if h not in heads: out.append(f"headline is not the approved wording for evidence class {ev['class']}: " + h[:120])
     if summary not in lead | approved: out.append(f"summary is not the approved wording for evidence class {ev['class']}: " + summary[:120])
-    quoted = f"Wikidata describes {ev['target']} as: "
+    if any(len(x) > MAX_APPROVED for x in approved): out.append(f"approved text longer than {MAX_APPROVED} characters")
+    quoted, label = f"Wikidata describes {ev['target']} as: ", "Recorded industry: "
+    names = {f"The owner's name is the one used on the event date, according to {ev['names_from']}."} if ev.get("names_from") in NAMES_FROM else set()
+    if ev.get("names_from") and not names & set(body): out.append("names of the event date are used but the article does not say where they come from")
     for p in body:
-        if p in lead | close | approved or p == SOURCE_NOTE: continue
-        if (p.startswith(quoted) or p.startswith("Recorded industry: ")) and len(sentences(p.replace(quoted, "", 1))) == 1: continue   # one quoted phrase, attributed
+        if p in lead | close | approved | names or p == SOURCE_NOTE: continue
+        said = next((p[len(x):] for x in (quoted, label) if p.startswith(x)), None)
+        if said and len(sentences(said)) == 1 and not OWNERSHIP_WORDS.search(said): continue                       # one quoted phrase, attributed, no ownership claim
         out.append(f"text not approved for evidence class {ev['class']}: " + p[:120])
     told = " ".join(p for p in body if p in approved)
     if close and not close & set(body) and not re.search(r"\bended on \d|\bto \d{1,2} \w+ (?:19|20)\d\d", told):
@@ -108,14 +117,15 @@ def check(a, ev):
             if PRESENT.search(s): out.append("present-tense ownership in background: " + s[:90])
             if SHARE.search(s) and not (dated and any(official(x.get("url")) for x in src)): out.append("share size in background without a date and an official source: " + s[:90])
             if re.search(r"NON_PUBLIC|no parent|parent is (?:unknown|not known)", s, re.I): out.append("a GLEIF reporting exception must be described as one: " + s[:90])
-        if any("gleif.org" in (x.get("url") or "") for x in src) and not re.search(r"\b(?:read|recorded|retrieved)\b[^.]*\b20\d\d\b", text + " " + note): out.append("GLEIF fact without the date it was read")
-    return out
+        if any(on_host(x.get("url"), ("gleif.org",)) for x in src) and not re.search(r"\b(?:read|recorded|retrieved)\b[^.]*\b20\d\d\b", text + " " + note): out.append("GLEIF fact without the date it was read")
+    return list(dict.fromkeys(out))                                            # the summary is repeated as the first body line
 
 
 def findings(row, e):
-    """check() for a published row, less the one finding another correction set is recorded as fixing (`corrected_elsewhere`)."""
-    known = e.get("corrected_elsewhere", {}).get(row["id"], {}).get("finding")
-    return [f for f in check(row, e["articles"].get(row["id"])) if not (known and f.startswith(known))]
+    """check() for a published row, less the one finding another correction set is recorded as fixing: `corrected_elsewhere` holds its full text."""
+    out, known = check(row, e["articles"].get(row["id"])), e.get("corrected_elsewhere", {}).get(row["id"], {}).get("finding")
+    if known in out: out.remove(known)
+    return out
 
 
 def load(): return json.loads(EVIDENCE.read_text(encoding="utf-8"))

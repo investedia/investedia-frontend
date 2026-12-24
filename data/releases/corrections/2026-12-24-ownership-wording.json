@@ -1,6 +1,6 @@
 {
  "date": "2026-12-24",
- "what": "Ownership wording: headline matches the recorded relationship; ended relationships are disclosed",
+ "what": "Ownership wording: headline matches the recorded relationship and the owner's name on the event date; ended relationships are disclosed; undated ownership claims in quoted descriptions are left out",
  "items": [
   {
    "id": "h33680c86ec",
@@ -16,7 +16,6 @@
    "summary": "On 10 July 2000, European Aeronautic Defence and Space became the parent organisation of Airbus Defence and Space S.A., according to Wikidata.",
    "body": [
     "On 10 July 2000, European Aeronautic Defence and Space became the parent organisation of Airbus Defence and Space S.A., according to Wikidata.",
-    "Wikidata describes Airbus Defence and Space S.A. as: Spanish aerospace manufacturer, later subsidiary of EADS and Airbus.",
     "Recorded industry: aircraft industry, arms industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
     "Wikidata records that this parent relationship ended in July 2014."
@@ -53,7 +52,6 @@
    "summary": "On 1 October 2002, Best Buy became an owner of Geek Squad, according to Wikidata, which also records Best Buy as its parent organisation without a date.",
    "body": [
     "On 1 October 2002, Best Buy became an owner of Geek Squad, according to Wikidata, which also records Best Buy as its parent organisation without a date.",
-    "Wikidata describes Geek Squad as: subsidiary of Best Buy.",
     "Recorded industry: tertiary sector of the economy.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
@@ -180,14 +178,39 @@
     "Recorded industry: online video platform.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ],
-   "headline": "People Incorporated became the parent company of Vimeo (August 2006)",
-   "summary": "On 15 August 2006, People Incorporated became an owner of Vimeo, according to Wikidata, which also records People Incorporated as its parent organisation from that date.",
+   "headline": "IAC/InterActiveCorp became the parent company of Vimeo (August 2006)",
+   "summary": "On 15 August 2006, IAC/InterActiveCorp became an owner of Vimeo, according to Wikidata, which also records IAC/InterActiveCorp as its parent organisation from that date.",
    "body": [
-    "On 15 August 2006, People Incorporated became an owner of Vimeo, according to Wikidata, which also records People Incorporated as its parent organisation from that date.",
+    "On 15 August 2006, IAC/InterActiveCorp became an owner of Vimeo, according to Wikidata, which also records IAC/InterActiveCorp as its parent organisation from that date.",
     "Wikidata describes Vimeo as: American video hosting platform.",
     "Recorded industry: online video platform.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
-    "Wikidata records that this ownership ended in May 2021."
+    "Wikidata records that this ownership ended in May 2021.",
+    "The owner's name is the one used on the event date, according to SEC EDGAR."
+   ],
+   "add_sources": [
+    {
+     "name": "SEC EDGAR: names of Match Group, Inc., formerly IAC/InterActiveCorp over time, CIK 891103 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0000891103.json"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Wikidata: Vimeo (Q156376)",
+     "url": "https://www.wikidata.org/wiki/Q156376"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://investors.vimeo.com/news-releases/news-release-details/iac-completes-spin-vimeo"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://ir.iac.com/investor-faqs#faqfield_field_nir_faq_field_node_26076"
+    },
+    {
+     "name": "SEC EDGAR: names of Match Group, Inc., formerly IAC/InterActiveCorp over time, CIK 891103 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0000891103.json"
+    }
    ]
   },
   {
@@ -280,7 +303,6 @@
    "summary": "On 7 August 2008, América Móvil became an owner of ESTESA, according to Wikidata.",
    "body": [
     "On 7 August 2008, América Móvil became an owner of ESTESA, according to Wikidata.",
-    "Wikidata describes ESTESA as: defunct Nicaraguan cable television and Internet company, acquired by América Móvil in 2008.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -328,14 +350,55 @@
     "Recorded industry: telecommunications industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ],
-   "headline": "VimpelCom became part of VEON (April 2010)",
-   "summary": "On 21 April 2010, VEON became the parent organisation of VimpelCom, according to Wikidata.",
+   "headline": "VimpelCom became part of VimpelCom Ltd. (now VEON) (April 2010)",
+   "summary": "On 21 April 2010, VimpelCom Ltd. (now VEON) became the parent organisation of VimpelCom, according to Wikidata.",
    "body": [
-    "On 21 April 2010, VEON became the parent organisation of VimpelCom, according to Wikidata.",
+    "On 21 April 2010, VimpelCom Ltd. (now VEON) became the parent organisation of VimpelCom, according to Wikidata.",
     "Wikidata describes VimpelCom as: Russian telecommunications company operating under the Beeline brand.",
     "Recorded industry: telecommunications industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
-    "Wikidata records that this parent relationship ended in October 2023."
+    "Wikidata records that this parent relationship ended in October 2023.",
+    "The owner's name is the one used on the event date, according to SEC EDGAR."
+   ],
+   "add_sources": [
+    {
+     "name": "SEC EDGAR: names of VEON Ltd. over time, CIK 1468091 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0001468091.json"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Wikidata: VimpelCom (Q1562664)",
+     "url": "https://www.wikidata.org/wiki/Q1562664"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://www.rbc.ru/business/09/10/2023/6523fe629a7947a931835f73"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://www.sec.gov/Archives/edgar/data/1468091/000119312512194968/d339641d20f.htm"
+    },
+    {
+     "name": "SEC EDGAR: names of VEON Ltd. over time, CIK 1468091 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0001468091.json"
+    }
+   ]
+  },
+  {
+   "id": "h60425a60c8",
+   "before_headline": "Dena became the owner of Plus Support (April 2010)",
+   "before_summary": "On 21 April 2010, Dena became an owner of Plus Support, according to Wikidata.",
+   "before_body": [
+    "On 21 April 2010, Dena became an owner of Plus Support, according to Wikidata.",
+    "Wikidata describes Plus Support as: Danish company, owner of AlfaRehab.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Dena became the owner of Plus Support (April 2010)",
+   "summary": "On 21 April 2010, Dena became an owner of Plus Support, according to Wikidata.",
+   "body": [
+    "On 21 April 2010, Dena became an owner of Plus Support, according to Wikidata.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
   {
@@ -422,7 +485,6 @@
    "summary": "On 8 March 2011, Johnson & Johnson became an owner of Janssen Vaccines, according to Wikidata, which also records Johnson & Johnson as its parent organisation without a date.",
    "body": [
     "On 8 March 2011, Johnson & Johnson became an owner of Janssen Vaccines, according to Wikidata, which also records Johnson & Johnson as its parent organisation without a date.",
-    "Wikidata describes Janssen Vaccines as: Subsidiary of Johnson & Johnson.",
     "Recorded industry: biotechnology.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
@@ -480,6 +542,24 @@
     "On 6 September 2011, RWE's stake in Amprion was reduced, according to Wikidata.",
     "Wikidata describes Amprion as: German transmission system operator.",
     "Recorded industry: electric power industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
+   "id": "he0fcde5768",
+   "before_headline": "Network Solutions became part of Web.com (October 2011)",
+   "before_summary": "On 27 October 2011, Web.com became the parent organisation of Network Solutions, according to Wikidata.",
+   "before_body": [
+    "On 27 October 2011, Web.com became the parent organisation of Network Solutions, according to Wikidata.",
+    "Wikidata describes Network Solutions as: American-based technology company and a subsidiary of Web.com.",
+    "Recorded industry: web hosting service.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Network Solutions became part of Web.com (October 2011)",
+   "summary": "On 27 October 2011, Web.com became the parent organisation of Network Solutions, according to Wikidata.",
+   "body": [
+    "On 27 October 2011, Web.com became the parent organisation of Network Solutions, according to Wikidata.",
+    "Recorded industry: web hosting service.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -742,6 +822,24 @@
    ]
   },
   {
+   "id": "h676fd783ad",
+   "before_headline": "Twitch Interactive became part of Amazon (August 2014)",
+   "before_summary": "On 25 August 2014, Amazon became the parent organisation of Twitch Interactive, according to Wikidata.",
+   "before_body": [
+    "On 25 August 2014, Amazon became the parent organisation of Twitch Interactive, according to Wikidata.",
+    "Wikidata describes Twitch Interactive as: Amazon subsidiary company that operates Twitch.tv.",
+    "Recorded industry: Internet industry, video game industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Twitch Interactive became part of Amazon (August 2014)",
+   "summary": "On 25 August 2014, Amazon became the parent organisation of Twitch Interactive, according to Wikidata.",
+   "body": [
+    "On 25 August 2014, Amazon became the parent organisation of Twitch Interactive, according to Wikidata.",
+    "Recorded industry: Internet industry, video game industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
    "id": "h38d7efd258",
    "before_headline": "China Star Entertainment Group became the owner of Nam Pei Hong Sum Yung Drugs Company Limited (November 2014)",
    "before_summary": "On 20 November 2014, China Star Entertainment Group became an owner of Nam Pei Hong Sum Yung Drugs Company Limited, according to Wikidata.",
@@ -888,7 +986,6 @@
    "summary": "On 29 January 2016, Sevcon became an owner of Bassi S.r.l., according to Wikidata.",
    "body": [
     "On 29 January 2016, Sevcon became an owner of Bassi S.r.l., according to Wikidata.",
-    "Wikidata describes Bassi S.r.l. as: former Italian battery charger manufacturer based in Lugo, acquired by Sevcon in 2016.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -982,7 +1079,6 @@
    "summary": "On 14 April 2017, Planet Labs became an owner of Terra Bella, according to Wikidata, which also records Planet Labs as its parent organisation without a date.",
    "body": [
     "On 14 April 2017, Planet Labs became an owner of Terra Bella, according to Wikidata, which also records Planet Labs as its parent organisation without a date.",
-    "Wikidata describes Terra Bella as: subsidiary of Planet Labs based in Mountain View, California.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -1000,7 +1096,6 @@
    "summary": "On 2 August 2017, Elsevier became an owner of Bepress, according to Wikidata, which also records Elsevier as its parent organisation without a date.",
    "body": [
     "On 2 August 2017, Elsevier became an owner of Bepress, according to Wikidata, which also records Elsevier as its parent organisation without a date.",
-    "Wikidata describes Bepress as: company in Berkeley, United States; part of RELX Group.",
     "Recorded industry: information technology.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
@@ -1079,6 +1174,22 @@
    ]
   },
   {
+   "id": "h5356d8d6fb",
+   "before_headline": "MapData became part of Mapbox (November 2017)",
+   "before_summary": "On 3 November 2017, Mapbox became the parent organisation of MapData, according to Wikidata.",
+   "before_body": [
+    "On 3 November 2017, Mapbox became the parent organisation of MapData, according to Wikidata.",
+    "Wikidata describes MapData as: Belarusian subsidiary of the American geospatial technology company Mapbox.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "MapData became part of Mapbox (November 2017)",
+   "summary": "On 3 November 2017, Mapbox became the parent organisation of MapData, according to Wikidata.",
+   "body": [
+    "On 3 November 2017, Mapbox became the parent organisation of MapData, according to Wikidata.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
    "id": "hf36aa8c095",
    "before_headline": "HNA Group became the owner of HNA EcoTech Group Co., Ltd. (November 2017)",
    "before_summary": "On 14 November 2017, HNA Group became an owner of HNA EcoTech Group Co., Ltd., according to Wikidata.",
@@ -1105,7 +1216,7 @@
     "Recorded industry: financial sector.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ],
-   "headline": "Československá obchodní banka became registered shareholder of Patria Finance (December 2017)",
+   "headline": "Československá obchodní banka became a registered shareholder of Patria Finance (December 2017)",
    "summary": "On 5 December 2017, Československá obchodní banka was entered in the Czech commercial register as a shareholder of Patria Finance.",
    "body": [
     "On 5 December 2017, Československá obchodní banka was entered in the Czech commercial register as a shareholder of Patria Finance.",
@@ -1144,14 +1255,35 @@
     "Recorded industry: air transport, passenger air transport.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ],
-   "headline": "Smartwings increased its stake in Czech Airlines (February 2018)",
-   "summary": "On 27 February 2018, Smartwings increased its stake in Czech Airlines, according to Wikidata.",
+   "headline": "Travel Service (now Smartwings) increased its stake in Czech Airlines (February 2018)",
+   "summary": "On 27 February 2018, Travel Service (now Smartwings) increased its stake in Czech Airlines, according to Wikidata.",
    "body": [
-    "On 27 February 2018, Smartwings increased its stake in Czech Airlines, according to Wikidata.",
+    "On 27 February 2018, Travel Service (now Smartwings) increased its stake in Czech Airlines, according to Wikidata.",
     "Wikidata describes Czech Airlines as: Czech holding company, former airline.",
     "Recorded industry: air transport, passenger air transport.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
-    "Wikidata records a later change in this holding in April 2022."
+    "Wikidata records a later change in this holding in April 2022.",
+    "The owner's name is the one used on the event date, according to the Czech commercial register."
+   ],
+   "add_sources": [
+    {
+     "name": "Czech commercial register via ARES, Ministry of Finance of the Czech Republic: Smartwings, a.s. (read 24 December 2026)",
+     "url": "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty-vr/25663135"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Wikidata: Czech Airlines (Q192653)",
+     "url": "https://www.wikidata.org/wiki/Q192653"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://or.justice.cz/ias/ui/vypis-sl-detail?dokument=56058181&subjektId=689819&spis=74387"
+    },
+    {
+     "name": "Czech commercial register via ARES, Ministry of Finance of the Czech Republic: Smartwings, a.s. (read 24 December 2026)",
+     "url": "https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty-vr/25663135"
+    }
    ]
   },
   {
@@ -1200,6 +1332,22 @@
     "On 30 March 2018, Unison Capital became the parent organisation of Sukesan, according to Wikidata.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
     "Wikidata records that this parent relationship ended in October 2024."
+   ]
+  },
+  {
+   "id": "h8048d46780",
+   "before_headline": "FMG & MISSION CO., LTD. became part of LG Group (April 2018)",
+   "before_summary": "On 24 April 2018, LG Group became the parent organisation of FMG & MISSION CO., LTD., according to Wikidata.",
+   "before_body": [
+    "On 24 April 2018, LG Group became the parent organisation of FMG & MISSION CO., LTD., according to Wikidata.",
+    "Wikidata describes FMG & MISSION CO., LTD. as: subsidiary direct sales beauty company.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "FMG & MISSION CO., LTD. became part of LG Group (April 2018)",
+   "summary": "On 24 April 2018, LG Group became the parent organisation of FMG & MISSION CO., LTD., according to Wikidata.",
+   "body": [
+    "On 24 April 2018, LG Group became the parent organisation of FMG & MISSION CO., LTD., according to Wikidata.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
   {
@@ -1304,12 +1452,33 @@
     "Wikidata describes Limejump as: Virtual Powerplant operator.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ],
-   "headline": "Shell became an owner of Limejump (February 2019)",
-   "summary": "On 28 February 2019, Shell became an owner of Limejump, according to Wikidata, which also records Shell as its parent organisation without a date.",
+   "headline": "Royal Dutch Shell (now Shell) became an owner of Limejump (February 2019)",
+   "summary": "On 28 February 2019, Royal Dutch Shell (now Shell) became an owner of Limejump, according to Wikidata, which also records Royal Dutch Shell (now Shell) as its parent organisation without a date.",
    "body": [
-    "On 28 February 2019, Shell became an owner of Limejump, according to Wikidata, which also records Shell as its parent organisation without a date.",
+    "On 28 February 2019, Royal Dutch Shell (now Shell) became an owner of Limejump, according to Wikidata, which also records Royal Dutch Shell (now Shell) as its parent organisation without a date.",
     "Wikidata describes Limejump as: Virtual Powerplant operator.",
-    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
+    "The owner's name is the one used on the event date, according to SEC EDGAR."
+   ],
+   "add_sources": [
+    {
+     "name": "SEC EDGAR: names of Shell plc over time, CIK 1306965 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0001306965.json"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Wikidata: Limejump (Q87437363)",
+     "url": "https://www.wikidata.org/wiki/Q87437363"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://www.smart-energy.com/industry-sectors/business-finance-regulation/shell-buys-virtual-power-plant-firm-limejump/"
+    },
+    {
+     "name": "SEC EDGAR: names of Shell plc over time, CIK 1306965 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0001306965.json"
+    }
    ]
   },
   {
@@ -1432,7 +1601,6 @@
    "summary": "On 12 November 2019, Genpact became an owner of Rightpoint, according to Wikidata, which also records Genpact as its parent organisation without a date.",
    "body": [
     "On 12 November 2019, Genpact became an owner of Rightpoint, according to Wikidata, which also records Genpact as its parent organisation without a date.",
-    "Wikidata describes Rightpoint as: American digital consultancy headquartered in Chicago, acquired by Genpact in 2019.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -1454,6 +1622,44 @@
     "Recorded industry: transport industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
     "Wikidata records a later change in this holding in September 2025."
+   ]
+  },
+  {
+   "id": "hf2d64c8602",
+   "before_headline": "Mapillary became part of Meta Platforms (June 2020)",
+   "before_summary": "On 18 June 2020, Meta Platforms became the parent organisation of Mapillary, according to Wikidata.",
+   "before_body": [
+    "On 18 June 2020, Meta Platforms became the parent organisation of Mapillary, according to Wikidata.",
+    "Wikidata describes Mapillary as: Swedish enterprise launched in 2013.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Mapillary became part of Facebook (now Meta Platforms) (June 2020)",
+   "summary": "On 18 June 2020, Facebook (now Meta Platforms) became the parent organisation of Mapillary, according to Wikidata.",
+   "body": [
+    "On 18 June 2020, Facebook (now Meta Platforms) became the parent organisation of Mapillary, according to Wikidata.",
+    "Wikidata describes Mapillary as: Swedish enterprise launched in 2013.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
+    "The owner's name is the one used on the event date, according to SEC EDGAR."
+   ],
+   "add_sources": [
+    {
+     "name": "SEC EDGAR: names of Meta Platforms, Inc. over time, CIK 1326801 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0001326801.json"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Wikidata: Mapillary (Q17985544)",
+     "url": "https://www.wikidata.org/wiki/Q17985544"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://www.reuters.com/article/us-facebook-deals-mapillary-idUSKBN23P3N6"
+    },
+    {
+     "name": "SEC EDGAR: names of Meta Platforms, Inc. over time, CIK 1326801 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0001326801.json"
+    }
    ]
   },
   {
@@ -1490,6 +1696,50 @@
    ]
   },
   {
+   "id": "h9d70011025",
+   "before_headline": "Blue Canyon Technologies became part of RTX (December 2020)",
+   "before_summary": "On 22 December 2020, RTX became the parent organisation of Blue Canyon Technologies, according to Wikidata.",
+   "before_body": [
+    "On 22 December 2020, RTX became the parent organisation of Blue Canyon Technologies, according to Wikidata.",
+    "Wikidata describes Blue Canyon Technologies as: company in Boulder, United States.",
+    "Recorded industry: space industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Blue Canyon Technologies became part of Raytheon Technologies (now RTX) (December 2020)",
+   "summary": "On 22 December 2020, Raytheon Technologies (now RTX) became the parent organisation of Blue Canyon Technologies, according to Wikidata.",
+   "body": [
+    "On 22 December 2020, Raytheon Technologies (now RTX) became the parent organisation of Blue Canyon Technologies, according to Wikidata.",
+    "Wikidata describes Blue Canyon Technologies as: company in Boulder, United States.",
+    "Recorded industry: space industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
+    "The owner's name is the one used on the event date, according to SEC EDGAR."
+   ],
+   "add_sources": [
+    {
+     "name": "SEC EDGAR: names of RTX Corp over time, CIK 101829 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0000101829.json"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Wikidata: Blue Canyon Technologies (Q30297807)",
+     "url": "https://www.wikidata.org/wiki/Q30297807"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://spacenews.com/raytheon-completes-acquisition-of-blue-canyon-technologies/"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://www.bluecanyontech.com/company/"
+    },
+    {
+     "name": "SEC EDGAR: names of RTX Corp over time, CIK 101829 (read 24 December 2026)",
+     "url": "https://data.sec.gov/submissions/CIK0000101829.json"
+    }
+   ]
+  },
+  {
    "id": "h27bab2ccdc",
    "before_headline": "LVMH became the owner of Tiffany & Co. (January 2021)",
    "before_summary": "On 7 January 2021, LVMH became an owner of Tiffany & Co., according to Wikidata.",
@@ -1509,6 +1759,24 @@
    ]
   },
   {
+   "id": "h006822ae35",
+   "before_headline": "Fitbit became part of Google (January 2021)",
+   "before_summary": "On 14 January 2021, Google became the parent organisation of Fitbit, according to Wikidata.",
+   "before_body": [
+    "On 14 January 2021, Google became the parent organisation of Fitbit, according to Wikidata.",
+    "Wikidata describes Fitbit as: subsidiary of Google that manufactures and distributes fitness trackers.",
+    "Recorded industry: consumer electronics industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Fitbit became part of Google (January 2021)",
+   "summary": "On 14 January 2021, Google became the parent organisation of Fitbit, according to Wikidata.",
+   "body": [
+    "On 14 January 2021, Google became the parent organisation of Fitbit, according to Wikidata.",
+    "Recorded industry: consumer electronics industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
    "id": "h0cfe3dcde8",
    "before_headline": "ZeniMax Media became part of Xbox Game Studios (March 2021)",
    "before_summary": "On 9 March 2021, Xbox Game Studios became the parent organisation of ZeniMax Media, according to Wikidata.",
@@ -1524,6 +1792,24 @@
     "On 9 March 2021, Microsoft became the parent organisation of ZeniMax Media, according to Wikidata.",
     "Wikidata describes ZeniMax Media as: media company by Microsoft.",
     "Recorded industry: video game industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
+   "id": "h087b7b546d",
+   "before_headline": "Sinochem Group became part of Sinochem Holdings (May 2021)",
+   "before_summary": "On 8 May 2021, Sinochem Holdings became the parent organisation of Sinochem Group, according to Wikidata.",
+   "before_body": [
+    "On 8 May 2021, Sinochem Holdings became the parent organisation of Sinochem Group, according to Wikidata.",
+    "Wikidata describes Sinochem Group as: Chinese state-owned chemical company.",
+    "Recorded industry: petroleum industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Sinochem Group became part of Sinochem Holdings (May 2021)",
+   "summary": "On 8 May 2021, Sinochem Holdings became the parent organisation of Sinochem Group, according to Wikidata.",
+   "body": [
+    "On 8 May 2021, Sinochem Holdings became the parent organisation of Sinochem Group, according to Wikidata.",
+    "Recorded industry: petroleum industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -1580,7 +1866,6 @@
    "summary": "On 24 August 2021, Upcoop became an owner of Leeto, according to Wikidata, which also records Upcoop as its parent organisation from that date.",
    "body": [
     "On 24 August 2021, Upcoop became an owner of Leeto, according to Wikidata, which also records Upcoop as its parent organisation from that date.",
-    "Wikidata describes Leeto as: French company, publisher of leeto.co, a works-council and employee-benefits platform, subsidiary of Upcoop.",
     "Recorded industry: computer programming activities, software industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
@@ -1622,6 +1907,22 @@
    ]
   },
   {
+   "id": "h073288a314",
+   "before_headline": "Just Spices became part of Kraft Heinz (January 2022)",
+   "before_summary": "On 19 January 2022, Kraft Heinz became the parent organisation of Just Spices, according to Wikidata.",
+   "before_body": [
+    "On 19 January 2022, Kraft Heinz became the parent organisation of Just Spices, according to Wikidata.",
+    "Wikidata describes Just Spices as: German spice blend company founded 2014 in Düsseldorf, majority-owned by Kraft Heinz.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Just Spices became part of Kraft Heinz (January 2022)",
+   "summary": "On 19 January 2022, Kraft Heinz became the parent organisation of Just Spices, according to Wikidata.",
+   "body": [
+    "On 19 January 2022, Kraft Heinz became the parent organisation of Just Spices, according to Wikidata.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
    "id": "h82086931c1",
    "before_headline": "Gupshup became the owner of Active Intelligence Pte Ltd (April 2022)",
    "before_summary": "On 5 April 2022, Gupshup became an owner of Active Intelligence Pte Ltd, according to Wikidata.",
@@ -1653,7 +1954,6 @@
    "summary": "On 10 April 2022, Bouygues became an owner of Equans, according to Wikidata, which also records Bouygues as its parent organisation without a date.",
    "body": [
     "On 10 April 2022, Bouygues became an owner of Equans, according to Wikidata, which also records Bouygues as its parent organisation without a date.",
-    "Wikidata describes Equans as: services business part of Bouygues group, formerly part of Engie.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -1749,7 +2049,6 @@
    "summary": "On 21 October 2022, Companhia Siderúrgica Nacional became the majority owner of Companhia Estadual de Geração de Energia Elétrica, according to Wikidata.",
    "body": [
     "On 21 October 2022, Companhia Siderúrgica Nacional became the majority owner of Companhia Estadual de Geração de Energia Elétrica, according to Wikidata.",
-    "Wikidata describes Companhia Estadual de Geração de Energia Elétrica as: Brazilian hydroelectric power generation company in Rio Grande do Sul, controlled by CSN.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -1769,6 +2068,22 @@
     "On 26 October 2022, TotalEnergies became a shareholder of Casa dos Ventos, according to Wikidata.",
     "Wikidata describes Casa dos Ventos as: Brazilian wind and solar energy developer, generator and power trader.",
     "Recorded industry: energy industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
+   "id": "h35d3406c65",
+   "before_headline": "Redwire Space NV became part of Redwire (October 2022)",
+   "before_summary": "On 31 October 2022, Redwire became the parent organisation of Redwire Space NV, according to Wikidata.",
+   "before_body": [
+    "On 31 October 2022, Redwire became the parent organisation of Redwire Space NV, according to Wikidata.",
+    "Wikidata describes Redwire Space NV as: subsidiary of Redwire Corporation; formerly components of Verhaert and QinetiQ.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Redwire Space NV became part of Redwire (October 2022)",
+   "summary": "On 31 October 2022, Redwire became the parent organisation of Redwire Space NV, according to Wikidata.",
+   "body": [
+    "On 31 October 2022, Redwire became the parent organisation of Redwire Space NV, according to Wikidata.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -1837,6 +2152,22 @@
    "body": [
     "On 5 April 2023, TV Asahi became a shareholder of BookLive, according to Wikidata.",
     "Wikidata describes BookLive as: Japanese e-book distribution and publishing company.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
+   "id": "h9743bdb857",
+   "before_headline": "Kansas City Southern became part of Canadian Pacific Kansas City (April 2023)",
+   "before_summary": "On 14 April 2023, Canadian Pacific Kansas City became the parent organisation of Kansas City Southern, according to Wikidata.",
+   "before_body": [
+    "On 14 April 2023, Canadian Pacific Kansas City became the parent organisation of Kansas City Southern, according to Wikidata.",
+    "Wikidata describes Kansas City Southern as: holding company of KCS Ry., KSC de M, and part of Panama City Ry..",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Kansas City Southern became part of Canadian Pacific Kansas City (April 2023)",
+   "summary": "On 14 April 2023, Canadian Pacific Kansas City became the parent organisation of Kansas City Southern, according to Wikidata.",
+   "body": [
+    "On 14 April 2023, Canadian Pacific Kansas City became the parent organisation of Kansas City Southern, according to Wikidata.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
@@ -1995,7 +2326,6 @@
    "summary": "On 23 February 2024, Aboitiz Equity Ventures became a shareholder of Coca-Cola Europacific Aboitiz Philippines, according to Wikidata.",
    "body": [
     "On 23 February 2024, Aboitiz Equity Ventures became a shareholder of Coca-Cola Europacific Aboitiz Philippines, according to Wikidata.",
-    "Wikidata describes Coca-Cola Europacific Aboitiz Philippines as: Philippine subsidiary of Coca-Cola Europacific Partners.",
     "Recorded industry: beverage industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
@@ -2181,6 +2511,40 @@
    ]
   },
   {
+   "id": "h0b616cf8d8",
+   "before_headline": "Terran Orbital Corporation became part of Lockheed Martin (October 2024)",
+   "before_summary": "On 30 October 2024, Lockheed Martin became the parent organisation of Terran Orbital Corporation, according to Wikidata.",
+   "before_body": [
+    "On 30 October 2024, Lockheed Martin became the parent organisation of Terran Orbital Corporation, according to Wikidata.",
+    "Wikidata describes Terran Orbital Corporation as: American satellite company, subsidiary of Lockheed Martin.",
+    "Recorded industry: space industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Terran Orbital Corporation became part of Lockheed Martin (October 2024)",
+   "summary": "On 30 October 2024, Lockheed Martin became the parent organisation of Terran Orbital Corporation, according to Wikidata.",
+   "body": [
+    "On 30 October 2024, Lockheed Martin became the parent organisation of Terran Orbital Corporation, according to Wikidata.",
+    "Recorded industry: space industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
+   "id": "h810f242429",
+   "before_headline": "Auren Energia became the owner of AES Brasil (October 2024)",
+   "before_summary": "On 31 October 2024, Auren Energia became an owner of AES Brasil, according to Wikidata.",
+   "before_body": [
+    "On 31 October 2024, Auren Energia became an owner of AES Brasil, according to Wikidata.",
+    "Wikidata describes AES Brasil as: Brazilian power generation company, subsidiary of Auren Energia.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Auren Energia became the owner of AES Brasil (October 2024)",
+   "summary": "On 31 October 2024, Auren Energia became an owner of AES Brasil, according to Wikidata.",
+   "body": [
+    "On 31 October 2024, Auren Energia became an owner of AES Brasil, according to Wikidata.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
    "id": "ha8369a8ad5",
    "before_headline": "Amedia became the owner of Berlingske Media (December 2024)",
    "before_summary": "On 3 December 2024, Amedia became an owner of Berlingske Media, according to Wikidata.",
@@ -2255,6 +2619,22 @@
    ]
   },
   {
+   "id": "h8cfc979cf9",
+   "before_headline": "CPFL Renováveis became part of CPFL Energia (April 2025)",
+   "before_summary": "On 29 April 2025, CPFL Energia became the parent organisation of CPFL Renováveis, according to Wikidata.",
+   "before_body": [
+    "On 29 April 2025, CPFL Energia became the parent organisation of CPFL Renováveis, according to Wikidata.",
+    "Wikidata describes CPFL Renováveis as: Brazilian renewable energy company, controlled by CPFL Energia.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "CPFL Renováveis became part of CPFL Energia (April 2025)",
+   "summary": "On 29 April 2025, CPFL Energia became the parent organisation of CPFL Renováveis, according to Wikidata.",
+   "body": [
+    "On 29 April 2025, CPFL Energia became the parent organisation of CPFL Renováveis, according to Wikidata.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
    "id": "h4957bafd42",
    "before_headline": "Emerald Publishing Limited became the owner of Now Publishers (May 2025)",
    "before_summary": "On 6 May 2025, Emerald Publishing Limited became an owner of Now Publishers, according to Wikidata.",
@@ -2287,6 +2667,24 @@
     "On 24 July 2025, GeoPost became the sole owner of BRT, according to Wikidata.",
     "Wikidata describes BRT as: Italian parcel delivery and logistics company.",
     "Recorded industry: logistics, transport industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
+   "id": "h06e4a58635",
+   "before_headline": "Paralela 45 became part of Rainbow (July 2025)",
+   "before_summary": "On 30 July 2025, Rainbow became the parent organisation of Paralela 45, according to Wikidata.",
+   "before_body": [
+    "On 30 July 2025, Rainbow became the parent organisation of Paralela 45, according to Wikidata.",
+    "Wikidata describes Paralela 45 as: Romanian tour operator, subsidiary of Rainbow Tours.",
+    "Recorded industry: tourism industry.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Paralela 45 became part of Rainbow (July 2025)",
+   "summary": "On 30 July 2025, Rainbow became the parent organisation of Paralela 45, according to Wikidata.",
+   "body": [
+    "On 30 July 2025, Rainbow became the parent organisation of Paralela 45, according to Wikidata.",
+    "Recorded industry: tourism industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
    ]
   },
