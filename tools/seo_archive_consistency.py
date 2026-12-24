@@ -76,9 +76,9 @@ def check(site, wd, co):
         if not e or i not in art_rows or e["file"] != art_rows[i][0]: problems.append(f"corrected {i}: lookup entry does not point at the shard that holds it")
         for kind, items in kinds.items():
             for f, t in items:
-                if x["before_headline"] in t: problems.append(f"corrected {i}: old headline still in {f}")
+                if x["before_headline"] != x["headline"] and x["before_headline"] in t: problems.append(f"corrected {i}: old headline still in {f}")
         for name, t in archive:
-            if x["before_headline"] in t: problems.append(f"corrected {i}: old headline in Globe archive {name}")
+            if x["before_headline"] != x["headline"] and x["before_headline"] in t: problems.append(f"corrected {i}: old headline in Globe archive {name}")
     return problems
 
 
