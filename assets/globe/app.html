@@ -120,7 +120,29 @@ body.split #div{display:block}
 #card.past .ctx p{color:var(--tx)}
 #card.past .sec{margin-top:12px}
 #card.past .sec>.k{margin-bottom:6px}
-#card.past .bg{margin-top:8px;font-size:12px;color:var(--t3);line-height:1.45}#card.past .bg h3{margin:0 0 3px;font-size:12px;font-weight:600;color:var(--tx)}#card.past .bg p{margin:0 0 4px}#card.past .bg a{color:inherit;text-decoration:underline}
+#card.past .bgx{margin-top:12px;padding-top:10px;border-top:1px solid var(--ln)}
+#card.past .bgx>.k{margin-bottom:5px}
+#card.past .bgx .bgt{color:var(--tx);font-size:13px;line-height:1.5}
+#card.past .bgx .bgn{margin-top:6px;font-size:11px;line-height:1.45;color:var(--t3)}
+#card.past .bgs{margin-top:6px;font-size:11.5px;color:var(--t2)}
+#card.past .bgs summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;border:1px solid var(--ln2);color:var(--t2)}
+#card.past .bgs summary::-webkit-details-marker{display:none}
+#card.past .bgs summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+#card.past .bgs[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+#card.past .bgl{list-style:none;margin:8px 0 0;padding:0}
+#card.past .bgl li{font-size:11.5px;line-height:1.4;padding:5px 0;border-top:1px solid var(--ln);color:var(--t3);overflow-wrap:anywhere}
+#card.past .bgl li:first-child{border-top:0}
+#card.past .bgl a{color:var(--t2);text-decoration:none}
+#card.past .bgl a:hover{color:var(--tx);text-decoration:underline}
+#card.past .bgb .bgt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#card.past .bgb.open .bgt{display:block;-webkit-line-clamp:unset}
+#card.past .bgr{display:flex;align-items:center;gap:10px;margin-top:6px}
+#card.past .bgm{font-size:12px;color:var(--or);padding:0}
+#card.past .bgi{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--t2);padding:3px 9px;border-radius:999px;border:1px solid var(--ln2)}
+#card.past .bgi i{width:6px;height:6px;border-radius:50%;background:var(--t3)}
+#card.past .bgi[aria-expanded=true]{color:var(--tx);border-color:rgba(255,122,26,.5)}
+#card.past .bgi[aria-expanded=true] i{background:#FF7A1A}
+#card.past .bgp{margin-top:6px}
 #card.past .chips{display:flex;flex-wrap:wrap;gap:6px}
 #card.past .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--ln2);font-size:12px;color:var(--tx);text-decoration:none;background:rgba(255,255,255,.03)}
 #card.past .chip i{width:6px;height:6px;border-radius:50%;background:#FF7A1A;box-shadow:0 0 0 3px rgba(255,122,26,.18)}
@@ -497,10 +519,25 @@ function chartSVG(ch) {
   const zero = mn < 0 ? `<line x1="0" x2="${W}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="rgba(255,255,255,.2)"/>` : '';
   return `<div class="chart"><div class="k">${esc(ch.title)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ch.title)}">${zero}${bars}${evl}${lab(0, 'start')}${ev > 0 && ev < P.length - 1 ? lab(ev, 'middle') : ''}${lab(P.length - 1, 'end')}</svg>${ch.credit ? `<div class="cr">${esc(ch.credit)}</div>` : ''}</div>`;
 }
-/* Background by kind with its note and source links, the same block as the History page and the edge pages (assets/history-app/background.js). */
+/* Background, What happened next, or both: the same label, text, note and sources as the History reader and the edge page,
+   from the shared contract InvBackground.view (assets/history-app/background.js). Compact: the note is one quiet line and
+   the sources stay folded until asked for. */
+const BG_OPT = (new URLSearchParams(location.search).get('bgopt') || 'a');
 function bgBlock(d) {
-  if (window.InvBackground && d.backgroundRec) return `<div class="bg">${window.InvBackground.render(d.backgroundRec)}</div>`;
-  return `<p class="bg"><b>Background</b> · ${esc(d.background)}</p>`;
+  const v = window.InvBackground && InvBackground.view(d.backgroundRec || (d.background ? { text: d.background } : null));
+  if (!v) return '';
+  const n = v.sources.length, links = v.sources.map(s => `<li>${s.href ? `<a href="${esc(s.href)}" target="_blank" rel="noopener nofollow">${esc(s.name)}</a>` : esc(s.name)}${s.date ? ` <span>${esc(s.date)}</span>` : ''}</li>`).join('');
+  if (BG_OPT === 'b') return `<div class="bgx bgb" data-kind="${esc(v.kind || 'legacy')}"><div class="k">${esc(v.label)}</div><p class="bgt">${esc(v.text)}</p>`
+    + `<div class="bgr"><button type="button" class="bgm" hidden>More</button>${n || v.note ? `<button type="button" class="bgi" aria-expanded="false"><i aria-hidden="true"></i>${n ? `${n} source${n > 1 ? 's' : ''}` : 'About this text'}</button>` : ''}</div>`
+    + `<div class="bgp" hidden>${v.note ? `<p class="bgn">${esc(v.note)}</p>` : ''}${n ? `<ul class="bgl">${links}</ul>` : ''}</div></div>`;
+  return `<div class="bgx" data-kind="${esc(v.kind || 'legacy')}"><div class="k">${esc(v.label)}</div><p class="bgt">${esc(v.text)}</p>${v.note ? `<p class="bgn">${esc(v.note)}</p>` : ''}`
+    + (n ? `<details class="bgs"><summary>Sources · ${n}</summary><ul class="bgl">${links}</ul></details>` : '') + `</div>`;
+}
+function bgWire(root) {
+  const b = root.querySelector('.bgb'); if (!b) return;
+  const t = b.querySelector('.bgt'), m = b.querySelector('.bgm'), i = b.querySelector('.bgi'), p = b.querySelector('.bgp');
+  if (t.scrollHeight > t.clientHeight + 2) { m.hidden = false; m.onclick = () => { b.classList.toggle('open'); m.textContent = b.classList.contains('open') ? 'Less' : 'More'; }; }
+  if (i) i.onclick = () => { const o = i.getAttribute('aria-expanded') !== 'true'; i.setAttribute('aria-expanded', String(o)); p.hidden = !o; };
 }
 function pastCard(s, d, list) {
   const t = Date.parse(s.published_at), L = d && d.links || [];
@@ -520,7 +557,7 @@ function pastCard(s, d, list) {
 }
 function openPast(s, win, list) {
   S.sel = s; S.win = win || frames()[0]?.contentWindow; S.list = list || null;
-  const paint = d => { if (S.sel !== s) return; const cb = $('cb'); cb.innerHTML = pastCard(s, d, S.list);
+  const paint = d => { if (S.sel !== s) return; const cb = $('cb'); cb.innerHTML = pastCard(s, d, S.list); bgWire(cb);
     cb.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { const L = S.list, k = (L.indexOf(S.sel) + +b.dataset.n + L.length) % L.length; const n = L[k]; focusStory(n, S.win); openStory(n, S.win, L); });
     cb.querySelectorAll('[data-rel]').forEach(b => b.onclick = async () => { const id = b.dataset.rel; let n = S.byId[id];
       if (!n && window.InvArchive && b.dataset.d) { const t = Date.parse(b.dataset.d); try { const r = (await InvArchive.range(t - 864e5, t + 2 * 864e5)).find(x => x.id === id); if (r) { n = InvArchive.story(r); S.byId[id] = n; } } catch (e) {} }

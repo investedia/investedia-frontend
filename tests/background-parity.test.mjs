@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { backgroundSection } from '../functions/_lib/background.js';
+import { backgroundSection, backgroundView } from '../functions/_lib/background.js';
 const { render } = createRequire(import.meta.url)('../assets/history-app/background.js');
 
 // The reader (browser) and the edge page (SEO) must show the same label, text, note and source links.
@@ -22,4 +22,11 @@ test('edge never links an unsafe URL', () => {
   const h = backgroundSection(cases[5]);
   assert.doesNotMatch(h, /href="javascript/);
   assert.doesNotMatch(h, /u:p@/);
+});
+test('reader, edge and Globe share one data contract (view)', () => {
+  const { view } = createRequire(import.meta.url)('../assets/history-app/background.js');
+  for (const bg of cases) assert.deepEqual(backgroundView(bg), view(bg), JSON.stringify(bg));
+  assert.equal(view({ text: 'x', kind: 'outcome' }).label, 'What happened next');
+  assert.equal(view({ text: 'x', kind: 'mixed' }).label, 'Background and what happened next');
+  assert.equal(view({ text: 'x' }).note, 'General background by Investedia, not from the cited source.');
 });

@@ -46,5 +46,5 @@ test('legacy background keeps its stored note', async () => {
 test('the Globe page loads the shared module before archive.js and renders through it', () => {
   const html = fs.readFileSync(path.join(ROOT, 'assets/globe/app.html'), 'utf8');
   assert.ok(html.indexOf('../history-app/background.js') > 0 && html.indexOf('../history-app/background.js') < html.indexOf('src="archive.js"'));
-  assert.match(html, /InvBackground\.render\(d\.backgroundRec\)/);
+  assert.match(html, /InvBackground\.view\(d\.backgroundRec/);  // same contract as the reader and edge (view), compact markup
 });
