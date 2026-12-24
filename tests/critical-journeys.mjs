@@ -129,6 +129,17 @@ try{
    await load('/asset.html?s=QA_UNKNOWN_ZQVX');
    await page.getByText(/couldn.t find|not found|not available|could not/i).first().waitFor();
   });
+  await check('asset-popup',async({page,load})=>{
+   await load('/asset.html?s=MSFT&embed=1');await page.locator('.n-chart svg').waitFor({state:'attached'});
+   const head=()=>page.evaluate(()=>['.n-h h1','#ap-watch','#ap-watch svg'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return[r.x,r.y,r.width,r.height].map(Math.round).join()}).join(' | '));
+   await page.evaluate(()=>document.fonts.ready);const before=await head();
+   // exchange rates arrive after the page and redraw it: name, Watch and star must not move or shrink
+   await page.evaluate(()=>window.InvPrefs.setRates({}));assert.equal(await head(),before,'header survives a redraw');
+   await page.evaluate(()=>scrollTo(0,400));assert.equal(await head(),before,'header stays put while scrolling');
+   await page.evaluate(()=>{window.INVWATCH.has=()=>true;window.InvPrefs.setRates({})});
+   assert.equal(await page.locator('#ap-watch').getAttribute('aria-pressed'),'true','saved state survives a redraw');
+   assert.doesNotMatch(await page.locator('.n').innerText(),/\u2197/,'arrow is drawn, not an emoji character');
+  });
   await check('account-guest',async({page,load})=>{
    await load('/profile.html');await page.getByRole('heading',{name:'Log in to see your profile'}).waitFor();
    await page.locator('#hdr-login').click();const dialog=page.getByRole('dialog',{name:/Sign in|Log in/});await dialog.waitFor();
