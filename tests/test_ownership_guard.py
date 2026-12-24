@@ -82,6 +82,10 @@ class Rules(unittest.TestCase):
         e, t = ev(names_from="SEC EDGAR"), "The owner's name is the one used on the event date, according to SEC EDGAR."
         self.finds(art(), e, "does not say where"); self.assertEqual(G.check(art(body=OK["body"] + [t]), e), [])
         self.finds(art(body=OK["body"] + [t]), ev(), "text not approved"); self.finds(art(), ev(names_from="a blog"), "does not say where")
+    def test_company_name_of_the_event_date(self):
+        lead = "On 1 May 2015, Alpha became an owner of Old Beta (now Beta), according to Wikidata."; t = "The company's name is the one used on the event date, according to GLEIF and Wikidata."
+        a = art(headline="Alpha became the owner of Old Beta (now Beta) (May 2015)", summary=lead, body=[lead, "Wikidata describes Beta as: shop.", NOTE, t]); e = ev(target="Old Beta (now Beta)", names_from="GLEIF and Wikidata", names_role="company")
+        self.assertEqual(G.check(a, e), []); self.finds(a, dict(e, names_role="owner"), "does not say where")
     def test_approved_text_has_a_length_limit(self): self.finds(art(), ev(approved=["x" * 401]), "approved text longer")
     def test_headline_carries_one_claim_only(self):
         for h in ("Alpha became the owner of Gamma and became a shareholder of Beta (May 2015)", "Alpha became a shareholder of Beta after it acquired Gamma (May 2015)", "Alpha became a shareholder of Beta (June 2015)"):

@@ -633,7 +633,8 @@
    "person": false,
    "hold": null,
    "parent_date": "2010-04-21",
-   "names_from": "SEC EDGAR"
+   "names_from": "SEC EDGAR",
+   "names_role": "owner"
   },
   "h380b58a96e": {
    "owner": "Wellington Management Company",
@@ -672,7 +673,8 @@
    "person": false,
    "hold": null,
    "parent_date": "2006-08-15",
-   "names_from": "SEC EDGAR"
+   "names_from": "SEC EDGAR",
+   "names_role": "owner"
   },
   "h3bbf4760cd": {
    "owner": "Canon Inc.",
@@ -728,14 +730,16 @@
    ]
   },
   "h4265778f02": {
-   "owner": "Noba Bank Group",
+   "owner": "Nordax Bank (now Noba Bank Group)",
    "target": "Bank Norwegian",
    "class": "part_of",
    "ended": null,
    "changed_later": null,
    "person": false,
    "hold": null,
-   "parent_date": "2021-11-03"
+   "parent_date": "2021-11-03",
+   "names_from": "GLEIF and Wikidata",
+   "names_role": "owner"
   },
   "h4265a2e3e8": {
    "owner": "Československá obchodní banka",
@@ -1274,7 +1278,8 @@
    "changed_later": "2022-04-01",
    "person": false,
    "hold": null,
-   "names_from": "the Czech commercial register"
+   "names_from": "the Czech commercial register",
+   "names_role": "owner"
   },
   "h76484eb3f0": {
    "class": "sole",
@@ -1492,13 +1497,15 @@
   },
   "h8422a9e566": {
    "owner": "Penta Investments Limited",
-   "target": "Penta Bank",
+   "target": "Privatbanka (now Penta Bank)",
    "class": "part_of",
    "ended": null,
    "changed_later": null,
    "person": false,
    "hold": null,
-   "parent_date": "2007-06-05"
+   "parent_date": "2007-06-05",
+   "names_from": "GLEIF and Wikidata",
+   "names_role": "company"
   },
   "h84d7651c69": {
    "owner": "Smarsh",
@@ -1834,7 +1841,8 @@
    "person": false,
    "hold": null,
    "parent_date": "2020-12-22",
-   "names_from": "SEC EDGAR"
+   "names_from": "SEC EDGAR",
+   "names_role": "owner"
   },
   "h9e53a1e8f9": {
    "owner": "Myer",
@@ -2172,7 +2180,8 @@
    "changed_later": null,
    "person": false,
    "hold": null,
-   "names_from": "SEC EDGAR"
+   "names_from": "SEC EDGAR",
+   "names_role": "owner"
   },
   "hc5c026fcc6": {
    "owner": "Teledyne Technologies",
@@ -2532,7 +2541,8 @@
    "person": false,
    "hold": null,
    "parent_date": "2020-06-18",
-   "names_from": "SEC EDGAR"
+   "names_from": "SEC EDGAR",
+   "names_role": "owner"
   },
   "hf360c0f8f9": {
    "owner": "BlackRock",

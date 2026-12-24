@@ -1,6 +1,6 @@
 {
  "date": "2026-12-24",
- "what": "Ownership wording: headline matches the recorded relationship and the owner's name on the event date; ended relationships are disclosed; undated ownership claims in quoted descriptions are left out",
+ "what": "Ownership wording: headline matches the recorded relationship and the company names on the event date; ended relationships are disclosed; undated ownership claims in quoted descriptions are left out",
  "items": [
   {
    "id": "h33680c86ec",
@@ -231,6 +231,44 @@
     "Recorded industry: staffing industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
     "Wikidata records that this ownership ended in July 2021."
+   ]
+  },
+  {
+   "id": "h8422a9e566",
+   "before_headline": "Penta Bank became part of Penta Investments Limited (June 2007)",
+   "before_summary": "On 5 June 2007, Penta Investments Limited became the parent organisation of Penta Bank, according to Wikidata.",
+   "before_body": [
+    "On 5 June 2007, Penta Investments Limited became the parent organisation of Penta Bank, according to Wikidata.",
+    "Wikidata describes Penta Bank as: Slovak bank.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Privatbanka (now Penta Bank) became part of Penta Investments Limited (June 2007)",
+   "summary": "On 5 June 2007, Penta Investments Limited became the parent organisation of Privatbanka (now Penta Bank), according to Wikidata.",
+   "body": [
+    "On 5 June 2007, Penta Investments Limited became the parent organisation of Privatbanka (now Penta Bank), according to Wikidata.",
+    "Wikidata describes Penta Bank as: Slovak bank.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
+    "The company's name is the one used on the event date, according to GLEIF and Wikidata."
+   ],
+   "add_sources": [
+    {
+     "name": "GLEIF: Penta Bank, a. s., dated legal-name change (read 24 December 2026)",
+     "url": "https://api.gleif.org/api/v1/lei-records/31570020000000004154"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Wikidata: Penta Bank (Q12774628)",
+     "url": "https://www.wikidata.org/wiki/Q12774628"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://nbs.sk/_img/documents/_dohlad/orm/analyzy/2007-2a.pdf"
+    },
+    {
+     "name": "GLEIF: Penta Bank, a. s., dated legal-name change (read 24 December 2026)",
+     "url": "https://api.gleif.org/api/v1/lei-records/31570020000000004154"
+    }
    ]
   },
   {
@@ -1868,6 +1906,46 @@
     "On 24 August 2021, Upcoop became an owner of Leeto, according to Wikidata, which also records Upcoop as its parent organisation from that date.",
     "Recorded industry: computer programming activities, software industry.",
     "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ]
+  },
+  {
+   "id": "h4265778f02",
+   "before_headline": "Bank Norwegian became part of Noba Bank Group (November 2021)",
+   "before_summary": "On 3 November 2021, Noba Bank Group became the parent organisation of Bank Norwegian, according to Wikidata.",
+   "before_body": [
+    "On 3 November 2021, Noba Bank Group became the parent organisation of Bank Norwegian, according to Wikidata.",
+    "Wikidata describes Bank Norwegian as: Norwegian digital bank.",
+    "Recorded industry: financial services.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms."
+   ],
+   "headline": "Bank Norwegian became part of Nordax Bank (now Noba Bank Group) (November 2021)",
+   "summary": "On 3 November 2021, Nordax Bank (now Noba Bank Group) became the parent organisation of Bank Norwegian, according to Wikidata.",
+   "body": [
+    "On 3 November 2021, Nordax Bank (now Noba Bank Group) became the parent organisation of Bank Norwegian, according to Wikidata.",
+    "Wikidata describes Bank Norwegian as: Norwegian digital bank.",
+    "Recorded industry: financial services.",
+    "Dates come from Wikidata's structured record (CC0) and the reference cited there; the record does not give deal terms.",
+    "The owner's name is the one used on the event date, according to GLEIF and Wikidata."
+   ],
+   "add_sources": [
+    {
+     "name": "GLEIF: NOBA BANK GROUP AB (PUBL), dated legal-name change (read 24 December 2026)",
+     "url": "https://api.gleif.org/api/v1/lei-records/21380057HUGFEAF25W84"
+    }
+   ],
+   "sources": [
+    {
+     "name": "Wikidata: Bank Norwegian (Q11960143)",
+     "url": "https://www.wikidata.org/wiki/Q11960143"
+    },
+    {
+     "name": "Reference cited on the Wikidata statement (not re-fetched here)",
+     "url": "https://www.banknorwegian.no/kundeservice/sporsmal-og-svar/hvordan-pavirker-endringer-i-eierskapet-av-bank-norwegian-meg-som-kunde/"
+    },
+    {
+     "name": "GLEIF: NOBA BANK GROUP AB (PUBL), dated legal-name change (read 24 December 2026)",
+     "url": "https://api.gleif.org/api/v1/lei-records/21380057HUGFEAF25W84"
+    }
    ]
   },
   {

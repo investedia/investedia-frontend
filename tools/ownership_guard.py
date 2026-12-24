@@ -31,7 +31,7 @@ SOURCE_NOTE = "Dates come from Wikidata's structured record (CC0) and the refere
 CLAIM_IN_NAME = re.compile(r"\b(?:became|become|acquir\w+|bought|took|takes|sold|merged|owns?|owned|owner|shareholder|controls?|controlled|increased|reduced|ceased|after|when|while)\b", re.I)
 # In a quoted Wikidata description or industry line these words are an undated, unverified ownership claim.
 OWNERSHIP_WORDS = re.compile(r"\b(?:own(?:s|ed|er|ers|ership|ing)?|acqui\w+|bought|buys|purchas\w+|took|takes|taken|takeover|control\w*|subsidiar\w+|parent|part of|belong\w*|merge\w*|sold|stakes?|sharehold\w+|majority|minority|division of|unit of|spun|joint venture)\b", re.I)
-NAMES_FROM = ("SEC EDGAR", "the Czech commercial register")
+NAMES_FROM = ("SEC EDGAR", "the Czech commercial register", "GLEIF and Wikidata")
 MAX_APPROVED = 400
 PRESENT = re.compile(r"\b(?:currently|today|now (?:owns?|owned|part of|holds?)|still (?:owns?|holds?|owned)|remains? (?:a|an|the|part|owned|under)|belongs? to|"
                      r"(?:is|are) (?:now |currently |still )?(?:a |an |the )?(?:wholly[ -]owned|majority[ -]owned|owned|controlled|part of|(?:sole |majority |largest )?(?:owner|shareholder|parent|subsidiary)\b)|"
@@ -91,8 +91,10 @@ def check(a, ev):
     if h not in heads: out.append(f"headline is not the approved wording for evidence class {ev['class']}: " + h[:120])
     if summary not in lead | approved: out.append(f"summary is not the approved wording for evidence class {ev['class']}: " + summary[:120])
     if any(len(x) > MAX_APPROVED for x in approved): out.append(f"approved text longer than {MAX_APPROVED} characters")
-    quoted, label = f"Wikidata describes {ev['target']} as: ", "Recorded industry: "
-    names = {f"The owner's name is the one used on the event date, according to {ev['names_from']}."} if ev.get("names_from") in NAMES_FROM else set()
+    today = re.search(r"\(now ([^()]+)\)$", ev["target"])                       # Wikidata's description is filed under today's name
+    quoted, label = f"Wikidata describes {today[1] if today else ev['target']} as: ", "Recorded industry: "
+    role = ev.get("names_role") if ev.get("names_role") in ("owner", "company") else "owner"
+    names = {f"The {role}'s name is the one used on the event date, according to {ev['names_from']}."} if ev.get("names_from") in NAMES_FROM else set()
     if ev.get("names_from") and not names & set(body): out.append("names of the event date are used but the article does not say where they come from")
     for p in body:
         if p in lead | close | approved | names or p == SOURCE_NOTE: continue
