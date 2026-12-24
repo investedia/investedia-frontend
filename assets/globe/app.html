@@ -520,16 +520,17 @@ function chartSVG(ch) {
   return `<div class="chart"><div class="k">${esc(ch.title)}</div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(ch.title)}">${zero}${bars}${evl}${lab(0, 'start')}${ev > 0 && ev < P.length - 1 ? lab(ev, 'middle') : ''}${lab(P.length - 1, 'end')}</svg>${ch.credit ? `<div class="cr">${esc(ch.credit)}</div>` : ''}</div>`;
 }
 /* Background, What happened next, or both: the same label, text, note and sources as the History reader and the edge page,
-   from the shared contract InvBackground.view (assets/history-app/background.js). Compact: the note is one quiet line and
-   the sources stay folded until asked for. */
+   from the shared contract InvBackground.view (assets/history-app/background.js). Compact: the note (the disclosure of what the
+   text is) always shows as one quiet line; the sources stay folded until asked for. */
 const BG_OPT = (new URLSearchParams(location.search).get('bgopt') || 'a');
 function bgBlock(d) {
   const v = window.InvBackground && InvBackground.view(d.backgroundRec || (d.background ? { text: d.background } : null));
   if (!v) return '';
   const n = v.sources.length, links = v.sources.map(s => `<li>${s.href ? `<a href="${esc(s.href)}" target="_blank" rel="noopener nofollow">${esc(s.name)}</a>` : esc(s.name)}${s.date ? ` <span>${esc(s.date)}</span>` : ''}</li>`).join('');
   if (BG_OPT === 'b') return `<div class="bgx bgb" data-kind="${esc(v.kind || 'legacy')}"><div class="k">${esc(v.label)}</div><p class="bgt">${esc(v.text)}</p>`
-    + `<div class="bgr"><button type="button" class="bgm" hidden>More</button>${n || v.note ? `<button type="button" class="bgi" aria-expanded="false"><i aria-hidden="true"></i>${n ? `${n} source${n > 1 ? 's' : ''}` : 'About this text'}</button>` : ''}</div>`
-    + `<div class="bgp" hidden>${v.note ? `<p class="bgn">${esc(v.note)}</p>` : ''}${n ? `<ul class="bgl">${links}</ul>` : ''}</div></div>`;
+    + (v.note ? `<p class="bgn">${esc(v.note)}</p>` : '')
+    + `<div class="bgr"><button type="button" class="bgm" hidden>More</button>${n ? `<button type="button" class="bgi" aria-expanded="false"><i aria-hidden="true"></i>${n} source${n > 1 ? 's' : ''}</button>` : ''}</div>`
+    + (n ? `<div class="bgp" hidden><ul class="bgl">${links}</ul></div>` : '') + `</div>`;
   return `<div class="bgx" data-kind="${esc(v.kind || 'legacy')}"><div class="k">${esc(v.label)}</div><p class="bgt">${esc(v.text)}</p>${v.note ? `<p class="bgn">${esc(v.note)}</p>` : ''}`
     + (n ? `<details class="bgs"><summary>Sources · ${n}</summary><ul class="bgl">${links}</ul></details>` : '') + `</div>`;
 }
