@@ -17,13 +17,21 @@ class PublishedArticles(unittest.TestCase):
     def test_every_published_ownership_article_is_safe(self):
         e = G.load(); bad = {}; n = 0
         for r in G.bundle():
-            n += 1; f = G.check(r, e["articles"].get(r["id"]), e["owner_decision_pending"])
+            n += 1; f = G.findings(r, e)
             if f: bad[r["id"]] = f
         self.assertEqual(bad, {}); self.assertGreater(n, 200)
 
     def test_pending_owner_decisions_are_only_private_individuals(self):
         e = G.load()
         for i in e["owner_decision_pending"]: self.assertTrue(e["articles"][i]["person"], i)
+
+
+    def test_a_finding_left_to_another_correction_excuses_only_that_finding(self):
+        e = {"articles": {"h1": ev(ended="2020-03-01")}, "corrected_elsewhere": {"h1": {"finding": "relationship ended 2020-03-01", "reason": "r"}}}
+        self.assertEqual(G.findings(art(), e), [])
+        self.assertTrue(any("present-tense" in f for f in G.findings(art(body=OK["body"] + ["Alpha currently owns Beta."]), e)))
+        self.assertTrue(G.findings(art(id="h2"), dict(e, articles={"h2": ev(ended="2020-03-01")})))
+        for i, x in G.load()["corrected_elsewhere"].items(): self.assertTrue(x["finding"] and x["reason"], i)
 
 
 class Rules(unittest.TestCase):

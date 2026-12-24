@@ -76,6 +76,12 @@ def check(a, ev, pending=()):
 def load(): return json.loads(EVIDENCE.read_text(encoding="utf-8"))
 
 
+def findings(row, e):
+    """check() for a published row, less the one finding another correction set is recorded as fixing (`corrected_elsewhere`)."""
+    known = e.get("corrected_elsewhere", {}).get(row["id"], {}).get("finding")
+    return [f for f in check(row, e["articles"].get(row["id"]), e.get("owner_decision_pending", ())) if not (known and f.startswith(known))]
+
+
 def bundle():
     for f in sorted((ROOT / "assets/history/articles").glob("*.json")):
         for r in json.loads(f.read_text(encoding="utf-8"))["rows"]:
@@ -85,7 +91,7 @@ def bundle():
 def main():
     e = load(); bad = n = 0
     for r in bundle():
-        n += 1; f = check(r, e["articles"].get(r["id"]), e.get("owner_decision_pending", ()))
+        n += 1; f = findings(r, e)
         if f: bad += 1; print(r["id"], r["headline"]); [print("   -", x) for x in f]
     print(f"{n} published ownership articles, {bad} with findings"); return 1 if bad else 0
 

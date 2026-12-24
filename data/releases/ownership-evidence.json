@@ -1957,5 +1957,15 @@
   "h858545f5e6",
   "h60797135c6",
   "h52bdb9c2f3"
- ]
+ ],
+ "corrected_elsewhere": {
+  "h109c447882": {
+   "finding": "relationship ended 2023-01-01",
+   "reason": "the end date comes with the separate Czech ownership correction; remove this entry when that is merged"
+  },
+  "h01c74cb592": {
+   "finding": "share size without a dated register or filing source",
+   "reason": "the text cites the 13 October 2023 Form 8-K without a link; remove this entry when the link is added"
+  }
+ }
 }
