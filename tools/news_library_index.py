@@ -57,6 +57,12 @@ def fingerprint(root):
     return meta
 
 
+def tick_links(L, newest):
+    """Links kept per ticker (newest first): the last 92 days for the dots on the 3-month chart, at least 30, at most 400."""
+    from datetime import datetime, timedelta
+    since = (datetime.strptime(newest[:10], '%Y-%m-%d') - timedelta(days=92)).strftime('%Y-%m-%d')
+    return L[:min(400, max(30, sum(r[2] >= since for r in L)))]
+
 def write():
     rows = []
     by = {}  # owner 21 Nov 2026: company pages list every article that names one of the company's tickers, back to 2022
@@ -101,7 +107,7 @@ def write():
         for p in range(pages): dump(f'page-{p + 1}.json', rows[p * PER:(p + 1) * PER])
         shards = {}
         for t, L in by.items():
-            L.sort(key=lambda r: r[2], reverse=True); shards.setdefault(t[0] if t[0].isalpha() else '_', {})[t] = L[:30]
+            L.sort(key=lambda r: r[2], reverse=True); shards.setdefault(t[0] if t[0].isalpha() else '_', {})[t] = tick_links(L, rows[0]['t'])
         for k, v in shards.items(): dump(f'tick-{k}.json', v)
     return meta
 

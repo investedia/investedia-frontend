@@ -336,7 +336,7 @@ window.MOCK = (function () {
     const a = bySym[sym], fromCloses = (ts, cs) => cs.map((c, i) => { const o = i ? cs[i - 1] : c; return { t: ts[i], o, h: Math.max(o, c), l: Math.min(o, c), c, v: 0 }; });
     let bars = null, kind = 'day';
     if (range === '1D' || range === '5D' || range === '1W') {
-      const j = await getJSON('assets/intraday.json'), it = j && j.s[sym];
+      const j = await getJSON('assets/intraday.json'), it = j && InvSeries.intra(j)[sym];
       if (it && range === '1D' && it.d1 && it.d1.c.length > 3) {
         const [t0, t1] = it.d1.t, n = it.d1.c.length, ts = it.d1.c.map((_, i) => t0 + (t1 - t0) * i / (n - 1));
         bars = fromCloses(ts, it.d1.c); kind = 'time';

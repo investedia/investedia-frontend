@@ -31,7 +31,7 @@
   async function mount(el, story) {
     if (!el) return;
     const [m, np, i, arc] = await Promise.all([fetch('assets/globe/markets.json').then(r => r.json()).catch(() => ({ assets: [] })), fetch('assets/globe/news-prices.json').then(r => r.json()).catch(() => ({ assets: {} })), fetch('assets/intraday.json').then(r => r.json()).catch(() => ({ s: {} })), fetch('assets/globe/news-archive.json').then(r => r.ok ? r.json() : null).catch(() => null)]);
-    S.by = Object.fromEntries((m.assets || []).map(a => [a.s, a])); Object.assign(S.by, np.assets || {}); S.intra = i.s || {}; S.stories = (arc && arc.stories) || [story];
+    S.by = Object.fromEntries((m.assets || []).map(a => [a.s, a])); Object.assign(S.by, np.assets || {}); S.intra = InvSeries.intra(i); S.stories = (arc && arc.stories) || [story];
     if (!S.stories.some(s => s.id === story.id)) S.stories.push(story);
     const seen = new Set(), list = []; for (const x of story.impacts || []) { const a = find(x.ticker); if (a && !seen.has(a.s)) { seen.add(a.s); list.push({ a, x }); } }
     if (!list.length) { el.hidden = true; return; }

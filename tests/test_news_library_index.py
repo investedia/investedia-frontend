@@ -34,6 +34,15 @@ class NewsLibraryIndex(unittest.TestCase):
             self.assertEqual(json.loads(raw)[0]['t'], article['published_at'])
             self.assertEqual(json.loads((root / 'docs/assets/globe/library-index/meta.json').read_bytes()), meta)
 
+    def test_ticker_links_cover_the_three_month_chart(self):
+        spec = importlib.util.spec_from_file_location('ticker_links_builder', ROOT / 'tools/news_library_index.py')
+        builder = importlib.util.module_from_spec(spec); spec.loader.exec_module(builder)
+        links = lambda day, n: [[f'{day}-{k}', 'h', f'{day}T10:00:00Z', 's'] for k in range(n)]
+        recent, old = links('2026-12-01', 50), links('2026-01-01', 50)
+        self.assertEqual(builder.tick_links(recent + old, '2026-12-23T20:00:00Z'), recent)      # busy ticker: all of the last 92 days
+        self.assertEqual(len(builder.tick_links(old, '2026-12-23T20:00:00Z')), 30)               # quiet ticker: 30 newest, as before
+        self.assertEqual(len(builder.tick_links(links('2026-12-01', 900), '2026-12-23T20:00:00Z')), 400)
+
     def test_collected_deployment_is_stamped_without_rebuilding_or_changing_article_bytes(self):
         article = json.loads((ROOT / 'assets/globe/news-live.json').read_text(encoding='utf-8'))['stories'][0]
         raw = json.dumps([article], ensure_ascii=False).encode()
