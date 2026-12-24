@@ -9,27 +9,33 @@
   function safeUrl(u) {
     try { const x = new URL(u); return (x.protocol === "https:" || x.protocol === "http:") && !x.username && !x.password ? x.href : null; } catch (e) { return null; }
   }
-  function sourceLinks(list) {
-    const out = [];
-    for (const s of Array.isArray(list) ? list : []) {
+  /* view(bg): the shared data contract for every surface that shows a background (History reader, Globe card;
+     functions/_lib/background.js mirrors it for the edge page). Returns null when there is nothing to show, else
+     { kind, label, text, note, sources: [{ href, name, date }] }. href is null when the URL is not a safe http(s) link. */
+  function view(bg) {
+    if (!bg || typeof bg.text !== "string" || !bg.text.trim()) return null;
+    const known = typeof bg.kind === "string" && Object.prototype.hasOwnProperty.call(LABELS, bg.kind);
+    const sources = [];
+    for (const s of Array.isArray(bg.sources) ? bg.sources : []) {
       if (!s || typeof s !== "object") continue;
       const href = safeUrl(s.url);
       const name = [s.publisher, s.title].filter(x => typeof x === "string" && x).join(", ") || (href ? new URL(href).hostname : "");
       if (!name) continue;
-      const date = typeof s.published === "string" && s.published ? " (" + esc(s.published) + ")" : "";
-      out.push(href ? '<a href="' + esc(href) + '" rel="noopener nofollow" target="_blank">' + esc(name) + "</a>" + date : esc(name) + date);
+      sources.push({ href, name, date: typeof s.published === "string" && s.published ? s.published : "" });
     }
+    return { kind: known ? bg.kind : null, label: known ? LABELS[bg.kind] : LABELS.prior, text: bg.text,
+      note: typeof bg.note === "string" && bg.note.trim() ? bg.note : (known ? "" : LEGACY_NOTE), sources };
+  }
+  function sourceLinks(list) {
+    const out = list.map(s => (s.href ? '<a href="' + esc(s.href) + '" rel="noopener nofollow" target="_blank">' + esc(s.name) + "</a>" : esc(s.name)) + (s.date ? " (" + esc(s.date) + ")" : ""));
     return out.length ? '<p class="t-sm">Sources: ' + out.join("; ") + "</p>" : "";
   }
   // returns "" when there is no background text
   function render(bg) {
-    if (!bg || typeof bg.text !== "string" || !bg.text.trim()) return "";
-    const known = typeof bg.kind === "string" && Object.prototype.hasOwnProperty.call(LABELS, bg.kind);
-    const label = known ? LABELS[bg.kind] : LABELS.prior;
-    const note = typeof bg.note === "string" && bg.note.trim() ? bg.note : (known ? "" : LEGACY_NOTE);
-    return "<h3>" + esc(label) + '</h3><p class="t-sm">' + esc(bg.text) + (note ? " <i>" + esc(note) + "</i>" : "") + "</p>" + sourceLinks(bg.sources);
+    const v = view(bg); if (!v) return "";
+    return "<h3>" + esc(v.label) + '</h3><p class="t-sm">' + esc(v.text) + (v.note ? " <i>" + esc(v.note) + "</i>" : "") + "</p>" + sourceLinks(v.sources);
   }
-  const api = { render, LABELS, LEGACY_NOTE };
+  const api = { render, view, esc, LABELS, LEGACY_NOTE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.InvBackground = api;
 })(typeof self !== "undefined" ? self : globalThis);

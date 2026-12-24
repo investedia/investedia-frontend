@@ -109,7 +109,7 @@
       /* a line needs a real place: the listing's headquarters (company-hq.json) or, for a company named by its Wikidata id, that id's Wikidata headquarters (archive/company-places.json). Never a match on the name. */
       for (const c of a.companies || []) { const h = c.ticker && H[c.ticker], q = !h && c.match === 'identifier' && c.qid && CP[c.qid]; links.push({ name: c.name, href: c.page ? '/companies/' + encodeURIComponent(c.page) + '.html' : '', la: h ? h.hq_lat : q && q[0], lo: h ? h.hq_lon : q && q[1], kind: 'company' }); }
       for (const x of a.assets || []) { const id = String((x && x.id) || x || ''), m = A.get(id.split(':').pop().toUpperCase()); if (m) links.push({ name: m.n, la: m.la, lo: m.lo, kind: 'asset' }); }
-      out = { kind: 'history', summary: a.summary || '', paragraphs: body.slice(0, 3), context: a.context && a.context.text || '', background: a.background && a.background.text || '',
+      out = { kind: 'history', summary: a.summary || '', paragraphs: body.slice(0, 3), context: a.context && a.context.text || '', background: a.background && a.background.text || '', bg: a.background && typeof a.background === 'object' ? a.background : null,
         chart: !(held ? held.has(s.id) : isPolicy(ch)) && ch && Array.isArray(ch.points) && ch.points.length > 1 ? { title: ch.title || '', unit: ch.unit || '', points: chartPoints(ch), event: String(ch.event_month || ch.event_year || ''), credit: ch.credit || '' } : null,
         holds: held ? 'checked' : 'unconfirmed',
         related: (a.related || []).slice(0, 4).map(r => ({ id: r.id, date: r.date, headline: r.headline })),

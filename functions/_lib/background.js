@@ -12,24 +12,31 @@ function safeUrl(value) {
   } catch { return null; }
 }
 
-function sourceLinks(list) {
-  const out = [];
-  for (const source of Array.isArray(list) ? list : []) {
+// backgroundView: the same data contract as view() in assets/history-app/background.js (checked by tests/background-parity.test.mjs).
+export function backgroundView(bg) {
+  if (!bg || typeof bg.text !== 'string' || !bg.text.trim()) return null;
+  const known = typeof bg.kind === 'string' && Object.hasOwn(LABELS, bg.kind);
+  const sources = [];
+  for (const source of Array.isArray(bg.sources) ? bg.sources : []) {
     if (!source || typeof source !== 'object') continue;
     const href = safeUrl(source.url);
     const name = [source.publisher, source.title].filter(x => typeof x === 'string' && x).join(', ') || (href ? new URL(href).hostname : '');
     if (!name) continue;
-    const date = typeof source.published === 'string' && source.published ? ' (' + escape(source.published) + ')' : '';
-    out.push(href ? '<a href="' + escape(href) + '" rel="noopener nofollow">' + escape(name) + '</a>' + date : escape(name) + date);
+    sources.push({href, name, date: typeof source.published === 'string' && source.published ? source.published : ''});
   }
+  return {kind: known ? bg.kind : null, label: known ? LABELS[bg.kind] : LABELS.prior, text: bg.text,
+    note: typeof bg.note === 'string' && bg.note.trim() ? bg.note : (known ? '' : LEGACY_NOTE), sources};
+}
+
+function sourceLinks(list) {
+  const out = list.map(s => (s.href ? '<a href="' + escape(s.href) + '" rel="noopener nofollow">' + escape(s.name) + '</a>' : escape(s.name)) +
+    (s.date ? ' (' + escape(s.date) + ')' : ''));
   return out.length ? '<p>Sources: ' + out.join('; ') + '</p>' : '';
 }
 
 // returns '' when there is no background text
 export function backgroundSection(bg) {
-  if (!bg || typeof bg.text !== 'string' || !bg.text.trim()) return '';
-  const known = typeof bg.kind === 'string' && Object.hasOwn(LABELS, bg.kind);
-  const note = typeof bg.note === 'string' && bg.note.trim() ? bg.note : (known ? '' : LEGACY_NOTE);
-  return '<h3>' + escape(known ? LABELS[bg.kind] : LABELS.prior) + '</h3><p>' + escape(bg.text) +
-    (note ? ' <i>' + escape(note) + '</i>' : '') + '</p>' + sourceLinks(bg.sources);
+  const v = backgroundView(bg);
+  if (!v) return '';
+  return '<h3>' + escape(v.label) + '</h3><p>' + escape(v.text) + (v.note ? ' <i>' + escape(v.note) + '</i>' : '') + '</p>' + sourceLinks(v.sources);
 }
