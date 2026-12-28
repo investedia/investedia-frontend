@@ -1,9 +1,14 @@
 """Deterministic, dependency-free search export. Never reads private drafts or price files."""
-import base64, collections, hashlib, json, pathlib, re, subprocess, unicodedata
+import base64, collections, hashlib, json, os, pathlib, re, subprocess, unicodedata
 from urllib.parse import quote, urlsplit
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SCHEMA = 1
-URL_TEMPLATES = ['story?id={k}', 'history?id={k}', 'https://www.wikidata.org/wiki/{k}', 'assets/globe/app?mode=projects&project={k}', 'companies/{k}', 'asset.html?s={k}']
+# Format number of the published index. assets/js/search-core.js reads it; the ?f= in peek.js, search-client.js and
+# search-worker.js must be raised with it, so a browser never pairs an older saved script with a newer index.
+SCHEMA = 2
+# {k} = the record id after its first colon, {e} = the same with JavaScript's encodeURIComponent applied.
+URL_TEMPLATES = ['story?id={k}', 'history?id={k}', 'https://www.wikidata.org/wiki/{k}', 'assets/globe/app?mode=projects&project={k}', 'companies/{k}', 'asset.html?s={k}', 'company.html?id={e}']
+POSTING_BUCKETS = 256
+WEIGHTS = [2, 8, 10]  # text, title, alias; a posting group stores the position in this list in 2 bits
 
 def normalize(s):
     s = ''.join(c for c in unicodedata.normalize('NFKD', str(s).lower()) if not unicodedata.combining(c))
@@ -127,6 +132,84 @@ def collect():
 def encode(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(',', ':'), sort_keys=True).encode()
 
+def b64(data):
+    return base64.b64encode(bytes(data)).decode('ascii').rstrip('=')
+
+def front_code(words):
+    """Sorted words as one string: each starts with how many letters it shares with the previous word (one base-36 digit)."""
+    out, previous = [], ''
+    for word in words:
+        n = 0
+        # Only letters that are one unit in JavaScript strings are shared, so both languages count the same.
+        while n < min(len(word), len(previous), 35) and word[n] == previous[n] and ord(word[n]) < 0x10000: n += 1
+        out.append('0123456789abcdefghijklmnopqrstuvwxyz'[n] + word[n:]); previous = word
+    return ' '.join(out)
+
+def pack_postings(hits):
+    """{document number: weight} as Rice-coded gaps, one group per weight. The reader stops after the term's document count."""
+    if not set(hits.values()) <= set(WEIGHTS): raise ValueError('Unknown posting weight')
+    bits = []
+    def put(value, width):
+        if width: bits.append(f'{value:0{width}b}')
+    for code, weight in enumerate(WEIGHTS):
+        ids = sorted(i for i, w in hits.items() if w == weight)
+        if not ids: continue
+        gaps = [b - a - 1 for a, b in zip([-1] + ids, ids)]
+        k = min(range(18), key=lambda k: sum((g >> k) + 1 + k for g in gaps))
+        put(code, 2); put(k, 5)
+        put(len(ids), 2 * len(ids).bit_length() - 1)  # Elias gamma
+        for g in gaps:
+            bits.append('1' * (g >> k) + '0')
+            put(g & (1 << k) - 1, k)
+    text = ''.join(bits); text += '0' * (-len(text) % 8)
+    return b64(int(text, 2).to_bytes(len(text) // 8, 'big'))
+
+def url_code(r):
+    """Template number when the URL follows from the id, otherwise the URL itself."""
+    if ':' not in r['id']: return r['url']
+    key = r['id'].split(':', 1)[1]
+    for n, template in enumerate(URL_TEMPLATES):
+        if r['url'] == template.replace('{k}', key).replace('{e}', quote(key, safe="!*'()")): return n
+    return r['url']
+
+def day_number(date):
+    return int(date[:10].replace('-', '')) if date else 0
+
+def rest_of_date(date):
+    """What the day in the manifest does not say: the time, or '=' and the whole value when it is not an ISO date."""
+    if not date: return ''
+    day = f'{day_number(date):08d}'
+    return date[10:] if date[:10] == f'{day[:4]}-{day[4:6]}-{day[6:]}' and day_number(date) and not date[10:].startswith('=') else '=' + date
+
+def column(values):
+    """One value when all rows share it, otherwise the list."""
+    return values[0] if values and not isinstance(values[0], list) and all(v == values[0] for v in values) else values
+
+def document_columns(rows):
+    """[shared id start, id ends, titles, urls, summaries, rests of dates, status, catalogue, anchor, source]; empty last columns dropped.
+    Category, topic and day are in the manifest facets already."""
+    ids = [r['id'] for r in rows]; start = os.path.commonprefix(ids)
+    columns = [start, [i[len(start):] for i in ids], [r['title'] for r in rows], column([url_code(r) for r in rows]),
+               column([r['summary'] for r in rows]), column([rest_of_date(r['date']) for r in rows])]
+    columns += [column([r.get(k, '') for r in rows]) for k in ['status', 'catalogue', 'anchor', 'source']]
+    while columns[-1] == '': columns.pop()
+    return columns
+
+def pack_facets(rows, category_keys, topic_keys):
+    """Per document: a category letter, a topic letter and the number of its day in the list of days (all high bytes, then all low)."""
+    numbers = [day_number(r['date']) for r in rows]; days = sorted(set(numbers)); position = {d: i for i, d in enumerate(days)}
+    if len(days) > 65536 or max(len(category_keys), len(topic_keys)) > 10000: raise ValueError('Facet range exceeded')
+    return {'categories': ''.join(chr(48 + category_keys.index(r['category'])) for r in rows),
+            'topics': ''.join(chr(48 + topic_keys.index(r['topic'])) for r in rows), 'days': days,
+            'dayNumbers': b64([position[n] >> 8 for n in numbers] + [position[n] & 255 for n in numbers])}
+
+def suggestion_file(rows, version):
+    """Columns: ids, titles, urls, category numbers, summaries, other names, topics."""
+    categories = sorted({r['category'] for r in rows})
+    return {'version': version, 'format': SCHEMA, 'urlTemplates': URL_TEMPLATES, 'categoryKeys': categories, 'columns': [
+        [r['id'] for r in rows], [r['title'] for r in rows], [url_code(r) for r in rows], [categories.index(r['category']) for r in rows],
+        [r['summary'] for r in rows], [r['_aliases'] or 0 for r in rows], [r['topic'] for r in rows]]}
+
 def build(output=None):
     return build_rows(*collect(), output=output)
 
@@ -140,58 +223,46 @@ def build_rows(docs, aliases, output=None):
                 postings[t][i] = max(weight, postings[t].get(i, 0))
     category_keys = sorted({r['category'] for r in docs})
     topic_keys = sorted({r['topic'] for r in docs})
-    shards = collections.defaultdict(dict)
-    def doc_tuple(r):
-        # tuple-v2: URL replaced by a template index when it is derivable from the id; trailing empty fields dropped.
-        key = r['id'].split(':', 1)[1] if ':' in r['id'] else None
-        url = r['url']
-        for n, tpl in enumerate(URL_TEMPLATES):
-            if key is not None and url == tpl.replace('{k}', key): url = n; break
-        row = [r['id'],r['title'],url,r['summary'],r['date'],category_keys.index(r['category']),topic_keys.index(r['topic']),r.get('status',''),r.get('catalogue',''),r.get('anchor',''),r.get('source','')]
-        while row and row[-1] == '': row.pop()
-        return row
-    for t, hits in sorted(postings.items()):
-        bucket = hashlib.sha256(t.encode()).hexdigest()[:2]
-        packed = bytearray(); previous = 0
-        for doc_id, weight in sorted(hits.items()):
-            value = (doc_id - previous) * 16 + weight; previous = doc_id
-            while value >= 128:
-                packed.append((value & 127) | 128); value >>= 7
-            packed.append(value)
-        shards[bucket][t] = base64.b64encode(packed).decode('ascii')
-    files = {f'p-{k}.json': encode(v) for k, v in shards.items()}
+    # Terms in order, cut into buckets of about equal size. A term's place in the manifest list is its place in the bucket.
+    terms = sorted(postings); packed = [pack_postings(postings[t]) for t in terms]
+    total = sum(len(p) + 3 for p in packed); buckets, sizes, done = [], [], 0
+    for p in packed:
+        if not buckets or (done >= total * len(buckets) / POSTING_BUCKETS and len(buckets) < POSTING_BUCKETS): buckets.append([]); sizes.append(0)
+        buckets[-1].append(p); sizes[-1] += 1; done += len(p) + 3
+    files = {f'p-{n}.json': encode(b) for n, b in enumerate(buckets)}
     for start in range(0, len(docs), document_shard_size):
-        files[f'd-{start//document_shard_size}.json'] = encode([doc_tuple(r) for r in docs[start:start+document_shard_size]])
+        files[f'd-{start//document_shard_size}.json'] = encode(document_columns(docs[start:start+document_shard_size]))
     descriptors = {}
     for name, data in files.items():
         digest = hashlib.sha256(data).hexdigest()[:16]
         descriptors[name] = name.replace('.json', f'-{digest}.json')
-    category_keys = sorted({r['category'] for r in docs})
-    topic_keys = sorted({r['topic'] for r in docs})
-    exact_entities = collections.defaultdict(list)
+    # Names that open an entity directly, in document order, with the step from one document number to the next.
+    entity_names, entity_steps, previous = [], [], 0
     for i, r in enumerate(docs):
         if r['category'] in {'companies','countries','cities','crypto','idx','cmd','fx','funds','glossary','exchanges'}:
-            for name in set([r['title']] + r['_aliases']):
-                if normalize(name): exact_entities[normalize(name)].append(i)
-    manifest = {'documentFormat': 'tuple-v2', 'urlTemplates': URL_TEMPLATES, 'postingFormat': 'delta-varint-v1', 'entities': dict(exact_entities), 'categoryKeys': category_keys, 'topicKeys': topic_keys, 'schema': SCHEMA, 'count': len(docs), 'categories': dict(collections.Counter(r['category'] for r in docs)),
-                'aliases': aliases, 'terms': {t: [hashlib.sha256(t.encode()).hexdigest()[:2], len(v)] for t,v in sorted(postings.items())}, 'files': descriptors, 'documentShardSize': document_shard_size, 'facets': [[category_keys.index(r['category']), int(r['date'][:10].replace('-', '')) if r['date'] else 0, topic_keys.index(r['topic'])] for r in docs],
+            for name in sorted({normalize(n) for n in [r['title']] + r['_aliases']} - {''}):
+                entity_names.append(name); entity_steps.append(i - previous); previous = i
+    manifest = {'schema': SCHEMA, 'documentFormat': 'columns-v1', 'postingFormat': 'rice-v1', 'urlTemplates': URL_TEMPLATES, 'entities': {'names': entity_names, 'steps': entity_steps},
+                'categoryKeys': category_keys, 'topicKeys': topic_keys, 'count': len(docs), 'categories': dict(collections.Counter(r['category'] for r in docs)),
+                'aliases': aliases, 'terms': {'words': front_code(terms), 'counts': [len(postings[t]) for t in terms], 'buckets': sizes}, 'files': descriptors,
+                'documentShardSize': document_shard_size, 'facets': pack_facets(docs, category_keys, topic_keys),
                 'missingSources': ['Historical event catalogue: use reviewed published data/search-resources.json', 'Additional courses/glossary from open PRs remain outside main index']}
     manifest['version'] = hashlib.sha256(encode(manifest)).hexdigest()[:16]
     out.mkdir(parents=True, exist_ok=True)
     for name, data in files.items(): (out/descriptors[name]).write_bytes(data)
     (out/'manifest.json').write_bytes(encode(manifest))
-    # Small public entity catalogue for immediate suggestions; no article bodies or private data.
-    suggestions = [[r['id'],r['title'],r['url'],r['category'],r['summary'],r['_aliases'],r['topic']]
-                   for r in docs if r['category'] not in {'articles','events'}]
-    for name, subset in [
-        ('suggestions.json', suggestions),
-        ('suggestions-hot.json', [r for r in suggestions if r[3] not in {'cities','projects'} and not r[0].startswith('wd-company:')]),
-        ('suggestions-projects.json', [r for r in suggestions if r[3]=='projects']),
-    ]:
-        (out/name).write_bytes(encode({'version':manifest['version'],'rows':subset}))
+    # Small public entity catalogue for immediate suggestions; no article bodies or private data. Each entity is in one file only.
+    # New names (3 Dec files were suggestions*.json): an older saved script finds nothing there and goes straight to the full search.
+    suggestions = {'suggest-hot.json': [], 'suggest-projects.json': [], 'suggest-more.json': []}
+    for r in docs:
+        if r['category'] in {'articles','events'}: continue
+        name = 'projects' if r['category'] == 'projects' else 'more' if r['category'] == 'cities' or r['id'].startswith('wd-company:') else 'hot'
+        suggestions[f'suggest-{name}.json'].append(r)
+    for name, rows in suggestions.items(): (out/name).write_bytes(encode(suggestion_file(rows, manifest['version'])))
     # Remove stale generated search shards only after the new manifest and shards exist.
+    keep = {'manifest.json', *suggestions, *descriptors.values()}
     for p in out.glob('*.json'):
-        if p.name not in {'manifest.json','suggestions.json','suggestions-hot.json','suggestions-projects.json'} and p.name not in descriptors.values(): p.unlink()
+        if p.name not in keep: p.unlink()
     return manifest
 if __name__ == '__main__':
     import argparse

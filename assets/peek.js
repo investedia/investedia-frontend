@@ -231,7 +231,7 @@
       draw(null); histFor(a).then(H => { if (H && items()[sel] === e) draw(H); });
     };
     const client = () => window.InvSearch ? Promise.resolve(window.InvSearch) : (window.__invSearchLoading ||= new Promise((resolve,reject) => {
-      const sc=document.createElement('script');sc.src=ROOT+'assets/search-client.js';sc.onload=()=>resolve(window.InvSearch);sc.onerror=()=>{window.__invSearchLoading=null;reject(Error('Search could not load. Please try again.'));};document.head.appendChild(sc);
+      const sc=document.createElement('script');sc.src=ROOT+'assets/search-client.js?f=2';sc.onload=()=>resolve(window.InvSearch);sc.onerror=()=>{window.__invSearchLoading=null;reject(Error('Search could not load. Please try again.'));};document.head.appendChild(sc);
     }));
     const titles={companies:'Companies',countries:'Countries',cities:'Cities',exchanges:'Exchanges',funds:'Funds',articles:'Articles',events:'Historical events',projects:'Projects',courses:'Courses',lessons:'Lessons',glossary:'Glossary',resources:'Education resources'};
     const resultRow=x=>lnk(/^https:/.test(x.url)?x.url:ROOT+x.url,ICON[x.category]||ICON.doc,x.title,[x.catalogue||titles[x.category],x.notice,x.date?.slice(0,10),x.summary].filter(Boolean).join(' · '));
