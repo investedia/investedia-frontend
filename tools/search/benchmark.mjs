@@ -20,4 +20,8 @@ const percentile=(v,p)=>[...v].sort((a,b)=>a-b)[Math.min(v.length-1,Math.floor(v
 let rawBytes=0,gzipBytes=0;for(const f of await fs.readdir(dir)){const b=await fs.readFile(path.join(dir,f));rawBytes+=b.length;gzipBytes+=gzipSync(b).length;}
 const summary={queries:cases.length,hitAt1:results.filter(r=>r.rank===1).length/cases.length,hitAt5:results.filter(r=>r.rank>0&&r.rank<=5).length/cases.length,mrr:results.reduce((n,r)=>n+(r.rank?1/r.rank:0),0)/cases.length,coldP50Ms:percentile(results.map(r=>r.coldMs),.5),coldP95Ms:percentile(results.map(r=>r.coldMs),.95),warmP95Ms:percentile(results.map(r=>r.warmMs),.95),manifestParseAndReadMs:initMs,manifestRawBytes:Buffer.byteLength(raw),manifestGzipBytes:gzipSync(raw).length,indexRawBytes:rawBytes,indexGzipBytes:gzipBytes,documentCount:manifest.count,categories:manifest.categories,reads,bytes,environment:process.version+'; Node local disk, no network/CPU throttling; cold = new engine and uncached file reads; warm = query memo',version:manifest.version};
 await fs.mkdir(path.dirname(output),{recursive:true});await fs.writeFile(output,JSON.stringify({summary,results},null,2));console.log(JSON.stringify(summary,null,2));console.log('Misses:',results.filter(r=>!r.rank).map(r=>r.query));
-if(!process.argv.includes("--load-test") && (summary.hitAt5<.95 || summary.indexGzipBytes>20*1024*1024))process.exitCode=1;
+const limit=20*1024*1024,used=summary.indexGzipBytes/limit;
+console.log(`Index size: ${(used*100).toFixed(1)}% of the ${limit.toLocaleString('en')} byte limit`);
+// Early notice on the pull request (GitHub shows ::warning:: lines) while there is still time, before checks turn red.
+if(used>.9)console.log(`::warning title=Search index nearly full::${(used*100).toFixed(1)}% of the 20 MiB limit is used. See tools/search/README.md.`);
+if(!process.argv.includes("--load-test") && (summary.hitAt5<.95 || used>1))process.exitCode=1;

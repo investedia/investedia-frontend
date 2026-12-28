@@ -5,7 +5,7 @@
   let worker, sequence=0; const pending=new Map();
   function search(query,options={}){
     if(!worker){
-      worker=new Worker(new URL('search-worker.js',source));
+      worker=new Worker(new URL('search-worker.js?f=2',source));
       worker.onmessage=({data})=>{const task=pending.get(data.id);if(!task)return;pending.delete(data.id);clearTimeout(task.timer);data.error?task.reject(Error(data.error)):task.resolve(data.value);};
       worker.onerror=()=>{for(const t of pending.values()){clearTimeout(t.timer);t.reject(Error('Search could not start. Please try again.'));}pending.clear();worker.terminate();worker=null;};
     }
@@ -18,7 +18,13 @@
   const slices=new Map();
   const norm=s=>String(s??'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   function slice(name){
-    if(!slices.has(name))slices.set(name,fetch(new URL('assets/search/'+name,root),{cache:'no-cache',credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Suggestions unavailable');return r.json();}).then(d=>d.rows.map(r=>({id:r[0],title:r[1],url:r[2],category:r[3],summary:r[4],names:[norm(r[1]),...r[5].map(norm)],text:norm(r[4]+' '+r[6])}))).catch(e=>{slices.delete(name);throw e;}));
+    if(!slices.has(name))slices.set(name,fetch(new URL('assets/search/'+name,root),{cache:'no-cache',credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('Suggestions unavailable');return r.json();}).then(d=>{
+      const [ids,titles,urls,categories,summaries,names,topics]=d.columns;
+      return ids.map((id,i)=>{
+        const key=id.slice(id.indexOf(':')+1),url=typeof urls[i]==='number'?d.urlTemplates[urls[i]].replace('{k}',()=>key).replace('{e}',()=>encodeURIComponent(key)):urls[i];
+        return {id,title:titles[i],url,category:d.categoryKeys[categories[i]],summary:summaries[i],names:[norm(titles[i]),...(names[i]||[]).map(norm)],text:norm(summaries[i]+' '+topics[i])};
+      });
+    }).catch(e=>{slices.delete(name);throw e;}));
     return slices.get(name);
   }
   function rankSuggestions(rows,q,category,qualified){
@@ -43,10 +49,12 @@
     const q=norm(query);if(q.length<2||options.from||options.to)return [];
     const qualified=/^[a-z0-9]{2,12}\.[a-z]{1,4}$/i.test(String(query).trim());
     const category=options.category||(/\bprojects\b/.test(q)?'projects':'');
-    const first=category==='projects'?'suggestions-projects.json':category==='cities'?'suggestions.json':'suggestions-hot.json';
-    const hot=rankSuggestions(await slice(first),q,category,qualified);
-    if(hot.length||first==='suggestions.json'||category==='projects')return hot;
-    return rankSuggestions(await slice('suggestions.json'),q,category,qualified);
+    // Each entity is in one file. Projects and cities have their own; other searches start with the small set of well-known names.
+    if(category==='projects'||category==='cities')return rankSuggestions(await slice(category==='projects'?'suggest-projects.json':'suggest-more.json'),q,category,qualified);
+    const hot=await slice('suggest-hot.json'),ranked=rankSuggestions(hot,q,category,qualified);
+    if(ranked.length)return ranked;
+    const more=await Promise.all([slice('suggest-projects.json'),slice('suggest-more.json')]);
+    return rankSuggestions([...hot,...more.flat()],q,category,qualified);
   }
   window.InvSearch={search,suggest};
 })();

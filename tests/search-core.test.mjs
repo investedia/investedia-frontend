@@ -54,3 +54,6 @@ test('unverified exchange suffix offers a labelled company suggestion, not a quo
  assert.match(r.results[0].notice,/suffix not verified/);
  assert.equal((await e.search('NVDA.AS',{category:'articles'})).total,0);
 });
+test('an index format this script does not know asks for a reload',()=>{
+ assert.throws(()=>InvSearchCore.create({...m,schema:3},async()=>null),/reload the page/);
+});

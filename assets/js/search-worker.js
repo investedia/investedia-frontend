@@ -1,5 +1,6 @@
 'use strict';
-importScripts('search-core.js');
+// ?f= is the index format (SCHEMA in tools/search/build_index.py): the offline cache must not answer with an older script.
+importScripts('search-core.js?f=2');
 let engine, base, init;
 const cache = new Map(), pending = new Map(); let bytes = 0;
 async function get(name) {
