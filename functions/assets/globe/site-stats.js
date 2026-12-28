@@ -1,4 +1,4 @@
-import { publishedIndex, indexHeaders } from "./library-index/[[path]].js";
+import { publishedIndex, indexHeaders, INDEX_LIMITS } from "./library-index/[[path]].js";
 
 export async function onRequest(context) {
   const fallback = await context.next();
@@ -10,7 +10,7 @@ export async function onRequest(context) {
     const saved = await context.env.ARTICLE_STORE.get(`published/library-index/versions/${manifest.version}/meta.json`);
     if (!saved || saved.size !== file.size || saved.customMetadata?.sha256 !== file.sha256) return fallback;
     const meta = JSON.parse(await saved.text());
-    if (!Number.isSafeInteger(meta.total) || meta.total < 0 || !Number.isSafeInteger(meta.sources) || meta.sources < 0) return fallback;
+    if (!Number.isSafeInteger(meta.total) || meta.total < 0 || meta.total > INDEX_LIMITS.MAX_ROWS || !Number.isSafeInteger(meta.sources) || meta.sources < 0) return fallback;
     // Keep projects and every unrelated homepage statistic from the deployed site.
     const stats = await context.env.ASSETS.fetch(new Request(new URL("/assets/globe/site-stats.json", context.request.url)));
     if (!stats.ok) return fallback;
