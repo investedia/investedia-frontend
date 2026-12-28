@@ -98,3 +98,60 @@ test("homepage totals retain the static response if the catalog changed or publi
     const ctx = fixture(); change(ctx); assert.equal(await (await statsRequest(ctx)).text(), "static");
   }
 });
+
+test("five-digit last page, full streamed search and stats accept the larger manifest", async () => {
+  const ctx = fixture("page-10417.json");
+  const size = 80 * 1024 * 1024, file = ctx.manifest.files["all.json"];
+  file.size = size;
+  ctx.manifest.pages = Array.from({ length: 10417 }, (_, i) => [1 + i * 8053, 8052]);
+  const offset = size - all.length + 1;
+  ctx.manifest.pages[10415][1] = offset - ctx.manifest.pages[10415][0] - 1;
+  ctx.manifest.pages[10416] = [offset, all.length - 2];
+  const get = ctx.env.ARTICLE_STORE.get;
+  const stream = new ReadableStream({ start(c) { c.enqueue(all); c.close(); } });
+  ctx.env.ARTICLE_STORE.get = async (key, options) => {
+    if (key.endsWith("/current.json")) {
+      const text = JSON.stringify(ctx.manifest).padEnd(512 * 1024);
+      return { size: text.length, text: () => text };
+    }
+    if (!key.endsWith("/all.json")) return get(key, options);
+    if (options) assert.deepEqual(options.range, { offset, length: all.length - 2 });
+    return { size, customMetadata: { sha256: file.sha256 }, range: options?.range, body: stream,
+      arrayBuffer: () => Uint8Array.from(all.subarray(1, -1)).buffer };
+  };
+  assert.deepEqual(await (await onRequest(ctx)).json(), real);
+  ctx.params.path = "all.json";
+  assert.equal((await onRequest(ctx)).body, stream);
+  assert.equal((await (await statsRequest(ctx)).json()).news, real.length);
+  ctx.manifest.pages.push([1, 0]);
+  assert.equal(await (await onRequest(ctx)).text(), "static");
+  assert.equal(await (await statsRequest(ctx)).text(), "static");
+});
+
+test("over-limit URLs, control files and non-catalog files retain static fallback", async () => {
+  const page = fixture("page-10418.json");
+  assert.equal(await (await onRequest(page)).text(), "static");
+  assert.deepEqual(page.calls, ["fallback"]);
+  const control = fixture();
+  control.env.ARTICLE_STORE.get = async () => ({ size: 512 * 1024 + 1, text: () => JSON.stringify(control.manifest) });
+  assert.equal(await (await onRequest(control)).text(), "static");
+  for (const [name, mib] of [["all.json", 80], ["meta.json", 32], ["tick-A.json", 32]]) {
+    const ctx = fixture(name);
+    ctx.manifest.files[name] = { size: mib * 1024 * 1024 + 1, sha256: sha(all) };
+    assert.equal(await (await onRequest(ctx)).text(), "static");
+    assert.equal(ctx.calls.filter(Array.isArray).length, 1);
+  }
+});
+
+test("site stats accept the maximum row count and keep the static fallback above it", async () => {
+  for (const total of [250000, 250001]) {
+    const ctx = fixture(), get = ctx.env.ARTICLE_STORE.get;
+    const body = JSON.stringify({ ...JSON.parse(meta), total });
+    ctx.manifest.files["meta.json"] = { size: body.length, sha256: sha(body) };
+    ctx.env.ARTICLE_STORE.get = async key => key.endsWith("/meta.json")
+      ? { size: body.length, customMetadata: { sha256: sha(body) }, text: () => body } : get(key);
+    const response = await statsRequest(ctx);
+    if (total === 250000) assert.equal((await response.json()).news, total);
+    else assert.equal(await response.text(), "static");
+  }
+});

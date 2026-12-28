@@ -105,3 +105,18 @@ test('deep archive and filtered pagination links remain usable with crawl hints'
   await settle();
   assert.match(app.node('al-pg').innerHTML, /<a rel="nofollow" href="news.html\?page=2&cat=economy#all"/);
 });
+
+test('five-digit news pages use the same lazy page URL without downloading search', async () => {
+  const saved = JSON.parse(fs.readFileSync(new URL('../assets/globe/library-index/page-1.json', import.meta.url)));
+  const meta = JSON.parse(fs.readFileSync(new URL('../assets/globe/library-index/meta.json', import.meta.url)));
+  const app = setup({}, true, {
+    'meta.json': {...meta, total: 250000, pages: 10417, all_parts: undefined},
+    'page-1.json': saved, 'page-10417.json': saved.slice(0, 16),
+  });
+  await settle();
+  app.page(10417);
+  await settle();
+  assert.ok(app.calls.includes('page-10417.json'));
+  assert.ok(!app.calls.includes('all.json'));
+  assert.ok(app.node('al-list').innerHTML.includes(saved[0].id));
+});
