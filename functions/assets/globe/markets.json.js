@@ -1,11 +1,19 @@
 // Keep the existing static snapshot unless a complete, newer published object is valid.
-const LIMIT = 4 * 1024 * 1024, FILES = { markets: "markets.json", fx: "fx-ecb.json" };
+const LIMIT = 4 * 1024 * 1024, FILES = { markets: "markets.json", fx: "fx-ecb.json", "news-prices": "news-prices.json" };
 function stamp(data, job) {
-  const value = job === "markets" ? data?.asof : data?.as_of;
-  const pattern = job === "markets" ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/ : /^\d{4}-\d{2}-\d{2}$/;
+  const value = (job === "markets" || job === "news-prices") ? data?.asof : data?.as_of;
+  const pattern = (job === "markets" || job === "news-prices") ? /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/ : /^\d{4}-\d{2}-\d{2}$/;
   const time = typeof value === "string" && pattern.test(value) ? Date.parse(value) : NaN;
   if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== value.slice(0, 10) || time > Date.now() + 300000) throw Error("Invalid snapshot date");
-  if (job === "markets") {
+  if (job === "news-prices") {
+    const rows = Object.entries(data.assets ?? {});
+    if (data.held || rows.length < 30 || rows.length > 500 || Array.isArray(data.assets)
+        || rows.some(([s, row]) => !/^(?:[A-Za-z0-9.^=-]{1,80}|FRED:[A-Za-z0-9_]{1,64})$/.test(s)
+          || row?.s !== s || row.held || typeof row.n !== "string" || !row.n
+          || !["stocks", "crypto", "fx", "rate"].includes(row.t)
+          || !Array.isArray(row.sp) || row.sp.length < 6 || row.sp.length > 22
+          || ![row.p, row.d, row.w, ...row.sp].every(Number.isFinite))) throw Error("Invalid news prices");
+  } else if (job === "markets") {
     if (!Array.isArray(data.assets) || !data.assets.length || data.assets.length > 1000
         || data.assets.some(a => typeof a?.s !== "string" || !a.s || a.s.length > 80)
         || new Set(data.assets.map(a => a.s)).size !== data.assets.length) throw Error("Invalid markets");
@@ -27,6 +35,7 @@ export async function readSnapshot(context, job) {
     if (sha !== saved.customMetadata.sha256) return fallback;
     const data = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)), date = stamp(data, job);
     if (date !== saved.customMetadata.asof || Date.parse(date) <= Date.parse(baselineDate)) return fallback;
+    if (job === "news-prices" && String(Object.keys(data.assets).length) !== saved.customMetadata.count) return fallback;
     if (job === "markets" && (data.assets.length !== baseline.assets.length || data.assets.some((a, i) => a.s !== baseline.assets[i].s))) return fallback;
     const etag = '"' + sha + '"', headers = {
       "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=60", "X-Content-Type-Options": "nosniff", ETag: etag

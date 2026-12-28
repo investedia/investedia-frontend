@@ -43,3 +43,42 @@ test("history handoff is opt-in and preserves manual dispatch", async () => {
   assert.ok(workflow.includes("github.event_name != 'schedule' || vars.CLOUDFLARE_HIST_DATA_ENABLED != 'true'"));
   assert.ok(workflow.includes("workflow_dispatch:"));
 });
+
+const moduleUri = code => "data:text/javascript;base64," + Buffer.from(code).toString("base64");
+const reader = moduleUri(await read("functions/assets/globe/markets.json.js"));
+const route = (await read("functions/assets/globe/news-prices.json.js")).toString();
+const { onRequest: servePrices } = await import(moduleUri(route.replace('"./markets.json.js"', JSON.stringify(reader))));
+const prices = await read("assets/globe/news-prices.json");
+// First 30 saved rows from backend assets/globe/news-prices.json, original asof retained.
+const earlier = await read("tests/fixtures/news-prices-2026-11-07.json");
+function priceContext(method = "GET", baseline = earlier, candidate = prices) {
+  const snapshot = JSON.parse(candidate);
+  const object = { size: candidate.length, arrayBuffer: () => candidate, customMetadata: {
+    asof: snapshot.asof, count: String(Object.keys(snapshot.assets).length), sha256: sha(candidate)
+  } };
+  const ctx = { request: new Request("https://example.invalid/assets/globe/news-prices.json", { method }),
+    next: () => new Response(baseline), env: { ASSETS: { fetch: () => new Response(baseline) },
+      ARTICLE_STORE: { get: key => key === "published/data/news-prices.json" ? object : null } } };
+  return { ctx, object };
+}
+test("price URL serves exact newer saved bytes and HEAD metadata", async () => {
+  for (const method of ["GET","HEAD"]) {
+    const { ctx } = priceContext(method);
+    const response = await servePrices(ctx);
+    assert.equal(response.headers.get("Content-Length"), String(prices.length));
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), method === "GET" ? prices : Buffer.alloc(0));
+  }
+});
+test("price reader preserves static fallback on errors, licence holds, older, equal and partial snapshots", async () => {
+  const held = JSON.parse(earlier);
+  Object.values(held.assets)[0].held = "licence";
+  for (const b of [priceContext("GET", prices, earlier), priceContext("GET", prices), priceContext("GET", JSON.stringify(held))]) {
+    assert.equal(await (await servePrices(b.ctx)).text(), await b.ctx.next().text());
+  }
+  for (const change of [b => delete b.ctx.env.ARTICLE_STORE, b => b.ctx.env.ARTICLE_STORE.get = () => null,
+    b => b.ctx.env.ARTICLE_STORE.get = () => { throw Error(); }, b => b.object.customMetadata.count = "",
+    b => b.object.customMetadata.sha256 = "0".repeat(64), b => b.object.size++]) {
+    const b = priceContext(); change(b);
+    assert.equal(await (await servePrices(b.ctx)).text(), earlier.toString());
+  }
+});
