@@ -27,11 +27,11 @@ class SearchIndexTests(unittest.TestCase):
 
     def test_document_shards_preserve_order_and_content_hashes(self):
         rows, aliases = collect()
-        rows = rows[:161]
+        rows = rows[:321]
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)
             manifest = build_rows(rows, aliases, output)
-            self.assertEqual(manifest['documentShardSize'], 80)
+            self.assertEqual(manifest['documentShardSize'], 160)
             self.assertEqual(manifest['count'], len(rows))
             shards = []
             for index in range(3):
@@ -39,7 +39,7 @@ class SearchIndexTests(unittest.TestCase):
                 content = (output / name).read_bytes()
                 self.assertEqual(name, f'd-{index}-{hashlib.sha256(content).hexdigest()[:16]}.json')
                 shards.append(json.loads(content))
-            self.assertEqual([len(shard) for shard in shards], [80,80,1])
+            self.assertEqual([len(shard) for shard in shards], [160,160,1])
             self.assertEqual([record[0] for shard in shards for record in shard],
                              [row['id'] for row in rows])
 if __name__=='__main__':unittest.main()

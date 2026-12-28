@@ -10,16 +10,16 @@ import pathlib
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-LIST = json.loads((ROOT / "data/releases/boilerplate-suppress.json").read_text())
+LIST = json.loads((ROOT / "data/releases/boilerplate-suppress.json").read_text(encoding="utf-8"))
 SUPPRESS = {e["text"]: e for e in LIST["suppress"]}
 THRESHOLD = LIST["threshold"]["repeats_over"]
 BUNDLE = ROOT / "assets/history"
 
 
 def bundle_rows():
-    idx = json.loads((BUNDLE / "index.json").read_text())
+    idx = json.loads((BUNDLE / "index.json").read_text(encoding="utf-8"))
     for shard in idx["articles"]:
-        yield from json.loads((BUNDLE / shard["file"]).read_text())["rows"]
+        yield from json.loads((BUNDLE / shard["file"]).read_text(encoding="utf-8"))["rows"]
 
 
 class ListIntegrity(unittest.TestCase):
@@ -72,7 +72,7 @@ class Reversible(unittest.TestCase):
             self.skipTest("raw historical records are not in this checkout")
         found = collections.Counter()
         for f in raw:
-            for a in json.loads(pathlib.Path(f).read_text())["articles"]:
+            for a in json.loads(pathlib.Path(f).read_text(encoding="utf-8"))["articles"]:
                 t = (a.get("background") or {}).get("text")
                 if t in SUPPRESS:
                     found[t] += 1

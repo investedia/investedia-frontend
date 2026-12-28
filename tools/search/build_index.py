@@ -132,7 +132,7 @@ def build(output=None):
 
 def build_rows(docs, aliases, output=None):
     out = pathlib.Path(output) if output else ROOT/'assets/search'
-    document_shard_size = 80  # Codex #386: fewer Search files within the 19,000-file site budget
+    document_shard_size = 160  # larger shards compress better (20 MiB gzip limit) and use fewer files of the 19,000-file site budget
     postings = collections.defaultdict(dict)
     for i, r in enumerate(docs):
         for field, weight in [(r['title'], 8), (' '.join(r['_aliases']), 10), (r['_text'] + ' ' + r['topic'], 2)]:
