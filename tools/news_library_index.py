@@ -63,7 +63,7 @@ def tick_links(L, newest):
     since = (datetime.strptime(newest[:10], '%Y-%m-%d') - timedelta(days=92)).strftime('%Y-%m-%d')
     return L[:min(400, max(30, sum(r[2] >= since for r in L)))]
 
-def write():
+def write(*, dry_run=False):
     rows = []
     by = {}  # owner 21 Nov 2026: company pages list every article that names one of the company's tickers, back to 2022
     def tick(d):
@@ -92,6 +92,7 @@ def write():
             'per_page': PER, 'pages': pages, 'all_parts': max(1, -(-len(rows) // PART)), 'categories': dict(sorted(cats.items(), key=lambda x: -x[1])), 'regions': regs}
     # Cloudflare listings may replace this exact static catalog, never a newer archive.
     meta['catalog_sha256'] = hashlib.sha256(json.dumps(rows, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
+    if dry_run: return meta
     # summaries only for the lead article candidates on page 1 (keeps files small)
     for base in ('assets/globe', 'docs/assets/globe'):
         out = ROOT / base / 'library-index'
